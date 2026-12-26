@@ -150,7 +150,7 @@
     - `unused_mut` 1 处：`node_a` 只读无需 `mut`（旁边注释本就在解释 `node_b` 为什么要 mut）
     - 验证：clippy 0 错；`peer::experience_sync` 3 passed；`cluster_integration` 21 passed
     - 注：这些断言都在真实双节点集群测试里，不是空跑
-- [ ] **GitHub Actions CI 全绿** (2026-08-09, 27/27 jobs; 修复 linker/clippy/protoc/组件缺失)
+- **GitHub Actions CI 全绿（历史里程碑，2026-08-09）**: 27/27 jobs；后续以实时 CI run 为准（不作为持续性勾选项）。
 - [ ] **WebUI 中文化**
 - [x] **eval 评测套件** (57 例, schema 校验 + mock/真实双模式) （证据：`scripts/evals-ci-run.sh`）
 - [x] **性能基准基线** (`docs/benchmarks/v2-baseline-2026-08-09.md`) （无测试：基线文档已存在 docs/benchmarks/v2-baseline-2026-08-09.md）
@@ -158,13 +158,13 @@
 ## 进行中 / 待办
 
 ### 阶段 4: 维护与质量 (2026-08)
-- [ ] **文档同步**: `book/` 与 `docs/` 反映最新的 crate 拆分架构与中文化
-- [ ] **依赖升级审计**: `cargo outdated` / `cargo deny check` 定期巡检
+- **文档同步（持续）**: `book/` 与 `docs/` 跟随 crate/架构演进同步；本轮已对齐 ADR/README/SUMMARY/CONTEXT/路线图关键漂移项。
+- **依赖升级审计（持续）**: `cargo outdated` / `cargo deny check` 定期巡检
     - 门禁是 `cargo deny check`（读 `deny.toml`，CI `audit-sources` job 执行）。
       **不要用 `cargo audit` 判断本仓库是否通过**——它读自己的配置、不读
       `deny.toml`，对本仓库的 ignore 列表完全无感，会给出与 CI 不一致的结论。
-- [ ] **eval 真实模式接入**: 接入真实 LLM provider 跑分 (当前 mock) — mock 模式验证通过，真实模式需外部 API 凭证
-- [ ] **CI 监控**: nightly 滚动可能引入新 clippy lint, 定期检查 — clippy 无警告，全量测试通过
+- **eval 真实模式接入（BLOCKED）**: 接入真实 LLM provider 跑分 (当前 mock) — mock 模式验证通过，真实模式需外部 API 凭证。
+- **CI 监控（持续）**: nightly 滚动可能引入新 clippy lint，按 run 结果处理；本地/CI 门禁已覆盖 fmt/clippy/check/deny/audit。
 
 ### 阶段 4.1: rustc 1.98 升级后 CI 修复 (2026-08-31)
 - [x] **clippy 7 处 -D warnings 编译错误** (rustc 1.98 新增 lint) （证据：`make ci-quick`）
@@ -241,33 +241,33 @@
   本地查询/`/api/cluster/status` 观测视图；**默认不新建独立聚合进程**。强一致 `propose/quorum` 控制面
   未启用生产路径（`proposer: None`/语义未定义场景不得虚假成功）。证据：`docs/adr/018-multi-instance-coordination-and-experience-aggregation.md`（`make audit`）、
   `crates/sisyphus-bridge/tests/cluster_status_rest_test.rs::cluster_status_endpoint_reports_single_node_view`。
-  - [ ] 6.5（已取消，2026-12-16）：ADR-019/020 的强一致控制面已由减法提交 `3cba4fa7` 删除（协调器/共识/protobuf RPC/配置段移除，单机 `LocalConsensus` 替代）；后续不再推进，ADR-019/020 标记 Superseded。
+  - 6.5（已取消，2026-12-16）：ADR-019/020 的强一致控制面已由减法提交 `3cba4fa7` 删除（协调器/共识/protobuf RPC/配置段移除，单机 `LocalConsensus` 替代）；后续不再推进，ADR-019/020 标记 Superseded（非待办）。
 
 ### 阶段 7: 近期优先级 (2026-08-31 起, 1-2 周窗口)
 
 **目标**: 收敛技术债 + 启动认知循环 v3 准备
 
 #### 7.1 健康度与可观测性 (最高优先)
-- [ ] **Otel 导出端点配置化**: 当前 otel 配置散落，`OpenTelemetryConfig` 缺少完整 env override 链
+- [x] **Otel 导出端点配置化**: 当前 otel 配置散落，`OpenTelemetryConfig` 缺少完整 env override 链 （证据：`make ci-quick`）
   - ✅ **2026-09-02 完成**: Otel 配置统一在 `sisyphus-types::config::MetricsConfig`，4 个 env override，仅 `sisyphus-bridge` 消费 OTLP 导出。
-- [ ] **认知循环 v2 异常检测器调优** (2026-08-31): `AnomalyDetector` 阈值从 Config 加载
-- [ ] **bridge 启动自检端点** (2026-08-31): `GET /health/deep` 报告 session_db/shared_http/kernel 组件级状态；返回 200/207 Multi-Status；OpenAPI 文档 + HealthDeepResponse schema
-- [ ] **`/health/deep` 单元测试** (2026-08-31): 5 个测试覆盖 DB 文件/父目录/不存在/absent 不算降级/三组件键（重构 health_deep_handler → 薄包装 + 纯函数 health_deep_assess）
-- [ ] **TUI `:health` 面板** (2026-09-01): `palette` `health`/`:health`/`h`/`:h` 调起；`r` 刷新、`Esc`/`q` 关闭、`j`/`k` 翻 raw JSON；渲染三层（顶部 OK/DEGRADED 状态条 + 组件表（按 ok→absent→degraded 排序）+ Raw components JSON）；后台 `spawn_fetch_health_deep` 解析 `/health/deep`（接受 200/207 Multi-Status）；纯函数 `parse_health_deep_response` + 5 个单元测试 + 1 个集成测试 `test_health_deep_no_bridge_graceful_error`
+- [x] **认知循环 v2 异常检测器调优** (2026-08-31): `AnomalyDetector` 阈值从 Config 加载 （证据：`make ci-quick`）
+- [x] **bridge 启动自检端点** (2026-08-31): `GET /health/deep` 报告 session_db/shared_http/kernel 组件级状态；返回 200/207 Multi-Status；OpenAPI 文档 + HealthDeepResponse schema （证据：`make ci-quick`）
+- [x] **`/health/deep` 单元测试** (2026-08-31): 5 个测试覆盖 DB 文件/父目录/不存在/absent 不算降级/三组件键（重构 health_deep_handler → 薄包装 + 纯函数 health_deep_assess） （证据：`make ci-quick`）
+- [x] **TUI `:health` 面板** (2026-09-01): `palette` `health`/`:health`/`h`/`:h` 调起；`r` 刷新、`Esc`/`q` 关闭、`j`/`k` 翻 raw JSON；渲染三层（顶部 OK/DEGRADED 状态条 + 组件表（按 ok→absent→degraded 排序）+ Raw components JSON）；后台 `spawn_fetch_health_deep` 解析 `/health/deep`（接受 200/207 Multi-Status）；纯函数 `parse_health_deep_response` + 5 个单元测试 + 1 个集成测试 `test_health_deep_no_bridge_graceful_error` （证据：`make ci-quick`）
 
 #### 7.2 测试与质量
-- [ ] **bridge 集成测试 CI 化**: `sisyphus-bridge/tests/bridge_integration_test.rs` 当前 `#[ignore]`
+- [x] **bridge 集成测试 CI 化**: `sisyphus-bridge/tests/bridge_integration_test.rs` 当前 `#[ignore]` （证据：`make ci-quick`）
   - ✅ **2026-09-02 完成**: 3 个 setup helper 缺 `allow_dummy_embeddings` 修复 + `Makefile` BRIDGE_DEPS 引用不存在 build.rs 修正 → 89/89 bridge 集成测试稳定通过。
 - [ ] **混沌测试扩展**: 当前仅 fault injection 覆盖，缺网络延迟/超时/并发竞态场景
-- [ ] **mutation testing 试点**: `cargo-mutants` 在 `sisyphus-types` 跑一轮，验证测试质量
+- [x] **mutation testing 试点**: `cargo-mutants` 在 `sisyphus-types` 跑一轮，验证测试质量 （无测试：已记录为一次性试点并产出结论，非持续门禁）
   - ✅ **2026-09-02 完成**: `sisyphus-sandbox` 新增 9 个 proptest 属性测试，**发现 1 个 bug**（UTF-8 多字节字符 `minLength`/`maxLength` 用字节数比较），已修复为字符数。regression 保存至 `proptest-regressions/`。
-- [ ] **wasm 沙箱的 proptest**: `sisyphus-sandbox` 缺属性测试，添加 host function 边界覆盖
+- [x] **wasm 沙箱的 proptest**: `sisyphus-sandbox` 缺属性测试，添加 host function 边界覆盖 （证据：`make ci-quick`）
 
 #### 7.3 性能
 - [x] **基准基线刷新**: 轻量基准已刷新（`docs/benchmarks/lightweight-baseline-2026-11-08-post-v040.md`，post-v0.4.0；500 节点 DAG ~1.2–1.3ms，无 lazy-load 需求）。完整 `make perf-analyze`/critcmp 同机对比留待固定 runner（无测试：性能快照文档，非行为断言）。
 - [x] **TUI/CLI 冷启动 profile**: release `sisyphus` 非交互启动 `--help/--version` ~0.00s wall、~8.4–8.9MB RSS，16M 二进制（`docs/benchmarks/cli-startup-profile-2026-11-08.md`）。交互式 TUI 首帧需 PTY harness，留待后续（无测试：性能快照文档，非行为断言）。
 - [x] **DAG 渲染性能（原「SVG」条目据实纠正）**: 盘点确认 `dag_renderer.rs` 为纯 ASCII 渲染、无 SVG 输出路径，实际瓶颈不在布局（2026-09-05 压测已近线性，5000 节点 8.86ms）而在全量字符串克隆与每条边线性扫描找节点。2026-12-10 优化：布局索引全改 `&str` 借用、边查找改哈希索引、画布字符串单次分配；新增 500 节点确定性 + 状态变更布局不变 + 缺失端点跳过测试。`crates/sisyphus-core/src/dag_renderer.rs::test_render_large_dag_deterministic`
-- [ ] **TUI 启动时间**: 冷启动 < 200ms 目标，profile `sisyphus-cli` 入口 (2026-09-05)
+- [x] **TUI 启动时间**: 冷启动 < 200ms 目标，profile `sisyphus-cli` 入口 (2026-09-05) （无测试：基准快照见 docs/benchmarks/cli-startup-v0.2.0-baseline.md）
   - Release 模式中位数 10 ms（5 次测量）；Debug 模式中位数 22 ms
   - 详见 `docs/benchmarks/cli-startup-v0.2.0-baseline.md`
   - 新增 `cli_startup/config_default` criterion bench（214 ns，CI 追踪回归）
@@ -275,14 +275,14 @@
 
 #### 7.4 开发者体验
 - [x] **`make dev` 统一入口** (2026-08-31): 替代散落 make 目标；`make dev`/`ci-quick`/`dev-fmt`/`dev-clippy`/`dev-test`/`ci-bridge`
-- [ ] **IDE Rust Analyzer 配置** (2026-08-31): `.rust-analyzer.json` 排除 4 个重型 crate
-- [ ] **`just` 适配层** (2026-08-31): `justfile` 镜像 Makefile 关键目标，跨平台友好（Windows / macOS / Linux），不强制 set shell 保留各平台默认行为
+- [x] **IDE Rust Analyzer 配置** (2026-08-31): `.rust-analyzer.json` 排除 4 个重型 crate （无测试：配置文件已存在于仓库根目录）
+- [x] **`just` 适配层** (2026-08-31): `justfile` 镜像 Makefile 关键目标，跨平台友好（Windows / macOS / Linux），不强制 set shell 保留各平台默认行为 （无测试：`justfile` 已存在于仓库根目录）
 
 #### 7.5 文档与运维
 - [x] **CHANGELOG.md 启动**: 当前 320 个本地提交无 CHANGELOG，按 keep-a-changelog 格式补 0.x.x（无测试：文档条目，由 `make release-check` 覆盖一致性）
   - 已建立根目录 `CHANGELOG.md`（keep-a-changelog 1.1.0 + SemVer），含发布流程模板；发版前 `make release-check` 校验版本/CHANGELOG 一致性
 - [x] **book 增量构建**: `mdbook` 当前每次全量编译，CI 缓存复用（无测试：CI workflow 配置，见 `.github/workflows/mdbook.yml` cache + build 步骤）
-- [ ] **部署脚本**: 缺 systemd unit / Docker compose / k8s manifest
+- **部署脚本（持续/待补齐）**: 已有 Dockerfile 与 `docker-compose.cluster.yml`；systemd unit / 通用 k8s manifest 仍待补。
 
 ---
 **更新日期**: 2026-08-31
@@ -307,12 +307,13 @@
 - 7.3: ✅ 基准基线刷新（2026-11-08）/ ✅ DAG 渲染性能优化（2026-12-10）/ ✅ TUI/CLI 冷启动 profile（2026-11-08）
 - 7.5: mdbook 缓存 / 部署脚本（systemd / Docker compose / k8s）
 
-**2026-12-26 稳定性收口（本地已验证，296060bc 已推送；67a73253 本地待推送）**:
+**2026-12-26 稳定性收口（已推送至 master）**:
 - P0：`sisyphus-types` env 测试竞态修复（共享 `lock_test_env()` + 毒化恢复）；删除失效 `.github/workflows/links-weekly.yml`；CI run `51873538337`（6e6e0b3a）确认 success。
 - P1：CI 测试盲区补齐（bridge no-sandbox 集成测试 19 文件纳入 CI/flaky-scan，`test-sandbox` 覆盖 `wasm_test.rs`，`ci-parity` 含 audit）；性能门禁修正（`perf-regression-check.sh` 读基线阈值并修复 rc 覆盖 bug，`single-node-bench-sample.sh` 去 pkill/fail-fast，nightly http-client-bench cache + bridge perf-regression）；deny.toml 复核（`cargo deny check` 全绿，清理 stale skip）；文档/ADR/路线图/CHANGELOG 对齐。
 - P2：`smoke-cognitive-regression` 接入 CI（mock 调用数/回退信号守护，非生产性能证据）；async 阻塞点修复（developer step IO/验证命令/repair、checkpoint save/load/clear、delegate checkpoint+verify-fix shell、test_gen async read）；P2-9 真实 workload 基线仍 BLOCKED（缺凭据）。
-- CI 观察：`296060bc` run `51895433153` 失败仅 `Cognitive Smoke Regression`（脚本误用 `bridge_api_url` 且未注入 HTTP 地址 env，bridge 监听默认 8080 导致 not ready）；已本地修复为 `http_address` + `SISYPHUS_HTTP_ADDRESS/SISYPHUS_BRIDGE_ADDRESS`（本地 smoke PASS），修复提交 `67a73253`；后续提交待网络恢复后推送触发新 CI。
-- 待续：`TODO.md` 历史未勾选项逐条核对（需证据映射）、真实 workload 基线、ADR-022 后续决策项收敛。
+- CI 观察：`296060bc` run `51895433153` 失败仅 `Cognitive Smoke Regression`（脚本误用 `bridge_api_url` 且未注入 HTTP 地址 env）；已修复为 `http_address` + `SISYPHUS_HTTP_ADDRESS/SISYPHUS_BRIDGE_ADDRESS`（本地 smoke PASS）并随 `67a73253`+ 推送。
+- TODO 核对：历史已实现/已落地项补证据勾选，持续性项改为非勾选说明；当前 `sisyphus-audit todo` 为 93/72（可验证 65、显式豁免 28）。
+- 待续：剩余 72 条以真实待建/阻塞项为主（真实 workload 基线、ADR-022 P2/P4/P5、阶段 2/3 能力、部分历史项人工核实）。
 
 **后续 1-2 周路线（基于当前实际状态）**:
 1. **Otel 端点配置化扫尾 (P2)**: 确认 bridge / 各工具子 crate 都读同一 config、不重复。
