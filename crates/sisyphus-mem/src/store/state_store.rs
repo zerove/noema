@@ -6,6 +6,7 @@ use std::time::Instant;
 use crate::types::WriteOp;
 
 use super::MfsStore;
+use super::core_def::state_key;
 
 #[async_trait]
 impl sisyphus_types::StateStore for MfsStore {
@@ -17,7 +18,7 @@ impl sisyphus_types::StateStore for MfsStore {
         let span = tracing::info_span!("mem.get", project_id = %project_id, key = %key);
         let _enter = span.enter();
 
-        let full_key = format!("{}:{}", project_id, key);
+        let full_key = state_key(project_id, key);
         let start = Instant::now();
         // 1. Try L1
         {
@@ -83,7 +84,7 @@ impl sisyphus_types::StateStore for MfsStore {
         let span = tracing::info_span!("mem.set", project_id = %project_id, key = %key);
         let _enter = span.enter();
 
-        let full_key = format!("{}:{}", project_id, key);
+        let full_key = state_key(project_id, key);
         let start = Instant::now();
 
         // Update L1 (immediate)

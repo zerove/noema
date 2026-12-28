@@ -61,24 +61,38 @@ impl WorkspaceManager {
     }
 
     /// Create a new workspace and persist it.
+    ///
+    /// 工作区之间按 `project_id` 隔离状态，因此一个 `project_id` 只能绑定
+    /// 一个工作区：重复绑定会让两个工作区共享同一份状态（隔离失效）。
     pub async fn create_workspace(
         &self,
         name: String,
         project_id: String,
         root_dir: String,
     ) -> Result<Workspace, TypesError> {
+        if project_id.trim().is_empty() {
+            return Err(TypesError::InternalError(
+                "Workspace project_id must not be empty".to_string(),
+            ));
+        }
+
         let id = uuid::Uuid::new_v4().to_string();
         let ws = Workspace {
             id: id.clone(),
             name,
-            project_id,
+            project_id: project_id.clone(),
             root_dir,
             config_overrides: HashMap::new(),
         };
 
-        // Update memory
+        // Update memory（检查与插入在同一把写锁内完成，避免并发重复绑定）
         {
             let mut ws_map = self.workspaces.write().await;
+            if ws_map.values().any(|existing| existing.project_id == project_id) {
+                return Err(TypesError::InternalError(format!(
+                    "Workspace with project_id '{project_id}' already exists"
+                )));
+            }
             ws_map.insert(id.clone(), ws.clone());
         }
 

@@ -12,7 +12,7 @@ use tokio::sync::mpsc;
 
 use crate::error::{MemError, MemResult};
 
-use super::core_def::new_internal;
+use super::core_def::{new_internal, state_key};
 use super::rows::*;
 use super::{ApplyResult, MfsStore, list_state_keys_with_prefix};
 use crate::types::{Snapshot, WriteOp};
@@ -413,21 +413,58 @@ impl MfsStore {
     /// Return the top nodes by failure count, considering only nodes
     /// with at least `min_failures` recorded failures.
     ///
+    /// 该查询跨全部 project_id 聚合（历史行为）。有工作区上下文时应使用
+    /// [`Self::get_most_failed_nodes_for_project`]，避免把其他租户的失败
+    /// 计入本工作区的反思/演化输入。
+    ///
     /// Used by [`sisyphus_intel`] reflection to surface chronic pain points
     /// in a SOP that should be evolved away.
     pub async fn get_most_failed_nodes(&self, min_failures: i64) -> Result<Vec<(String, i64)>> {
-        let rows = sqlx::query_as::<_, (String, i64)>(
-            "SELECT node_id, COUNT(*) as failure_count 
-             FROM execution_traces 
-             WHERE status = 'error' 
-             GROUP BY node_id 
-             HAVING failure_count >= ?
-             ORDER BY failure_count DESC, node_id",
-        )
-        .bind(min_failures)
-        .fetch_all(&self.l2)
-        .await
-        .context("Failed to fetch failed nodes")?;
+        self.query_most_failed_nodes(None, min_failures).await
+    }
+
+    /// [`Self::get_most_failed_nodes`] 的租户作用域版本：只统计
+    /// `project_id` 对应的 trace，避免跨工作区泄漏失败统计。
+    pub async fn get_most_failed_nodes_for_project(
+        &self,
+        project_id: &str,
+        min_failures: i64,
+    ) -> Result<Vec<(String, i64)>> {
+        self.query_most_failed_nodes(Some(project_id), min_failures).await
+    }
+
+    async fn query_most_failed_nodes(
+        &self,
+        project_id: Option<&str>,
+        min_failures: i64,
+    ) -> Result<Vec<(String, i64)>> {
+        let rows = match project_id {
+            Some(pid) => sqlx::query_as::<_, (String, i64)>(
+                "SELECT node_id, COUNT(*) as failure_count
+                     FROM execution_traces
+                     WHERE status = 'error' AND project_id = ?
+                     GROUP BY node_id
+                     HAVING failure_count >= ?
+                     ORDER BY failure_count DESC, node_id",
+            )
+            .bind(pid)
+            .bind(min_failures)
+            .fetch_all(&self.l2)
+            .await
+            .context("Failed to fetch failed nodes for project")?,
+            None => sqlx::query_as::<_, (String, i64)>(
+                "SELECT node_id, COUNT(*) as failure_count
+                     FROM execution_traces
+                     WHERE status = 'error'
+                     GROUP BY node_id
+                     HAVING failure_count >= ?
+                     ORDER BY failure_count DESC, node_id",
+            )
+            .bind(min_failures)
+            .fetch_all(&self.l2)
+            .await
+            .context("Failed to fetch failed nodes")?,
+        };
 
         Ok(rows)
     }
@@ -469,7 +506,7 @@ impl MfsStore {
     /// 因此以 inherent 方法提供。需要「按前缀清理」的调用方先
     /// [`MfsStore::list_keys_with_prefix`] 再逐个删除。
     pub async fn delete_state(&self, project_id: &str, key: &str) -> Result<()> {
-        let full_key = format!("{project_id}:{key}");
+        let full_key = state_key(project_id, key);
         {
             let mut cache = self.l1.lock();
             // 必须先失效 L1：否则下一次 get 会命中缓存，看起来没删掉。

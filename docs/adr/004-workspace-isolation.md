@@ -40,3 +40,13 @@ We migrate from a global context model to an explicit `project_id` propagation m
 ## Validation
 - A reproduction test `test_cross_project_isolation_vulnerability` was created in `sisyphus-mem` to prove that Project B can no longer overwrite Project A's state.
 - Full integration test suite for `sisyphus-roadmap` and `sisyphus-mem` passed.
+
+## Addendum (2026-12-28)
+
+实现审计发现的隔离缺口已补齐：
+
+- **命名空间转义**：state key 的 `project_id` 段对 `%` 与 `:` 做 percent-encoding。旧实现直接拼 `project_id:key`，`team` + `alpha:secret` 与 `team:alpha` + `secret` 会撞到同一个键；不含这两个字符的旧 id 编码结果不变，既有落库数据无需迁移。
+- **LIKE 字面量匹配**：`list_keys_with_prefix` 对 `project_id` / `prefix` 中的 `\` / `%` / `_` 转义并使用 `ESCAPE '\'`，`proj_a` 不再命中 `projXa`。
+- **Trace 统计作用域**：新增 `MfsStore::get_most_failed_nodes_for_project`，避免一个工作区的失败计数进入另一个工作区的反思/演化输入；原全局方法保留历史语义。
+- **工作区注册表约束**：`WorkspaceManager::create_workspace` 拒绝空 `project_id` 与重复绑定（两个工作区共享同一 `project_id` 等于共享状态命名空间）。
+- **回归证据**：`crates/sisyphus-mem/tests/workspace_isolation.rs`（撞键 / 通配符 / trace 作用域 / 重启持久化）与 `crates/sisyphus-tools-agent/tests/workspace_persistence.rs`（注册表重启恢复、重复 `project_id` 拒绝）。

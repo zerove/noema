@@ -30,7 +30,7 @@
     - [x] 实现 OpenAPI/Swagger 文档自动生成 (`http_openapi.rs`) （证据：`crates/sisyphus-bridge/tests/openapi_live_contract.rs::live_service_documents_all_previously_missing_routes`）
 - [ ] **多工作区支持 (Multi-Workspace)**:
     - [x] 扩展 `RoadmapManager` 支持多项目 ID 隔离 （证据：`crates/sisyphus-roadmap/src/lib_tests.rs::test_list_projects`）
-    - [ ] 在 `MfsStore` 中实现工作区级路径隔离
+    - [x] 在 `MfsStore` 中实现工作区级路径隔离（`project_id` 命名空间转义防 `project_id:key` 撞键、LIKE 通配符按字面量转义、失败节点统计提供 `project_id` 作用域、文件库重启后隔离回归；`WorkspaceManager` 拒绝重复/空 `project_id`）（证据：`crates/sisyphus-mem/tests/workspace_isolation.rs::test_colon_project_id_does_not_collide_with_key`、`crates/sisyphus-mem/tests/workspace_isolation.rs::test_workspace_state_persists_and_stays_isolated_across_restart`、`crates/sisyphus-tools-agent/tests/workspace_persistence.rs::test_workspace_registry_persists_across_restart_and_isolates_state`）
     - [x] 更新 CLI 支持工作区切换 （无测试：`crates/sisyphus-cli/src/handle_workspace.rs` 已实现 workspace 子命令，无自动化测试）
 - [x] **技能市场 (Skill Market)**: （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_list_skills_empty`）
     - [x] 设计动态技能加载协议 （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_publish_and_fetch_roundtrip`）

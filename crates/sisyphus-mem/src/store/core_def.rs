@@ -16,17 +16,61 @@ pub struct MfsStore {
     pub(crate) write_tx: mpsc::UnboundedSender<WriteOp>,
 }
 
+/// 将 `project_id` 编码为 state key 的命名空间段。
+///
+/// state key 布局为 `{namespace}:{key}`：冒号是命名空间分隔符，`LIKE` 查询里
+/// `%` / `_` 是通配符。若 `project_id` 原样拼入，项目 `a` 的 key `b:c` 与项目
+/// `a:b` 的 key `c` 会落到同一个存储键（跨工作区串数据），含 `%` / `_` 的 id
+/// 也会让前缀查询越界。这里把 `%` 与 `:` 以 percent-encoding 形态转义；
+/// 不含这两个字符的旧 id 编码结果保持不变，既有落库数据无需迁移。
+pub(crate) fn encode_project_namespace(project_id: &str) -> String {
+    let mut out = String::with_capacity(project_id.len());
+    for ch in project_id.chars() {
+        match ch {
+            '%' => out.push_str("%25"),
+            ':' => out.push_str("%3A"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// 构造完整的 state key：`{encoded_project_id}:{key}`。
+pub(crate) fn state_key(project_id: &str, key: &str) -> String {
+    format!("{}:{}", encode_project_namespace(project_id), key)
+}
+
+/// 转义 SQL `LIKE` 元字符（`\` / `%` / `_`），配合 `ESCAPE '\'` 使用，
+/// 让调用方传入的 project_id 前缀按字面量匹配而不是通配符。
+fn escape_like_literal(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        if matches!(ch, '\\' | '%' | '_') {
+            out.push('\\');
+        }
+        out.push(ch);
+    }
+    out
+}
+
 /// state 键列表的 LIKE 模式与项目前缀剥离，两处存储实现共用。
 fn state_key_like_pattern(project_id: Option<&str>, prefix: &str) -> String {
     match project_id {
-        Some(pid) => format!("{}:{}%", pid, prefix),
-        None => format!("%{}%", prefix),
+        Some(pid) => format!(
+            "{}:{}%",
+            escape_like_literal(&encode_project_namespace(pid)),
+            escape_like_literal(prefix)
+        ),
+        None => format!("%{}%", escape_like_literal(prefix)),
     }
 }
 
 fn strip_state_key_project(key: String, project_id: Option<&str>) -> String {
     match project_id {
-        Some(pid) => key.strip_prefix(&format!("{}:", pid)).unwrap_or(&key).to_string(),
+        Some(pid) => {
+            let namespace = format!("{}:", encode_project_namespace(pid));
+            key.strip_prefix(&namespace).unwrap_or(&key).to_string()
+        },
         None => key,
     }
 }
@@ -46,7 +90,7 @@ where
     (String,): for<'r> sqlx::FromRow<'r, DB::Row>,
 {
     let rows: Vec<(String,)> =
-        sqlx::query_as::<DB, _>("SELECT key FROM state WHERE key LIKE ? ORDER BY key")
+        sqlx::query_as::<DB, _>(r"SELECT key FROM state WHERE key LIKE ? ESCAPE '\' ORDER BY key")
             .bind(state_key_like_pattern(project_id, prefix))
             .fetch_all(executor)
             .await?;
