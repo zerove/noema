@@ -745,7 +745,7 @@ mod tests {
     /// - `no tests` 是「零用例」的唯一阳性标记 —— `Tests  ` 前缀在失败场景
     ///   下同样存在，不能用来反证。
     #[test]
-    fn vitest_suite_load_failure_is_detected() {
+    fn test_vitest_suite_load_failure_is_detected() {
         let combined = strip(&format!("{VITEST_BAD_STDOUT}\n{VITEST_BAD_STDERR}"));
         assert!(
             vitest_suite_never_ran(false, &combined),
@@ -806,7 +806,7 @@ mod tests {
     /// → `failed=1 / passed=1`。旧实现在这一行上先命中 `passed` 分支，
     /// 报出 `failed=0 / passed=2`——**把失败的套件说成全绿**。
     #[test]
-    fn vitest_real_test_failure_is_not_flagged_as_never_ran() {
+    fn test_vitest_real_test_failure_is_not_flagged_as_never_ran() {
         let combined = strip(VITEST_ASSERT_FAIL_STDOUT);
         assert!(
             !vitest_suite_never_ran(false, &combined),

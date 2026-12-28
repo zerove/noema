@@ -245,7 +245,7 @@ mod tests {
     // 端到端 span 内容验证需要 tracing-subscriber dev-dep + 真实 OTLP 后端，留给 chaos_extended。
 
     #[test]
-    fn instrument_record_emits_exhausted_warn_at_cap() {
+    fn test_instrument_record_emits_exhausted_warn_at_cap() {
         let t = TokenBudgetTracker::new(100, 0.0);
         assert!(!t.is_exhausted());
         t.record(50);
@@ -255,7 +255,7 @@ mod tests {
     }
 
     #[test]
-    fn instrument_should_skip_llm_returns_correct_bool() {
+    fn test_instrument_should_skip_llm_returns_correct_bool() {
         let t = TokenBudgetTracker::new(1000, 0.1);
         assert!(!t.should_skip_llm());
         t.record(850);
@@ -265,7 +265,7 @@ mod tests {
     }
 
     #[test]
-    fn instrument_is_exhausted_handles_unbounded() {
+    fn test_instrument_is_exhausted_handles_unbounded() {
         let t = TokenBudgetTracker::unbounded();
         assert!(!t.is_exhausted());
         t.record(1_000_000);

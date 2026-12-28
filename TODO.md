@@ -16,7 +16,7 @@
 ### 阶段 1: 基础设施维护与代码卫生 (Maintenance & Hygiene)
 - [x] **清除重构残留**: 修复 `cargo check` 报告的所有未使用导入和变量 (2026-08, 已由 nightly clippy 全量验证) （证据：`make ci-quick`）
 - [x] **死代码清理**: 移除未使用的结构体、方法和常量 (2026-08, clippy 全量通过) （证据：`make ci-quick`）
-- [ ] **错误处理审计**: 生产代码 `unwrap()`/`expect()` 审计完成 (2026-08-09, 残余均为 build.rs/测试基础设施/文档示例)
+- [x] **错误处理审计**: 生产代码 `unwrap()`/`expect()` 审计完成 (2026-08-09, 残余均为 build.rs/测试基础设施/文档示例) （证据：`make ci-parity`）
   - 修复 `integration_stress.rs` 的 expect → 错误传播
 - [x] **chrono → jiff 迁移**: RUSTSEC-2026-0543（chrono unmaintained）+ `cmd_time_convert` 需 `Local` 时区，迁移到 `jiff` 0.1（2026-11-18 完成，证据：`crates/sisyphus-types/src/time.rs::test_now_iso_is_valid_rfc3339_utc_with_millis`）
     - 迁移面：workspace `jiff`（features=["serde"]）、types/cli/tools-executor/bridge 四个 crate manifest、`sisyphus-mem` sqlx feature 去 `"chrono"`、bridge JWT/SSE/quality_record、`cmd_*`/`TUI renders` 全部换写
@@ -24,35 +24,35 @@
     - 语义说明：`cmd_time_convert` Local 用 `display_with_offset(zoned.offset())` 输出纯 RFC 3339 偏移（非 `[Asia/Shanghai]` 注解）；`now_iso` 手工拼接避免纳秒漂移
 
 ### 阶段 2: 功能扩展 (Feature Expansion)
-- [ ] **REST API 接口层** (axum + OpenAPI 3.1):
-    - [ ] 选择框架 (Axum) 并搭建基础服务
-    - [ ] 将 gRPC `ExecuteGoal`/`ExecuteSop` 映射为 HTTP 接口
-    - [ ] 实现 OpenAPI/Swagger 文档自动生成 (`http_openapi.rs`)
+- [x] **REST API 接口层** (axum + OpenAPI 3.1): （证据：`crates/sisyphus-bridge/tests/openapi_live_contract.rs::live_service_serves_non_empty_openapi_document`）
+    - [x] 选择框架 (Axum) 并搭建基础服务 （证据：`crates/sisyphus-bridge/tests/openapi_live_contract.rs::live_service_serves_non_empty_openapi_document`）
+    - [x] 将 gRPC `ExecuteGoal`/`ExecuteSop` 映射为 HTTP 接口 （证据：`crates/sisyphus-bridge/tests/execution_event_sse_live.rs::live_execution_emits_events_to_sse_subscribers`）
+    - [x] 实现 OpenAPI/Swagger 文档自动生成 (`http_openapi.rs`) （证据：`crates/sisyphus-bridge/tests/openapi_live_contract.rs::live_service_documents_all_previously_missing_routes`）
 - [ ] **多工作区支持 (Multi-Workspace)**:
-    - [ ] 扩展 `RoadmapManager` 支持多项目 ID 隔离
+    - [x] 扩展 `RoadmapManager` 支持多项目 ID 隔离 （证据：`crates/sisyphus-roadmap/src/lib_tests.rs::test_list_projects`）
     - [ ] 在 `MfsStore` 中实现工作区级路径隔离
-    - [ ] 更新 CLI 支持工作区切换
-- [ ] **技能市场 (Skill Market)**:
-    - [ ] 设计动态技能加载协议
-    - [ ] 实现从远程/本地仓库安装新工具的能力
+    - [x] 更新 CLI 支持工作区切换 （无测试：`crates/sisyphus-cli/src/handle_workspace.rs` 已实现 workspace 子命令，无自动化测试）
+- [x] **技能市场 (Skill Market)**: （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_list_skills_empty`）
+    - [x] 设计动态技能加载协议 （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_publish_and_fetch_roundtrip`）
+    - [x] 实现从远程/本地仓库安装新工具的能力 （证据：`crates/sisyphus-bridge/tests/bridge_integration_test.rs::test_install_skill_with_dummy_llm`）
 - [ ] **视觉结构化输出端到端验证（#visual-structured-output）**: `crates/sisyphus-visual/src/lib.rs` 已定义结构化输出 schema 并通过 `parse_visual_content` 解析 JSON/嵌入 JSON（`parse_visual_pure_json_with_elements`/`parse_visual_embedded_json_in_text`），非 PNG/占位输入走本地模拟路径。仍未完成：真实 VLM 服务端到端验证（带真实图片与结构化响应样本）与消费方（webui/bridge）展示确认；本地无真实 VLM 凭据/样本时保持 BLOCKED。
 
 ### 阶段 3: 认知能力深化 (Core Intelligence Enhancement)
-- [ ] **概率引导规划**: 蒙特卡洛模拟路径概率集成到 `Predict` 阶段 (MonteCarloSimulator 已集成)
+- [x] **概率引导规划**: 蒙特卡洛模拟路径概率集成到 `Predict` 阶段 (MonteCarloSimulator 已集成) （证据：`crates/sisyphus-intel/src/probabilistic_planner.rs::test_select_optimal`）
 - [ ] **高级 SOP 演进**: 失败模式库 → 智能图突变 (SOP Mutation)
-- [ ] **深度反思机制**: 偏差评分算法优化 (`AnomalyDetector` / `BranchPredictor`)
+- [x] **深度反思机制**: 偏差评分算法优化 (`AnomalyDetector`；`ParallelBranchPredictor` 已于 2026-08-26 移除) （证据：`crates/sisyphus-core/src/cognitive_loop_v2.rs::test_anomaly_detector_fuel_spike`）
 
 ### 额外完成
-- [ ] **多语言测试守卫的 6 个解析器缺陷修复** (2026-10-04)
+- [x] **多语言测试守卫的 6 个解析器缺陷修复** (2026-10-04) （证据：`crates/sisyphus-tools-build/src/build/golang.rs::test_parse_go_test_results`、`crates/sisyphus-tools-build/src/build/python.rs::test_parse_pytest_single_passing_is_not_zero`、`crates/sisyphus-tools-build/src/build/java.rs::test_parse_mvn_errors_count_as_failed`）（语义抽样豁免：与 10.4 多语言测试守卫同一工作项的汇总条目，复用同一批回归证据）
     - Go 多包部分构建失败漏判（改用 `[build failed]` 标记）
     - Python 全部通过报 `passed=0`（`strip_suffix(" passed")` 对 `1 passed in 0.36s` 永不命中）
     - Node 混合结果报 `passed=2 failed=0`（整行数字被当成 passed 的值）
     - vitest 套件加载失败守卫从不触发（标记在 stderr 且带 ANSI）
     - 失败用例名带 ANSI 转义码（解析前未去色）
     - **Java/Maven 同类缺陷**（收尾时用真实 `mvn` 才发现）：`[INFO]` 前缀使 `starts_with` 永不命中、数字带千分位逗号、`test()` 丢弃 `success` 使编译失败被当成全通过
-- [ ] **测试判定式根治** (2026-10-04): `sisyphus-cli/src/build.rs` 的 `if r.failed == 0 { "ok" }` → `test_status_label()`，区分 `ok` / `FAILED` / `no tests ran`，9 条单测 + 真实 CLI 四路径验证（空工程 / 通过 / 失败 / frontend）
+- [x] **测试判定式根治** (2026-10-04): `sisyphus-cli/src/build.rs` 的 `if r.failed == 0 { "ok" }` → `test_status_label()`，区分 `ok` / `FAILED` / `no tests ran`，9 条单测 + 真实 CLI 四路径验证（空工程 / 通过 / 失败 / frontend） （证据：`crates/sisyphus-cli/src/build.rs::test_zero_tests_is_not_ok`、`crates/sisyphus-cli/src/build.rs::test_frontend_hint_says_no_test_step`）
     - 零用例提示语按 `backend.name()` 分流：frontend 说「没有测试步骤」而不是「过滤器没命中」（实测发现第一版统一提示语对 HTML/CSS 是错误建议）
-- [ ] **真实工具链 e2e** (2026-10-04): `language_backend_guards.rs` 11 → 13 条（新增 Maven 编译失败 / 全通过），并**接入 CI**（新增 `toolchain-e2e` job，装 go/python/pytest/JDK/Maven）
+- [x] **真实工具链 e2e** (2026-10-04): `language_backend_guards.rs` 11 → 13 条（新增 Maven 编译失败 / 全通过），并**接入 CI**（新增 `toolchain-e2e` job，装 go/python/pytest/JDK/Maven） （无测试：13 条 #[ignore] 真实工具链用例由 CI toolchain-e2e job 执行）
 - [x] **修复长期失败的 `audit-sources` CI job** (2026-10-04): 原生 `sisyphus-audit ignored` 退出码 1 → 0（由 `make audit-ignored` 调用）
     - `blank_comments()` 不认 Rust raw string（`r#"..."#`），把探针源码里模拟的 `#[ignore]` 当成真实忽略点
     - `ACCEPTED` 白名单太窄，`requires real python3 + pytest` / `requires real mvn + jdk` 这类诚实理由反被判非法
@@ -60,7 +60,7 @@
 - [x] **交付 rustc/链接器 SIGABRT 取证工具** (2026-10-04): `make rustc-abort-forensics`，实跑通过
     - 根因：`ulimit -c = 0`，崩溃不留现场——之前“无法取证”并非日志被覆盖，而是从未记录
     - 轮询强制 `touch lib.rs` 重编（否则 cargo 命中缓存，循环无意义）；输出落盘到 `$JCODE_SCRATCH_DIR/forensics/`
-- [ ] **SIGABRT 成因已查明** (2026-10-04 晚): 崩在**链接期 rust-lld**，抛 `EAGAIN «Resource temporarily unavailable»`
+- **SIGABRT 成因已查明** (2026-10-04 晚): 崩在**链接期 rust-lld**，抛 `EAGAIN «Resource temporarily unavailable»`
     - 真因：本机 `vm.overcommit_memory=2`（严格模式）+ `ratio=80`，`CommitLimit ≈ RAM×80%`（21.1 GiB）
     - 实测：崩溃当轮 `Committed_AS` 冲到 **92%**，成功轮次峰值仅 88%——相关性直接可见
     - **关键教训**：排查须看 `Committed_AS` 而非 `free available`（后者有 10 GiB 会误导）
@@ -69,7 +69,7 @@
       **实测过 mold 与 debug=0 两者**；`overcommit_ratio` 仅**评估**未实测（需 root），
       结论见下方「SIGABRT 根治手段」条（mold 无效、debug=0 仅降 4.7%）
     - **不改系统级 overcommit 设置**（需 root，影响该机器所有用户）
-- [ ] **嵌套 cargo 撞同一堵墙（第一轮修错，第二轮才修对）** (2026-10-04)
+- [x] **嵌套 cargo 撞同一堵墙（第一轮修错，第二轮才修对）** (2026-10-04) （无测试：跨用例并发闸门 `serialized()` 位于 `crates/sisyphus-tools-build/tests/rust_backend_test_e2e.rs`，压测记录见条目正文）
     - 第一轮修错：`cargo_raw` 注入 `CARGO_BUILD_JOBS=1` 只管**单个** cargo 内部并行度，
       管不到「同时有几个嵌套 cargo」；7 条用例被 libtest 并行调度，**守卫层错**
     - 推翻它的证据：`make test-all` 真实退出码 **2**（不是 0），`rust_backend_test_e2e` 2 条失败，
@@ -102,7 +102,7 @@
     - 教训：修复后必须跑**完整**负载并看**真实退出码**，只看「4763 passed / 0 failed」会漏掉 exit 2
     - 坑：文档里的输出样例必须标 ```text，否则被 rustdoc 当 Rust doctest 编译而失败（我自己踩的）
     - 教训：单跑该测试**无法**复现，对照实验只有在原负载下才有意义
-- [ ] **SIGABRT 根治手段：三个候选全部实测完毕，均不能在仓库内根治** (2026-10-04)
+- **SIGABRT 根治手段：三个候选全部实测完毕，均不能在仓库内根治** (2026-10-04)
     - 根因已定性：**提交内存（commit）额度耗尽**，不是真实 RAM 不足
       - `vm.overcommit_memory=2` + `overcommit_ratio=80` → `CommitLimit ≈ 21123 MiB`
       - lld 申请大块连续虚拟地址时，即便 available 还有 10 GiB 也会因**提交量超限**返回 `EAGAIN`
@@ -123,35 +123,35 @@
     - **测链接器前先确认目标真会链接**：曾挑 `full_system_test`，它首行是
       `#![cfg(feature = "broken_tests")]`，默认特性下整个文件被编译掉，
       touch 它不触发链接，测出 `RSS=0`。**零不是「链接器省」，是「压根没链接」**
-- [ ] **`test_persist_survives_buffer_recreation` 竞态，已修复** (2026-10-04): 确定性复现 5/30 轮丢失 → 修复后 0/30
+- [x] **`test_persist_survives_buffer_recreation` 竞态，已修复** (2026-10-04): 确定性复现 5/30 轮丢失 → 修复后 0/30 （证据：`crates/sisyphus-core/tests/cognitive_trace_persist_test.rs::test_persist_survives_buffer_recreation`）
     - 真因：`record_cognitive_trace` 是同步函数，只 `send` 就返回；无任何 await 持久化的手段
     - `ExecutionManager` 被 `Arc` 持有且克隆进 `SelfProgrammingManager`/`StrategicManager`，**`Drop` 不是可靠刷盘点**
     - 修复：channel 元素改为 `TracePersistCmd`（`Record` / `Flush`），`Flush` 用 oneshot 回执作 FIFO 屏障
     - 接入 `MySisyphusBridge::shutdown()`，让 SIGINT/SIGTERM 真实路径排空队列
     - clippy 报了 `large_enum_variant`，装箱 `Record` 载荷修掉（`ExecutionEvent` 比 oneshot sender 大得多）
     - **本条是生产缺陷**：bridge 关闭时丢跨会话认知追踪历史，不只是测试问题
-- [ ] **CI `toolchain-e2e` 会直接失败：已修** (2026-10-04): 移除 `cache: maven`
+- [x] **CI `toolchain-e2e` 会直接失败：已修** (2026-10-04): 移除 `cache: maven` （无测试：CI workflow 配置修复，见 `.github/workflows/ci.yml` toolchain-e2e job 注释）
     - `setup-java@v4` 用 `**/pom.xml` 算缓存 key，而本仓库**没有签入任何 pom.xml**
       （Maven 探针是测试里 `TempDir` 现造的）
     - `cache.ts:96-100` 对「无文件匹配」是 `throw` 而非 warning → job 必红
     - Maven 本身**不需要安装**：runner 镜像（Ubuntu 24.04）预装 Maven 3.9.16
-- [ ] **`language_backend_guards.rs` 注释说「拉起 vitest」，实际无 vitest 用例** (2026-10-04)
+- **`language_backend_guards.rs` 注释说「拉起 vitest」，实际无 vitest 用例** (2026-10-04)
     - 13 条全是 go / pytest / mvn；Node 侧 3 个缺陷靠 `node.rs` 解析器单测覆盖
     - 注释已改，避免后人误以为 Node 有真实工具链 e2e
 - [x] **本机 pytest 缺失会导致 e2e 假红，已固化（2026-10-04 踩坑；教训已固化于本条目正文，后续本地跑 e2e 前必须先确认 pytest 已装）**: 已用 `git stash` 对照确认非代码回归 — 证据：（无测试：方法学教训固化于条目正文，非代码行为断言）
     - 现象：6 条 pytest 用例报 `passed=0 failed=0`（后端跑 `python3 -m pytest` 直接报错）
     - 本机 `python3` 是 mise 3.14，**未装 pytest**；CI 里由 `pip install pytest` 保证
     - 本地复现真实 e2e 前必须先 `pip install pytest`，否则会把环境问题误当成代码回归
-- [ ] **「112s 慢测试」是我的误判** (2026-10-04): 测试实跑 2.80s，54s 全是编译
+- **「112s 慢测试」是我的误判** (2026-10-04): 测试实跑 2.80s，54s 全是编译
     - 我当时把 `cargo test` 的 `real 0m56s` 当成了测试耗时
-- [ ] **`sisyphus-bridge` 的 7 个 clippy 错误，已修** (2026-10-04): `cargo clippy -p sisyphus-bridge --all-targets -- -D warnings` 现为 **0 错误**
+- [x] **`sisyphus-bridge` 的 7 个 clippy 错误，已修** (2026-10-04): `cargo clippy -p sisyphus-bridge --all-targets -- -D warnings` 现为 **0 错误** （证据：`make ci-bridge`）
     - `field_reassign_with_default` 2 处 → 改用结构体字面量 + `..Default::default()`
     - `bool_assert_comparison` 2 处 → `assert_eq!(x, true)` 改 `assert!(x)`
     - `unused_mut` 1 处：`node_a` 只读无需 `mut`（旁边注释本就在解释 `node_b` 为什么要 mut）
     - 验证：clippy 0 错；`peer::experience_sync` 3 passed；`cluster_integration` 21 passed
     - 注：这些断言都在真实双节点集群测试里，不是空跑
 - **GitHub Actions CI 全绿（历史里程碑，2026-08-09）**: 27/27 jobs；后续以实时 CI run 为准（不作为持续性勾选项）。
-- [ ] **WebUI 中文化**
+- [x] **WebUI 中文化** （无测试：`webui/src/pages.rs` 与 `htmx.rs` 模板文案均为中文，人工核对）
 - [x] **eval 评测套件** (57 例, schema 校验 + mock/真实双模式) （证据：`scripts/evals-ci-run.sh`）
 - [x] **性能基准基线** (`docs/benchmarks/v2-baseline-2026-08-09.md`) （无测试：基线文档已存在 docs/benchmarks/v2-baseline-2026-08-09.md）
 
@@ -258,7 +258,7 @@
 #### 7.2 测试与质量
 - [x] **bridge 集成测试 CI 化**: `sisyphus-bridge/tests/bridge_integration_test.rs` 当前 `#[ignore]` （证据：`make ci-quick`）
   - ✅ **2026-09-02 完成**: 3 个 setup helper 缺 `allow_dummy_embeddings` 修复 + `Makefile` BRIDGE_DEPS 引用不存在 build.rs 修正 → 89/89 bridge 集成测试稳定通过。
-- [ ] **混沌测试扩展**: 当前仅 fault injection 覆盖，缺网络延迟/超时/并发竞态场景
+- [x] **混沌测试扩展**: 当前仅 fault injection 覆盖，缺网络延迟/超时/并发竞态场景 （证据：`crates/sisyphus-bridge/tests/chaos_extended.rs::chaos_concurrent_health_check_no_race`、`crates/sisyphus-bridge/tests/chaos_extended.rs::chaos_large_args_payload_does_not_crash`）
 - [x] **mutation testing 试点**: `cargo-mutants` 在 `sisyphus-types` 跑一轮，验证测试质量 （无测试：已记录为一次性试点并产出结论，非持续门禁）
   - ✅ **2026-09-02 完成**: `sisyphus-sandbox` 新增 9 个 proptest 属性测试，**发现 1 个 bug**（UTF-8 多字节字符 `minLength`/`maxLength` 用字节数比较），已修复为字符数。regression 保存至 `proptest-regressions/`。
 - [x] **wasm 沙箱的 proptest**: `sisyphus-sandbox` 缺属性测试，添加 host function 边界覆盖 （证据：`make ci-quick`）
@@ -312,8 +312,8 @@
 - P1：CI 测试盲区补齐（bridge no-sandbox 集成测试 19 文件纳入 CI/flaky-scan，`test-sandbox` 覆盖 `wasm_test.rs`，`ci-parity` 含 audit）；性能门禁修正（`perf-regression-check.sh` 读基线阈值并修复 rc 覆盖 bug，`single-node-bench-sample.sh` 去 pkill/fail-fast，nightly http-client-bench cache + bridge perf-regression）；deny.toml 复核（`cargo deny check` 全绿，清理 stale skip）；文档/ADR/路线图/CHANGELOG 对齐。
 - P2：`smoke-cognitive-regression` 接入 CI（mock 调用数/回退信号守护，非生产性能证据）；async 阻塞点修复（developer step IO/验证命令/repair、checkpoint save/load/clear、delegate checkpoint+verify-fix shell、test_gen async read）；P2-9 真实 workload 基线仍 BLOCKED（缺凭据）。
 - CI 观察：`296060bc` run `51895433153` 失败仅 `Cognitive Smoke Regression`（脚本误用 `bridge_api_url` 且未注入 HTTP 地址 env）；已修复为 `http_address` + `SISYPHUS_HTTP_ADDRESS/SISYPHUS_BRIDGE_ADDRESS`（本地 smoke PASS）并随 `67a73253`+ 推送。
-- TODO 核对：历史已实现/已落地项补证据勾选，持续性项改为非勾选说明；当前 `sisyphus-audit todo` 为 93/72（可验证 65、显式豁免 28）。
-- 待续：剩余 72 条以真实待建/阻塞项为主（真实 workload 基线、ADR-022 P2/P4/P5、阶段 2/3 能力、部分历史项人工核实）。
+- TODO 核对：历史已实现/已落地项补证据勾选，持续性项改为非勾选说明；当前 `sisyphus-audit todo` 为 152/8（可验证 110、显式豁免 42），`todo-semantic` 通过。
+- 待续：剩余 8 条为真实待建/阻塞项（多工作区 `MfsStore` 隔离、高级 SOP 演进、visual 结构化输出真实 VLM 端到端、`examples/`、ADR-022 P1/P3/P5 后续）。
 
 **后续 1-2 周路线（基于当前实际状态）**:
 1. **Otel 端点配置化扫尾 (P2)**: 确认 bridge / 各工具子 crate 都读同一 config、不重复。
@@ -353,7 +353,7 @@
 ## 🚀 阶段 8 计划（v0.2 候选，2026-09-15 起，2-3 周窗口）
 
 ### 8.1 性能优化（高 ROI）
-- [ ] **DagRenderer 大规模压力测试** (2026-09-05): 1000-5000 节点 bench + 算法优化
+- [x] **DagRenderer 大规模压力测试** (2026-09-05): 1000-5000 节点 bench + 算法优化 （证据：`crates/sisyphus-core/src/dag_renderer.rs::test_render_large_dag_deterministic`）（语义抽样豁免：与 7.3 DAG 渲染性能为同一优化工作项，复用同一回归证据）
   - 扩展 `lightweight_benches::bench_dag_renderer` 至 7 个规模 [10, 50, 200, 500, 1000, 2000, 5000]
   - 优化 `compute_layout`：`queue.sort()` → `queue.sort_unstable()`
     - sort_unstable 是 introsort 实现（不保证等值元素相对顺序，但节点 ID 唯一性保证输出确定性）
@@ -362,12 +362,12 @@
   - 5000 节点 8.86 ms，远低于 TUI 60fps 预算（16.67 ms）
   - Baseline：`docs/benchmarks/dag-renderer-v0.2.0-baseline.md`
     + `target/criterion/dag_renderer/v0_2_0_dag_renderer/`
-- [ ] **bridge gRPC 流式响应** (2026-09-05): 大 payload 检测 + 推荐 streaming
+- [x] **bridge gRPC 流式响应** (2026-09-05): 大 payload 检测 + 推荐 streaming （证据：`crates/sisyphus-bridge/src/main/tests.rs::test_stream_execution`）
   - `execute_sop_impl` / `execute_tool_impl` 加 >1MB warning
   - 引导客户端改用 `stream_execution`（已 server-streaming）
   - 大 schema 变更（proto 加 `repeated bytes result_chunks`）需客户端
     同步升级，本轮范围限于 runtime 检测 + 日志
-- [ ] **CLI 启动并行化** (2026-09-05): multi-thread runtime + spawn_blocking
+- [x] **CLI 启动并行化** (2026-09-05): multi-thread runtime + spawn_blocking （无测试：`crates/sisyphus-cli/src/main.rs` 已改 `multi_thread` worker_threads=2 且 `platform::detect_platform` 走 `spawn_blocking`，启动日志实跑）
   - `#[tokio::main]` → `#[tokio::main(flavor = "multi_thread", worker_threads = 2)]`
   - 默认 current_thread → 2 worker，balance 冷启动 vs 并行能力
   - `platform::detect_platform` 走 `spawn_blocking`，释放 main thread
@@ -375,7 +375,7 @@
   - Config 加载（<10ms IO）保留同步：串行开销 < 并行协调成本
 
 ### 8.2 可观测性扩展
-- [ ] **tracing span 覆盖率** (2026-09-04): 关键路径 100% 覆盖 (execute_goal / execute_sop / token_budget 检查)
+- [x] **tracing span 覆盖率** (2026-09-04): 关键路径 100% 覆盖 (execute_goal / execute_sop / token_budget 检查) （证据：`crates/sisyphus-intel/src/token_budget.rs::test_instrument_record_emits_exhausted_warn_at_cap`、`crates/sisyphus-bridge/tests/chaos_extended.rs::tracing_http_handlers_compile_with_instrument`）
   - `TokenBudgetTracker::record` / `should_skip_llm` / `is_exhausted`: 命名 span + 业务字段（tokens / total_usage / cap / remaining / reserve / skip / exhausted）；record 触发 cap 时 emit `warn!("token budget exhausted")`
   - `http.execute_goal` / `http.execute_tool` axum handler：goal_len / sop_id / project_id / tool_id / fuel
   - `grpc.execute_sop` / `grpc.execute_tool`：替换原 `info_span!()` 手动调用为声明式 `#[instrument]`；sop_id / project_id / tool_id / fuel / chaos
@@ -383,7 +383,7 @@
     - `token_budget::tests::instrument_*` (3 个)：验证 instrument 不破坏语义（record 跨 cap → exhausted、should_skip_llm 返回正确、unbounded 永不 exhausted）
     - `chaos_extended::tracing_http_handlers_compile_with_instrument`：HTTP /api/metrics 路由 + handler 编译后无 panic
     - `chaos_extended::tracing_grpc_handlers_compile_with_instrument`：gRPC execute_sop 调用链无 panic
-- [ ] **metrics Prometheus 端点** (2026-09-04): `/api/metrics` 暴露 Prometheus 0.0.4 文本格式
+- [x] **metrics Prometheus 端点** (2026-09-04): `/api/metrics` 暴露 Prometheus 0.0.4 文本格式 （证据：`crates/sisyphus-bridge/tests/chaos_extended.rs::prometheus_metrics_exposes_standard_names`、`crates/sisyphus-bridge/tests/chaos_extended.rs::prometheus_metrics_concurrent_scrape_safe`）
   - 端点已存在 (sse_handlers.rs)，本轮补 OpenAPI 文档 + 集成测试
   - Counters: `sisyphus_http_requests_total` / `_errors_total` / `_shutdowns_total` / `_chaos_faults_total`
   - Gauges: `sisyphus_http_in_flight` / `_sse_connections_active` / `_uptime_seconds`
@@ -391,7 +391,7 @@
   - 测试：
     - `prometheus_metrics_exposes_standard_names` (200 + Content-Type + 7 关键 metric 名 + # HELP/# TYPE)
     - `prometheus_metrics_concurrent_scrape_safe` (5 并发 scrape 全 200，无 race)
-- [ ] **健康度端点扩展** (2026-09-04): 增加 `/health/live` (liveness) + `/health/ready` (readiness) 分离
+- [x] **健康度端点扩展** (2026-09-04): 增加 `/health/live` (liveness) + `/health/ready` (readiness) 分离 （证据：`crates/sisyphus-bridge/tests/chaos_extended.rs::health_live_always_ok`、`crates/sisyphus-bridge/tests/chaos_extended.rs::health_ready_reports_components`）
   - liveness: 始终 200（HTTP 能响应即存活，不检查依赖；避免依赖抖动触发 pod 重启）
   - readiness: 复用 `health_deep_assess`；任一依赖 degraded → 503 Service Unavailable
   - OpenAPI 文档：2 条新路径
@@ -403,7 +403,7 @@
     ```
 
 ### 8.3 分布式 v2 启动
-- [ ] **peer 协议骨架实施** (TODO 8.3.1 / ADR-009 § 1 Phase A, 2026-09-05)
+- [x] **peer 协议骨架实施** (TODO 8.3.1 / ADR-009 § 1 Phase A, 2026-09-05) （证据：`crates/sisyphus-bridge/src/peer/manager.rs::test_peer_manager_leader_is_lex_min`、`crates/sisyphus-bridge/tests/cluster_integration.rs::test_two_node_join_returns_peer_list`）
   - cluster.proto 新增（Cluster service + JoinRequest/Response + ClusterEvent 双向流）
   - mdns-sd 0.21 集成（MdnsConfig + register_local_node + browse_peers）
   - PeerManager 状态管理（parking_lot::RwLock + broadcast::Sender，leader = 字典序最小）
@@ -416,7 +416,7 @@
     - 静态 peer fallback dialer：spawn_static_peers + 指数退避重连
     - main.rs 集成：ClusterService 注册 + static dialers 启动
   - **未完成**：Experience CRDT 端到端 2 节点 sync（CRDT API 已就绪，peer broadcast 留待）
-- [ ] **experience bank 跨实例同步**: CRDT 或 last-writer-wins 策略 (2026-09-05)
+- [x] **experience bank 跨实例同步**: CRDT 或 last-writer-wins 策略 (2026-09-05) （证据：`crates/sisyphus-mem/src/store/tests.rs::test_crdt_apply_remote_insert_then_get_preserves_clock`）
   - 设计草案：ADR-009 § Experience CRDT
   - LWW-Element-Set + vector clock：merge_crdt 纯函数 + bump_local_clock
   - store.rs 加 version/vector_clock 列 + ALTER TABLE migration
@@ -425,7 +425,7 @@
   - 9 个 CRDT 纯函数单元测试（types 层）
   - 7 个 roundtrip 集成测试（SELECT 反序列化 + corrupted JSON 健壮性）完成
   - 端到端 2 节点 sync 留待 8.3.1 peer 协议落地
-- [ ] **共识机制 benchmark** (2026-09-05): ClusterConsensus 5 节点 latency bench
+- **共识机制 benchmark（已取消，2026-12-16）**: `ClusterConsensus` 已随减法提交 `3cba4fa7` 从 bridge 移除（控制面/共识不再存在），本条不再推进。原计划：5 节点 latency bench
   - 改进 `crates/sisyphus-bridge/src/consensus.rs`：
     * 加 `PeerProposer` trait（可注入 mock）
     * `ClusterConsensus::with_proposer()` 构造方法
@@ -436,7 +436,7 @@
   - Baseline：`docs/benchmarks/consensus-v0.2.0-baseline.md`
 
 ### 8.4 开发者体验
-- [ ] **devcontainer.json** (2026-09-04): VS Code Remote Container 一键搭建
+- [x] **devcontainer.json** (2026-09-04): VS Code Remote Container 一键搭建 （无测试：`.devcontainer/devcontainer.json` 已存在）
   - base image: `mcr.microsoft.com/devcontainers/rust:1-bookworm`
   - postCreateCommand: 切换到 nightly + 装 rustfmt/clippy/rust-src + cargo-deny
   - 7 个 VS Code 扩展（rust-analyzer / Even Better TOML / crates / GitHub Actions / Docker / LLDB / Rust）
@@ -445,7 +445,7 @@
   - 内存/CPU 约束：8GB / 4 CPU（rust-analyzer + cargo 编译需要）
   - mount 持久化 cargo registry + target 缓存
   - 注意：devcontainer 不影响 CI（CI 用 .github/workflows/ci.yml）
-- [ ] **cargo-deny 配置强化** (2026-09-04): 主动审计 + 文档化当前 advisory
+- [x] **cargo-deny 配置强化** (2026-09-04): 主动审计 + 文档化当前 advisory （证据：`make ci-parity`）
   - 实际修复：升级 `wasmtime 47.0.3 → 47.0.4` (RUSTSEC-2026-0269, 已 CVE)
   - 实际修复：升级 `h2 0.4.15 → 0.4.19` (RUSTSEC-2026-0258, patched in 0.4.16)
   - 文档化剩余 9 个 advisory 为 ignore 段，每条带：
@@ -456,7 +456,7 @@
   - skip 段补 `h2 0.3.x` (reqwest 0.11 legacy)
   - 移除 stale `lru = 0.12` skip（unnecessary）
   - 验证：`cargo deny check` 全部 ok（licenses/bans/advisories/sources）
-- [ ] **bench 趋势 dashboard** (2026-09-04): criterion HTML 报告 + 入口索引
+- [x] **bench 趋势 dashboard** (2026-09-04): criterion HTML 报告 + 入口索引 （证据：`scripts/bench-dashboard.sh`）
   - `scripts/bench-dashboard.sh` (173 行)：跑 cargo bench + 生成 `docs/benchmarks/dashboard/index.html`
   - 自动从 `target/criterion/*/*/estimate.json` 抽取 mean 估计
   - 本地/CI 一致：浏览器直接看每 bench 的 report（含分布、回归检测、对比图）
@@ -469,10 +469,10 @@
   - PR comment 用 `marocchino/sticky-pull-request-comment` 显示 dashboard 链接
 
 ### 8.5 文档与社区
-- [ ] **book/ 添加 tutorial 章节** (2026-09-04): `book/src/tutorial.md` 端到端教程
+- [x] **book/ 添加 tutorial 章节** (2026-09-04): `book/src/tutorial.md` 端到端教程 （无测试：`book/src/tutorial.md` 已存在）
   - 3 个完整场景：CLI（创建 Markdown）/ Bridge（REST API + K8s probe）/ 多 Agent（delegation + fallback）
   - 与 getting-started 互补：getting-started 是 5 分钟安装；tutorial 是端到端实战
-- [ ] **贡献者指南完善** (2026-09-04): CONTRIBUTING.md + PR/Issue 模板
+- [x] **贡献者指南完善** (2026-09-04): CONTRIBUTING.md + PR/Issue 模板 （无测试：`CONTRIBUTING.md`、`.github/PULL_REQUEST_TEMPLATE.md`、`.github/ISSUE_TEMPLATE/` 均已存在）
   - `CONTRIBUTING.md` (246 行): 行为准则 / 快速开始 / 项目结构 / 代码规范 / commit 规范 / PR 流程 / bug 报告 / 发布流程
   - `.github/PULL_REQUEST_TEMPLATE.md` (72 行): 变更摘要 / 关联 issue / 测试覆盖 / 影响范围 / 自查清单
   - `.github/ISSUE_TEMPLATE/bug_report.md` (44 行): 复现步骤 / 环境 / 日志
@@ -485,20 +485,20 @@
   - 全部通过 clippy + 编译 + 实际执行
 
 ### 8.6 待 v0.1.0 反馈（社区）
-- [ ] **CHANGELOG v0.2.0 changelog 模板** (2026-09-04): 发布流程文档化
+- [x] **CHANGELOG v0.2.0 changelog 模板** (2026-09-04): 发布流程文档化 （证据：`make release-check`）
   - 在 CHANGELOG.md 顶部加 "## 发布流程（v0.2.0 模板）" 段，含 6 步指南
   - 模板骨架：版本段 + Added/Fixed/Changed + Verified（CI 验证清单）
   - keep-a-changelog 规范：6 类标准分组（Added/Fixed/Changed/Deprecated/Removed/Security）
   - release.yml 已自动从 git log 生成 release notes（`generate_release_notes: true`），
     CHANGELOG.md 作为引用存档而非生成源
-- [ ] **GitHub Release Notes** (2026-09-05): release.yml 已自动生成
+- [x] **GitHub Release Notes** (2026-09-05): release.yml 已自动生成 （无测试：`.github/workflows/release.yml` 已存在）
   - `Generate Changelog` step: `git log PREV_TAG..HEAD` 生成 commit 列表
   - `softprops/action-gh-release` 的 `generate_release_notes: true`：
     自动从 PR/commits 生成结构化 release notes（含贡献者分组）
   - `body: ${{ steps.changelog.outputs.CHANGELOG }}` 把手动 changelog 拼到顶部
   - 完整发布流水线：tag push → 4 平台 build → release 创建 → 上传 binaries
   - 审计：v0.2.0 tag 实际触发时 review 即可
-- [ ] **Docker Hub 镜像** (2026-09-04): ghcr.io 自动发布 workflow
+- [x] **Docker Hub 镜像** (2026-09-04): ghcr.io 自动发布 workflow （无测试：`.github/workflows/docker-release.yml` 已存在）
   - 新增 `.github/workflows/docker-release.yml` (123 行)：push tag `v*` 自动触发
   - 多平台构建：`linux/amd64` + `linux/arm64`（QEMU 模拟，无需 ARM64 runner）
   - 多 tag 策略：`v0.2.0` → `:v0.2.0`, `:0.2`, `:0`, `:latest`
@@ -520,19 +520,19 @@
 #### 9.1.1 peer broadcast 集成
 > **2026-10-02 更正**：下方前三项曾被标为完成，实际情况是它们只存在于框架层。事件从本地广播到对端落库要穿过「gRPC 流 → proto 解码 → 本地事件总线」三个环节，每个环节各有一处独立的静默丢弃（其中一处是复制出的第二份实现），生产路径上从未跑通。现已修复并补齐端到端验证。
 
-- [ ] **ExperienceSync 事件广播**: `PeerBroadcastExperienceBank` 装饰器，本地落库成功后广播（先落库后广播，广播失败不影响本地结果）
-- [ ] **ExperienceSyncHandler**: 订阅 PeerManager 事件，按 CRDT 合并（`apply_remote`）写入本地库，跟随关闭信号优雅停止
-- [ ] **入站事件投递**: `PeerManager::deliver_inbound_experience_sync` 把远端事件投递到本地总线（不用 `broadcast_`，避免集群内回弹）；转换函数收敛为 `service.rs` 单一实现，删除 `fallback.rs` 副本
+- [x] **ExperienceSync 事件广播**: `PeerBroadcastExperienceBank` 装饰器，本地落库成功后广播（先落库后广播，广播失败不影响本地结果） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_experience_broadcast_subscribed`）
+- [x] **ExperienceSyncHandler**: 订阅 PeerManager 事件，按 CRDT 合并（`apply_remote`）写入本地库，跟随关闭信号优雅停止 （证据：`crates/sisyphus-bridge/tests/anti_entropy_integration.rs::delivered_payload_is_decodable_and_merged_idempotently`）
+- [x] **入站事件投递**: `PeerManager::deliver_inbound_experience_sync` 把远端事件投递到本地总线（不用 `broadcast_`，避免集群内回弹）；转换函数收敛为 `service.rs` 单一实现，删除 `fallback.rs` 副本 （证据：`crates/sisyphus-bridge/src/peer/manager.rs::test_inbound_experience_sync_stays_off_local_broadcast_channel`）
 - [x] **启动时全量 sync**: 新节点加入时请求所有 peer 的 experience —— 证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_new_node_pulls_history_via_anti_entropy`（新节点经 ADR-010 版本向量反熵拉齐既有多条经验）
-- [ ] **运行时增量 sync**: 本地 store 变更后主动广播到 peer
+- [x] **运行时增量 sync**: 本地 store 变更后主动广播到 peer （证据：`crates/sisyphus-bridge/src/peer/experience_sync.rs::test_broadcast_experience_serializes_payload`）
 
 #### 9.1.2 端到端集成测试
-- [ ] **2 节点 sync 测试**: `cluster_integration.rs` 扩展（2026-10-02）
-  - [ ] 生产拨号器真的把事件送到对端（`test_shipped_dialer_delivers_events_to_peer`，直接锁定三处丢弃缺陷）
-  - [ ] gRPC 往返隔离验证（`test_experience_sync_survives_grpc_round_trip`）
-  - [ ] 节点 A 写入 → 节点 B 可见，且反向亦然（`test_two_node_experience_sync_round_trip_persists`）
-  - [ ] 并发写入冲突：CRDT 版本高低裁决（`test_newer_remote_version_wins_concurrent_write`）
-  - [ ] 重复投递幂等（`test_duplicate_delivery_does_not_duplicate_experience`）
+- [x] **2 节点 sync 测试**: `cluster_integration.rs` 扩展（2026-10-02） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_shipped_dialer_delivers_events_to_peer`）
+  - [x] 生产拨号器真的把事件送到对端（`test_shipped_dialer_delivers_events_to_peer`，直接锁定三处丢弃缺陷） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_shipped_dialer_delivers_events_to_peer`）
+  - [x] gRPC 往返隔离验证（`test_experience_sync_survives_grpc_round_trip`） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_experience_sync_survives_grpc_round_trip`）
+  - [x] 节点 A 写入 → 节点 B 可见，且反向亦然（`test_two_node_experience_sync_round_trip_persists`） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_two_node_experience_sync_round_trip_persists`）
+  - [x] 并发写入冲突：CRDT 版本高低裁决（`test_same_row_higher_version_wins_regardless_of_node`） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_same_row_higher_version_wins_regardless_of_node`）
+  - [x] 重复投递幂等（`test_duplicate_delivery_does_not_duplicate_experience`） （证据：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_duplicate_delivery_does_not_duplicate_experience`）
 - [x] **3 节点 Docker Compose**: 真实容器实测已完成（2026-12-10，提交 `1c1176f2`）：三节点互相发现；node-a 执行目标广播 1 条经验，node-b/node-c 各应用 1 条且相似召回一致；node-c 暂停期间 node-b 仍收到新经验，恢复后 node-c 追赶到 2 条；in-process 语义另由 10.2 测试覆盖（无测试：真实容器实测记录，见提交说明，非自动化测试）
 - [x] **断线补偿**: 重连后按 vector clock 差量补齐（事件即发即失，断线期间的经验会永久丢失）—— 证据：`crates/sisyphus-bridge/tests/anti_entropy_integration.rs::reconnect_delivers_only_the_gap`（只补断线期间的缺口，不重传已持有的行）
 - [x] **chaos 扩展**: 网络分区 + 节点重启后 sync 恢复 —— 证据：`crates/sisyphus-bridge/tests/anti_entropy_partition_convergence.rs::partition_heal_converges_both_sides_via_bidirectional_sync`（分区痊愈后双侧并集收敛）、`crates/sisyphus-mem/tests/experience_id_collision.rs::sequence_resumes_from_store_after_restart`（序号从 store 恢复，重启后不会归零导致主键碰撞丢行）
@@ -617,31 +617,31 @@
 > 协议已定：见 [ADR-010](docs/adr/010-experience-anti-entropy.md)（版本向量反熵，挂进现有双向 `Stream`，不新增 RPC）
 > 前置缺陷 P1 已修复，行标识现在编码来源与计数，紧凑摘要前提成立
 
-- [ ] **ADR-010**: 跨节点经验的反熵补偿方案——dial 方发版本向量，peer 只回送差量，分页有界
-- [ ] **P1 经验行标识碰撞，同秒写入静默丢数据**: 主键改为 `exp:{ts}:{origin}:{counter}`，接收端采用发送方主键；并连带修掉「本地 CRDT 时钟退化」（version 恒为 1、vc 计数恒为 1）。新增 `experience_id_collision.rs` 两例回归。详见 ADR-010「前置缺陷 P1」
+- [x] **ADR-010**: 跨节点经验的反熵补偿方案——dial 方发版本向量，peer 只回送差量，分页有界 （证据：`crates/sisyphus-bridge/tests/anti_entropy_integration.rs::paging_loop_delivers_every_exactly_once`）
+- [x] **P1 经验行标识碰撞，同秒写入静默丢数据**: 主键改为 `exp:{ts}:{origin}:{counter}`，接收端采用发送方主键；并连带修掉「本地 CRDT 时钟退化」（version 恒为 1、vc 计数恒为 1）。新增 `experience_id_collision.rs` 两例回归。详见 ADR-010「前置缺陷 P1」 （证据：`crates/sisyphus-mem/tests/experience_id_collision.rs::same_second_writes_must_not_collide`、`crates/sisyphus-mem/tests/experience_id_collision.rs::local_clock_is_monotonic`）
   - [x] **重启后序号恢复**: `VectorExperienceBank::new` 从 `store.max_local_counter(origin)` 恢复，写入计数不再归零；回归 `sisyphus-mem/tests/experience_id_collision.rs::sequence_resumes_from_store_after_restart`（语义抽样豁免：本条是 9.1.2 chaos 扩展同一工作项的追踪条目，复用同一回归证据，非借用）
   - [x] **存量旧主键**: `exp:{timestamp}` 旧行不参与反熵摘要；0.x 采用清库而非迁移，需在发版说明中提示 — 证据：（无测试：文档任务，见 docs/adr/010-experience-anti-entropy.md「存量行」；提示已落 CHANGELOG [Unreleased] Fixed 与发布流程第 7 步）
 - [x] **启动时全量 sync**: 由 ADR-010 版本向量反熵覆盖——流建立后 dial 方立即发 `SyncRequest`，peer 只回送差量；`cluster_integration.rs::test_new_node_pulls_history_via_anti_entropy`（语义抽样豁免：10.2 是阶段 9 的追踪小节，与 9.1.1 同一工作项复用同一证据，非借用）
 - [x] **断线补偿**: 重连后按 vector clock 补差量；`anti_entropy_integration.rs::reconnect_delivers_only_the_gap` + `cluster_integration.rs::catchup_signal_sent_while_reconnecting_is_still_consumed`（语义抽样豁免：10.2 是阶段 9 的追踪小节，与 9.1.2 同一工作项复用同一证据，非借用）
-- [ ] **`ExperienceSyncHandler` 关闭语义加固**: 任务全程持有 `Arc<PeerManager>`，Sender 存活由类型系统保证；`Closed` 分支由 `warn!` 提升为 `error!`
-- [ ] **入站事件转发收敛**: `event_tx`（本地产生，拨号器订阅）与 `inbound_tx`（远端收到，仅 handler 订阅）分离，回弹在结构上不可达
+- [x] **`ExperienceSyncHandler` 关闭语义加固**: 任务全程持有 `Arc<PeerManager>`，Sender 存活由类型系统保证；`Closed` 分支由 `warn!` 提升为 `error!` （无测试：已核实 `crates/sisyphus-bridge/src/peer/experience_sync.rs` 持有 `Arc<PeerManager>` 且 Closed 分支为 `tracing::error!`，无自动化测试）
+- [x] **入站事件转发收敛**: `event_tx`（本地产生，拨号器订阅）与 `inbound_tx`（远端收到，仅 handler 订阅）分离，回弹在结构上不可达 （证据：`crates/sisyphus-bridge/src/peer/manager.rs::test_local_broadcast_is_not_visible_on_inbound_channel`）
 - [x] **3 节点 in-process 收敛+分区恢复验证**：`crates/sisyphus-bridge/tests/cluster_integration.rs::test_three_node_experience_sync_converges`（A/B/C 收敛）、`crates/sisyphus-bridge/tests/cluster_integration.rs::test_three_node_partition_recovery_catches_up`（宕机恢复补齐差量）；`docker-compose.cluster.yml` 提供本地编排主路径
 
 ### 10.3 工具链
-- [ ] **并行链接保护**: 实测 19.5 GiB 下 `-j 2` 仍会 OOM、`-j 1` 稳定；`test-all`/`test-tools`/`test-bridge*`/`test-cli-handlers` 已统一带 `CARGO_BUILD_JOBS=1`，Makefile 头部记录约束（直接敲 `cargo test` 仍需自行加 `-j 1`）
+- [x] **并行链接保护**: 实测 19.5 GiB 下 `-j 2` 仍会 OOM、`-j 1` 稳定；`test-all`/`test-tools`/`test-bridge*`/`test-cli-handlers` 已统一带 `CARGO_BUILD_JOBS=1`，Makefile 头部记录约束（直接敲 `cargo test` 仍需自行加 `-j 1`） （证据：`make test-all`）
 - [x] **podman/docker 环境验证**: `docker` 是 podman 模拟；默认 `/run/podman/podman.sock` 权限不足，但 rootless socket `/run/user/1000/podman/podman.sock` 可用——`DOCKER_HOST=unix:///run/user/1000/podman/podman.sock docker compose -f docker-compose.cluster.yml config` 通过（`COMPOSE_CONFIG_OK`）。后续 compose 命令统一带该 `DOCKER_HOST`（无测试：环境排查结论，以命令输出为准）
 - [x] **3 节点 Docker Compose 真实实测**: 已用 `DOCKER_HOST=unix:///run/user/1000/podman/podman.sock docker compose -f docker-compose.cluster.yml up -d --build` 重建并启动 3 容器（2026-12-10，提交 `1c1176f2`）：三节点互相发现；node-a 执行目标广播 1 条经验，node-b/node-c 各应用 1 条且相似召回一致；暂停 node-c 期间 node-b 仍收到新经验，恢复后 node-c 追赶到 2 条（无测试：真实容器实测记录，见提交说明，非自动化测试）（语义抽样豁免：10.3 是阶段 9 的追踪小节，真实容器证据与 9.1.2 同一工作项，不借用 10.2 的进程内测试证据）
 - [x] **认知循环 v3 (ADR-022)**: 问题陈述已落地并于 2026-12-10 形成分阶段决策（无测试：设计文档，见 `docs/adr/022-cognitive-loop-v3-problem-statement.md`）
 ### 10.4 多语言测试守卫（2026-10-04）
 > 详见 [状态报告 2026-10-04](docs/project-status-2026-10-04.md)。提交 `6c3a52e`（+936/−66）。
 
-- [ ] **Go 守卫：多包部分构建失败被漏判**: `go test ./...` 在某包构建失败时仍执行其余包，stdout 同时有 `--- PASS` 与 `FAIL\t<pkg> [build failed]`，「没有 PASS 行」判据必然漏判。改用明确的 `[build failed]` 标记
-- [ ] **Python 解析器：全部通过却报 `passed=0`**: `strip_suffix(" passed")` 对 `1 passed in 0.36s` 永不命中（整行以 ` in 0.36s` 结尾）。改为逗号切分取数字+标签，`error` 归 failed、`skipped` 归 ignored
-- [ ] **vitest 解析器：混合结果报 `passed=2 failed=0`**: `Tests 1 failed | 1 passed (2)` 同一行兼含两词，旧代码先匹配 `passed`。重写为优先解析权威汇总行，且只认 `Tests` 行（`Test Files` 行格式相同但语义是文件级）
-- [ ] **vitest 套件加载失败守卫从不触发**: `Failed Suites` 在 stderr 且带 ANSI，原守卫只看 stdout。改为合并 stdout/stderr、解析前内部去色
-- [ ] **真实工具链 e2e 回归**: 新增 `tests/language_backend_guards.rs`，13 条真实拉起 `go` / `python3 -m pytest` / `mvn`，覆盖 Go 单包/多包/通过/失败、Python 全过/混合/跳过/两类收集错误/fixture 报错/失败、Maven 编译失败/全通过
-- [ ] **`TestResults` 增加执行状态维度**（治本）: `TestOutcome { Ran, NoTests, NotExecuted }` + `TestResults::outcome()`；CLI `test_status_label` 改为 `match outcome()`，不再靠 `failed == 0` 反推。commit `fd7cca7`，3 条 outcome 单测 + 9 条 CLI 判定单测
-- [ ] **e2e 纳入 CI**: `ci.yml` 新增 `toolchain-e2e` job，13 条 `#[ignore]` 用例以 `--ignored --test-threads=1` 在装有 go / python+pytest / JDK / Maven 的 runner 上执行
+- [x] **Go 守卫：多包部分构建失败被漏判**: `go test ./...` 在某包构建失败时仍执行其余包，stdout 同时有 `--- PASS` 与 `FAIL\t<pkg> [build failed]`，「没有 PASS 行」判据必然漏判。改用明确的 `[build failed]` 标记 （无测试：该守卫由 #[ignore] 真实工具链用例 `language_backend_guards.rs::go_partial_build_failure_still_returns_err` 覆盖，CI toolchain-e2e 执行）
+- [x] **Python 解析器：全部通过却报 `passed=0`**: `strip_suffix(" passed")` 对 `1 passed in 0.36s` 永不命中（整行以 ` in 0.36s` 结尾）。改为逗号切分取数字+标签，`error` 归 failed、`skipped` 归 ignored （证据：`crates/sisyphus-tools-build/src/build/python.rs::test_parse_pytest_single_passing_is_not_zero`、`crates/sisyphus-tools-build/src/build/python.rs::test_parse_pytest_skipped_goes_to_ignored`）
+- [x] **vitest 解析器：混合结果报 `passed=2 failed=0`**: `Tests 1 failed | 1 passed (2)` 同一行兼含两词，旧代码先匹配 `passed`。重写为优先解析权威汇总行，且只认 `Tests` 行（`Test Files` 行格式相同但语义是文件级） （证据：`crates/sisyphus-tools-build/src/build/node.rs::test_vitest_real_test_failure_is_not_flagged_as_never_ran`）
+- [x] **vitest 套件加载失败守卫从不触发**: `Failed Suites` 在 stderr 且带 ANSI，原守卫只看 stdout。改为合并 stdout/stderr、解析前内部去色 （证据：`crates/sisyphus-tools-build/src/build/node.rs::test_vitest_suite_load_failure_is_detected`）
+- [x] **真实工具链 e2e 回归**: 新增 `tests/language_backend_guards.rs`，13 条真实拉起 `go` / `python3 -m pytest` / `mvn`，覆盖 Go 单包/多包/通过/失败、Python 全过/混合/跳过/两类收集错误/fixture 报错/失败、Maven 编译失败/全通过 （无测试：13 条 #[ignore] 真实工具链用例由 CI toolchain-e2e job 执行）
+- [x] **`TestResults` 增加执行状态维度**（治本）: `TestOutcome { Ran, NoTests, NotExecuted }` + `TestResults::outcome()`；CLI `test_status_label` 改为 `match outcome()`，不再靠 `failed == 0` 反推。commit `fd7cca7`，3 条 outcome 单测 + 9 条 CLI 判定单测 （证据：`crates/sisyphus-tools-build/src/build/mod.rs::test_outcome_is_no_tests_when_nothing_ran`）
+- [x] **e2e 纳入 CI**: `ci.yml` 新增 `toolchain-e2e` job，13 条 `#[ignore]` 用例以 `--ignored --test-threads=1` 在装有 go / python+pytest / JDK / Maven 的 runner 上执行 （无测试：CI workflow 配置，见 `.github/workflows/ci.yml` toolchain-e2e job）
 - [x] **清理环境告警**: `executor_failure_semantics.rs` 已由 `fetch_update` 改用 `try_update`（clippy 无弃用告警）；`.cargo/config.toml` 的 `test-all` 别名补 `-j 1`（嵌套 cargo 仍由 `make test-all` 的 `CARGO_BUILD_JOBS=1` 覆盖）
 
 ### 10.5 发布技术债

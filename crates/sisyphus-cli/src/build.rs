@@ -282,7 +282,7 @@ mod tests {
     /// 核心回归：旧逻辑 `if failed == 0 { "ok" }` 会把零用例谎报为 ok，
     /// 这正是空工程、过滤器全滤掉、以及多个后端解析缺陷的共同表象。
     #[test]
-    fn zero_tests_is_not_ok() {
+    fn test_zero_tests_is_not_ok() {
         assert_eq!(test_status_label(&res(0, 0, 0, 0)), STATUS_NO_TESTS);
     }
 
@@ -307,7 +307,7 @@ mod tests {
     /// frontend 后端的 `test()` 恒返回全 0。如果提示语统一说
     /// “可能是过滤器没命中”，就是对 HTML/CSS 凭空给建议——实测过就是这个 bug。
     #[test]
-    fn frontend_hint_says_no_test_step() {
+    fn test_frontend_hint_says_no_test_step() {
         let h = no_tests_hint("frontend");
         assert!(h.contains("没有测试步骤"), "实际提示: {h}");
         assert!(!h.contains("过滤器"), "不应提过滤器: {h}");

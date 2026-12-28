@@ -99,7 +99,7 @@ mod tests {
     }
 
     #[test]
-    fn outcome_is_no_tests_when_nothing_ran() {
+    fn test_outcome_is_no_tests_when_nothing_ran() {
         assert_eq!(results(0, 0, 0, 0).outcome(), TestOutcome::NoTests);
     }
 }
