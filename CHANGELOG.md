@@ -53,6 +53,8 @@
 ## [Unreleased]
 
 ### Changed
+- **本地验证补齐 all-targets 编译检查（2026-12-28）**：新增 cargo alias `check-all-targets` 与 `make check-all-targets` / `make dev-check-targets`，`make ci-quick`、`make ci-parity` 与 `.githooks/pre-commit` 均改为编译全部 target（tests/examples/benches），堵住“本地 `--lib` 绿、CI `Test (light crates)` 因集成测试编译错误红”的盲区。
+- **示例工程实跑校验（2026-12-28）**：`crates/sisyphus-core/examples/sop_graph.rs` 修正为经 `DependencyResolver::resolve` 解析并回填 `execution_order`（原示例读取未填充字段，输出与注释不符）；新增 `make examples-smoke` 串行运行两条示例（含拓扑序断言），TODO 8.5 勾选。
 - **热点路径性能优化（2026-12-24–25）**：`sisyphus-core` 复用已准备的逻辑模拟结果并透传 goal（`prepare_simulation` 路径减少重复 `simulate_logic` 调用）；`sisyphus-mem` 为重复经验查询缓存文本 embedding、SQLite 每连接应用 `synchronous=NORMAL` 与 `busy_timeout`、经验存储与向量写入并行化；`sisyphus-core`/`sisyphus-bridge` 减少热路径等待与事件克隆；`sisyphus-tools-system` 网页抓取/搜索 DoH 与回退竞速。均为不改语义的等价优化，证据见各提交与 `docs/benchmarks/`。
 - **可观测性补齐（2026-12-24–25）**：core 两条执行器路径均记录节点耗时、reflect/experience 阶段耗时拆解日志；LLM 客户端记录 chat 延迟与 token 用量并增加 shadow 重复调用观测；新增 bridge 日志耗时拆解脚本。
 - **LLM HTTP 客户端统一（2026-12-20–21）**：默认端点、provider、embedding 与旧版 OpenAI 客户端共用单一 `SharedHttpClient`，接线 `SISYPHUS_HTTP_*` 与共享 `RequestGuard`，暴露运行时统计到 API/WebUI 与 TUI 健康面板。
@@ -103,6 +105,8 @@
 - **视觉结构化输出登记为待办**（2026-12-12）：TODO 阶段 2 新增未勾选条目 `#visual-structured-output`：`HttpVlmProvider::analyze_image` 未定义输出模式（schema）、`detected_elements` 恒为空；端到端验证需真实视觉模型服务，暂不实施。
 
 ### Fixed
+- **发布 metadata 补齐（2026-12-28）**：`sisyphus-tools-audit` 补 `authors.workspace` / `repository.workspace`，`make release-check` 的发布 metadata 项通过（此前仅此 crate 缺失）。
+- **master CI 红灯修复（2026-12-28）**：`sisyphus-tools-agent` 集成测试 `t2_1_mvp_acceptance.rs` 补 `load_checkpoint().await`（方法改 async 后漏改，导致 `Test (light crates)` 编译失败）；`developer.rs` 三处 checkpoint 文件 IO 的 `spawn_blocking` 补 `// usage-scope: no-llm:...` marker（`Audit sources` 的 `llm-spawns` 门禁）；bridge tracing 改为仅交互终端且未设 `NO_COLOR` 时输出 ANSI，`cognitive-smoke-regression.sh` 与 `perf-log-breakdown.py` 解析前统一去 ANSI（CI 无 `NO_COLOR` 时 `total_prepare_ms=` 被转义码切断导致 `Cognitive Smoke Regression` 假红）；清理 `sisyphus-knowledge` 测试中 12 处未处理 `Result` 告警与 `sisyphus-core` 测试 3 处未使用导入/变量告警。
 - **`sisyphus-types` env 测试竞态修复（2026-12-26）**：`env_guard` 提供共享 `lock_test_env()`（毒化自动恢复，含恢复单测），`config/mod.rs` 与 `config/provider.rs` 的 env 读写测试统一持锁，消除并行测试下的环境变量互踩（`--test-threads=16` 连续 64 轮通过）。
 - **修复性能回归脚本失败码被覆盖（2026-12-26）**：`perf-regression-check.sh` 在超阈值时现正确返回 exit 1（此前 `rc=$?` 会重置）。
 - **核心正确性与测试稳定性修复（2026-12-19–26）**：critical logical flaw 检测不再依赖 `is_valid`（`5352ed29`）；测量得到节点失败时直接传播不再重试（`eb60c92a`）；bridge 认知阶段指标在 `/api/metrics` 非零导出（`af6071aa`）；LLM 传输失败计数与 fast-fail 冷却回归语义锁定（`a4af71c8`）；mock LLM server 并发化；修复若干集成测试时序抖动（`c5efc1fd`、`4ecaf990`）；bridge 单测改用内存库隔离并行 SQLite 初始化（`f79b887d`）；evolution fuel 测试容忍 pivot 结果（`a4004885`）。
