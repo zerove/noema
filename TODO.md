@@ -478,9 +478,9 @@
   - `.github/ISSUE_TEMPLATE/bug_report.md` (44 行): 复现步骤 / 环境 / 日志
   - `.github/ISSUE_TEMPLATE/feature_request.md` (40 行): 问题背景 / API 草稿 / 影响范围 / 优先级
   - commit 规范采用 [Conventional Commits](https://www.conventionalcommits.org/)
-- [ ] **示例工程 `examples/`** (2026-09-04): 2 个可编译 cargo examples
+- [x] **示例工程 `examples/`** (2026-09-04): 2 个可编译 cargo examples （证据：`make examples-smoke`）
   - `crates/sisyphus-core/examples/config_basic.rs`：从 env vars 构造 Config + 校验
-  - `crates/sisyphus-core/examples/sop_graph.rs`：构造 CompositeGraph（跨 SOP 依赖）
+  - `crates/sisyphus-core/examples/sop_graph.rs`：构造 CompositeGraph（跨 SOP 依赖；2026-12-28 修正为经 `DependencyResolver::resolve` 解析拓扑序并断言链式顺序）
   - 运行：`cargo run -p sisyphus-core --example config_basic` / `--example sop_graph`
   - 全部通过 clippy + 编译 + 实际执行
 

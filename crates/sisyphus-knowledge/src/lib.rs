@@ -583,7 +583,7 @@ mod tests {
     fn test_knowledge_graph_add_and_get() {
         let mut graph = KnowledgeGraph::new();
         let asset = make_test_asset("a1", "Test Asset", "A test");
-        graph.add_asset(asset);
+        graph.add_asset(asset).unwrap();
         assert!(graph.get_asset("a1").is_some());
         assert_eq!(graph.asset_count(), 1);
     }
@@ -591,8 +591,8 @@ mod tests {
     #[test]
     fn test_knowledge_graph_find_by_kind() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "Insight 1", "desc"));
-        graph.add_asset(make_test_asset("a2", "Insight 2", "desc"));
+        graph.add_asset(make_test_asset("a1", "Insight 1", "desc")).unwrap();
+        graph.add_asset(make_test_asset("a2", "Insight 2", "desc")).unwrap();
         let insights = graph.find_assets_by_kind(AssetKind::Insight);
         assert_eq!(insights.len(), 2);
     }
@@ -600,8 +600,8 @@ mod tests {
     #[test]
     fn test_knowledge_graph_relation() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "A", "desc"));
-        graph.add_asset(make_test_asset("a2", "B", "desc"));
+        graph.add_asset(make_test_asset("a1", "A", "desc")).unwrap();
+        graph.add_asset(make_test_asset("a2", "B", "desc")).unwrap();
         let rel = AssetRelation {
             from_id: "a1".into(),
             to_id: "a2".into(),
@@ -615,7 +615,7 @@ mod tests {
     #[test]
     fn test_knowledge_graph_relation_missing_asset() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "A", "desc"));
+        graph.add_asset(make_test_asset("a1", "A", "desc")).unwrap();
         let rel = AssetRelation {
             from_id: "a1".into(),
             to_id: "missing".into(),
@@ -628,8 +628,8 @@ mod tests {
     #[test]
     fn test_snapshot_roundtrip() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "Asset 1", "Description one"));
-        graph.add_asset(make_test_asset("a2", "Asset 2", "Description two"));
+        graph.add_asset(make_test_asset("a1", "Asset 1", "Description one")).unwrap();
+        graph.add_asset(make_test_asset("a2", "Asset 2", "Description two")).unwrap();
         let rel = AssetRelation {
             from_id: "a1".into(),
             to_id: "a2".into(),
@@ -784,7 +784,7 @@ mod tests {
     #[test]
     fn test_find_assets_by_kind_wrong_kind() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "Insight only", "desc"));
+        graph.add_asset(make_test_asset("a1", "Insight only", "desc")).unwrap();
         let tools = graph.find_assets_by_kind(AssetKind::Tool);
         assert!(tools.is_empty());
     }
@@ -792,7 +792,7 @@ mod tests {
     #[test]
     fn test_get_related_assets_no_edges() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "A", "desc"));
+        graph.add_asset(make_test_asset("a1", "A", "desc")).unwrap();
         let related = graph.get_related_assets("a1", RelationType::Solves);
         assert!(related.is_empty());
     }
@@ -800,8 +800,8 @@ mod tests {
     #[test]
     fn test_get_related_assets_wrong_relation_type() {
         let mut graph = KnowledgeGraph::new();
-        graph.add_asset(make_test_asset("a1", "A", "desc"));
-        graph.add_asset(make_test_asset("a2", "B", "desc"));
+        graph.add_asset(make_test_asset("a1", "A", "desc")).unwrap();
+        graph.add_asset(make_test_asset("a2", "B", "desc")).unwrap();
         graph
             .add_relation(AssetRelation {
                 from_id: "a1".into(),

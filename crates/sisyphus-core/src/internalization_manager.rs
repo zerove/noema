@@ -94,9 +94,7 @@ impl InternalizationManager {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use sisyphus_knowledge::AssetManager;
-    use sisyphus_types::asset::AssetKind;
     use std::sync::Arc;
 
     #[tokio::test]
@@ -118,7 +116,6 @@ mod tests {
                 confidence: 1.0,
             });
 
-        let initial_version = knowledge_manager.version();
         knowledge_manager.save_asset("test_id", "test".into(), content, 1.0).await.unwrap();
         assert!(knowledge_manager.is_dirty());
 

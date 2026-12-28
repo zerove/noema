@@ -91,13 +91,13 @@ HEAVY_PACKAGES = sisyphus-sandbox sisyphus-sandboxd sisyphus-tests
 .PHONY: check-bridge build-bridge test-bridge check-bridge-160
 .PHONY: check-bridge-nosandbox test-bridge-nosandbox
 .PHONY: check-sandbox build-sandboxd test-sandbox check-sandboxd test-sandboxd test-tests check-tests test-heavy test-bridge-heavy
-.PHONY: test-bridge-full test-bridge-dedicated test-cli-handlers smoke-bridge-record smoke-cognitive-regression
+.PHONY: test-bridge-full test-bridge-dedicated test-cli-handlers smoke-bridge-record smoke-cognitive-regression examples-smoke
 .PHONY: test-ci
 .PHONY: perf-analyze
 .PHONY: perf-regression perf-regression-bridge perf-tui long-run-stability cognitive-stage-baseline cognitive-stage-snapshot cognitive-stage-snapshot-summary
 .PHONY: target-gc target-gc-apply target-size
 .PHONY: dev-tui run-tui clean
-.PHONY: dev ci-quick dev-fmt dev-clippy dev-test ci-bridge ci-parity
+.PHONY: dev ci-quick dev-fmt dev-clippy dev-check-targets dev-test ci-bridge ci-parity
 
 all: check-all
 
@@ -105,38 +105,47 @@ all: check-all
 
 # make dev: 完整本地验证流水线 (轻量级 + bridge)
 # 跳过重型 crate (sandbox/tests)，按依赖顺序:
-#   1) fmt 校验     → 防止风格漂移
-#   2) clippy 严格  → 提前抓 lint
-#   3) lib 单元测试  → 快速回归
-#   4) bridge 单独   → 单独验证（重型 crate）
+#   1) fmt 校验         → 防止风格漂移
+#   2) clippy 严格      → 提前抓 lint
+#   3) all-targets 编译 → 覆盖集成测试/示例/基准的编译错误
+#   4) lib 单元测试      → 快速回归
+#   5) bridge 单独       → 单独验证（重型 crate）
 dev: ci-quick ci-bridge
 	@echo ""
-	@echo "✅ 完整本地验证通过（fmt + clippy + lib tests + bridge clippy）"
+	@echo "✅ 完整本地验证通过（fmt + clippy + all-targets + lib tests + bridge clippy）"
 
 # make ci-quick: 不含重型 crate 的快速检查（默认开发循环）
-ci-quick: dev-fmt dev-clippy dev-test
-	@echo "✅ ci-quick: fmt + clippy + lib tests"
+ci-quick: dev-fmt dev-clippy dev-check-targets dev-test
+	@echo "✅ ci-quick: fmt + clippy + all-targets + lib tests"
 
 # make dev-fmt: 仅 fmt 校验
 dev-fmt:
-	@echo "━━━ 1/4 fmt check ━━━"
+	@echo "━━━ 1/5 fmt check ━━━"
 	cargo fmt --all --check
 
 # make dev-clippy: 全工作区 clippy 严格（排除重型）
 dev-clippy:
-	@echo "━━━ 2/4 clippy ━━━"
+	@echo "━━━ 2/5 clippy ━━━"
 	cargo clippy --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests -- -D warnings
+
+# make dev-check-targets: 编译全部 target（含 tests/examples/benches）。
+# `cargo test --lib` 与 `cargo clippy`（无 --all-targets）都不编译集成测试，
+# 集成测试里的编译错误（2026-12 的 t2_1_mvp_acceptance 漏 `.await`）
+# 因此能逃过本地循环、只在 CI `Test (light crates)` 暴露。
+dev-check-targets:
+	@echo "━━━ 3/5 all-targets check ━━━"
+	CARGO_BUILD_JOBS=1 cargo check-all-targets
 
 # make dev-test: lib 单元测试
 dev-test:
-	@echo "━━━ 3/4 lib tests ━━━"
+	@echo "━━━ 4/5 lib tests ━━━"
 	cargo test --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests --lib
 
 # make ci-bridge: bridge 单独 clippy（与 CI `Bridge (no sandbox)` 同参数）
 # 必须带 `--no-default-features`：默认 features 会启用 sandbox/wasmtime，
 # 且 CI 是在 no-sandbox 口径下跑 `-A clippy::double-must-use -D warnings`。
 ci-bridge:
-	@echo "━━━ 4/4 bridge clippy (CI: --no-default-features) ━━━"
+	@echo "━━━ 5/5 bridge clippy (CI: --no-default-features) ━━━"
 	cargo clippy -p sisyphus-bridge --no-default-features -- -A clippy::double-must-use -D warnings
 
 # make ci-parity: 本地复现 CI 的“红灯面”（与 .github/workflows/ci.yml 对齐）。
@@ -147,9 +156,10 @@ ci-bridge:
 # 变更漏改一个调用点时，本地全绿而 CI 红（2026-12-12–16 连续失败即此模式）。
 # 较重但确保与 CI 失败面一致；改动 bridge / tools-executor / 权限默认值后必跑。
 ci-parity:
-	@echo "━━━ 1/5 fmt + check-all + 轻量 clippy ━━━"
+	@echo "━━━ 1/5 fmt + check-all + all-targets + 轻量 clippy ━━━"
 	cargo fmt --all --check
 	$(MAKE) check-all
+	$(MAKE) check-all-targets
 	cargo clippy --workspace --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests --exclude sisyphus-bridge -- -A clippy::double-must-use -D warnings
 	@echo "━━━ 1b/5 p3 schema 契约 smoke（只读） ━━━"
 	$(MAKE) p3-schema-smoke
@@ -168,6 +178,13 @@ ci-parity:
 	cargo test -p sisyphus-bridge --no-default-features --test webui_contract
 	CARGO_BUILD_JOBS=1 $(MAKE) smoke-bridge-record
 
+# make examples-smoke: 编译并运行 sisyphus-core 的两条示例（见 TODO 8.5）。
+# 示例内部带断言（sop_graph 校验拓扑序），失败会以非零退出码返回。
+examples-smoke:
+	@echo "━━━ sisyphus-core examples ━━━"
+	cargo run -q -p sisyphus-core --example config_basic
+	cargo run -q -p sisyphus-core --example sop_graph
+
 # — workspace commands (exclude heavy crates) —
 #
 # 2026-10-04 补：`check-all` / `build-all` 原先没带 CARGO_BUILD_JOBS=1，
@@ -183,6 +200,9 @@ ci-parity:
 
 check-all:
 	CARGO_BUILD_JOBS=1 cargo check-all
+
+check-all-targets:
+	CARGO_BUILD_JOBS=1 cargo check-all-targets
 
 build-all:
 	CARGO_BUILD_JOBS=1 cargo build-all

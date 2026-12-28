@@ -23,6 +23,9 @@ ct-tools   = "test -p sisyphus-tools-core -p sisyphus-tools-llm -p sisyphus-tool
 # ── 全 workspace 检查/测试（排除 3 个 wasmtime 依赖 crate）
 #     sisyphus-bridge、sisyphus-sandbox、sisyphus-sandboxd、sisyphus-tests 属四重型、按 CONSTRAINTS.md 单独跑，default-members 含 sisyphus-tests 仅决定 cargo 无参默认范围，不改变此排除
 check-all  = "check --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests"
+# `--all-targets` 会编译 tests/examples/benches；`check-all` 只编译 lib/bin，
+# 集成测试里的编译错误（如漏 `.await`）在本地快速循环和 pre-commit 都会漏掉。
+check-all-targets = "check --workspace --all-targets --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests"
 build-all  = "build --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests"
 # `-j 1` 不是保险：本机 19.5 GiB 下默认并行链接多个测试二进制会 OOM
 # （`linking with cc failed`），见 Makefile 头部。别名无法设置环境变量，

@@ -17,10 +17,10 @@ if ! cargo clippy --workspace --exclude sisyphus-bridge --exclude sisyphus-sandb
     exit 1
 fi
 
-# Quick compile check
-echo "→ cargo check-all"
-if ! cargo check-all 2>&1; then
-    echo "❌ Compilation check failed."
+# Quick compile check (all targets: lib + bin + tests + examples + benches)
+echo "→ cargo check-all-targets"
+if ! CARGO_BUILD_JOBS=1 cargo check-all-targets 2>&1; then
+    echo "❌ Compilation check failed (all targets)."
     exit 1
 fi
 

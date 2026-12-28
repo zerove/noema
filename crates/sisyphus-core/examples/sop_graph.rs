@@ -4,8 +4,8 @@
 //!   cargo run -p sisyphus-core --example sop_graph
 //!
 //! 期望输出：
-//!   "CompositeGraph with 3 SOPs: [ingest, analyze, report]"
-//!   "Topological order: [ingest, analyze, report]"
+//!   [INFO] CompositeGraph with 3 SOPs: ["analyze", "ingest", "report"]
+//!   [INFO] topological order: ["ingest", "analyze", "report"]
 
 use sisyphus_types::graph::{CompositeGraph, GraphDependency, SOPGraphConfig};
 
@@ -18,9 +18,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     registry.add_graph("analyze", SOPGraphConfig::default());
     registry.add_graph("report", SOPGraphConfig::default());
 
+    let mut sop_ids: Vec<&str> = registry.graphs.keys().map(String::as_str).collect();
+    sop_ids.sort_unstable();
     eprintln!(
-        "[INFO] CompositeGraph registered SOPs: {:?}",
-        registry.graphs.keys().collect::<Vec<_>>()
+        "[INFO] CompositeGraph with {} SOPs: {sop_ids:?}",
+        sop_ids.len()
     );
 
     // 3. 定义跨 SOP 依赖（ingest → analyze → report）
@@ -39,7 +41,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         registry.dependencies.len()
     );
 
-    // 4. 拓扑序由 CompositeGraph 计算后存放在 execution_order 字段
+    // 4. `add_dependency` 只登记边；拓扑序由 `DependencyResolver::resolve`
+    //    计算（`execution_order` 字段不会被注册动作自动填充）。
+    let order = sisyphus_core::dag::DependencyResolver::resolve(&registry)?;
+    assert_eq!(order, vec!["ingest", "analyze", "report"]);
+    // 解析结果可回填 `execution_order` 供后续持久化/消费方直接读取。
+    registry.execution_order = order;
     eprintln!("[INFO] topological order: {:?}", registry.execution_order);
 
     // 5. 序列化为 JSON 便于查看完整结构
