@@ -78,7 +78,7 @@ curl -sS --max-time 120 -X POST "http://[::1]:${HTTP_PORT}/api/execute/goal" \
   > "$OUT/response.json"
 
 python3 - "$OUT/response.json" "$MOCK_LOG" "$OUT/bridge.log" <<'PY'
-import json, sys
+import json, re, sys
 resp = json.load(open(sys.argv[1]))
 report = str(resp.get("report", ""))
 assert "error" not in json.dumps(resp).lower()[:2000] or report, "response looks like error"
@@ -95,7 +95,9 @@ print(f"chat_count={len(chat)} embed_count={len(embed)} logical_predict_node={le
 # 关键回归守护：逻辑仿真不重复、embedding 不重复。
 assert len(logical) == 1, f"expected 1 logical_predict_node, got {len(logical)}"
 assert len(embed) == 1, f"expected 1 embed, got {len(embed)}"
-log = open(sys.argv[3]).read()
+# 日志可能带 ANSI 颜色（tracing-subscriber 默认在非 NO_COLOR 环境启用）：
+# 转义码会插进 `field=value` 中间，故匹配前统一去色。
+log = re.sub(r"\x1b\[[0-9;]*m", "", open(sys.argv[3]).read())
 assert "Embedding failed; falling back to lexical" not in log, "unexpected embedding fallback"
 assert "Intent+experience ready" in log, "missing prepare intent/experience log"
 assert "total_prepare_ms=" in log, "missing prepare total timing"

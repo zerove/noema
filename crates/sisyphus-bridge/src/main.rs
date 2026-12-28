@@ -2,6 +2,7 @@ use sisyphus_bridge_api::sisyphus_bridge_server::SisyphusBridgeServer;
 use sisyphus_metrics::init_metrics;
 use sisyphus_tools_system::config_store::ConfigStore;
 use sisyphus_types::Config;
+use std::io::IsTerminal;
 use std::sync::{Arc, RwLock};
 use tokio::signal;
 use tokio_stream::wrappers::TcpListenerStream;
@@ -88,7 +89,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Initialize tracing (with OpenTelemetry layer when enabled)
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
-    let fmt_layer = tracing_subscriber::fmt::layer();
+    // 仅在交互终端且未设置 NO_COLOR 时输出 ANSI 颜色。重定向到文件/CI 时保持纯文本：
+    // 颜色转义码会切断 `field=value`（smoke 与 perf-log-breakdown 的字段匹配依赖它）。
+    let no_color = std::env::var_os("NO_COLOR").is_some_and(|v| !v.is_empty());
+    let fmt_layer =
+        tracing_subscriber::fmt::layer().with_ansi(std::io::stdout().is_terminal() && !no_color);
     let registry = Registry::default().with(filter).with(fmt_layer);
     if otel_enabled {
         let otel_layer = tracing_opentelemetry::layer();

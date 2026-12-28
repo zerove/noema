@@ -740,6 +740,7 @@ Goal (repeat): {goal}\n\n{PLAN_SCHEMA_REMINDER}\n\nPlan this goal."
         };
         let dir_for_log = dir.clone();
         let write =
+            // usage-scope: no-llm:checkpoint file IO offload, no LLM usage
             tokio::task::spawn_blocking(move || Self::write_checkpoint_atomic(&dir, &json)).await;
         match write {
             Ok(Ok(())) => {},
@@ -792,6 +793,7 @@ Goal (repeat): {goal}\n\n{PLAN_SCHEMA_REMINDER}\n\nPlan this goal."
     pub async fn load_checkpoint(&self) -> Option<DevCheckpoint> {
         let path = self.checkpoint_dir.as_ref()?.join("dev_checkpoint.json");
         let path_for_io = path.clone();
+        // usage-scope: no-llm:checkpoint file IO offload, no LLM usage
         let read = tokio::task::spawn_blocking(move || {
             if !path_for_io.exists() {
                 return Ok::<Option<String>, std::io::Error>(None);
@@ -845,6 +847,7 @@ Goal (repeat): {goal}\n\n{PLAN_SCHEMA_REMINDER}\n\nPlan this goal."
         };
         let path = dir.join("dev_checkpoint.json");
         let path_for_log = path.clone();
+        // usage-scope: no-llm:checkpoint file IO offload, no LLM usage
         let res = tokio::task::spawn_blocking(move || std::fs::remove_file(&path)).await;
         match res {
             Ok(Ok(())) => {},

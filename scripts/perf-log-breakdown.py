@@ -18,6 +18,11 @@ import statistics
 import sys
 from collections import defaultdict
 
+# tracing-subscriber 在非 NO_COLOR 环境会给字段名/分隔符着色（如
+# `\x1b[3mtotal_prepare_ms\x1b[0m\x1b[2m=\x1b[0m`），解析前统一去色，
+# 否则 KV_RE / DUR_RE 匹配不到字段。
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
 # key=value pairs at end of structured log lines. Values may be quoted.
 KV_RE = re.compile(r'([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"]*)"|([^\s,]+))')
 DUR_RE = re.compile(r"\b(?:elapsed_ms|duration_ms|total_prepare_ms|embed_ms|store_ms|vector_ms|total_ms)=([0-9]+)")
@@ -83,6 +88,7 @@ def stats(values):
 def parse_file(path: str, run: dict) -> None:
     with open(path, "r", encoding="utf-8", errors="replace") as fh:
         for line in fh:
+            line = ANSI_RE.sub("", line)
             kind = None
             for name, pattern in PATTERNS.items():
                 if pattern.search(line):

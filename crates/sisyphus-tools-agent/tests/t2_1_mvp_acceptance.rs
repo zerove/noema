@@ -91,7 +91,7 @@ async fn t2_1_mvp_two_tool_calls_one_approval_one_interrupt_and_resume() {
     assert!(!file_b.exists(), "第 2 步不应执行");
 
     // checkpoint 保留已完成步骤，供恢复使用
-    let checkpoint = dev.load_checkpoint().expect("checkpoint should be saved for resume");
+    let checkpoint = dev.load_checkpoint().await.expect("checkpoint should be saved for resume");
     assert_eq!(checkpoint.completed_step_ids, vec![1]);
 
     // ── 第 2 段：恢复执行剩余步骤 ──
