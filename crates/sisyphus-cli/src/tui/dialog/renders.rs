@@ -1478,6 +1478,31 @@ pub(super) fn render_cognitive_summary_dialog(frame: &mut ratatui::Frame, area: 
     frame.render_widget(right_para, right);
 }
 
+fn format_token_budget_summary(v: &serde_json::Value) -> String {
+    let usage = v.get("usage").and_then(|n| n.as_u64()).unwrap_or(0);
+    let cap = v.get("cap").and_then(|n| n.as_u64());
+    let exhausted = v.get("exhausted").and_then(|b| b.as_bool()).unwrap_or(false);
+    let status = v.get("status").and_then(|s| s.as_str()).unwrap_or("unknown");
+    match cap {
+        Some(c) if c > 0 => {
+            let remaining = c.saturating_sub(usage);
+            let pct = (usage as f64) * 100.0 / (c as f64);
+            format!(
+                "Token budget: {status} usage={usage}/{c} ({pct:.1}%) remaining={remaining}{}",
+                if exhausted { " [exhausted]" } else { "" }
+            )
+        },
+        Some(_) => format!(
+            "Token budget: {status} usage={usage}/0{}",
+            if exhausted { " [exhausted]" } else { "" }
+        ),
+        None => format!(
+            "Token budget: {status} usage={usage} cap=unbounded{}",
+            if exhausted { " [exhausted]" } else { "" }
+        ),
+    }
+}
+
 /// 渲染 `:health` 对话框（bridge `/health/deep` 启动健康度）。
 ///
 /// 顶端状态条（OK / DEGRADED）+ 组件清单表格 + raw JSON 详情。
@@ -1513,6 +1538,15 @@ pub(super) fn render_health_dialog(frame: &mut ratatui::Frame, area: Rect, app: 
     };
     status_lines.push(Line::from(Span::styled(
         http_stats_line,
+        Style::default().fg(theme.muted),
+    )));
+    let token_budget_line = app
+        .health_components
+        .get("token_budget")
+        .map(format_token_budget_summary)
+        .unwrap_or_else(|| "Token budget: (no data; refresh :health)".to_string());
+    status_lines.push(Line::from(Span::styled(
+        token_budget_line,
         Style::default().fg(theme.muted),
     )));
     if let Some(t) = app.health_last_refresh {
@@ -1628,22 +1662,48 @@ pub(super) fn render_health_dialog(frame: &mut ratatui::Frame, area: Rect, app: 
     .block(Block::default().borders(Borders::ALL).title(" Components "));
     frame.render_widget(table, chunks[1]);
 
-    // 3) 认知阶段成本快照 + 原始 JSON 预览（clamp scroll）
+    // 3) Token budget 聚合 + DAG/阶段进度 + 原始 JSON 预览（clamp scroll）
     let mut detail_lines: Vec<Line> = Vec::new();
+    detail_lines.push(Line::from(Span::styled(
+        "─ Token budget (aggregated) ─",
+        Style::default().fg(theme.primary).add_modifier(Modifier::BOLD),
+    )));
+    if let Some(v) = app.health_components.get("token_budget") {
+        detail_lines.push(Line::from(Span::raw(format_token_budget_summary(v))));
+    } else {
+        detail_lines.push(Line::from(Span::styled(
+            "no token budget data (refresh :health)",
+            Style::default().fg(theme.muted),
+        )));
+    }
+    detail_lines.push(Line::from(Span::raw("")));
+    detail_lines.push(Line::from(Span::styled(
+        "─ Cognitive DAG / stage progress ─",
+        Style::default().fg(theme.primary).add_modifier(Modifier::BOLD),
+    )));
     if app.cognitive_stage_metrics.is_empty() {
         detail_lines.push(Line::from(Span::styled(
-            "cognitive stage metrics: (no data)",
+            "no stage metrics (refresh via :health or :cogsum)",
             Style::default().fg(theme.muted),
         )));
     } else {
-        detail_lines.push(Line::from(Span::styled(
-            "cognitive stage metrics (P1, observability-only):",
-            Style::default().fg(theme.muted),
-        )));
+        let total_count: u64 = app.cognitive_stage_metrics.iter().map(|m| m.count).sum();
+        let total_tokens: u64 = app.cognitive_stage_metrics.iter().map(|m| m.tokens_total).sum();
+        detail_lines.push(Line::from(Span::raw(format!(
+            "stages={} total_count={} total_tokens={}",
+            app.cognitive_stage_metrics.len(),
+            total_count,
+            total_tokens
+        ))));
         for m in &app.cognitive_stage_metrics {
+            let pct = if total_count == 0 {
+                0.0
+            } else {
+                (m.count as f64) * 100.0 / (total_count as f64)
+            };
             detail_lines.push(Line::from(Span::raw(format!(
-                "  {:<8} count={:<4} duration={:.3}s tokens={}",
-                m.stage, m.count, m.duration_seconds_total, m.tokens_total
+                "  {:<8} count={:<4} ({:>5.1}%) duration={:.3}s tokens={}",
+                m.stage, m.count, pct, m.duration_seconds_total, m.tokens_total
             ))));
         }
     }
@@ -1662,4 +1722,36 @@ pub(super) fn render_health_dialog(frame: &mut ratatui::Frame, area: Rect, app: 
         Block::default().borders(Borders::ALL).title(" Cognitive stage metrics / Raw JSON "),
     );
     frame.render_widget(raw_para, chunks[2]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_token_budget_summary;
+    use serde_json::json;
+
+    #[test]
+    fn token_budget_summary_formats_bounded_usage() {
+        let v = json!({"status":"ok","usage":1200,"cap":2000,"exhausted":false});
+        let s = format_token_budget_summary(&v);
+        assert!(s.contains("usage=1200/2000"));
+        assert!(s.contains("remaining=800"));
+        assert!(s.contains("60.0%"));
+        assert!(!s.contains("exhausted"));
+    }
+
+    #[test]
+    fn token_budget_summary_formats_unbounded() {
+        let v = json!({"status":"ok","usage":50,"cap":null,"exhausted":false});
+        let s = format_token_budget_summary(&v);
+        assert!(s.contains("usage=50"));
+        assert!(s.contains("cap=unbounded"));
+    }
+
+    #[test]
+    fn token_budget_summary_marks_exhausted() {
+        let v = json!({"status":"degraded","usage":2000,"cap":2000,"exhausted":true});
+        let s = format_token_budget_summary(&v);
+        assert!(s.contains("[exhausted]"));
+        assert!(s.contains("remaining=0"));
+    }
 }

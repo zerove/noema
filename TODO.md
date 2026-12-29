@@ -322,7 +322,7 @@
    (`milestone_status_display_strings` + 3 个 `config_save_to_file_*` + `config_default_jwt_ttl_values_are_sane`)
    覆盖了之前 missed 的核心场景。
 3. **CHANGELOG 0.x.x 标签 (P2)**: 当前 Unreleased 段已填 8+ 条变更,给个 v0.x.0 标签便于发布追踪。
-7. **TUI `:health` 面板增强 (P3)**: 当前仅展示 `/health/deep`，下一步聚合 token 预算 + DAG 进度。预计 0.5-1d。
+7. ✅ **TUI `:health` 面板增强 (P3)**（2026-12-29）: `:health` 聚合展示 token budget（usage/cap/remaining/百分比/exhausted）与认知 DAG/阶段进度（stage count/占比/duration/tokens）；证据：`crates/sisyphus-cli/src/tui/dialog/renders.rs::tests::token_budget_summary_formats_bounded_usage`、`crates/sisyphus-cli/src/tui/dialog/renders.rs::tests::token_budget_summary_formats_unbounded`、`crates/sisyphus-cli/src/tui/dialog/renders.rs::tests::token_budget_summary_marks_exhausted`。
 
 ---
 **总体进度（截至 2026-09-02 17:30）**:
