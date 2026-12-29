@@ -24,13 +24,13 @@ jobs:
     name: Build CLI (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-cli
       - run: cp target/release/sisyphus sisyphus-cli-linux-x86_64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: sisyphus-cli-linux
           path: sisyphus-cli-linux-x86_64
@@ -40,7 +40,7 @@ jobs:
     name: Build CLI (macOS ARM64)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
         with:
           targets: aarch64-apple-darwin
@@ -48,7 +48,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-cli --target aarch64-apple-darwin
       - run: cp target/aarch64-apple-darwin/release/sisyphus sisyphus-cli-macos-arm64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: sisyphus-cli-macos
           path: sisyphus-cli-macos-arm64
@@ -58,13 +58,13 @@ jobs:
     name: Build CLI (Windows)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-cli
       - run: cp target/release/sisyphus.exe sisyphus-cli-windows-x86_64.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: sisyphus-cli-windows
           path: sisyphus-cli-windows-x86_64.exe
@@ -74,12 +74,12 @@ jobs:
     name: Build Sandboxd (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-sandboxd
       - run: cp target/release/sisyphus-sandboxd sisyphus-sandboxd-linux-x86_64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: sisyphus-sandboxd-linux
           path: sisyphus-sandboxd-linux-x86_64
@@ -92,7 +92,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Generate Changelog
@@ -118,7 +118,7 @@ jobs:
             echo "${{ github.server_url }}/${{ github.repository }}/compare/$PREV_TAG...${{ github.ref_name }}"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: sisyphus-*
           path: release-assets/

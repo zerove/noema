@@ -53,6 +53,7 @@
 ## [Unreleased]
 
 ### Changed
+- **CI actions 升级到 Node 24 运行时（2026-12-29）**：workflows 中仍指向 Node 20 的动作升至各仓库的首个 Node 24 版本：`actions/checkout@v5`、`actions/upload-artifact@v6`、`actions/download-artifact@v7`、`actions/setup-node@v5`、`actions/setup-python@v6`、`actions/setup-go@v6`、`actions/cache@v5`（含 `cache/restore`、`cache/save`）、`actions/github-script@v8`，消除 GitHub Actions 的 Node.js 20 deprecation warning。全部为 GitHub 托管 runner（满足 runner ≥ v2.327.1）；按 release notes 核对无本仓库用法受影响（`download-artifact` 按 `pattern`/`name` 下载、`setup-node` 未启用 `cache` 输入）。`sisyphus-audit workflows` 与 8 个 workflow 的 YAML 解析通过；远程 CI 待下一次 push 验证。
 - **本地验证补齐 all-targets 编译检查（2026-12-28）**：新增 cargo alias `check-all-targets` 与 `make check-all-targets` / `make dev-check-targets`，`make ci-quick`、`make ci-parity` 与 `.githooks/pre-commit` 均改为编译全部 target（tests/examples/benches），堵住“本地 `--lib` 绿、CI `Test (light crates)` 因集成测试编译错误红”的盲区。
 - **示例工程实跑校验（2026-12-28）**：`crates/sisyphus-core/examples/sop_graph.rs` 修正为经 `DependencyResolver::resolve` 解析并回填 `execution_order`（原示例读取未填充字段，输出与注释不符）；新增 `make examples-smoke` 串行运行两条示例（含拓扑序断言），TODO 8.5 勾选。
 - **热点路径性能优化（2026-12-24–25）**：`sisyphus-core` 复用已准备的逻辑模拟结果并透传 goal（`prepare_simulation` 路径减少重复 `simulate_logic` 调用）；`sisyphus-mem` 为重复经验查询缓存文本 embedding、SQLite 每连接应用 `synchronous=NORMAL` 与 `busy_timeout`、经验存储与向量写入并行化；`sisyphus-core`/`sisyphus-bridge` 减少热路径等待与事件克隆；`sisyphus-tools-system` 网页抓取/搜索 DoH 与回退竞速。均为不改语义的等价优化，证据见各提交与 `docs/benchmarks/`。

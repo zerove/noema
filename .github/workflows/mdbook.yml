@@ -38,7 +38,7 @@ jobs:
     # 正确方式，不依赖隐式的 job 依赖。
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # 完整历史（mdbook preprocessor 可能引用 git log）
           fetch-depth: 0
@@ -52,7 +52,7 @@ jobs:
 
       - name: Cache book build artifacts
         # key 包含 book 文件 hash 摘要 → 仅当内容变化时失效
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             book/book
@@ -85,7 +85,7 @@ jobs:
         # 合并 bench report 到 gh-pages/bench/ 路径
         # 优点：与 mdbook 一并部署；gh-pages 不需第二个 job
         # 失败时跳过（bench 不是部署关键路径）
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: bench-dashboard
           path: book/book/bench
@@ -136,7 +136,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # 预编译二进制，避免每次 PR 检查都现场 `cargo install` 编译。
       - name: Install mdbook
@@ -145,7 +145,7 @@ jobs:
           tool: mdbook@0.5
 
       - name: Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             book/book
@@ -162,7 +162,7 @@ jobs:
           find book/ -name '*.html' | wc -l
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: book-pr-${{ github.event.number }}
           path: book/book
