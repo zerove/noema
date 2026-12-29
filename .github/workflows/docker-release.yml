@@ -2,6 +2,17 @@
 # 触发条件：push tag `v*` 或手动 dispatch（含 version 输入）。
 # 构建多平台 Docker 镜像（linux/amd64 + linux/arm64），推送至 ghcr.io。
 #
+# 多平台构建拆成三个 job：
+#   meta  → 解析版本 / metadata-action 产出 tags+labels
+#   build → matrix 原生 runner 各自构建并按 digest 推送（amd64: ubuntu-latest，
+#           arm64: ubuntu-24.04-arm，公开仓库免费）
+#   merge → 用 `docker buildx imagetools create` 组装 linux/amd64 + linux/arm64
+#           manifest list 并打上所有 tags
+#
+# 为什么不用单 job QEMU 模拟 arm64：v0.5.0 冷构建时 arm64 依赖层单层就耗时
+# 62m53s，最终构建超过 2 小时被取消（v0.4.2 曾用 51 分钟勉强通过）。原生
+# arm64 runner 与 amd64 同量级；不要再改回单 job QEMU。
+#
 # Tag 策略（以 v0.3.0 为例，`:v` 前缀与去前缀两种写法都产出，文档里两种都出现）：
 # - 稳定版 v0.3.0        → :v0.3.0, :0.3.0, :0.3, :0, :latest
 # - 预发布 v0.3.0-rc.1   → :v0.3.0-rc.1, :0.3.0-rc.1（**不打** :latest）
@@ -19,7 +30,10 @@
 #
 # 用法：
 # - 推送 tag 自动触发
-# - workflow_dispatch 输入 version (e.g. v0.2.0)
+# - 手动重发已有版本（从默认分支运行即可，按 version 生成与 tag 推送相同的
+#   tag 集合与 OCI version label）：
+#     gh workflow run docker-release.yml -f version=v0.5.0
+#   workflow_dispatch 若指定 `--ref vX.Y.Z`，version 输入必须与 tag 一致。
 
 name: Docker Release
 
@@ -30,7 +44,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version (e.g. v0.2.0)'
+        description: 'Release version (e.g. v0.5.0)'
         required: true
         type: string
 
@@ -52,41 +66,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  docker:
-    name: Build & Push Multi-Arch Docker Image
+  meta:
+    name: Resolve Docker metadata
     runs-on: ubuntu-latest
-    # 首次冷构建（amd64 原生 + arm64 QEMU 模拟，依赖层含 wasmtime/cranelift）
-    # 实测远超 30 分钟；缓存命中后才会降到个位数。给 120 分钟是让首次发布
-    # 能跑完——超时会让「镜像发布」这件事看起来像是代码坏了。
-    timeout-minutes: 120
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tags: ${{ steps.resolve.outputs.tags }}
+      labels: ${{ steps.resolve.outputs.labels }}
     steps:
       - name: Resolve version
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           # 优先用 git tag，否则用 workflow_dispatch input
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME}"
+            if [[ -n "$INPUT_VERSION" && "$INPUT_VERSION" != "$VERSION" ]]; then
+              echo "::error::inputs.version=${INPUT_VERSION} 与 tag ref ${VERSION} 不一致"
+              exit 1
+            fi
           else
-            VERSION="${{ inputs.version }}"
+            VERSION="$INPUT_VERSION"
+          fi
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::无法确定发布版本（tag 触发应为 vX.Y.Z；workflow_dispatch 需传 version=vX.Y.Z），实得：'${VERSION}'"
+            exit 1
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Resolved version: ${VERSION}"
 
-      - uses: actions/checkout@v5
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Extract metadata for Docker
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
@@ -112,31 +125,199 @@ jobs:
             org.opencontainers.image.source=https://github.com/zerove/opencodepro
             org.opencontainers.image.licenses=MIT
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+      - name: Resolve tags and labels
+        id: resolve
+        env:
+          META_TAGS: ${{ steps.meta.outputs.tags }}
+          META_LABELS: ${{ steps.meta.outputs.labels }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          TAGS="$META_TAGS"
+          LABELS="$META_LABELS"
+          if [[ -z "$TAGS" ]]; then
+            # workflow_dispatch 从分支触发时 github.ref 不是 refs/tags/*，
+            # metadata-action 的 semver/match/raw 规则全部不启用（产出空）。
+            # 按 version 输入生成与 tag 推送相同的 tag 集合：
+            #   稳定版 vX.Y.Z      → vX.Y.Z, X.Y.Z, X.Y, X, latest
+            #   预发布 vX.Y.Z-pre  → vX.Y.Z-pre, X.Y.Z-pre（不打 latest）
+            if [[ "$VERSION" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+              base="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+              major="${BASH_REMATCH[1]}"
+              minor="${BASH_REMATCH[2]}"
+              pre="${BASH_REMATCH[4]}"
+              if [[ -n "$pre" ]]; then
+                TAGS=$(printf 'v%s\n%s' "${base}${pre}" "${base}${pre}")
+              else
+                TAGS=$(printf 'v%s\n%s\n%s.%s\n%s\nlatest' "$base" "$base" "$major" "$minor" "$major")
+              fi
+            else
+              echo "::error::版本号格式非法：${VERSION}"
+              exit 1
+            fi
+          fi
+          # 分支 dispatch 时 metadata-action 的 version label 为空，补成解析出的版本
+          if ! grep -q '^org\.opencontainers\.image\.version=.' <<<"$LABELS"; then
+            if grep -q '^org\.opencontainers\.image\.version=$' <<<"$LABELS"; then
+              LABELS="$(sed "s|^org\.opencontainers\.image\.version=$|org.opencontainers.image.version=${VERSION}|" <<<"$LABELS")"
+            elif [[ -n "$LABELS" ]]; then
+              LABELS="${LABELS}"$'\n'"org.opencontainers.image.version=${VERSION}"
+            else
+              LABELS="org.opencontainers.image.version=${VERSION}"
+            fi
+          fi
+          {
+            echo "tags<<EOF_TAGS"
+            printf '%s\n' "$TAGS"
+            echo "EOF_TAGS"
+            echo "labels<<EOF_LABELS"
+            printf '%s\n' "$LABELS"
+            echo "EOF_LABELS"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.arch }} image
+    needs: meta
+    runs-on: ${{ matrix.runner }}
+    # 原生构建冷缓存预计 ~10-20 分钟（依赖层含 wasmtime/cranelift）；
+    # 90 分钟留足余量，同时避免再次静默占用 runner 两小时。
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
-          push: true
-          # 多平台构建：x86_64 + ARM64 (Raspberry Pi / Graviton / Apple Silicon Linux)
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          # QEMU 模拟 arm64 构建（无需 ARM64 runner）
+          # 每个平台只构建自己的架构（原生 runner，无 QEMU 模拟）
+          platforms: ${{ matrix.platform }}
+          labels: ${{ needs.meta.outputs.labels }}
+          # 按 digest 推送单平台镜像；tags 由 merge job 的 manifest list 统一打
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          # 按平台分 scope，避免 amd64/arm64 的 gha cache 互相覆盖
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
           provenance: false
 
-      - name: Summary
-        if: success()
+      - name: Export digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
         run: |
-          echo "## 🐳 Docker 镜像已发布" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**版本**: \`${{ steps.version.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "**镜像**: \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Tags**:" >> "$GITHUB_STEP_SUMMARY"
-          for tag in $(echo '${{ steps.meta.outputs.tags }}' | tr ',' '\n'); do
-            echo "- \`${tag}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -z "$DIGEST" ]]; then
+            echo "::error::build-push-action 未产出 digest"
+            exit 1
+          fi
+          digest="${DIGEST#sha256:}"
+          if [[ ! "$digest" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::非法 digest：${DIGEST}"
+            exit 1
+          fi
+          mkdir -p /tmp/digests
+          printf '%s\n' "$DIGEST" > "/tmp/digests/${digest}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v6
+        with:
+          name: digest-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: Publish multi-arch manifest
+    needs: [meta, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v7
+        with:
+          path: /tmp/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create manifest list and push
+        env:
+          TAGS: ${{ needs.meta.outputs.tags }}
+        run: |
+          shopt -s nullglob
+          digest_files=(/tmp/digests/*)
+          if [[ ${#digest_files[@]} -ne 2 ]]; then
+            echo "::error::期望 2 个平台 digest（amd64 + arm64），实际 ${#digest_files[@]} 个"
+            exit 1
+          fi
+          tag_args=()
+          while IFS= read -r tag; do
+            [[ -n "$tag" ]] && tag_args+=(-t "$tag")
+          done <<< "$TAGS"
+          if [[ ${#tag_args[@]} -eq 0 ]]; then
+            echo "::error::没有可推送的 tag（检查 metadata-action 输出或 workflow_dispatch 的 version 输入）"
+            exit 1
+          fi
+          sources=()
+          for f in "${digest_files[@]}"; do
+            digest="$(basename "$f")"
+            if [[ ! "$digest" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "::error::非法 digest 文件名：${digest}"
+              exit 1
+            fi
+            sources+=("${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@sha256:${digest}")
           done
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "拉取: \`docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}\`" >> "$GITHUB_STEP_SUMMARY"
+          docker buildx imagetools create "${tag_args[@]}" "${sources[@]}"
+
+      - name: Inspect published manifest
+        env:
+          TAGS: ${{ needs.meta.outputs.tags }}
+        run: |
+          first_tag="$(printf '%s\n' "$TAGS" | head -n1)"
+          docker buildx imagetools inspect "$first_tag"
+
+      - name: Summary
+        env:
+          TAGS: ${{ needs.meta.outputs.tags }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          {
+            echo "## 🐳 Docker 镜像已发布"
+            echo ""
+            echo "**版本**: \`$VERSION\`"
+            echo "**镜像**: \`${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\`"
+            echo "**平台**: \`linux/amd64\`、\`linux/arm64\`（原生 runner）"
+            echo ""
+            echo "**Tags**:"
+            while IFS= read -r tag; do
+              [[ -n "$tag" ]] && echo "- \`${tag}\`"
+            done <<< "$TAGS"
+            echo ""
+            echo "拉取: \`docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${VERSION}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

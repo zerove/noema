@@ -52,6 +52,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **Docker Release arm64 构建改用原生 runner（2026-12-29）**：`.github/workflows/docker-release.yml` 拆为 `meta` → `build`（matrix：`linux/amd64` @ `ubuntu-latest`、`linux/arm64` @ `ubuntu-24.04-arm`）→ `merge`（`docker buildx imagetools create` 合并 manifest list）。此前单 job QEMU 模拟 arm64 冷构建时依赖层耗时 62m53s、最终构建超过 2 小时被取消；同时 `workflow_dispatch` 从默认分支触发时改为按 `version` 生成稳定版/预发布 tag 与 OCI version label（此前因 `github.ref` 非 tag 而产出空 tag）。Docker 系 actions 升至 Node 24 版本（`setup-buildx-action@v4`、`login-action@v4`、`metadata-action@v6`、`build-push-action@v7`），`nightly.yml` 同步升级。
+
 ## [v0.5.0] - 2026-12-29
 
 ### Changed

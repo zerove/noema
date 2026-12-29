@@ -44,13 +44,17 @@ docker compose --profile db up -d
 
 `.github/workflows/docker-release.yml` 在推送 `v*` tag 时自动：
 
-1. 多平台构建（linux/amd64 + linux/arm64 via QEMU）
+1. 分平台原生构建（`linux/amd64` @ `ubuntu-latest`、`linux/arm64` @ `ubuntu-24.04-arm`，
+   不再用 QEMU 模拟）：每个平台各自推送镜像 digest，最后合并为多平台 manifest list
 2. 推送至 `ghcr.io/zerove/sisyphus-bridge`，tags（以 `v0.3.0` 为例）：
    - 稳定版 → `:v0.3.0`（原样 tag）、`:0.3.0`、`:0.3`、`:0`、`:latest`
    - 预发布 `v0.3.0-rc.1` → `:v0.3.0-rc.1`、`:0.3.0-rc.1`（**不打** `:latest`）
    - `:latest` 只由稳定发布写入；nightly 流水线只推 `:nightly` /
      `:nightly-YYYYMMDD` / `:nightly-<sha>`
-3. 缓存层用 GitHub Actions cache（`type=gha,mode=max`）减少重复构建时间
+3. 缓存层用 GitHub Actions cache（`type=gha,mode=max,scope=<arch>`）减少重复构建时间
+
+手动重发已有版本的镜像：`gh workflow run docker-release.yml -f version=v0.5.0`；
+从默认分支触发时按 `version` 生成与 tag 推送相同的 tag 集合。
 
 ## Kubernetes
 
