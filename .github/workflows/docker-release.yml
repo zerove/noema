@@ -131,13 +131,15 @@ jobs:
           META_TAGS: ${{ steps.meta.outputs.tags }}
           META_LABELS: ${{ steps.meta.outputs.labels }}
           VERSION: ${{ steps.version.outputs.version }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
         run: |
           TAGS="$META_TAGS"
           LABELS="$META_LABELS"
           if [[ -z "$TAGS" ]]; then
             # workflow_dispatch 从分支触发时 github.ref 不是 refs/tags/*，
             # metadata-action 的 semver/match/raw 规则全部不启用（产出空）。
-            # 按 version 输入生成与 tag 推送相同的 tag 集合：
+            # 按 version 输入生成与 tag 推送相同的 tag 集合（**完整镜像引用**，
+            # 必须带 ${IMAGE}: 前缀；裸 tag 会被 buildx 当成 docker.io/library/<tag>）：
             #   稳定版 vX.Y.Z      → vX.Y.Z, X.Y.Z, X.Y, X, latest
             #   预发布 vX.Y.Z-pre  → vX.Y.Z-pre, X.Y.Z-pre（不打 latest）
             if [[ "$VERSION" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
@@ -146,23 +148,35 @@ jobs:
               minor="${BASH_REMATCH[2]}"
               pre="${BASH_REMATCH[4]}"
               if [[ -n "$pre" ]]; then
-                TAGS=$(printf 'v%s\n%s' "${base}${pre}" "${base}${pre}")
+                TAGS=$(printf '%s:v%s\n%s:%s' "$IMAGE" "${base}${pre}" "$IMAGE" "${base}${pre}")
               else
-                TAGS=$(printf 'v%s\n%s\n%s.%s\n%s\nlatest' "$base" "$base" "$major" "$minor" "$major")
+                TAGS=$(printf '%s:v%s\n%s:%s\n%s:%s.%s\n%s:%s\n%s:latest' "$IMAGE" "$base" "$IMAGE" "$base" "$IMAGE" "$major" "$minor" "$IMAGE" "$major" "$IMAGE")
               fi
             else
               echo "::error::版本号格式非法：${VERSION}"
               exit 1
             fi
           fi
+          # 每个 tag 必须是本镜像的完整引用（防回归：v0.5.0 dispatch 曾产出裸 tag）
+          while IFS= read -r tag; do
+            if [[ -n "$tag" && "$tag" != "${IMAGE}:"* ]]; then
+              echo "::error::tag 不是本镜像的完整引用（应以 ${IMAGE}: 开头）：${tag}"
+              exit 1
+            fi
+          done <<< "$TAGS"
+          if [[ -z "$TAGS" ]]; then
+            echo "::error::未解析出任何 Docker tag（版本：${VERSION}）"
+            exit 1
+          fi
           # 分支 dispatch 时 metadata-action 的 version label 为空，补成解析出的版本
+          # （与 tag 触发时 metadata-action 的 semver {{version}} 一致，不带 v 前缀）
           if ! grep -q '^org\.opencontainers\.image\.version=.' <<<"$LABELS"; then
             if grep -q '^org\.opencontainers\.image\.version=$' <<<"$LABELS"; then
-              LABELS="$(sed "s|^org\.opencontainers\.image\.version=$|org.opencontainers.image.version=${VERSION}|" <<<"$LABELS")"
+              LABELS="$(sed "s|^org\.opencontainers\.image\.version=$|org.opencontainers.image.version=${VERSION#v}|" <<<"$LABELS")"
             elif [[ -n "$LABELS" ]]; then
-              LABELS="${LABELS}"$'\n'"org.opencontainers.image.version=${VERSION}"
+              LABELS="${LABELS}"$'\n'"org.opencontainers.image.version=${VERSION#v}"
             else
-              LABELS="org.opencontainers.image.version=${VERSION}"
+              LABELS="org.opencontainers.image.version=${VERSION#v}"
             fi
           fi
           {
