@@ -40,6 +40,8 @@ pub struct TraceConfig {
     pub filter: String,
     /// Whether to output JSON-formatted traces to stdout.
     pub json_stdout: bool,
+    /// Trace sampling ratio in [0.0, 1.0]. Default: 1.0 (sample all).
+    pub sample_rate: f64,
 }
 
 impl Default for TraceConfig {
@@ -49,6 +51,7 @@ impl Default for TraceConfig {
             otlp_endpoint: None,
             filter: "info,sisyphus=debug".to_string(),
             json_stdout: true,
+            sample_rate: 1.0,
         }
     }
 }
@@ -98,6 +101,14 @@ pub fn init_tracing_with_otlp(config: TraceConfig) -> Result<(), ObservabilityEr
         .build()
         .map_err(|e| ObservabilityError::OtlpError(e.to_string()))?;
 
+    let sampler = if config.sample_rate >= 1.0 {
+        sdk_trace::Sampler::AlwaysOn
+    } else if config.sample_rate <= 0.0 {
+        sdk_trace::Sampler::AlwaysOff
+    } else {
+        sdk_trace::Sampler::TraceIdRatioBased(config.sample_rate)
+    };
+
     let provider = sdk_trace::SdkTracerProvider::builder()
         .with_batch_exporter(otlp_exporter)
         .with_resource(
@@ -105,6 +116,7 @@ pub fn init_tracing_with_otlp(config: TraceConfig) -> Result<(), ObservabilityEr
                 .with_attributes([KeyValue::new(SERVICE_NAME, config.service_name.clone())])
                 .build(),
         )
+        .with_sampler(sampler)
         .build();
 
     let tracer = provider.tracer(config.service_name);

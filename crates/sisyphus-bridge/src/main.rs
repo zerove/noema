@@ -54,16 +54,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     // ── OpenTelemetry initialization ─────────────────────────────────────
-    let otel_endpoint = shared_config
-        .read()
-        .map(|c| c.metrics.opentelemetry.endpoint.clone())
-        .unwrap_or_else(|_| "http://localhost:4317".to_string());
-    let service_name = shared_config
-        .read()
-        .map(|c| c.metrics.opentelemetry.service_name.clone())
-        .unwrap_or_else(|_| "sisyphus-bridge".to_string());
-    let otel_enabled =
-        shared_config.read().map(|c| c.metrics.opentelemetry.enabled).unwrap_or(false);
+    let (otel_enabled, otel_endpoint, service_name, otel_sample_rate) = {
+        let cfg = shared_config.read().map_err(|e| {
+            Box::new(std::io::Error::other(format!("Config lock poisoned: {e}")))
+                as Box<dyn std::error::Error>
+        })?;
+        let otel = &cfg.metrics.opentelemetry;
+        (
+            otel.enabled,
+            otel.endpoint.clone(),
+            otel.service_name.clone(),
+            otel.sample_rate,
+        )
+    };
 
     if otel_enabled {
         let exporter = opentelemetry_otlp::SpanExporter::builder()
@@ -76,13 +79,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 KeyValue::new("service.version", env!("CARGO_PKG_VERSION")),
             ])
             .build();
+        let sampler = if otel_sample_rate >= 1.0 {
+            opentelemetry_sdk::trace::Sampler::AlwaysOn
+        } else if otel_sample_rate <= 0.0 {
+            opentelemetry_sdk::trace::Sampler::AlwaysOff
+        } else {
+            opentelemetry_sdk::trace::Sampler::TraceIdRatioBased(otel_sample_rate)
+        };
         let provider = SdkTracerProvider::builder()
             .with_batch_exporter(exporter)
             .with_resource(resource)
+            .with_sampler(sampler)
             .build();
         global::set_tracer_provider(provider);
 
-        info!("OpenTelemetry initialized: endpoint={}", otel_endpoint);
+        info!(
+            "OpenTelemetry initialized: endpoint={} sample_rate={}",
+            otel_endpoint, otel_sample_rate
+        );
     } else {
         info!("OpenTelemetry disabled (enable via config metrics.opentelemetry.enabled=true)");
     }

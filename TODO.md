@@ -316,7 +316,7 @@
 - 待续：真实待建/阻塞项为高级 SOP 演进实现（设计见 ADR-023）、visual 结构化输出真实 VLM 端到端（离线 fixture 合约已补，真实凭据/样本仍 BLOCKED）、ADR-022 P1/P3/P5 后续（入口前提见 §9.2.1）；多工作区 `MfsStore` 隔离与 `examples/` 已补齐（2026-12-28）。
 
 **后续 1-2 周路线（基于当前实际状态）**:
-1. **Otel 端点配置化扫尾 (P2)**: 确认 bridge / 各工具子 crate 都读同一 config、不重复。
+1. ✅ **Otel 端点配置化扫尾 (P2)**（2026-12-29）: 确认仅 `sisyphus-types` 解析 `SISYPHUS_METRICS_OTEL_*` env（单一来源），bridge 仅通过 `shared_config` 读取 OTEL 配置；无其它 crate 重复读取 OTEL env/自建配置。修复缺口：bridge 与 `sisyphus-metrics::init_tracing_with_otlp` 补上 `sample_rate` 采样器接线（此前配置/校验/env 存在但未生效）。证据：`CARGO_BUILD_JOBS=1 justrust check -p sisyphus-metrics --features otel`、`CARGO_BUILD_JOBS=1 justrust check -p sisyphus-bridge`。
 2. ✅ **mutation testing 试点 (P2)** (2026-09-02): 完成。cargo-mutants 27.1.0 在 sisyphus-types 跑 10 分钟
    处理 16 mutants: 13 caught + 3 unviable + 0 missed。新增 4 个 mutation 防护测试
    (`milestone_status_display_strings` + 3 个 `config_save_to_file_*` + `config_default_jwt_ttl_values_are_sane`)
