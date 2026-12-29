@@ -52,7 +52,10 @@
 
 ## [Unreleased]
 
+## [v0.5.0] - 2026-12-29
+
 ### Changed
+- **ADR-022 暂缓项发版口径（2026-12-29）**：v0.5.0 保持 ADR-022 分阶段决策边界不变：P1 阶段间自适应 token 配额暂缓（入口：固定预算下成功率、收敛迭代数与阶段成本回归基准）；P3 SOP 节点嵌入接入暂缓（入口：真实 embedding 对照词法基线 + 真实任务/改写查询 held-out A/B + held-out DAG）；P5 长期记忆压缩与分层检索暂缓（入口：先定义压缩对象、保留/淘汰规则与召回回归门槛）；P2/P4 继续未决。口径见 `docs/adr/022-cognitive-loop-v3-problem-statement.md`「分阶段决策 → 未决事项」与 `TODO.md` §9.2.1 对应未勾选项。
 - **CI actions 升级到 Node 24 运行时（2026-12-29）**：workflows 中仍指向 Node 20 的动作升至各仓库的首个 Node 24 版本：`actions/checkout@v5`、`actions/upload-artifact@v6`、`actions/download-artifact@v7`、`actions/setup-node@v5`、`actions/setup-python@v6`、`actions/setup-go@v6`、`actions/cache@v5`（含 `cache/restore`、`cache/save`）、`actions/github-script@v8`，消除 GitHub Actions 的 Node.js 20 deprecation warning。全部为 GitHub 托管 runner（满足 runner ≥ v2.327.1）；按 release notes 核对无本仓库用法受影响（`download-artifact` 按 `pattern`/`name` 下载、`setup-node` 未启用 `cache` 输入）。`sisyphus-audit workflows` 与 8 个 workflow 的 YAML 解析通过；远程 CI 待下一次 push 验证。
 - **本地验证补齐 all-targets 编译检查（2026-12-28）**：新增 cargo alias `check-all-targets` 与 `make check-all-targets` / `make dev-check-targets`，`make ci-quick`、`make ci-parity` 与 `.githooks/pre-commit` 均改为编译全部 target（tests/examples/benches），堵住“本地 `--lib` 绿、CI `Test (light crates)` 因集成测试编译错误红”的盲区。
 - **示例工程实跑校验（2026-12-28）**：`crates/sisyphus-core/examples/sop_graph.rs` 修正为经 `DependencyResolver::resolve` 解析并回填 `execution_order`（原示例读取未填充字段，输出与注释不符）；新增 `make examples-smoke` 串行运行两条示例（含拓扑序断言），TODO 8.5 勾选。
@@ -108,6 +111,7 @@
 - **视觉结构化输出登记为待办**（2026-12-12）：TODO 阶段 2 新增未勾选条目 `#visual-structured-output`：`HttpVlmProvider::analyze_image` 未定义输出模式（schema）、`detected_elements` 恒为空；端到端验证需真实视觉模型服务，暂不实施。
 
 ### Fixed
+- **认知 smoke 门禁等待 mock 就绪（2026-12-29）**：`scripts/cognitive-smoke-regression.sh` 启动 bridge 前先轮询 mock LLM 的 `GET /` 就绪（带失败清理），避免 bridge 首个请求撞上 mock 尚未监听而触发 LLM fast-fail cooling、导致 `logical_predict_node=0` 的假红（本地负载高时可复现：连续 3 次 `env -u NO_COLOR make smoke-cognitive-regression` 均 PASS，`chat_count=9 embed_count=1 logical_predict_node=1`）。
 - **工作区状态隔离加固（2026-12-28）**：`MfsStore` 的 state 命名空间对 `project_id` 中的 `%` / `:` 做 percent-encoding（旧实现直接拼 `project_id:key`，`team` + `alpha:secret` 与 `team:alpha` + `secret` 撞同一键；普通 id 编码不变、无需迁移）；`list_keys_with_prefix` 对 `project_id` / `prefix` 的 `\` / `%` / `_` 转义并使用 `ESCAPE '\'`（`proj_a` 不再命中 `projXa`）；新增 `MfsStore::get_most_failed_nodes_for_project` 按 `project_id` 过滤失败 trace；`WorkspaceManager::create_workspace` 拒绝空/重复 `project_id`；补撞键、通配符、trace 作用域、文件库重启持久化与注册表重启恢复测试（`crates/sisyphus-mem/tests/workspace_isolation.rs`、`crates/sisyphus-tools-agent/tests/workspace_persistence.rs`），TODO 多工作区 `MfsStore` 隔离项勾选。
 - **发布 metadata 补齐（2026-12-28）**：`sisyphus-tools-audit` 补 `authors.workspace` / `repository.workspace`，`make release-check` 的发布 metadata 项通过（此前仅此 crate 缺失）。
 - **master CI 红灯修复（2026-12-28）**：`sisyphus-tools-agent` 集成测试 `t2_1_mvp_acceptance.rs` 补 `load_checkpoint().await`（方法改 async 后漏改，导致 `Test (light crates)` 编译失败）；`developer.rs` 三处 checkpoint 文件 IO 的 `spawn_blocking` 补 `// usage-scope: no-llm:...` marker（`Audit sources` 的 `llm-spawns` 门禁）；bridge tracing 改为仅交互终端且未设 `NO_COLOR` 时输出 ANSI，`cognitive-smoke-regression.sh` 与 `perf-log-breakdown.py` 解析前统一去 ANSI（CI 无 `NO_COLOR` 时 `total_prepare_ms=` 被转义码切断导致 `Cognitive Smoke Regression` 假红）；清理 `sisyphus-knowledge` 测试中 12 处未处理 `Result` 告警与 `sisyphus-core` 测试 3 处未使用导入/变量告警。
@@ -121,6 +125,13 @@
 
 ### Removed
 - **删除失效的 `links-weekly.yml`（2026-12-26）**：其调用的 `sisyphus-audit links` 已于 `32b6b88e` 随文档门禁删除，workflow 仅余漏删。
+
+### Verified
+- `CARGO_BUILD_JOBS=1 make ci-quick`：fmt + workspace clippy（`-D warnings`）+ all-targets check + lib tests，23 个测试二进制 **2051 passed / 0 failed / 5 ignored**（2026-12-29）
+- `CARGO_BUILD_JOBS=1 make ci-parity`：fmt/check-all/all-targets/clippy、p3 schema smoke（10+10+3+7 + CLI smoke）、`cargo deny check`（advisories/bans/licenses/sources ok）、`cargo machete`（无未用依赖）、`make audit`（版本 0.5.0 / workflows / TODO / 契约门禁全绿）、no-panic 扫描、bridge `--no-default-features` check+clippy+lib tests（209 passed / 0 failed / 3 ignored）、`webui_contract`（2 passed）、`smoke-bridge-record` PASS（2026-12-29）
+- `env -u NO_COLOR make smoke-cognitive-regression`：连续 3 次 PASS（`chat_count=9 embed_count=1 logical_predict_node=1`，验证 ANSI 修复与 mock 就绪等待）（2026-12-29）
+- `./target/debug/sisyphus-audit todo` / `todo-semantic` / `test-paths` / `llm-spawns` / `bump-version --check`：全部通过（TODO 154 条勾选 / 6 条未勾选，28 个 manifest 均为 0.5.0）（2026-12-29）
+- `make release-check`：通过（版本一致、发布 metadata、CHANGELOG 版本段、tag v0.5.0 尚未创建、工作区干净）（2026-12-29）
 
 ## [v0.4.2] - 2026-11-21
 

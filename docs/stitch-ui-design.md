@@ -20,7 +20,7 @@ export function HeaderNav({ syncStatus, activePhase }) {
   return (
     <header className="flex items-center justify-between px-6 py-3 bg-[#0A0E17] border-b border-[#00F0FF]/20">
       <div className="flex items-center space-x-3">
-        <span className="text-[#00F0FF] font-bold text-lg">SYS-ENGINE v0.4.2</span>
+        <span className="text-[#00F0FF] font-bold text-lg">SYS-ENGINE v0.5.0</span>
         <span className="text-xs px-2 py-0.5 rounded bg-[#7000FF]/30 text-[#00F0FF]">DAG Runtime</span>
       </div>
       <div className="flex items-center space-x-6 text-sm">
