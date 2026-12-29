@@ -155,6 +155,7 @@ Bridge 启动时生成 `sisyphus-sandboxd` 作为受管子进程，优雅关闭�
 | [020](https://github.com/zerove/opencodepro/blob/master/docs/adr/020-cluster-control-plane-rest-scheduler-integration.md) | Cluster control plane — REST 写入 / scheduler lease 集成 | 已取代（同上） |
 | [021](https://github.com/zerove/opencodepro/blob/master/docs/adr/021-quality-gate-degradation-audit.md) | 质量门禁退化审计 | 已接受 |
 | [022](https://github.com/zerove/opencodepro/blob/master/docs/adr/022-cognitive-loop-v3-problem-statement.md) | 认知循环 v3 问题陈述与分阶段决策 | 已接受（分阶段决策） |
+| [023](https://github.com/zerove/opencodepro/blob/master/docs/adr/023-sop-mutation-governance.md) | SOP Mutation — 失败模式驱动的候选突变与治理门禁 | 提案（设计稿，未实现） |
 
 > 编号说明：`0005` 与 `005` 是两份**不同**决策，历史上出现过四位补零写法。
 > 为避免已发布链接失效，不重命名；新 ADR 从 `015` 起按三位编号。

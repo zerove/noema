@@ -39,7 +39,7 @@
 
 ### 阶段 3: 认知能力深化 (Core Intelligence Enhancement)
 - [x] **概率引导规划**: 蒙特卡洛模拟路径概率集成到 `Predict` 阶段 (MonteCarloSimulator 已集成) （证据：`crates/sisyphus-intel/src/probabilistic_planner.rs::test_select_optimal`）
-- [ ] **高级 SOP 演进**: 失败模式库 → 智能图突变 (SOP Mutation)
+- [ ] **高级 SOP 演进**: 失败模式库 → 智能图突变 (SOP Mutation) — 设计/治理门禁见 `docs/adr/023-sop-mutation-governance.md`（Phase 0 完成；实现分阶段，尚未启用）
 - [x] **深度反思机制**: 偏差评分算法优化 (`AnomalyDetector`；`ParallelBranchPredictor` 已于 2026-08-26 移除) （证据：`crates/sisyphus-core/src/cognitive_loop_v2.rs::test_anomaly_detector_fuel_spike`）
 
 ### 额外完成
