@@ -35,7 +35,7 @@
 - [x] **技能市场 (Skill Market)**: （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_list_skills_empty`）
     - [x] 设计动态技能加载协议 （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_publish_and_fetch_roundtrip`）
     - [x] 实现从远程/本地仓库安装新工具的能力 （证据：`crates/sisyphus-bridge/tests/bridge_integration_test.rs::test_install_skill_with_dummy_llm`）
-- [ ] **视觉结构化输出端到端验证（#visual-structured-output）**: `crates/sisyphus-visual/src/lib.rs` 已定义结构化输出 schema 并通过 `parse_visual_content` 解析 JSON/嵌入 JSON（`parse_visual_pure_json_with_elements`/`parse_visual_embedded_json_in_text`），非 PNG/占位输入走本地模拟路径。仍未完成：真实 VLM 服务端到端验证（带真实图片与结构化响应样本）与消费方（webui/bridge）展示确认；本地无真实 VLM 凭据/样本时保持 BLOCKED。
+- [ ] **视觉结构化输出端到端验证（#visual-structured-output）**: `crates/sisyphus-visual/src/lib.rs` 已定义结构化输出 schema 并通过 `parse_visual_content` 解析 JSON/嵌入 JSON（`parse_visual_pure_json_with_elements`/`parse_visual_embedded_json_in_text`），非 PNG/占位输入走本地模拟路径。已补离线 fixture 合约（`crates/sisyphus-visual/tests/fixtures/vlm_structured_response.json`，覆盖 `parse_visual_offline_fixture_contract` 与本地回环 HTTP 的 `test_http_provider_offline_fixture_display_contract`），锁定解析与消费方展示字段/归一化 bbox 形状。仍未完成：真实 VLM 服务端到端验证（带真实图片与真实服务响应）与消费方（webui/bridge）真实展示确认；本地无真实 VLM 凭据/样本时保持 BLOCKED。
 
 ### 阶段 3: 认知能力深化 (Core Intelligence Enhancement)
 - [x] **概率引导规划**: 蒙特卡洛模拟路径概率集成到 `Predict` 阶段 (MonteCarloSimulator 已集成) （证据：`crates/sisyphus-intel/src/probabilistic_planner.rs::test_select_optimal`）

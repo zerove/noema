@@ -697,6 +697,91 @@ mod tests {
     }
 
     #[test]
+    fn parse_visual_offline_fixture_contract() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/fixtures/vlm_structured_response.json"
+        ))
+        .expect("离线 VLM fixture 必须是合法 JSON");
+        let content = fixture["response_body"]["choices"][0]["message"]["content"]
+            .as_str()
+            .expect("fixture 缺少 message.content");
+        let result = parse_visual_content(content);
+
+        let expected = &fixture["expected"];
+        assert_eq!(
+            result.description,
+            expected["description"].as_str().expect("expected.description 缺失")
+        );
+        let expected_confidence =
+            expected["confidence"].as_f64().expect("expected.confidence 缺失") as f32;
+        assert!(
+            (result.confidence - expected_confidence).abs() < 1e-6,
+            "整体 confidence 应与 fixture 一致: {} vs {}",
+            result.confidence,
+            expected_confidence
+        );
+
+        let expected_elements = expected["elements"].as_array().expect("expected.elements 缺失");
+        assert_eq!(result.detected_elements.len(), expected_elements.len());
+        for (actual, expected_el) in result.detected_elements.iter().zip(expected_elements) {
+            assert_eq!(
+                actual.label,
+                expected_el["label"].as_str().expect("expected element.label 缺失")
+            );
+            let bbox =
+                expected_el["bounding_box"].as_array().expect("expected element.bounding_box 缺失");
+            let expected_bbox: Vec<f32> = bbox
+                .iter()
+                .map(|v| v.as_f64().expect("bounding_box 坐标应为数字") as f32)
+                .collect();
+            assert_eq!(actual.bounding_box.to_vec(), expected_bbox);
+            let expected_el_confidence =
+                expected_el["confidence"].as_f64().expect("expected element.confidence 缺失")
+                    as f32;
+            assert!((actual.confidence - expected_el_confidence).abs() < 1e-6);
+        }
+
+        // 展示合约：结果与元素的序列化字段名及 bbox 归一化范围必须稳定。
+        let contract = &fixture["display_contract"];
+        let serialized = serde_json::to_value(&result).expect("结果应可序列化");
+        let result_fields: Vec<&str> = contract["result_fields"]
+            .as_array()
+            .expect("display_contract.result_fields 缺失")
+            .iter()
+            .map(|v| v.as_str().expect("result_fields 应为字符串"))
+            .collect();
+        for field in &result_fields {
+            assert!(
+                serialized.get(*field).is_some(),
+                "序列化结果缺少消费方字段 {field}"
+            );
+        }
+        let serialized_elements =
+            serialized["detected_elements"].as_array().expect("detected_elements 应为数组");
+        let element_fields: Vec<&str> = contract["element_fields"]
+            .as_array()
+            .expect("display_contract.element_fields 缺失")
+            .iter()
+            .map(|v| v.as_str().expect("element_fields 应为字符串"))
+            .collect();
+        for element in serialized_elements {
+            for field in &element_fields {
+                assert!(element.get(*field).is_some(), "元素序列化缺少字段 {field}");
+            }
+            let bbox = element["bounding_box"].as_array().expect("bounding_box 应为数组");
+            assert_eq!(bbox.len(), 4);
+            for coord in bbox {
+                let value = coord.as_f64().expect("bounding_box 坐标应为数字");
+                assert!(
+                    (0.0..=1.0).contains(&value),
+                    "bounding_box 必须归一化到 0..1: {value}"
+                );
+            }
+        }
+        assert_eq!(contract["bbox_normalized"].as_bool(), Some(true));
+    }
+
+    #[test]
     fn test_http_provider_creation() {
         let config = VlmProviderConfig {
             api_key: "test-key".into(),

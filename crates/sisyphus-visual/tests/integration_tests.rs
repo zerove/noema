@@ -216,6 +216,118 @@ async fn test_http_provider_accepts_valid_png() {
 }
 
 #[tokio::test]
+async fn test_http_provider_offline_fixture_display_contract() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let fixture: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/vlm_structured_response.json"))
+            .expect("离线 VLM fixture 必须是合法 JSON");
+    let response_body =
+        serde_json::to_string(&fixture["response_body"]).expect("fixture response_body 应可序列化");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("绑定回环端口");
+    let addr = listener.local_addr().expect("读取本地地址");
+    let server = tokio::spawn(async move {
+        let (mut sock, _) = listener.accept().await.expect("accept");
+        let mut request = Vec::new();
+        let mut buf = [0u8; 4096];
+        loop {
+            let n = sock.read(&mut buf).await.expect("读取请求");
+            if n == 0 {
+                break;
+            }
+            request.extend_from_slice(&buf[..n]);
+            if let Some(pos) = request.windows(4).position(|w| w == b"\r\n\r\n") {
+                let head = String::from_utf8_lossy(&request[..pos]);
+                let content_length = head
+                    .lines()
+                    .find_map(|line| {
+                        let lower = line.to_ascii_lowercase();
+                        lower
+                            .strip_prefix("content-length:")
+                            .and_then(|v| v.trim().parse::<usize>().ok())
+                    })
+                    .unwrap_or(0);
+                if request.len() >= pos + 4 + content_length {
+                    break;
+                }
+            }
+        }
+        let response = format!(
+            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+            response_body.len(),
+            response_body
+        );
+        sock.write_all(response.as_bytes()).await.expect("写响应");
+        sock.flush().await.expect("flush");
+    });
+
+    let provider = HttpVlmProvider::new(VlmProviderConfig {
+        api_key: "offline-fixture-key".into(),
+        endpoint: format!("http://{addr}/v1/chat/completions"),
+        model: "fixture-vlm".into(),
+        timeout_secs: 10,
+        ..Default::default()
+    })
+    .expect("创建 HttpVlmProvider 失败");
+    let llm = Arc::new(DummyLlmClient);
+    let manager = VisualPerceptionManager::new(Arc::new(provider), llm);
+    let png = simulated_visual_state("offline-vlm-fixture");
+
+    let output = manager
+        .process_visual_node(
+            &sisyphus_types::graph::NodeKind::VisualAnalysis {
+                prompt: "描述这个界面".into(),
+                image_source: "screenshot".into(),
+            },
+            &png,
+        )
+        .await
+        .expect("离线 fixture 响应应被解析并序列化");
+    server.await.expect("mock server task 失败");
+
+    let parsed: VisualAnalysisResult =
+        serde_json::from_str(&output).expect("节点输出应为 VisualAnalysisResult JSON");
+    let expected = &fixture["expected"];
+    assert_eq!(
+        parsed.description,
+        expected["description"].as_str().expect("expected.description 缺失")
+    );
+    let expected_elements = expected["elements"].as_array().expect("expected.elements 缺失");
+    assert_eq!(parsed.detected_elements.len(), expected_elements.len());
+    for (actual, expected_el) in parsed.detected_elements.iter().zip(expected_elements) {
+        assert_eq!(
+            actual.label,
+            expected_el["label"].as_str().expect("expected element.label 缺失")
+        );
+    }
+
+    // 消费方展示合约：输出是带稳定字段名的 JSON，bbox 为 4 个归一化坐标。
+    let value: serde_json::Value = serde_json::from_str(&output).expect("节点输出应可解析为 JSON");
+    for field in fixture["display_contract"]["result_fields"]
+        .as_array()
+        .expect("display_contract.result_fields 缺失")
+    {
+        let field = field.as_str().expect("result_fields 应为字符串");
+        assert!(value.get(field).is_some(), "展示消费方缺少字段 {field}");
+    }
+    let elements = value["detected_elements"].as_array().expect("detected_elements 应为数组");
+    for element in elements {
+        for field in fixture["display_contract"]["element_fields"]
+            .as_array()
+            .expect("display_contract.element_fields 缺失")
+        {
+            let field = field.as_str().expect("element_fields 应为字符串");
+            assert!(
+                element.get(field).is_some(),
+                "展示消费方元素缺少字段 {field}"
+            );
+        }
+        let bbox = element["bounding_box"].as_array().expect("bounding_box 应为数组");
+        assert_eq!(bbox.len(), 4);
+    }
+}
+
+#[tokio::test]
 async fn test_visual_perception_manager_visual_analysis() {
     let llm = Arc::new(DummyLlmClient);
     let provider = Arc::new(SisyphusVisualProvider::new(llm.clone()));
