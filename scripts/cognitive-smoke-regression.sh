@@ -35,6 +35,33 @@ fi
 
 python3 scripts/cognitive-smoke-mock-llm.py --port "$MOCK_PORT" --log "$MOCK_LOG" > "$OUT/mock.log" 2>&1 &
 MOCK_PID=$!
+BRIDGE_PID=""
+cleanup() {
+  if [ -n "$BRIDGE_PID" ]; then
+    kill "$BRIDGE_PID" 2>/dev/null || true
+    wait "$BRIDGE_PID" 2>/dev/null || true
+  fi
+  kill "$MOCK_PID" 2>/dev/null || true
+  wait "$MOCK_PID" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+# 等 mock 就绪再起 bridge：bridge 首请求若撞上 mock 未监听会触发 LLM
+# fast-fail cooling，后续所有 chat 调用被拒，造成误报回归（本地负载高时可见）。
+mock_ready=0
+for _ in $(seq 1 100); do
+  if curl -fsS --noproxy '*' --max-time 1 "http://127.0.0.1:${MOCK_PORT}/" >/dev/null 2>&1; then
+    mock_ready=1
+    break
+  fi
+  sleep 0.1
+done
+if [ "$mock_ready" != "1" ]; then
+  echo "mock llm not ready" >&2
+  tail -40 "$OUT/mock.log" >&2 || true
+  exit 1
+fi
+
 cd "$OUT"
 env \
   SISYPHUS_CONFIG="$CONFIG" \
@@ -50,13 +77,6 @@ env \
   RUST_LOG="info,sisyphus_core=debug,sisyphus_intel=debug,sisyphus_tools_llm=debug,sisyphus_mem=debug,sisyphus_bridge=debug" \
   "$BIN" > "$OUT/bridge.log" 2>&1 &
 BRIDGE_PID=$!
-cleanup() {
-  kill "$BRIDGE_PID" 2>/dev/null || true
-  kill "$MOCK_PID" 2>/dev/null || true
-  wait "$BRIDGE_PID" 2>/dev/null || true
-  wait "$MOCK_PID" 2>/dev/null || true
-}
-trap cleanup EXIT
 
 ready=0
 for _ in $(seq 1 150); do
