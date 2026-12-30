@@ -52,6 +52,8 @@
 
 ## [Unreleased]
 
+## [v0.5.1] - 2026-12-30
+
 ### Added
 - **TUI `:health` 面板聚合 token budget / 认知 DAG 进度（2026-12-29）**：`:health` 顶部与详情区新增 token budget 聚合摘要（usage/cap/remaining/百分比/exhausted），并汇总认知阶段 DAG/进度（stage count/占比/duration/tokens）；原始 `/health/deep` JSON 保留。
 - **文档与验收资产补齐（2026-12-30）**：新增可观测性排障手册 `docs/runbooks/observability-troubleshooting.md`（`:health` / 阶段成本指标 / OTEL 判断口径与症状对照）；新增 VLM 真实 e2e 验收包（`docs/runbooks/visual-vlm-e2e-acceptance.md` + `docs/plans/visual-e2e-manifest.schema.json`）；新增 v0.5.1 发布准备清单 `docs/runbooks/release-v0.5.1-checklist.md`（不执行 bump/tag）；新增 ADR-022 P1/P3 模板（`docs/benchmarks/templates/`）；`CONTRIBUTING.md` 增补「按改动类型选最小门禁」开发反馈环表；`book/src/performance.md` 增补性能门禁分层与处置约定。
@@ -64,6 +66,14 @@
 - **Docker Release arm64 构建改用原生 runner（2026-12-29）**：`.github/workflows/docker-release.yml` 拆为 `meta` → `build`（matrix：`linux/amd64` @ `ubuntu-latest`、`linux/arm64` @ `ubuntu-24.04-arm`）→ `merge`（`docker buildx imagetools create` 合并 manifest list）。此前单 job QEMU 模拟 arm64 冷构建时依赖层耗时 62m53s、最终构建超过 2 小时被取消；同时 `workflow_dispatch` 从默认分支触发时改为按 `version` 生成稳定版/预发布 tag 与 OCI version label（此前因 `github.ref` 非 tag 而产出空 tag）。Docker 系 actions 升至 Node 24 版本（`setup-buildx-action@v4`、`login-action@v4`、`metadata-action@v6`、`build-push-action@v7`），`nightly.yml` 同步升级。
 - **CI bench-core 默认分支基线保存（2026-12-30）**：`.github/workflows/ci.yml` 中 `bench-core` 的基线保存/缓存 step 条件由 `github.ref_name == 'main'` 改为 `main || master`，修复默认分支为 `master` 时 `main-baseline` 永不写入缓存、PR 无法做 critcmp 对比的问题。
 - **book 日志环境变量口径（2026-12-30）**：`book/src/crates/metrics.md` 去掉未实现的 `SISYPHUS_LOG`（代码仅读取 `RUST_LOG`）。
+
+### Verified
+- `RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 justrust clippy --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests -- -D warnings`：通过（2026-12-30）
+- `RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 justrust check --workspace --all-targets --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests`：通过（2026-12-30）
+- `RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 justrust test --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests --lib`：23 个测试二进制 **2054 passed / 0 failed / 5 ignored**；`cargo fmt --all -- --check`（nightly）通过（2026-12-30）
+- `make audit`（`./target/debug/sisyphus-audit`）：全部通过（28 个 manifest 均为 0.5.1、8 个 workflow 引用完整、TODO 154 条勾选 / 6 条未勾选、其余契约门禁全绿）（2026-12-30）
+- `make release-check`：通过（版本一致 0.5.1、发布 metadata、CHANGELOG 版本段 [0.5.1]、tag v0.5.1 尚未创建；提交后复跑确认工作区干净）（2026-12-30）
+- 版本 bump 前代码状态（`f445998e`）远程 CI run `52718256005`（attempt 2）全部 job success、mdbook run `52718256082` success（2026-12-30）
 
 ## [v0.5.0] - 2026-12-29
 

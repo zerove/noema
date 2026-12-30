@@ -1,6 +1,6 @@
 # v0.5.1 发布准备清单（不打 tag）
 
-> 状态：准备清单（未执行 bump / 未打 tag / 未触发发布）。
+> 状态：准备已执行（2026-12-30：bump 0.5.1 + CHANGELOG 切段 + release-check 通过；未打 tag / 未触发发布）。
 > 口径来源：`CONTRIBUTING.md § 发布流程`、`CHANGELOG.md § 发布流程（通用模板）`、`scripts/release-check.sh`。
 
 ## 1. 当前状态快照（准备前）

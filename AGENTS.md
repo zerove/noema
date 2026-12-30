@@ -188,11 +188,11 @@ make cognitive-stage-baseline  # ADR-022 P1 固定预算/阶段成本基线采�
   ——构建成功却判红，本地只 `cargo build` 时完全看不出来。
   原生 `sisyphus-audit workflows` 现在会拿 workspace 实际 bin 名单校验
   workflow 里所有 `target/.../release/<name>`（已接进 `make audit` 与 CI）
-- 内部 crate 的路径依赖均带显式 `version = "0.5.0"`，这是 `cargo package` 的
+- 内部 crate 的路径依赖均带显式 `version = "0.5.1"`，这是 `cargo package` 的
   硬性要求（缺 version 会报 “all dependencies must have a version
-  requirement specified when packaging”）。全部 28 个 crate 当前都是 0.5.0
-  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0；当前 112 处内部 path 依赖带显式
-  version，计数以实跑输出为准）。发版前跑 `make release-check`，见
+  requirement specified when packaging”）。全部 28 个 crate 当前都是 0.5.1
+  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 112 处内部 path
+  依赖带显式 version，计数以实跑输出为准）。发版前跑 `make release-check`，见
   CONTRIBUTING §发布流程。
 - **发布策略（2026-11-17 决策）**：本仓库 crate 永不发布到 crates.io，仅本地
   使用。28 个 manifest 已全覆盖 `publish = false`（`sisyphus-audit version` 门禁
