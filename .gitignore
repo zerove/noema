@@ -16,6 +16,8 @@ sqlite:data/
 .sisyphus/*
 !.sisyphus/quality/
 !.sisyphus/quality/panic-baseline.json
+!.sisyphus/commands/
+!.sisyphus/commands/parallel-*.md
 .sisyphus/sessions.json
 panic_risk.txt
 test_bash.rs

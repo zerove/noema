@@ -1229,7 +1229,11 @@ async fn dashboard_renders_team_conflicts_and_impacts() {
         "impact row missing: {rendered}"
     );
     assert!(
-        rendered.contains("Team Conflicts/Impact"),
-        "panel title missing: {rendered}"
+        rendered.contains("Team Tasks"),
+        "team tasks panel missing: {rendered}"
+    );
+    assert!(
+        rendered.contains("Team Event Log"),
+        "team event log panel missing: {rendered}"
     );
 }
