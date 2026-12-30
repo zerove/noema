@@ -6,7 +6,11 @@
 #
 # 用法：
 #   scripts/cognitive-stage-baseline.sh
-#   OUT=docs/benchmarks/cognitive-stage-baseline.local.md scripts/cognitive-stage-baseline.sh
+#   OUT=docs/benchmarks/cognitive-stage-baseline-$(date -u +%Y-%m-%d)-$(git rev-parse --short HEAD).md \
+#     scripts/cognitive-stage-baseline.sh
+#
+# 命名约定：默认输出 /tmp/opencode/cognitive-stage-baseline-<YYYY-MM-DD>-<commit>.md，
+# 归档到 docs/benchmarks/ 时保持同名（与历史基线索引一致）。
 set -euo pipefail
 
 # 避免环境中的 sccache/rustc wrapper 抖动影响基线采集。
@@ -17,13 +21,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+DATE="$(date -u +%Y-%m-%d)"
 COMMIT="$(git rev-parse --short HEAD)"
-OUT="${OUT:-/tmp/opencode/cognitive-stage-baseline-${COMMIT}.md}"
+OUT="${OUT:-/tmp/opencode/cognitive-stage-baseline-${DATE}-${COMMIT}.md}"
 
 mkdir -p "$(dirname "$OUT")"
 
 {
-  echo "# Cognitive Stage Baseline"
+  echo "# Cognitive Stage Baseline (${DATE}, ${COMMIT})"
   echo
   echo "- captured_at_utc: ${STAMP}"
   echo "- commit: ${COMMIT}"

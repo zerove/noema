@@ -780,8 +780,8 @@ jobs:
   # ── Core benchmarks (requires sandbox feature for WasmToolExecutor) ──
   # Baseline tracking strategy:
   #   - Benchmarks run with --save-baseline current on every CI invocation.
-  #   - On main branch, the 'current' baseline is renamed to 'main-baseline'
-  #     and cached via actions/cache for future comparison.
+  #   - On the default branch (main/master), the 'current' baseline is renamed
+  #     to 'main-baseline' and cached via actions/cache for future comparison.
   #   - On PRs, the cached main-baseline is restored, then critcmp compares
   #     'current' vs 'main-baseline'. Regressions >5% produce a warning but
   #     do NOT fail the job.
@@ -848,10 +848,10 @@ jobs:
               print("No performance regressions >5% detected. Performance is stable.")
           PYEOF
 
-      # On main branch, persist current run as 'main-baseline' for future comparisons
+      # On default branch (main/master), persist current run as 'main-baseline' for future comparisons
       # Benchmarks are in nested dirs: target/criterion/<group>/<name>/current
-      - name: Save baseline (main only)
-        if: github.ref_name == 'main'
+      - name: Save baseline (default branch only)
+        if: github.ref_name == 'main' || github.ref_name == 'master'
         run: |
           for dir in target/criterion/*/*/; do
             if [ -d "${dir}current" ]; then
@@ -859,8 +859,8 @@ jobs:
             fi
           done
 
-      - name: Cache benchmark baseline (main only)
-        if: github.ref_name == 'main'
+      - name: Cache benchmark baseline (default branch only)
+        if: github.ref_name == 'main' || github.ref_name == 'master'
         uses: actions/cache/save@v5
         with:
           path: target/criterion

@@ -13,8 +13,8 @@ OUT=docs/benchmarks/cognitive-stage-baseline.local.md ./scripts/cognitive-stage-
 ```
 
 产物：
-- 默认输出：`/tmp/opencode/cognitive-stage-baseline-<commit>.md`（脚本会打印路径）
-- 纳入仓库的记录：`docs/benchmarks/cognitive-stage-baseline-YYYY-MM-DD-<commit>.md`
+- 默认输出：`/tmp/opencode/cognitive-stage-baseline-<YYYY-MM-DD>-<commit>.md`（脚本会打印路径）
+- 纳入仓库的记录：`docs/benchmarks/cognitive-stage-baseline-<YYYY-MM-DD>-<commit>.md`（与默认输出同名，可直接 `cp` 归档并在下方索引追加一行）
 
 覆盖内容（由脚本固定口径执行）：
 - `sisyphus-metrics` 阶段指标 smoke
@@ -22,6 +22,25 @@ OUT=docs/benchmarks/cognitive-stage-baseline.local.md ./scripts/cognitive-stage-
 - `sisyphus-tools-llm` mock retry/timeout 基线（`--ignored`）
 
 说明：该基线用于 P1 准入证据（成功率、收敛迭代数、阶段成本/偏差/token 快照）。在未满足 ADR-022 门槛前，不实现 predict/reflect/evolve 自适应配额。
+
+### 历史基线索引
+
+| 日期 (UTC) | commit | 文件 | 说明 |
+|---|---|---|---|
+| 2026-12-19 | `f3926635` | `cognitive-stage-baseline-2026-12-19-f3926635.md` | 首个 P1 可观测基线：5 样本矩阵 + static cap 对照 |
+| 2026-12-19 | `0db2a967` | `cognitive-stage-candidate-cap-2026-12-19-0db2a967.md` | 候选 cap（4096/8192/16384, reserve=0.1）对照 |
+| 2026-12-19 | — | `cognitive-stage-cap-decision-2026-12-19.md` | static cap 决策记录（证据链汇总） |
+| 2026-12-21 | `78edaed0` | `cognitive-stage-baseline-2026-12-21-78edaed0.md` | 固定样本基线实跑归档 |
+| 2026-12-21 | `3ef74bb3` | `cognitive-stage-baseline-2026-12-21-3ef74bb3.md` | 固定样本基线（含图规模样本） |
+| 2026-12-21 | `32836cde` | `cognitive-stage-baseline-2026-12-21-32836cde.md` | 固定样本基线实跑归档 |
+| 2026-12-21 | `90af622b` | `cognitive-stage-baseline-2026-12-21-90af622b.md` | 固定样本基线实跑归档 |
+
+数值以各文件原始 JSON 行为准；新基线按同一命名约定归档后在此表追加行。
+
+对比判据（Draft，未冻结）与报告字段见
+[`templates/adr022-p1-baseline-report-template.md`](./templates/adr022-p1-baseline-report-template.md)：
+成功率不降、收敛迭代数不增、总 token 增幅 `<=+5%`、阶段耗时 `<=+10%`、
+`token_exhausted_count` 不增、重复采样稳定；任何不满足或观测缺失即不通过。
 
 ## ADR-022 P3：SOP/任务检索 A/B harness（不改变生产路径）
 
@@ -53,13 +72,12 @@ python3 evals/sop_embed_eval.py \
   --k 5 --split heldout
 ```
 
-报告模板建议（落盘到 `docs/benchmarks/`）：
-- 数据集/切分（文件名、条目数、split）
-- codec/model（name_hash / token_overlap / external:<model>）
-- 命令（原样）
-- 指标：hit@k、mAP@k（脚本输出）
-- 结论：是否优于词法基线；是否满足 ADR-022 P3 准入（真实 embedding 对照 + 真实任务/改写查询 held-out + held-out DAG）
-- 限制：是否使用真实 embedding、是否覆盖 held-out DAG、是否存在数据泄漏风险
+实验记录模板：落盘前复制
+[`templates/adr022-p3-external-embedding-report-template.md`](./templates/adr022-p3-external-embedding-report-template.md)，
+记录数据/切分（含 provenance 与泄漏检查）、scorer/model、原样命令、向量 sha256、
+hit@k / mAP@k、相对词法基线差值，以及 ADR-022 P3 准入门禁逐项对照
+（真实 embedding 对照 + 真实任务/改写查询 held-out + 真实 held-out DAG +
+任务级成功 A/B + 护栏；未满足项必须列全；门禁未全部满足前不得建议接入 `predict_phase`）。
 
 相关 schema/smoke（只读契约）：
 

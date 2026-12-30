@@ -15,7 +15,7 @@ init_metrics(9100)?;
 
 配置：
 - `metrics-exporter-prometheus` 在指定端口监听 HTTP
-- `tracing-subscriber` 支持 JSON 格式与 `SISYPHUS_LOG` / `RUST_LOG` 环境变量过滤
+- `tracing-subscriber` 支持 JSON 格式与 `RUST_LOG` 环境变量过滤
 - 默认日志级别：`info`，sisyphus crates：`debug`
 
 ## 指标仪表盘

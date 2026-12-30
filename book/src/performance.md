@@ -125,3 +125,37 @@ make eval-ci              # evals 稳定子集
 ```
 
 口径约定：样本缺失时指标记 `null`（不伪造 0）；长窗口结论只覆盖**实际监测时长**，不外推到未测区间。
+
+## 性能门禁分层与处置
+
+性能门禁分两层：**阻塞门禁**（失败即 CI 红）与**观察项**（只告警，不阻塞合并）。
+阈值与脚本行为以 `CONSTRAINTS.md §2` 与基线 JSON 为唯一来源，本表只说明分层与处置约定。
+
+### 阻塞门禁（nightly）
+
+| Job | 命令 / 脚本 | 失败条件 |
+|---|---|---|
+| `perf-regression` | `scripts/perf-regression-check.sh cli` / `bridge` | 任一指标超过 `docs/benchmarks/perf-regression-baseline-2026-11-10.json` 的 `thresholds` → 非零退出 |
+| `http-client-bench` | `cargo run --release -p eval-runner --bin http-client-bench` | 共享 client 加速比 < 1.5x，或相对上次基线 < 0.8x；历史 `.sisyphus/eval-history/*.jsonl` 经 actions/cache 在 nightly 间传递（不入库） |
+
+同属 nightly 的 `tui-first-frame`（`docs/benchmarks/tui-first-frame/*.json`）与
+`long-run-stability`（`docs/benchmarks/long-run/<date>-<commit>/`）是**测量归档**：
+产物上传 artifact 供发布前对比，不做阈值判定（脚本自身报错仍会使 job 红）。
+
+### 观察项（ci.yml，非阻塞）
+
+- `bench-core` 在每次 push/PR 运行 `cargo bench -p sisyphus-core --features sandbox`，
+  与缓存的默认分支基线 `main-baseline` 做 `critcmp` 对比。
+- 超过 5% 只输出 `::warning::`，**不使 job 失败**；无缓存基线（cache miss）时跳过对比步骤。
+- 本地复现：`make bench-core`（输出 `target/criterion/`）或 `make perf-analyze`。
+
+### 处置约定（人工跟踪，无自动升级脚本）
+
+1. **单次 warning**：视为噪音/待观察，在 PR 或 issue 记录 benchmark 名称与变化幅度，不阻塞合并。
+2. **同一 benchmark 连续 2 次运行仍 >5%**：开 issue，用 `make perf-analyze` 或本地 `critcmp`
+   复现，附 `current` vs 基线数字与 commit；仍不改阈值。
+3. **连续 3 次，或确认是功能性回归**（锁/分配/序列化/调度路径变更）：升级为阻塞项，
+   先修复或回退；确需调整基线时只改 `docs/benchmarks/perf-regression-baseline-2026-11-10.json`
+   唯一来源，并在 PR 说明理由。
+4. **发布前对比**：使用已有脚本产出的 JSON 归档（TUI 首帧 `docs/benchmarks/tui-first-frame/`、
+   CLI 启动 `docs/benchmarks/cli-startup-*`、bridge 运行时 `docs/benchmarks/bridge-runtime-snapshot-*`）核对趋势。

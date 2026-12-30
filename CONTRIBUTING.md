@@ -56,7 +56,7 @@ make dev              # ci-quick + ci-bridge
 ### 3. 跑测试
 
 ```bash
-# 快速（CI 等价、约 2 分钟）
+# 快速反馈（窄门禁，不等于完成证据；CI 红灯面用 make ci-parity）
 make ci-quick
 
 # 重型 crate 默认不在 workspace 测试里，需逐个显式跑
@@ -69,6 +69,25 @@ cargo test -p sisyphus-bridge --test chaos_extended
 # Bench
 cargo bench -p sisyphus-core
 ```
+
+### 4. 按改动类型选最小门禁（开发反馈环）
+
+下表用于缩短本地反馈环：按改动类型选最小验证集。**窄门禁不算完成证据**；
+宣称完成前仍按 `CONSTRAINTS.md §1/§6` 跑 `make check-all` + CI 段（或 `make ci-parity`
+复现 CI 红灯面），并附原始输出。
+
+| 改动类型 | 最小反馈环（开发中） | 说明 / 重型触发 |
+|---|---|---|
+| 纯文档（`*.md`、`docs/`、`book/`） | `make audit`（动 TODO/审计契约/workflow 文档时） | 不触发 cargo；CI 仍跑全量 |
+| 单个轻量 crate | `cargo check -p <crate>` + `cargo test -p <crate> --lib <filter>` | 提交前补 `make ci-quick`（fmt + clippy + all-targets + lib tests） |
+| 共享类型/配置/trait（`sisyphus-types` 等） | `cargo check -p sisyphus-types` + 受影响下游 `cargo check -p <crate>` | 配置改动须同步 `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`；trait 签名须审计全部实现者 |
+| TUI/CLI（`sisyphus-cli`） | `cargo check -p sisyphus-cli` + 定向 `cargo test -p sisyphus-cli --lib <filter>` | CI 有独立 `Test CLI Handlers` job（`cargo test -p sisyphus-cli`） |
+| 桥接（`sisyphus-bridge`、`bridge-api`、HTTP/gRPC/契约） | `cargo check -p sisyphus-bridge --no-default-features` + `cargo test -p sisyphus-bridge --no-default-features --lib`（或定向 `--test <name>`） | **重型触发**：改动 bridge / tools-executor / 权限默认值 → 必跑 `make ci-parity`；新增集成测试须同步 CI 19 文件清单与 `scripts/scan_flaky.py` |
+| 沙箱/守护进程（`sisyphus-sandbox`、`sisyphus-sandboxd`、`wasm-sdk`） | `make check-sandbox` / `make test-sandbox` / `make test-sandboxd`（或对应 clippy） | **重型触发**：跨进程/IPC 改动在完成前跑对应 crate 全量测试 |
+| 跨 crate 集成（`sisyphus-tests`） | `make test-tests`（`--lib`，PR CI 口径） | 完整 `tests/` 集成仅在 nightly `integration-tests` 全量运行 |
+| 评测/脚本（`evals/`、`scripts/`） | 定向目标（如 `make sop-embed-eval`、`make p3-schema-smoke`）；shell 脚本先 `bash -n` | CI 有 `Evals CI Subset` / `Parallel Coding Evals` |
+| workflows / Docker / 发布契约 | `make audit-workflows`（+ `make audit-docker-release`）→ 提交前 `make audit` | 改 toolchain/Dockerfile 相关时同步跑对应审计 |
+| 依赖/供应链 | `cargo deny check`、`cargo machete crates webui evals` | CI `Supply-chain audit` / `Audit sources` |
 
 ## 项目结构
 
