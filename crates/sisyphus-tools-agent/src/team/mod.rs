@@ -15,6 +15,7 @@ pub mod checkpoint;
 pub mod conflict;
 mod context;
 mod decomposer;
+pub mod memory;
 mod orchestrator;
 pub mod recovery;
 mod scheduler;
@@ -29,6 +30,11 @@ pub use context::{
     TeamContext, WorkspaceChange, WorkspaceChangeKind, WorkspaceImpactPolicy, WorkspaceImpactRecord,
 };
 pub use error::TeamError;
+pub use memory::{
+    advice_for, task_key, ExperienceBankTeamMemory, FailureExperience, FailureHint, FailureQuery,
+    InMemoryTeamMemory, JsonFileTeamMemory, TeamMemory, DEFAULT_RECALL_LIMIT,
+    FAILURE_HINTS_ARG_KEY,
+};
 pub use orchestrator::TeamOrchestrator;
 pub use recovery::{
     classify_failure, needs_human_review, recovery_action, recovery_action_for_result,
@@ -303,6 +309,12 @@ pub struct TeamReport {
     /// 已消费的工作区变更数量（用于 S5 检查点/恢复续跑；旧数据缺失时为 0）。
     #[serde(default)]
     pub processed_change_count: usize,
+    /// M2.3：本次执行回注给任务的失败经验提示条数（旧数据缺失时为 0）。
+    #[serde(default)]
+    pub failure_hints_injected: usize,
+    /// M2.3：本次执行沉淀到团队记忆的失败经验条数（旧数据缺失时为 0）。
+    #[serde(default)]
+    pub failure_experiences_recorded: usize,
 }
 
 /// Predefined team workflow patterns.

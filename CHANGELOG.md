@@ -52,6 +52,15 @@
 
 ## [Unreleased]
 
+### Added
+- **M2.3 失败经验回注闭环（最小闭环，2026-12-30）**：`sisyphus-tools-agent` team 新增文件型失败经验记忆（按 `agent:tool` 记录/召回最近失败根因与摘要，复用 `team/recovery.rs` 根因分类），执行前向任务参数注入 `_failure_hints`；`TeamOrchestrator`/`TeamScheduler` 接线记录与回注计数（`TeamReport.failure_hints_injected`/`failure_experiences_recorded`，`#[serde(default)]` 兼容）。CLI `team run` 支持 `team.experience_file`（默认 `.sisyphus/team-experiences.json`，不可用仅告警降级）；同步 `config.example.toml`/`book`。证据：`docs/benchmarks/parallel-coding/2026-12-30-m23-team-failure-memory/`。
+- **M3.4 并行编码模板化（2026-12-30）**：新增 `.sisyphus/commands/parallel-split-module.md`、`parallel-fix-test.md`、`parallel-doc-code-sync.md` 三个可复用模板（任务拆分/依赖/冲突/回滚说明），CLI `sisyphus command list/show` 可发现；`book/src/crates/cli.md` 补充说明。证据：`docs/benchmarks/parallel-coding/2026-12-30-m34-parallel-templates/`。
+- **M3.1 TUI Team 并行视图最小补全（2026-12-31）**：TUI Dashboard 扩展 Team 面板，展示任务状态扁平视图与最近事件日志（SSE 驱动），保留冲突/影响摘要；补齐 team SSE 事件解析与状态落盘字段。证据：`docs/benchmarks/parallel-coding/2026-12-31-m31-tui-team-view/`（`team_sse_parse_tests` 4 passed）。
+- **VLM provider 配置接线（默认模拟/离线，2026-12-31）**：`sisyphus-types` 新增 `VisualConfig`（`provider=simulated|http`、endpoint/model/api_key/timeout/retries）及默认值/校验/`apply_env_overrides()`（`SISYPHUS_VISUAL_*`）；`sisyphus-visual` 新增 `provider_from_config` 与 `SimulatedVisualProvider`（默认 simulated，http 走现有 `HttpVlmProvider`）；`sisyphus-core` 内核视觉管理器默认通过配置选择 provider（默认仍模拟/离线）。同步 `config.example.toml`/`book/src/configuration.md`。证据：`docs/benchmarks/parallel-coding/2026-12-31-vlm-provider-config-wiring/`。
+
+### Changed
+- **路线图状态登记（2026-12-31）**：`docs/plans/parallel-coding-agent-maturity-roadmap.md` 补充 M2.3/M3.1/M3.4 最小落地条目、状态快照与验证证据；VLM 真实 e2e 仍标记 BLOCKED（无真实凭据/样本），未宣称通过。
+
 ## [v0.5.1] - 2026-12-30
 
 ### Added

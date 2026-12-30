@@ -73,6 +73,10 @@ pub struct Config {
     #[serde(default)]
     pub team: TeamRunConfig,
 
+    /// Visual perception (VLM) provider config.
+    #[serde(default)]
+    pub visual: VisualConfig,
+
     /// 工具轨显式放行的危险工具（默认拒绝）。
     ///
     /// 空列表（默认）时，`bash_exec` 等危险工具在工具执行轨被拒绝；
@@ -162,6 +166,7 @@ impl Default for Config {
             jwt: JwtConfig::default(),
             dev: DevConfig::default(),
             team: TeamRunConfig::default(),
+            visual: VisualConfig::default(),
             tool_allow_dangerous: Vec::new(),
             auth_token: String::new(),
             bridge_address: default_bridge_address(),
@@ -426,6 +431,29 @@ impl Config {
         if let Some(v) = env_usize("SISYPHUS_TEAM_LLM_REMEDIATION_ROUNDS") {
             self.team.llm_remediation_rounds = v;
         }
+        if let Some(v) = env_string("SISYPHUS_TEAM_EXPERIENCE_FILE") {
+            self.team.experience_file = v.trim().to_string();
+        }
+        // visual (VLM provider wiring; 默认 simulated/offline)
+        if let Some(v) = env_string("SISYPHUS_VISUAL_PROVIDER") {
+            self.visual.provider = v.trim().to_string();
+        }
+        if let Some(v) = env_string("SISYPHUS_VISUAL_ENDPOINT") {
+            self.visual.endpoint = v.trim().to_string();
+        }
+        if let Some(v) = env_string("SISYPHUS_VISUAL_MODEL") {
+            self.visual.model = v.trim().to_string();
+        }
+        if let Some(v) = env_string("SISYPHUS_VISUAL_API_KEY") {
+            self.visual.api_key = v;
+        }
+        if let Some(v) = env_u64("SISYPHUS_VISUAL_TIMEOUT_SECS") {
+            self.visual.timeout_secs = v;
+        }
+        if let Some(v) = env_usize("SISYPHUS_VISUAL_MAX_RETRIES") {
+            let n = u32::try_from(v).unwrap_or(u32::MAX);
+            self.visual.max_retries = n;
+        }
         if let Some(v) = env_string("SISYPHUS_TOOL_ALLOW_DANGEROUS") {
             self.tool_allow_dangerous =
                 v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
@@ -672,6 +700,7 @@ impl Config {
         self.cluster.validate()?;
         self.dev.validate()?;
         self.team.validate()?;
+        self.visual.validate()?;
         Ok(())
     }
 
@@ -1008,7 +1037,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
 
     #[test]
     fn test_apply_env_overrides_team_run_config() {
-        static PAIRS: [(&str, &str); 8] = [
+        static PAIRS: [(&str, &str); 9] = [
             ("SISYPHUS_TEAM_CHECKPOINT_OUT", "  .sisyphus/ckpt.json  "),
             ("SISYPHUS_TEAM_IMPACT_POLICY", "observe"),
             ("SISYPHUS_TEAM_INTERRUPT_AFTER_BATCHES", "2"),
@@ -1017,6 +1046,10 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ("SISYPHUS_TEAM_VERIFY_RETRY", "yes"),
             ("SISYPHUS_TEAM_VERIFY_FIX_ROUNDS", "0"),
             ("SISYPHUS_TEAM_LLM_REMEDIATION_ROUNDS", "4"),
+            (
+                "SISYPHUS_TEAM_EXPERIENCE_FILE",
+                " .sisyphus/team-memory.json ",
+            ),
         ];
         let _serial = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
@@ -1031,7 +1064,38 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         assert!(config.team.verify_retry);
         assert_eq!(config.team.verify_fix_rounds, 1, "0 归一化为 1 轮");
         assert_eq!(config.team.llm_remediation_rounds, 4);
+        assert_eq!(config.team.experience_file, ".sisyphus/team-memory.json");
         config.validate().expect("合法 team 配置应通过校验");
+    }
+
+    #[test]
+    fn test_apply_env_overrides_visual_config() {
+        static PAIRS: [(&str, &str); 6] = [
+            ("SISYPHUS_VISUAL_PROVIDER", "http"),
+            (
+                "SISYPHUS_VISUAL_ENDPOINT",
+                " http://localhost:11434/v1/chat/completions ",
+            ),
+            ("SISYPHUS_VISUAL_MODEL", " qwen-vl "),
+            ("SISYPHUS_VISUAL_API_KEY", "secret"),
+            ("SISYPHUS_VISUAL_TIMEOUT_SECS", "45"),
+            ("SISYPHUS_VISUAL_MAX_RETRIES", "2"),
+        ];
+        let _serial = lock_test_env();
+        // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
+        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let mut config = Config::default();
+        config.apply_env_overrides();
+        assert_eq!(config.visual.provider, "http");
+        assert_eq!(
+            config.visual.endpoint,
+            "http://localhost:11434/v1/chat/completions"
+        );
+        assert_eq!(config.visual.model, "qwen-vl");
+        assert_eq!(config.visual.api_key, "secret");
+        assert_eq!(config.visual.timeout_secs, 45);
+        assert_eq!(config.visual.max_retries, 2);
+        config.validate().expect("合法 visual 配置应通过校验");
     }
 
     #[test]
@@ -1042,6 +1106,10 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         assert_eq!(config.team.verify_fix_rounds, 1);
         assert!(!config.team.verify_retry);
         assert_eq!(config.team.llm_remediation_rounds, 0);
+        assert!(
+            config.team.experience_file.is_empty(),
+            "默认不启用失败经验记忆文件"
+        );
 
         let mut bad = Config::default();
         bad.team.impact_policy = "not-a-policy".to_string();

@@ -53,6 +53,26 @@ pub struct TeamImpactRow {
     pub affected_task_ids: Vec<String>,
 }
 
+/// Bridge SSE 团队任务状态（M3.1 并行视图）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamTaskRow {
+    pub goal_id: String,
+    pub task_id: String,
+    pub agent_id: String,
+    pub tool_id: String,
+    pub status: String,
+    pub duration_ms: u64,
+    pub error: Option<String>,
+}
+
+/// Bridge SSE 团队事件日志行（M3.1 并行视图）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TeamEventRow {
+    pub goal_id: String,
+    pub event_type: String,
+    pub summary: String,
+}
+
 /// REST 认知阶段成本快照（与 `/api/cognitive/stage-metrics` 对齐）。
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct CognitiveStageMetricRow {
@@ -142,6 +162,10 @@ pub enum BgOp {
     TeamConflictDetected(TeamConflictRow),
     /// 来自 bridge SSE 的工作区影响事件。
     TeamWorkspaceImpact(TeamImpactRow),
+    /// 来自 bridge SSE 的团队任务状态更新（started/completed）。
+    TeamTaskUpdated(TeamTaskRow),
+    /// 来自 bridge SSE 的团队通用事件日志。
+    TeamEventLogged(TeamEventRow),
     TopologyFetched {
         nodes: Vec<crate::tui::topology::TopologyNode>,
     },
@@ -897,11 +921,14 @@ fn string_array(value: Option<&serde_json::Value>) -> Vec<String> {
 
 /// 解析 `/api/events` 的单个 SSE `data:` JSON。
 ///
-/// 只识别团队冲突/工作区影响事件；其他事件与格式错误返回 `None`（由调用方忽略）。
+/// 识别团队冲突/影响/任务状态/通用团队事件；其他事件与格式错误返回 `None`。
 /// 纯函数，便于单测覆盖事件字段映射而不依赖真实 SSE 连接。
 pub fn parse_team_sse_data(data: &str) -> Option<BgOp> {
     let value: serde_json::Value = serde_json::from_str(data).ok()?;
     let event_type = value.get("event_type").and_then(|v| v.as_str())?;
+    if !event_type.starts_with("team_") {
+        return None;
+    }
     let payload = value.get("payload")?;
     let goal_id = payload.get("goal_id").and_then(|v| v.as_str()).unwrap_or_default().to_string();
     match event_type {
@@ -931,7 +958,133 @@ pub fn parse_team_sse_data(data: &str) -> Option<BgOp> {
                 affected_task_ids,
             }))
         },
-        _ => None,
+        "team_task_started" => Some(BgOp::TeamTaskUpdated(TeamTaskRow {
+            goal_id: goal_id.clone(),
+            task_id: payload
+                .get("task_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            agent_id: payload
+                .get("agent_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            tool_id: payload
+                .get("tool_id")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            status: "running".to_string(),
+            duration_ms: 0,
+            error: None,
+        })),
+        "team_task_completed" => {
+            let result = payload.get("result");
+            let success =
+                result.and_then(|r| r.get("success")).and_then(|v| v.as_bool()).unwrap_or(false);
+            let error = result.and_then(|r| r.get("error")).and_then(|v| v.as_str()).map(|s| {
+                let mut t = s.to_string();
+                if t.chars().count() > 120 {
+                    t = t.chars().take(120).collect::<String>() + "…";
+                }
+                t
+            });
+            Some(BgOp::TeamTaskUpdated(TeamTaskRow {
+                goal_id: goal_id.clone(),
+                task_id: result
+                    .and_then(|r| r.get("task_id"))
+                    .or_else(|| payload.get("task_id"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or_default()
+                    .to_string(),
+                agent_id: result
+                    .and_then(|r| r.get("agent_id"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or_default()
+                    .to_string(),
+                tool_id: String::new(),
+                status: if success {
+                    "ok".to_string()
+                } else {
+                    "failed".to_string()
+                },
+                duration_ms: result
+                    .and_then(|r| r.get("duration_ms"))
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0),
+                error,
+            }))
+        },
+        _ => {
+            let summary = match event_type {
+                "team_planning" => format!(
+                    "planning: {}",
+                    payload.get("objective").and_then(|v| v.as_str()).unwrap_or("")
+                ),
+                "team_plan_ready" => format!(
+                    "plan ready: {} tasks",
+                    payload.get("task_count").and_then(|v| v.as_u64()).unwrap_or(0)
+                ),
+                "team_synthesizing" => format!(
+                    "synthesizing: ok={} failed={}",
+                    payload.get("completed").and_then(|v| v.as_u64()).unwrap_or(0),
+                    payload.get("failed").and_then(|v| v.as_u64()).unwrap_or(0)
+                ),
+                "team_complete" => {
+                    let report = payload.get("report");
+                    let success = report.and_then(|r| r.get("success")).and_then(|v| v.as_bool());
+                    format!("complete: success={}", success.unwrap_or(false))
+                },
+                "team_error" => format!(
+                    "error: {}",
+                    payload.get("message").and_then(|v| v.as_str()).unwrap_or("unknown")
+                ),
+                "team_replanning" => format!(
+                    "replanning #{}: {}",
+                    payload.get("iteration").and_then(|v| v.as_u64()).unwrap_or(0),
+                    payload.get("reason").and_then(|v| v.as_str()).unwrap_or("")
+                ),
+                "team_reflecting" => format!(
+                    "reflecting #{}",
+                    payload.get("iteration").and_then(|v| v.as_u64()).unwrap_or(0)
+                ),
+                "team_recovery_retry" => format!(
+                    "recovery retry #{}: {} task(s)",
+                    payload.get("round").and_then(|v| v.as_u64()).unwrap_or(0),
+                    payload
+                        .get("task_ids")
+                        .and_then(|v| v.as_array())
+                        .map(|a| a.len())
+                        .unwrap_or(0)
+                ),
+                "team_impact_retry" => format!(
+                    "impact retry #{}: {} task(s)",
+                    payload.get("round").and_then(|v| v.as_u64()).unwrap_or(0),
+                    payload
+                        .get("task_ids")
+                        .and_then(|v| v.as_array())
+                        .map(|a| a.len())
+                        .unwrap_or(0)
+                ),
+                "team_llm_remediation" => format!(
+                    "llm remediation #{}: failed={} fixes={}",
+                    payload.get("round").and_then(|v| v.as_u64()).unwrap_or(0),
+                    payload
+                        .get("failed_task_ids")
+                        .and_then(|v| v.as_array())
+                        .map(|a| a.len())
+                        .unwrap_or(0),
+                    payload.get("remediation_task_count").and_then(|v| v.as_u64()).unwrap_or(0)
+                ),
+                _ => event_type.trim_start_matches("team_").replace('_', " "),
+            };
+            Some(BgOp::TeamEventLogged(TeamEventRow {
+                goal_id,
+                event_type: event_type.to_string(),
+                summary,
+            }))
+        },
     }
 }
 
@@ -1855,5 +2008,54 @@ mod team_sse_parse_tests {
         })
         .to_string();
         assert!(parse_team_sse_data(&malformed).is_none());
+    }
+
+    #[test]
+    fn parses_team_task_lifecycle_and_generic_log() {
+        let started = serde_json::json!({
+            "type": "custom",
+            "event_type": "team_task_started",
+            "payload": {"goal_id":"g1","task_id":"t1","agent_id":"coder","tool_id":"mock/fix"},
+            "timestamp":"2026-12-31T00:00:00Z"
+        })
+        .to_string();
+        match parse_team_sse_data(&started).expect("task started should parse") {
+            BgOp::TeamTaskUpdated(row) => {
+                assert_eq!(row.task_id, "t1");
+                assert_eq!(row.agent_id, "coder");
+                assert_eq!(row.status, "running");
+            },
+            other => panic!("unexpected {other:?}"),
+        }
+
+        let completed = serde_json::json!({
+            "type":"custom",
+            "event_type":"team_task_completed",
+            "payload":{"goal_id":"g1","result":{"task_id":"t1","agent_id":"coder","success":true,"duration_ms":42}},
+            "timestamp":"2026-12-31T00:00:01Z"
+        }).to_string();
+        match parse_team_sse_data(&completed).expect("task completed should parse") {
+            BgOp::TeamTaskUpdated(row) => {
+                assert_eq!(row.task_id, "t1");
+                assert_eq!(row.status, "ok");
+                assert_eq!(row.duration_ms, 42);
+            },
+            other => panic!("unexpected {other:?}"),
+        }
+
+        let complete = serde_json::json!({
+            "type":"custom",
+            "event_type":"team_complete",
+            "payload":{"goal_id":"g1","report":{"success":true}},
+            "timestamp":"2026-12-31T00:00:02Z"
+        })
+        .to_string();
+        match parse_team_sse_data(&complete).expect("team_complete should parse") {
+            BgOp::TeamEventLogged(row) => {
+                assert_eq!(row.event_type, "team_complete");
+                assert!(row.summary.contains("success=true"));
+            },
+            other => panic!("unexpected {other:?}"),
+        }
     }
 }

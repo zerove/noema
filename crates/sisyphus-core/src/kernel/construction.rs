@@ -62,10 +62,13 @@ impl SisyphusKernel {
                 intelligence_manager.llm_client.clone(),
                 knowledge_manager.clone(),
             ));
+        // 视觉 provider 默认模拟/离线（保持既有行为）；配置接线见
+        // `sisyphus_types::config::VisualConfig` + `sisyphus_visual::provider_from_config`。
+        let visual_provider =
+            sisyphus_visual::provider_from_config(&sisyphus_types::config::VisualConfig::default())
+                .unwrap_or_else(|_| Arc::new(sisyphus_visual::SimulatedVisualProvider));
         let visual_manager = Arc::new(sisyphus_visual::VisualPerceptionManager::new(
-            Arc::new(sisyphus_visual::SisyphusVisualProvider::new(
-                intelligence_manager.llm_client.clone(),
-            )),
+            visual_provider,
             intelligence_manager.llm_client.clone(),
         ));
 

@@ -253,6 +253,27 @@ sisyphus command run count --arg file=src/lib.rs --exec
 
 TUI 内输入 `/commands` 可列出当前目录可发现的命令（补全列表也包含该入口）。
 
+### 并行编码模板（M3.4）
+
+仓库内置了 3 个可复用的并行编码 prompt 模板（位于 `.sisyphus/commands/`，可通过 `sisyphus command list/show/run` 发现与渲染）：
+
+| 命令 | 用途 | 关键参数 |
+|---|---|---|
+| `parallel-split-module` | 按模块边界拆分并并行实现（共享契约先行，写冲突串行） | `goal`（必填）、`scope` |
+| `parallel-fix-test` | 失败分组、定向修复、复验闭环（区分可重试/确定性失败） | `failure`（必填）、`verify_cmd` |
+| `parallel-doc-code-sync` | 代码/配置/文档/证据并行同步，避免文档漂移 | `change`（必填）、`docs_scope` |
+
+示例：
+
+```bash
+sisyphus command show parallel-split-module
+sisyphus command run parallel-split-module --arg goal="拆分支付模块并补测试" --arg scope="crates/foo,crates/bar"
+sisyphus command run parallel-fix-test --arg failure="cargo test -p sisyphus-core xxx 失败" --arg verify_cmd="cargo test -p sisyphus-core --lib xxx"
+sisyphus command run parallel-doc-code-sync --arg change="新增 team.experience_file 配置" --arg docs_scope="config.example.toml,book/src/configuration.md,CHANGELOG.md"
+```
+
+这些模板输出的是执行计划/检查清单（prompt 命令），用于约束并行拆分、冲突处理与验证证据；实际执行仍需按仓库门禁命令复现验证。
+
 ## 代理子命令
 
 ### librarian — 外部调研代理

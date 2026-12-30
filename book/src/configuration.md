@@ -406,6 +406,20 @@ quality = clamp(
 | `verify_retry` | `SISYPHUS_TEAM_VERIFY_RETRY` | bool | `false` | 验证失败时可重试任务定向重试 |
 | `verify_fix_rounds` | `SISYPHUS_TEAM_VERIFY_FIX_ROUNDS` | usize（`<= 100`） | `1` | verify-fix 轮数（`0` 归一化为 `1`） |
 | `llm_remediation_rounds` | `SISYPHUS_TEAM_LLM_REMEDIATION_ROUNDS` | usize（`<= 100`） | `0` | LLM 驱动诊断/定向重规划轮数 |
+| `experience_file` | `SISYPHUS_TEAM_EXPERIENCE_FILE` | string | `""` | 团队失败经验记忆 JSON 文件路径（空字符串不启用）；失败根因按 `agent:tool` 聚合沉淀，后续执行前回注 `args["_failure_hints"]`（M2.3） |
+
+### `[visual]` 字段（VLM provider 配置接线）
+
+视觉感知 provider 选择。默认 `simulated`（离线确定性模拟，不调用外部 VLM）以保持现有行为与离线可测性；`http` 为 OpenAI-compatible Vision API 接线（需要真实凭据/服务，真实端到端仍按环境可用性验证）。
+
+| 字段 | 环境变量 | 类型 | 默认 | 说明 |
+|------|----------|------|------|------|
+| `provider` | `SISYPHUS_VISUAL_PROVIDER` | string | `"simulated"` | `simulated`（默认离线）/ `http` |
+| `endpoint` | `SISYPHUS_VISUAL_ENDPOINT` | string | `"https://api.openai.com/v1/chat/completions"` | HTTP VLM endpoint（`provider=http` 时使用） |
+| `model` | `SISYPHUS_VISUAL_MODEL` | string | `"gpt-4o"` | VLM 模型名 |
+| `api_key` | `SISYPHUS_VISUAL_API_KEY` | string | `""` | VLM API key（建议环境变量注入） |
+| `timeout_secs` | `SISYPHUS_VISUAL_TIMEOUT_SECS` | u64（1..=600） | `30` | 请求超时秒数 |
+| `max_retries` | `SISYPHUS_VISUAL_MAX_RETRIES` | u32（<=10） | `3` | 最大重试次数 |
 
 ### `[cluster.strategy_selection]` 字段（v0.4.0 Phase E，ADR-017 Amendment 3）
 

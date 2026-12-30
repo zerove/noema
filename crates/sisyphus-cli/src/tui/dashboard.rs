@@ -253,69 +253,158 @@ fn render_chaos_table(frame: &mut ratatui::Frame, area: Rect, app: &App) {
     frame.render_widget(table, area);
 }
 
-/// 团队冲突 / 工作区影响面板（数据来自 bridge SSE 的 team_* 事件）。
+/// 团队并行视图（M3.1）：任务状态/任务树（扁平）+ 冲突影响 + 事件日志。
 fn render_team_table(frame: &mut ratatui::Frame, area: Rect, app: &App) {
     let theme = app.theme();
-    let mut rows: Vec<Row> = Vec::new();
+    let [tasks_area, log_area] =
+        Layout::vertical([Constraint::Percentage(60), Constraint::Percentage(40)]).areas(area);
 
-    for row in app.team_conflicts.iter().rev().take(3) {
-        rows.push(Row::new(vec![
-            Cell::from(Span::styled("conflict", Style::default().fg(theme.warning))),
-            Cell::from(Span::styled(
-                row.goal_id.clone(),
-                Style::default().fg(theme.fg),
-            )),
-            Cell::from(Span::styled(
-                format!("{} {} tasks={}", row.kind, row.key, row.task_ids.join(",")),
-                Style::default().fg(theme.fg),
-            )),
-        ]));
-    }
-    for row in app.team_impacts.iter().rev().take(3) {
-        rows.push(Row::new(vec![
-            Cell::from(Span::styled("impact", Style::default().fg(theme.secondary))),
-            Cell::from(Span::styled(
-                row.goal_id.clone(),
-                Style::default().fg(theme.fg),
-            )),
-            Cell::from(Span::styled(
-                format!(
-                    "batch {} changed={} affected={}",
-                    row.batch_index,
-                    row.changed_paths.join(","),
-                    row.affected_task_ids.join(",")
-                ),
-                Style::default().fg(theme.fg),
-            )),
-        ]));
-    }
-
-    if rows.is_empty() {
-        let status = if app.team_event_status.is_empty() {
-            "no team events".to_string()
-        } else {
-            app.team_event_status.clone()
+    // 任务状态（按最近更新顺序展示；可视作并行任务树的扁平视图）
+    let mut task_rows: Vec<Row> = Vec::new();
+    for t in app.team_tasks.iter().rev().take(8) {
+        let (status_style, status_label) = match t.status.as_str() {
+            "ok" => (Style::default().fg(theme.success), "ok"),
+            "failed" => (Style::default().fg(theme.error), "failed"),
+            "running" => (Style::default().fg(theme.warning), "running"),
+            other => (Style::default().fg(theme.muted), other),
         };
-        rows.push(Row::new(vec![
-            Cell::from(Span::styled("—", Style::default().fg(theme.muted))),
-            Cell::from(Span::styled("—", Style::default().fg(theme.muted))),
-            Cell::from(Span::styled(status, Style::default().fg(theme.muted))),
+        let mut detail = format!("{} {}", t.agent_id, t.tool_id).trim().to_string();
+        if detail.is_empty() {
+            detail = t.task_id.clone();
+        }
+        if let Some(err) = &t.error {
+            detail = format!("{detail} ! {err}");
+        }
+        task_rows.push(Row::new(vec![
+            Cell::from(Span::styled(status_label.to_string(), status_style)),
+            Cell::from(Span::styled(
+                t.task_id.clone(),
+                Style::default().fg(theme.secondary),
+            )),
+            Cell::from(Span::styled(detail, Style::default().fg(theme.fg))),
+            Cell::from(Span::styled(
+                if t.duration_ms > 0 {
+                    format!("{}ms", t.duration_ms)
+                } else {
+                    "-".into()
+                },
+                Style::default().fg(theme.muted),
+            )),
         ]));
     }
 
-    let title = format!(
-        " Team Conflicts/Impact ({} conflicts, {} impacts) ",
+    // 无任务时回退展示冲突/影响摘要，避免面板空白。
+    if task_rows.is_empty() {
+        for c in app.team_conflicts.iter().rev().take(2) {
+            task_rows.push(Row::new(vec![
+                Cell::from(Span::styled("conflict", Style::default().fg(theme.error))),
+                Cell::from(Span::styled(
+                    c.kind.clone(),
+                    Style::default().fg(theme.warning),
+                )),
+                Cell::from(Span::styled(
+                    format!("{} ({})", c.key, c.task_ids.join(",")),
+                    Style::default().fg(theme.fg),
+                )),
+                Cell::from(Span::styled(
+                    "-".to_string(),
+                    Style::default().fg(theme.muted),
+                )),
+            ]));
+        }
+        for i in app.team_impacts.iter().rev().take(2) {
+            task_rows.push(Row::new(vec![
+                Cell::from(Span::styled("impact", Style::default().fg(theme.warning))),
+                Cell::from(Span::styled(
+                    format!("batch {}", i.batch_index),
+                    Style::default().fg(theme.secondary),
+                )),
+                Cell::from(Span::styled(
+                    format!(
+                        "{} paths -> {} tasks",
+                        i.changed_paths.len(),
+                        i.affected_task_ids.len()
+                    ),
+                    Style::default().fg(theme.fg),
+                )),
+                Cell::from(Span::styled(
+                    "-".to_string(),
+                    Style::default().fg(theme.muted),
+                )),
+            ]));
+        }
+    }
+    if task_rows.is_empty() {
+        task_rows.push(Row::new(vec![
+            Cell::from(Span::styled("idle", Style::default().fg(theme.muted))),
+            Cell::from(Span::styled(
+                "-".to_string(),
+                Style::default().fg(theme.muted),
+            )),
+            Cell::from(Span::styled(
+                "no team tasks/conflicts/impacts".to_string(),
+                Style::default().fg(theme.muted),
+            )),
+            Cell::from(Span::styled(
+                "-".to_string(),
+                Style::default().fg(theme.muted),
+            )),
+        ]));
+    }
+
+    let task_title = format!(
+        " Team Tasks ({}, {} conflicts, {} impacts) ",
+        app.team_event_status,
         app.team_conflicts.len(),
         app.team_impacts.len()
     );
-    let table = Table::new(
-        rows,
+    let task_table = Table::new(
+        task_rows,
         [
-            Constraint::Length(9),
-            Constraint::Length(14),
-            Constraint::Min(12),
+            Constraint::Length(8),
+            Constraint::Length(16),
+            Constraint::Min(10),
+            Constraint::Length(8),
         ],
     )
-    .block(Block::default().title(title));
-    frame.render_widget(table, area);
+    .header(
+        Row::new(["status", "task", "agent/tool/detail", "dur"])
+            .style(Style::default().fg(theme.muted)),
+    )
+    .block(Block::default().title(task_title));
+    frame.render_widget(task_table, tasks_area);
+
+    // 事件日志
+    let mut log_rows: Vec<Row> = Vec::new();
+    for ev in app.team_events.iter().rev().take(6) {
+        let style = match ev.event_type.as_str() {
+            "team_error" => Style::default().fg(theme.error),
+            "team_task_completed" => Style::default().fg(theme.secondary),
+            "team_complete" => Style::default().fg(theme.success),
+            "team_conflict_detected" => Style::default().fg(theme.warning),
+            _ => Style::default().fg(theme.fg),
+        };
+        log_rows.push(Row::new(vec![
+            Cell::from(Span::styled(ev.event_type.clone(), style)),
+            Cell::from(Span::styled(
+                ev.summary.clone(),
+                Style::default().fg(theme.fg),
+            )),
+        ]));
+    }
+    if log_rows.is_empty() {
+        log_rows.push(Row::new(vec![
+            Cell::from(Span::styled(
+                "log".to_string(),
+                Style::default().fg(theme.muted),
+            )),
+            Cell::from(Span::styled(
+                "no team events yet".to_string(),
+                Style::default().fg(theme.muted),
+            )),
+        ]));
+    }
+    let log_table = Table::new(log_rows, [Constraint::Length(24), Constraint::Min(10)])
+        .block(Block::default().title(" Team Event Log "));
+    frame.render_widget(log_table, log_area);
 }

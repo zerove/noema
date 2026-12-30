@@ -692,6 +692,12 @@ pub struct TeamRunConfig {
     /// LLM 驱动诊断/定向重规划轮数（`0` 关闭）。
     #[serde(default)]
     pub llm_remediation_rounds: usize,
+    /// M2.3：团队失败经验记忆文件路径（空字符串=不启用）。
+    ///
+    /// 启用后，失败任务按根因沉淀到该 JSON 文件，后续运行执行前回注
+    /// `args["_failure_hints"]`（跨运行复用，避免重复错误）。
+    #[serde(default)]
+    pub experience_file: String,
 }
 
 fn default_team_impact_policy() -> String {
@@ -713,6 +719,7 @@ impl Default for TeamRunConfig {
             verify_retry: false,
             verify_fix_rounds: default_team_verify_fix_rounds(),
             llm_remediation_rounds: 0,
+            experience_file: String::new(),
         }
     }
 }
@@ -747,6 +754,99 @@ impl TeamRunConfig {
                     "{field} must be <= 100"
                 )));
             }
+        }
+        Ok(())
+    }
+}
+
+// ── VisualConfig (M3.x / visual provider wiring) ─────────────────────────
+
+/// 视觉感知（VLM）provider 配置。
+///
+/// 默认 `simulated`：离线确定性模拟，不调用外部 VLM（保持现有行为）。
+/// `http`：调用 OpenAI-compatible Vision API（需显式配置）。
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct VisualConfig {
+    /// provider 选择：`simulated`（默认）或 `http`。
+    #[serde(default = "default_visual_provider")]
+    pub provider: String,
+    /// HTTP VLM endpoint（OpenAI-compatible `/chat/completions`）。
+    #[serde(default = "default_visual_endpoint")]
+    pub endpoint: String,
+    /// 模型名（如 `gpt-4o`）。
+    #[serde(default = "default_visual_model")]
+    pub model: String,
+    /// API key（为空时允许仅在本地兼容端点使用；真实服务通常必需）。
+    #[serde(default)]
+    pub api_key: String,
+    /// 请求超时（秒）。
+    #[serde(default = "default_visual_timeout_secs")]
+    pub timeout_secs: u64,
+    /// 最大重试次数。
+    #[serde(default = "default_visual_max_retries")]
+    pub max_retries: u32,
+}
+
+fn default_visual_provider() -> String {
+    "simulated".to_string()
+}
+fn default_visual_endpoint() -> String {
+    "https://api.openai.com/v1/chat/completions".to_string()
+}
+fn default_visual_model() -> String {
+    "gpt-4o".to_string()
+}
+fn default_visual_timeout_secs() -> u64 {
+    30
+}
+fn default_visual_max_retries() -> u32 {
+    3
+}
+
+impl Default for VisualConfig {
+    fn default() -> Self {
+        Self {
+            provider: default_visual_provider(),
+            endpoint: default_visual_endpoint(),
+            model: default_visual_model(),
+            api_key: String::new(),
+            timeout_secs: default_visual_timeout_secs(),
+            max_retries: default_visual_max_retries(),
+        }
+    }
+}
+
+impl VisualConfig {
+    /// 校验 visual 配置。
+    pub fn validate(&self) -> Result<(), TypesError> {
+        let provider = self.provider.trim().to_ascii_lowercase();
+        if !matches!(provider.as_str(), "simulated" | "http") {
+            return Err(TypesError::ConfigValidationError(format!(
+                "visual.provider: unknown provider '{}' (expected simulated or http)",
+                self.provider
+            )));
+        }
+        if provider == "http" {
+            if self.endpoint.trim().is_empty() {
+                return Err(TypesError::ConfigValidationError(
+                    "visual.endpoint must not be empty when visual.provider=http".into(),
+                ));
+            }
+            if self.model.trim().is_empty() {
+                return Err(TypesError::ConfigValidationError(
+                    "visual.model must not be empty when visual.provider=http".into(),
+                ));
+            }
+        }
+        if self.timeout_secs == 0 || self.timeout_secs > 600 {
+            return Err(TypesError::ConfigValidationError(
+                "visual.timeout_secs must be between 1 and 600".into(),
+            ));
+        }
+        if self.max_retries > 10 {
+            return Err(TypesError::ConfigValidationError(
+                "visual.max_retries must be <= 10".into(),
+            ));
         }
         Ok(())
     }

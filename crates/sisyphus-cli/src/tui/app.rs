@@ -542,9 +542,11 @@ pub(crate) struct App {
     /// 已安装技能中的自编程统计（驱动仪表盘 Self-Programming / Quality 卡片）。
     pub(crate) dashboard_sp_stats: SelfProgrammingStats,
 
-    // 团队协作可观测（bridge SSE team_conflict_detected / team_workspace_impact）
+    // 团队协作可观测（bridge SSE team_* 事件）
     pub(crate) team_conflicts: Vec<super::background::TeamConflictRow>,
     pub(crate) team_impacts: Vec<super::background::TeamImpactRow>,
+    pub(crate) team_tasks: Vec<super::background::TeamTaskRow>,
+    pub(crate) team_events: Vec<super::background::TeamEventRow>,
     pub(crate) team_event_status: String,
     /// bridge SSE 团队事件流通道（`spawn_team_event_stream`），由 `process_events` 轮询。
     pub(crate) team_event_rx: Option<tokio::sync::mpsc::Receiver<super::background::BgOp>>,
@@ -728,6 +730,8 @@ impl App {
 
             team_conflicts: Vec::new(),
             team_impacts: Vec::new(),
+            team_tasks: Vec::new(),
+            team_events: Vec::new(),
             team_event_status: "idle".into(),
             team_event_rx: None,
 
@@ -1486,6 +1490,63 @@ impl App {
                     "connected ({} conflicts, {} impacts)",
                     self.team_conflicts.len(),
                     self.team_impacts.len()
+                );
+            },
+            crate::tui::background::BgOp::TeamTaskUpdated(row) => {
+                if let Some(existing) = self
+                    .team_tasks
+                    .iter_mut()
+                    .find(|t| t.task_id == row.task_id && t.goal_id == row.goal_id)
+                {
+                    // started 不覆盖已完成状态；completed 补全 agent/tool。
+                    if row.status == "running" && existing.status != "running" {
+                        // keep terminal status
+                    } else {
+                        if existing.agent_id.is_empty() {
+                            existing.agent_id = row.agent_id.clone();
+                        }
+                        if existing.tool_id.is_empty() {
+                            existing.tool_id = row.tool_id.clone();
+                        }
+                        existing.status = row.status.clone();
+                        if row.duration_ms > 0 {
+                            existing.duration_ms = row.duration_ms;
+                        }
+                        if row.error.is_some() {
+                            existing.error = row.error.clone();
+                        }
+                    }
+                    if existing.agent_id.is_empty() {
+                        existing.agent_id = row.agent_id;
+                    }
+                    if existing.tool_id.is_empty() {
+                        existing.tool_id = row.tool_id;
+                    }
+                } else {
+                    self.team_tasks.push(row);
+                }
+                if self.team_tasks.len() > 100 {
+                    let excess = self.team_tasks.len() - 100;
+                    self.team_tasks.drain(..excess);
+                }
+                self.team_event_status = format!(
+                    "connected ({} conflicts, {} impacts, {} tasks)",
+                    self.team_conflicts.len(),
+                    self.team_impacts.len(),
+                    self.team_tasks.len()
+                );
+            },
+            crate::tui::background::BgOp::TeamEventLogged(row) => {
+                self.team_events.push(row);
+                if self.team_events.len() > 200 {
+                    let excess = self.team_events.len() - 200;
+                    self.team_events.drain(..excess);
+                }
+                self.team_event_status = format!(
+                    "connected ({} conflicts, {} impacts, {} tasks)",
+                    self.team_conflicts.len(),
+                    self.team_impacts.len(),
+                    self.team_tasks.len()
                 );
             },
             crate::tui::background::BgOp::HealthDeepFetched {

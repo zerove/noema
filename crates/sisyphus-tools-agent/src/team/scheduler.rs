@@ -24,6 +24,57 @@ use tokio::sync::mpsc;
 const MAX_LLM_REMEDIATION_TASKS: usize = 8;
 
 impl TeamOrchestrator {
+    /// M2.3：召回任务签名（`agent_id:tool_id`）对应的历史失败经验提示。
+    ///
+    /// 未挂载记忆或无命中返回空 vec；召回失败仅告警，不影响执行。
+    async fn recall_failure_hints(&self, task: &TaskNode) -> Vec<super::memory::FailureHint> {
+        let Some(memory) = &self.memory else {
+            return Vec::new();
+        };
+        let query = super::memory::FailureQuery::new(&task.agent_id, &task.tool_id);
+        match memory.recall(&query).await {
+            Ok(hints) => hints,
+            Err(e) => {
+                tracing::warn!(
+                    task_id = %task.id,
+                    error = %e,
+                    "failed to recall failure hints from team memory"
+                );
+                Vec::new()
+            },
+        }
+    }
+
+    /// M2.3：把失败任务结果按根因分类沉淀为经验（成功/未挂载记忆返回 false）。
+    ///
+    /// 记录失败仅告警，不影响执行结果；返回值表示是否成功写入记忆。
+    async fn record_failure_experience(
+        &self,
+        goal_id: &str,
+        task: &TaskNode,
+        result: &TaskResult,
+    ) -> bool {
+        let Some(memory) = &self.memory else {
+            return false;
+        };
+        let Some(experience) =
+            super::memory::FailureExperience::from_result(goal_id, &task.tool_id, result)
+        else {
+            return false;
+        };
+        match memory.record_failure(experience).await {
+            Ok(()) => true,
+            Err(e) => {
+                tracing::warn!(
+                    task_id = %task.id,
+                    error = %e,
+                    "failed to record failure experience in team memory"
+                );
+                false
+            },
+        }
+    }
+
     /// Execute a plan with optional event streaming.
     ///
     /// Same as [`execute_plan`] but also sends progress events through `event_tx`
@@ -256,6 +307,9 @@ impl TeamOrchestrator {
         let mut rounds = 0usize;
         let mut remediation_results: Vec<TaskResult> = Vec::new();
         let mut remediation_conflicts = ConflictStats::default();
+        // M2.3：跨补救轮次累计失败经验回注/记录计数（初始报告 + 各轮补救/重跑）。
+        let mut accumulated_hints_injected = report.failure_hints_injected;
+        let mut accumulated_experiences_recorded = report.failure_experiences_recorded;
 
         while rounds < max_rounds {
             let failed_ids = super::recovery::select_retry_task_ids(&report.task_results);
@@ -327,6 +381,8 @@ impl TeamOrchestrator {
             let remediation_report =
                 self.execute_plan_internal(proposal, event_tx.clone(), context.clone()).await?;
             remediation_conflicts.merge(&remediation_report.conflict_stats);
+            accumulated_hints_injected += remediation_report.failure_hints_injected;
+            accumulated_experiences_recorded += remediation_report.failure_experiences_recorded;
             remediation_results.extend(remediation_report.task_results);
 
             if !failed_ids.is_empty() {
@@ -344,12 +400,17 @@ impl TeamOrchestrator {
                         Some(resume),
                     )
                     .await?;
+                accumulated_hints_injected += next.failure_hints_injected;
+                accumulated_experiences_recorded += next.failure_experiences_recorded;
                 next.iterations = rounds + 1;
                 report = next;
             } else {
                 report.iterations = rounds + 1;
             }
         }
+
+        report.failure_hints_injected = accumulated_hints_injected;
+        report.failure_experiences_recorded = accumulated_experiences_recorded;
 
         if rounds > 0 {
             report.task_results.extend(remediation_results);
@@ -396,6 +457,9 @@ impl TeamOrchestrator {
         let mut completed: HashMap<String, TaskResult> = HashMap::new();
         let mut conflict_stats = ConflictStats::default();
         let mut processed_change_count: usize = context.workspace_changes().len();
+        // M2.3：本次执行回注的失败经验提示数与沉淀的失败经验条数。
+        let mut failure_hints_injected: usize = 0;
+        let mut failure_experiences_recorded: usize = 0;
 
         if let Some(state) = resume {
             conflict_stats = state.conflict_stats;
@@ -419,10 +483,16 @@ impl TeamOrchestrator {
                     task,
                     format!("Agent '{}' is not registered", task.agent_id),
                 );
+                if self.record_failure_experience(&plan.goal_id, task, &result).await {
+                    failure_experiences_recorded += 1;
+                }
                 task_results.push(result.clone());
                 completed.insert(task.id.clone(), result);
             } else if let Err(msg) = self.validate_tool_for_agent(&task.agent_id, &task.tool_id) {
                 let result = TaskResult::failed(task, msg);
+                if self.record_failure_experience(&plan.goal_id, task, &result).await {
+                    failure_experiences_recorded += 1;
+                }
                 task_results.push(result.clone());
                 completed.insert(task.id.clone(), result);
             }
@@ -487,6 +557,9 @@ impl TeamOrchestrator {
                             task,
                             "Dependency deadlock: unsatisfied dependencies".into(),
                         );
+                        if self.record_failure_experience(&plan.goal_id, task, &result).await {
+                            failure_experiences_recorded += 1;
+                        }
                         if let Some(tx) = &event_tx {
                             let _ = tx.try_send(TeamEvent::TaskCompleted(result.clone()));
                         }
@@ -510,6 +583,9 @@ impl TeamOrchestrator {
                             task,
                             "Concurrency deadlock: all agents at capacity".into(),
                         );
+                        if self.record_failure_experience(&plan.goal_id, task, &result).await {
+                            failure_experiences_recorded += 1;
+                        }
                         if let Some(tx) = &event_tx {
                             let _ = tx.try_send(TeamEvent::TaskCompleted(result.clone()));
                         }
@@ -568,6 +644,32 @@ impl TeamOrchestrator {
             }
 
             for wave in waves {
+                // M2.3：执行前按任务签名（agent:tool）从团队记忆召回历史失败经验；
+                // 命中后注入 args["_failure_hints"]（不改变没有记忆时的既有行为）。
+                let mut recalled_hints: HashMap<String, Value> = HashMap::new();
+                for task in wave.iter().copied() {
+                    let hints = self.recall_failure_hints(task).await;
+                    if hints.is_empty() {
+                        continue;
+                    }
+                    match serde_json::to_value(&hints) {
+                        Ok(value) => {
+                            failure_hints_injected += hints.len();
+                            tracing::info!(
+                                task_id = %task.id,
+                                hints = hints.len(),
+                                "injected recalled failure hints from team memory (M2.3)"
+                            );
+                            recalled_hints.insert(task.id.clone(), value);
+                        },
+                        Err(e) => tracing::warn!(
+                            task_id = %task.id,
+                            error = %e,
+                            "failed to serialize recalled failure hints"
+                        ),
+                    }
+                }
+
                 // Execute ready tasks in parallel
                 let units: Vec<WorkUnit> = wave
                     .iter()
@@ -579,6 +681,7 @@ impl TeamOrchestrator {
                         let read_keys = task.read_keys.clone();
                         let write_keys = task.write_keys.clone();
                         let agent_id = task.agent_id.clone();
+                        let recalled_hint_value = recalled_hints.get(&task_id).cloned();
 
                         // Inject context values into args for keys this task reads
                         let mut args = task.args.clone();
@@ -592,6 +695,10 @@ impl TeamOrchestrator {
                             if !ctx_values.is_empty() {
                                 args["_context"] = Value::Object(ctx_values);
                             }
+                        }
+                        // M2.3：注入召回的历史失败经验提示（`_failure_hints` 约定）。
+                        if let Some(hints) = recalled_hint_value {
+                            args[super::memory::FAILURE_HINTS_ARG_KEY] = hints;
                         }
 
                         // Resolve the delegation policy (`args["_delegation"]` convention):
@@ -731,6 +838,12 @@ impl TeamOrchestrator {
                             duration_ms: report.duration_ms,
                         }
                     };
+                    // M2.3：失败根因沉淀为经验（按 agent:tool 聚合），供后续任务/运行召回。
+                    if !result.success
+                        && self.record_failure_experience(&plan.goal_id, task, &result).await
+                    {
+                        failure_experiences_recorded += 1;
+                    }
                     // Decrement active count for this agent
                     if let Some(count) = active.get_mut(&task.agent_id) {
                         *count = count.saturating_sub(1);
@@ -818,6 +931,12 @@ impl TeamOrchestrator {
                                                 changed_paths
                                             ),
                                         );
+                                        if self
+                                            .record_failure_experience(&plan.goal_id, task, &result)
+                                            .await
+                                        {
+                                            failure_experiences_recorded += 1;
+                                        }
                                         if let Some(tx) = &event_tx {
                                             let _ = tx
                                                 .try_send(TeamEvent::TaskCompleted(result.clone()));
@@ -875,6 +994,8 @@ impl TeamOrchestrator {
                         conflict_stats: conflict_stats.clone(),
                         workspace_impact_records: context.workspace_impact_records(),
                         processed_change_count,
+                        failure_hints_injected,
+                        failure_experiences_recorded,
                     };
                     if let Some(tx) = &event_tx {
                         let _ = tx.try_send(TeamEvent::Complete(interrupted_report.clone()));
@@ -913,6 +1034,8 @@ impl TeamOrchestrator {
             conflict_stats,
             workspace_impact_records: context.workspace_impact_records(),
             processed_change_count,
+            failure_hints_injected,
+            failure_experiences_recorded,
         };
 
         if let Some(tx) = &event_tx {

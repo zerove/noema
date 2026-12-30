@@ -450,6 +450,44 @@ impact_policy = "record_affected"
 # 类型: usize | 默认: 0
 # llm_remediation_rounds = 0
 
+# 团队失败经验记忆文件路径（空字符串=不启用；M2.3）
+# 启用后失败根因按 agent:tool 聚合沉淀，后续执行前回注 _failure_hints
+# 环境变量: SISYPHUS_TEAM_EXPERIENCE_FILE
+# 类型: string | 默认: ""
+# experience_file = ".sisyphus/team-memory.json"
+
+# ── 视觉感知（VLM）provider（默认模拟/离线）───────────────
+[visual]
+# provider 选择：simulated（默认，离线确定性模拟）/ http（OpenAI-compatible VLM）
+# 环境变量: SISYPHUS_VISUAL_PROVIDER
+# 类型: string | 默认: "simulated"
+provider = "simulated"
+
+# HTTP VLM endpoint（provider=http 时使用）
+# 环境变量: SISYPHUS_VISUAL_ENDPOINT
+# 类型: string | 默认: "https://api.openai.com/v1/chat/completions"
+# endpoint = "https://api.openai.com/v1/chat/completions"
+
+# VLM 模型名
+# 环境变量: SISYPHUS_VISUAL_MODEL
+# 类型: string | 默认: "gpt-4o"
+# model = "gpt-4o"
+
+# VLM API key（敏感信息建议用环境变量）
+# 环境变量: SISYPHUS_VISUAL_API_KEY
+# 类型: string | 默认: ""
+# api_key = ""
+
+# 请求超时（秒）
+# 环境变量: SISYPHUS_VISUAL_TIMEOUT_SECS
+# 类型: u64 | 默认: 30
+# timeout_secs = 30
+
+# 最大重试次数
+# 环境变量: SISYPHUS_VISUAL_MAX_RETRIES
+# 类型: u32 | 默认: 3
+# max_retries = 3
+
 # ── DAG 执行器参数 ────────────────────────────────────────
 [executor]
 # 最大并行任务数（JoinSet 并发上限）

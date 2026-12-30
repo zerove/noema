@@ -26,6 +26,8 @@ pub struct TeamOrchestrator {
     pub(super) planner_llm: Option<Arc<dyn LlmClient>>,
     /// Shared context for inter-task communication (created per execution).
     pub(super) context: Option<Arc<TeamContext>>,
+    /// M2.3：失败经验记忆（可选；`None` 时不做召回/回注/记录）。
+    pub(super) memory: Option<Arc<dyn super::memory::TeamMemory>>,
 }
 
 impl TeamOrchestrator {
@@ -43,6 +45,7 @@ impl TeamOrchestrator {
             executor,
             planner_llm,
             context: None,
+            memory: None,
         }
     }
 
@@ -58,7 +61,15 @@ impl TeamOrchestrator {
             executor,
             planner_llm,
             context: Some(context),
+            memory: None,
         }
+    }
+
+    /// 挂载失败经验记忆（M2.3）：执行前召回历史失败经验注入任务参数，
+    /// 失败后按根因分类沉淀经验。未挂载时不产生任何召回/记录副作用。
+    pub fn with_memory(mut self, memory: Arc<dyn super::memory::TeamMemory>) -> Self {
+        self.memory = Some(memory);
+        self
     }
 
     /// 返回请求级执行作用域克隆：文件写入/编辑工具成功后把路径记录到
@@ -77,6 +88,7 @@ impl TeamOrchestrator {
             executor,
             planner_llm: self.planner_llm.clone(),
             context: self.context.clone(),
+            memory: self.memory.clone(),
         }
     }
 
@@ -177,6 +189,8 @@ impl TeamOrchestrator {
         let mut all_results = Vec::new();
         let mut all_conflict_stats = crate::team::ConflictStats::default();
         let mut all_workspace_impact_records = Vec::new();
+        let mut all_failure_hints_injected = 0usize;
+        let mut all_failure_experiences_recorded = 0usize;
         let mut plan = self.decompose_goal(&goal).await?;
         let mut total_iterations = 0;
         let start = std::time::Instant::now();
@@ -188,6 +202,8 @@ impl TeamOrchestrator {
             let report = self.execute_plan_internal(plan.clone(), None, context.clone()).await?;
             all_conflict_stats.merge(&report.conflict_stats);
             all_workspace_impact_records.extend(report.workspace_impact_records.clone());
+            all_failure_hints_injected += report.failure_hints_injected;
+            all_failure_experiences_recorded += report.failure_experiences_recorded;
             all_results.extend(report.task_results.clone());
 
             // Reflect on results
@@ -208,6 +224,8 @@ impl TeamOrchestrator {
                         conflict_stats: all_conflict_stats.clone(),
                         workspace_impact_records: all_workspace_impact_records.clone(),
                         processed_change_count: context.workspace_changes().len(),
+                        failure_hints_injected: all_failure_hints_injected,
+                        failure_experiences_recorded: all_failure_experiences_recorded,
                     });
                 }
 
@@ -235,6 +253,8 @@ impl TeamOrchestrator {
                     conflict_stats: all_conflict_stats.clone(),
                     workspace_impact_records: all_workspace_impact_records.clone(),
                     processed_change_count: context.workspace_changes().len(),
+                    failure_hints_injected: all_failure_hints_injected,
+                    failure_experiences_recorded: all_failure_experiences_recorded,
                 });
             }
         }
@@ -256,6 +276,8 @@ impl TeamOrchestrator {
             conflict_stats: all_conflict_stats,
             workspace_impact_records: all_workspace_impact_records,
             processed_change_count: context.workspace_changes().len(),
+            failure_hints_injected: all_failure_hints_injected,
+            failure_experiences_recorded: all_failure_experiences_recorded,
         })
     }
 
@@ -578,6 +600,8 @@ Rules:
         let mut all_results = Vec::new();
         let mut all_conflict_stats = crate::team::ConflictStats::default();
         let mut all_workspace_impact_records = Vec::new();
+        let mut all_failure_hints_injected = 0usize;
+        let mut all_failure_experiences_recorded = 0usize;
         let start = std::time::Instant::now();
 
         for round in 0..max_rounds {
@@ -603,6 +627,8 @@ Rules:
                 self.execute_plan_internal(analysis_plan, None, context.clone()).await?;
             all_conflict_stats.merge(&analysis_report.conflict_stats);
             all_workspace_impact_records.extend(analysis_report.workspace_impact_records.clone());
+            all_failure_hints_injected += analysis_report.failure_hints_injected;
+            all_failure_experiences_recorded += analysis_report.failure_experiences_recorded;
             all_results.extend(analysis_report.task_results);
 
             // Phase 2: momus reviews
@@ -626,6 +652,8 @@ Rules:
                 self.execute_plan_internal(review_plan.clone(), None, context.clone()).await?;
             all_conflict_stats.merge(&review_report.conflict_stats);
             all_workspace_impact_records.extend(review_report.workspace_impact_records.clone());
+            all_failure_hints_injected += review_report.failure_hints_injected;
+            all_failure_experiences_recorded += review_report.failure_experiences_recorded;
             all_results.extend(review_report.task_results.clone());
 
             // Check if review passes (no critical issues)
@@ -654,6 +682,8 @@ Rules:
                     conflict_stats: all_conflict_stats.clone(),
                     workspace_impact_records: all_workspace_impact_records.clone(),
                     processed_change_count: context.workspace_changes().len(),
+                    failure_hints_injected: all_failure_hints_injected,
+                    failure_experiences_recorded: all_failure_experiences_recorded,
                 });
             }
 
@@ -683,6 +713,8 @@ Rules:
                 self.execute_plan_internal(revise_plan, None, context.clone()).await?;
             all_conflict_stats.merge(&revise_report.conflict_stats);
             all_workspace_impact_records.extend(revise_report.workspace_impact_records.clone());
+            all_failure_hints_injected += revise_report.failure_hints_injected;
+            all_failure_experiences_recorded += revise_report.failure_experiences_recorded;
             all_results.extend(revise_report.task_results);
         }
 
@@ -717,6 +749,8 @@ Rules:
             conflict_stats: all_conflict_stats,
             workspace_impact_records: all_workspace_impact_records,
             processed_change_count: context.workspace_changes().len(),
+            failure_hints_injected: all_failure_hints_injected,
+            failure_experiences_recorded: all_failure_experiences_recorded,
         })
     }
 
@@ -730,6 +764,8 @@ Rules:
         let mut all_results = Vec::new();
         let mut all_conflict_stats = crate::team::ConflictStats::default();
         let mut all_workspace_impact_records = Vec::new();
+        let mut all_failure_hints_injected = 0usize;
+        let mut all_failure_experiences_recorded = 0usize;
         let start = std::time::Instant::now();
 
         for round in 0..max_rounds {
@@ -755,6 +791,8 @@ Rules:
                 self.execute_plan_internal(research_plan, None, context.clone()).await?;
             all_conflict_stats.merge(&research_report.conflict_stats);
             all_workspace_impact_records.extend(research_report.workspace_impact_records.clone());
+            all_failure_hints_injected += research_report.failure_hints_injected;
+            all_failure_experiences_recorded += research_report.failure_experiences_recorded;
             all_results.extend(research_report.task_results);
 
             // Phase 2: metis synthesizes
@@ -779,6 +817,8 @@ Rules:
                 self.execute_plan_internal(synthesize_plan.clone(), None, context.clone()).await?;
             all_conflict_stats.merge(&synth_report.conflict_stats);
             all_workspace_impact_records.extend(synth_report.workspace_impact_records.clone());
+            all_failure_hints_injected += synth_report.failure_hints_injected;
+            all_failure_experiences_recorded += synth_report.failure_experiences_recorded;
             all_results.extend(synth_report.task_results);
 
             // Check if synthesis is sufficient (has concrete spec)
@@ -799,6 +839,8 @@ Rules:
                     conflict_stats: all_conflict_stats.clone(),
                     workspace_impact_records: all_workspace_impact_records.clone(),
                     processed_change_count: context.workspace_changes().len(),
+                    failure_hints_injected: all_failure_hints_injected,
+                    failure_experiences_recorded: all_failure_experiences_recorded,
                 });
             }
         }
@@ -833,6 +875,8 @@ Rules:
             conflict_stats: all_conflict_stats,
             workspace_impact_records: all_workspace_impact_records,
             processed_change_count: context.workspace_changes().len(),
+            failure_hints_injected: all_failure_hints_injected,
+            failure_experiences_recorded: all_failure_experiences_recorded,
         })
     }
 }

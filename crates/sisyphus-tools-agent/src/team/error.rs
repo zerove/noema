@@ -34,6 +34,10 @@ pub enum TeamError {
     /// Internal invariant violated (should never happen).
     #[error("Internal error: {0}")]
     Internal(String),
+
+    /// 团队失败经验记忆（M2.3）读写/查询失败。
+    #[error("Team memory error: {0}")]
+    Memory(String),
 }
 
 impl From<String> for TeamError {

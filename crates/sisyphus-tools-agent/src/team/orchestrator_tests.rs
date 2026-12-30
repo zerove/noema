@@ -2397,3 +2397,148 @@ async fn llm_remediation_uses_verification_failure_when_no_task_failed() {
         "仅验证失败无任务失败时 failed_task_ids 应为空"
     );
 }
+
+// ── M2.3: failure experience memory (record + reinject) ──────
+
+/// Executor that records args per tool call and can fail unless a failure hint
+/// for the same task signature is present. Used to prove the M2.3 closed loop:
+/// first run fails and records experience; second run receives `_failure_hints`
+/// and succeeds (avoids repeating the same failure mode).
+struct HintAwareExecutor {
+    calls: Arc<RwLock<HashMap<String, usize>>>,
+    seen_args: Arc<RwLock<Vec<(String, serde_json::Value)>>>,
+}
+
+#[async_trait::async_trait]
+impl ToolExecutor for HintAwareExecutor {
+    async fn execute(
+        &self,
+        tool_id: &str,
+        args: Vec<u8>,
+        _fuel_limit: u64,
+    ) -> Result<Vec<u8>, sisyphus_types::TypesError> {
+        {
+            let mut m = self.calls.write().unwrap();
+            *m.entry(tool_id.to_string()).or_insert(0) += 1;
+        }
+        let value: serde_json::Value =
+            serde_json::from_slice(&args).unwrap_or(serde_json::Value::Null);
+        self.seen_args.write().unwrap().push((tool_id.to_string(), value.clone()));
+
+        match tool_id {
+            // Fails unless the scheduler injected a prior-failure hint.
+            "mock/flaky" => {
+                let has_hint = value
+                    .get(crate::team::FAILURE_HINTS_ARG_KEY)
+                    .and_then(|v| v.as_array())
+                    .is_some_and(|a| {
+                        a.iter().any(|h| {
+                            h.get("failure_kind").and_then(|k| k.as_str()) == Some("timeout")
+                        })
+                    });
+                if has_hint {
+                    Ok(serde_json::to_vec(&json!({"ok": true, "used_hint": true})).unwrap())
+                } else {
+                    Err(sisyphus_types::TypesError::InternalError(
+                        "temporarily unavailable: upstream timeout".into(),
+                    ))
+                }
+            },
+            _ => Ok(serde_json::to_vec(&json!({"ok": true})).unwrap()),
+        }
+    }
+}
+
+fn make_hint_aware_orchestrator(
+    calls: Arc<RwLock<HashMap<String, usize>>>,
+    seen_args: Arc<RwLock<Vec<(String, serde_json::Value)>>>,
+) -> TeamOrchestrator {
+    let reg = make_registry();
+    reg.register(
+        "mock",
+        AgentInfo {
+            display_name: "Mock".into(),
+            description: "Scripted".into(),
+            tool_prefixes: vec!["mock/".into()],
+            max_concurrency: 4,
+        },
+    );
+    let executor = Arc::new(HintAwareExecutor { calls, seen_args });
+    TeamOrchestrator::new(reg, executor, None)
+}
+
+#[tokio::test]
+async fn failure_experience_is_recorded_and_reinjected_on_next_run() {
+    let calls = Arc::new(RwLock::new(HashMap::new()));
+    let seen_args = Arc::new(RwLock::new(Vec::new()));
+    let memory = Arc::new(crate::team::memory::InMemoryTeamMemory::new());
+    let orch =
+        make_hint_aware_orchestrator(calls.clone(), seen_args.clone()).with_memory(memory.clone());
+
+    let plan = TeamPlan {
+        goal_id: "m23-goal".into(),
+        tasks: vec![TaskNode {
+            id: "t1".into(),
+            agent_id: "mock".into(),
+            tool_id: "mock/flaky".into(),
+            args: json!({}),
+            depends_on: vec![],
+            read_keys: vec![],
+            write_keys: vec![],
+        }],
+    };
+
+    let first = orch
+        .execute_plan_with_context(plan.clone(), Arc::new(TeamContext::new()))
+        .await
+        .expect("first run should complete");
+    assert!(
+        !first.success,
+        "first run should fail (no prior hint): {first:?}"
+    );
+    assert_eq!(first.failure_hints_injected, 0);
+    assert_eq!(
+        first.failure_experiences_recorded, 1,
+        "failure should be recorded"
+    );
+    let recorded = memory.snapshot();
+    assert_eq!(recorded.len(), 1);
+    assert_eq!(recorded[0].task_key, "mock:mock/flaky");
+    assert_eq!(recorded[0].failure_kind, "timeout");
+    assert!(recorded[0].occurrences >= 1);
+
+    let second = orch
+        .execute_plan_with_context(plan, Arc::new(TeamContext::new()))
+        .await
+        .expect("second run should complete");
+    assert!(
+        second.success,
+        "second run should use injected hint and succeed: {second:?}"
+    );
+    assert_eq!(second.failure_hints_injected, 1, "hint should be injected");
+    assert_eq!(
+        second.failure_experiences_recorded, 0,
+        "successful run records no failure"
+    );
+
+    let args_log = seen_args.read().unwrap();
+    let second_args = args_log
+        .iter()
+        .rev()
+        .find(|(tool, _)| tool == "mock/flaky")
+        .map(|(_, v)| v.clone())
+        .expect("second call args captured");
+    let hints = second_args
+        .get(crate::team::FAILURE_HINTS_ARG_KEY)
+        .and_then(|v| v.as_array())
+        .expect("injected hints present");
+    assert_eq!(hints.len(), 1);
+    assert_eq!(hints[0]["failure_kind"], "timeout");
+    assert_eq!(hints[0]["recovery_action"], "retry");
+    assert!(hints[0]["advice"].as_str().unwrap_or("").contains("超时"));
+
+    // memory should show accumulated occurrences (first failure + none on success)
+    let snap = memory.snapshot();
+    assert_eq!(snap[0].occurrences, 1);
+    assert_eq!(calls.read().unwrap().get("mock/flaky"), Some(&2));
+}

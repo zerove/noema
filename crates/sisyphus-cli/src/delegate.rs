@@ -274,8 +274,23 @@ pub async fn run_team_with_config(
     });
 
     // 用规划 LLM 创建编排器（共享上下文，便于工具回调与调度层统一观测）
-    let orchestrator =
+    let mut orchestrator =
         TeamOrchestrator::with_context(registry, executor, Some(llm_client), team_context.clone());
+    // M2.3：团队失败经验记忆（跨运行复用）。由 `team.experience_file` 或
+    // `SISYPHUS_TEAM_EXPERIENCE_FILE` 启用；文件不可用时仅告警并禁用记忆，
+    // 不阻断团队执行（记忆为增强项）。
+    let experience_file = team_run.experience_file.trim();
+    if !experience_file.is_empty() {
+        match crate::tools::team::JsonFileTeamMemory::open(experience_file) {
+            Ok(memory) => {
+                println!("🧠 失败经验记忆已启用: {}", memory.path().display());
+                orchestrator = orchestrator.with_memory(Arc::new(memory));
+            },
+            Err(e) => {
+                println!("⚠️  失败经验记忆文件不可用（已禁用记忆）: {e}");
+            },
+        }
+    }
 
     // 运行团队目标（显式分解+执行，便于 S5 检查点与 M2.1 定向重试）
     let team_goal = TeamGoal {
@@ -432,6 +447,12 @@ pub async fn run_team_with_config(
             report.task_results.iter().filter(|r| !r.success).count()
         );
         println!("总耗时: {}ms", report.total_duration_ms);
+        if report.failure_hints_injected > 0 || report.failure_experiences_recorded > 0 {
+            println!(
+                "失败经验记忆: 回注 {} 条提示，沉淀 {} 条失败经验 (M2.3)",
+                report.failure_hints_injected, report.failure_experiences_recorded
+            );
+        }
         if report.conflict_stats.detected > 0 || report.conflict_stats.conflict_batches > 0 {
             println!(
                 "并行冲突: 检测 {} 次 (write-write {}, read-write {}), 冲突批次 {}, 串行化波次 {}",

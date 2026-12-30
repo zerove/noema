@@ -396,6 +396,57 @@ impl SisyphusVisualProvider {
     }
 }
 
+/// 根据配置构建视觉 provider（默认 simulated/offline）。
+///
+/// - `simulated`（默认）：返回确定性模拟 provider，不调用外部 VLM。
+/// - `http`：返回 OpenAI-compatible HTTP VLM provider。
+pub fn provider_from_config(
+    config: &sisyphus_types::config::VisualConfig,
+) -> Result<Arc<dyn VisualPerceptionProvider>, VisualError> {
+    let provider = config.provider.trim().to_ascii_lowercase();
+    match provider.as_str() {
+        "" | "simulated" => Ok(Arc::new(SimulatedVisualProvider)),
+        "http" => Ok(Arc::new(HttpVlmProvider::new(VlmProviderConfig {
+            api_key: config.api_key.clone(),
+            endpoint: config.endpoint.clone(),
+            model: config.model.clone(),
+            max_retries: config.max_retries,
+            timeout_secs: config.timeout_secs,
+        })?)),
+        other => Err(VisualError::InvalidRequest(format!(
+            "unknown visual provider '{}': expected simulated or http",
+            other
+        ))),
+    }
+}
+
+/// 离线确定性模拟 VLM provider（默认）。
+pub struct SimulatedVisualProvider;
+
+#[async_trait]
+impl VisualPerceptionProvider for SimulatedVisualProvider {
+    async fn analyze_image(
+        &self,
+        image_data: &[u8],
+        prompt: &str,
+    ) -> Result<VisualAnalysisResult, VisualError> {
+        tracing::info!(
+            "Simulated VLM analyzing image ({} bytes) with prompt: {}",
+            image_data.len(),
+            prompt
+        );
+        Ok(VisualAnalysisResult {
+            description: format!("Simulated analysis for prompt: {}", prompt),
+            detected_elements: vec![],
+            confidence: 0.9,
+        })
+    }
+
+    async fn get_embedding(&self, _image_data: &[u8]) -> Result<Vec<f32>, VisualError> {
+        Ok(vec![0.1; 512])
+    }
+}
+
 #[async_trait]
 impl VisualPerceptionProvider for SisyphusVisualProvider {
     async fn analyze_image(
@@ -792,5 +843,28 @@ mod tests {
         let provider = HttpVlmProvider::new(config).unwrap();
         // Just verify it doesn't panic
         assert!(format!("{:?}", provider).contains("HttpVlmProvider"));
+    }
+
+    #[tokio::test]
+    async fn provider_from_config_defaults_to_simulated() {
+        let cfg = sisyphus_types::config::VisualConfig::default();
+        let provider = provider_from_config(&cfg).expect("default config should build provider");
+        let result = provider
+            .analyze_image(&[0u8, 1, 2], "hello")
+            .await
+            .expect("simulated provider should analyze");
+        assert!(result.description.contains("Simulated analysis for prompt: hello"));
+        assert_eq!(result.detected_elements.len(), 0);
+    }
+
+    #[test]
+    fn provider_from_config_rejects_unknown_provider() {
+        let mut cfg = sisyphus_types::config::VisualConfig::default();
+        cfg.provider = "mystery".into();
+        let err = match provider_from_config(&cfg) {
+            Ok(_) => panic!("unknown provider must fail"),
+            Err(e) => e,
+        };
+        assert!(err.to_string().contains("unknown visual provider"));
     }
 }
