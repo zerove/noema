@@ -118,6 +118,7 @@ make scan-flaky          # lib 测试重复扫描（排除 bridge/sandboxd/sandb
 make scan-flaky-bridge   # bridge no-sandbox 集成测试重复扫描（19 个测试文件）
 make scan-flaky-sandboxd # sandboxd 集成测试重复扫描（12 个用例，串行）
 make ci-parity           # 本地复现 CI 红灯面（fmt/check-all/clippy/deny/machete/no-panic/bridge/契约/smoke）
+make cognitive-stage-baseline  # ADR-022 P1 固定预算/阶段成本基线采集（不改策略，输出 md 报告）
 ```
 
 ## 备注
