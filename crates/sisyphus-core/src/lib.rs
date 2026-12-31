@@ -91,8 +91,8 @@ pub use chaos_testing::*;
 
 pub mod performance;
 
-pub mod dag_renderer;
-pub use dag_renderer::*;
+pub use sisyphus_dag_renderer as dag_renderer;
+pub use sisyphus_dag_renderer::*;
 
 #[async_trait::async_trait]
 

@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/sisyphus-core",
+    "crates/sisyphus-dag-renderer",
     "crates/sisyphus-bridge",
     "crates/sisyphus-sandbox",
     "crates/sisyphus-intel",

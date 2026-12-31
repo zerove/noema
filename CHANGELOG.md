@@ -61,6 +61,7 @@
 - **本地构建互斥脚本（2026-12-31）**：新增 `scripts/with-cargo-lock.sh`（`flock` 串行化本地 cargo/justrust 调用，未显式设置时补 `CARGO_BUILD_JOBS=1`），用于降低并发构建争用导致的 `cargo startup` 分钟级长尾。
 
 ### Changed
+- **`dag_renderer` 拆分为 `sisyphus-dag-renderer` crate（2026-12-31）**：将核心 DAG ASCII 渲染器从 `sisyphus-core` 拆为独立无依赖 crate，`sisyphus-core` 保留兼容再导出。
 - **`env_guard` 拆分为 `sisyphus-env-guard` crate（2026-12-31）**：将测试环境变量 RAII 守卫从 `sisyphus-types::env_guard` 拆为独立 crate，调用方直依赖 `sisyphus-env-guard`，减少 `types` 变更级联。
 - **LLM 共享基座拆分（2026-12-31）**：将 `sisyphus-tools-llm` 的共享 HTTP 传输层拆出为 `sisyphus-tools-http`（`SharedHttpClient`/`RequestGuard`/stats/shutdown），将 OpenAI 兼容 chat/embedding 客户端拆出为 `sisyphus-tools-openai`；`sisyphus-tools-llm` 保留 `http_client` 模块再导出与 `OpenAi*` 再导出以兼容现有调用方。此举收敛 OpenAI 客户端重复 HTTP 样板，并为后续 LLM provider/client 边界继续拆分去除循环依赖阻塞。同步更新 workspace members、Dockerfile 依赖层与 book/AGENTS/CONSTRAINTS 文档。
 - **自主开发代理拆分为 `sisyphus-tools-developer` crate（2026-12-31）**：将 `sisyphus-tools-agent::developer`（`Developer`、`DevAction`/`DevelopmentPlan` 等类型、宽松计划解析、审批与检查点逻辑及单测）拆至新 crate `sisyphus-tools-developer`（依赖 `sisyphus-types`/`sisyphus-tools-core`/`sisyphus-tools-llm`/`sisyphus-tools-system`）；`sisyphus-cli::tools::developer` 保留门面再导出；集成测试迁移至 `crates/sisyphus-tools-developer/tests/t2_1_mvp_acceptance.rs`；同步更新 workspace members、Dockerfile 依赖层、内部 path 依赖版本与 book/README/AGENTS/CONSTRAINTS 文档。

@@ -22,6 +22,7 @@ tracing = { workspace = true, features = ["attributes"] }
 sisyphus-metrics = { version = "0.5.1", path = "../sisyphus-metrics" }
 sisyphus-sandbox = { version = "0.5.1", path = "../sisyphus-sandbox", optional = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-dag-renderer = { version = "0.5.1", path = "../sisyphus-dag-renderer" }
 sisyphus-benchmark = { version = "0.5.1", path = "../sisyphus-benchmark" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-mem = { version = "0.5.1", path = "../sisyphus-mem" }

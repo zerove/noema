@@ -4778,6 +4778,7 @@ dependencies = [
  "serde_json",
  "sisyphus-benchmark",
  "sisyphus-config",
+ "sisyphus-dag-renderer",
  "sisyphus-intel",
  "sisyphus-knowledge",
  "sisyphus-mem",
@@ -4798,6 +4799,10 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
 ]
+
+[[package]]
+name = "sisyphus-dag-renderer"
+version = "0.5.1"
 
 [[package]]
 name = "sisyphus-env-guard"

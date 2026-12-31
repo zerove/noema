@@ -1,6 +1,6 @@
 # Crate 参考
 
-Sisyphus 以 Rust 工作区组织，包含 **34 个成员**：`crates/` 下的 **32 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
+Sisyphus 以 Rust 工作区组织，包含 **35 个成员**：`crates/` 下的 **33 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
 
 ## 基础层
 
@@ -18,6 +18,7 @@ Sisyphus 以 Rust 工作区组织，包含 **34 个成员**：`crates/` 下的 *
 | Crate | 说明 | 依赖 |
 |-------|-------------|-------------|
 | [sisyphus-core](crates/core.md) | 内核：DAG 执行器、认知循环 v1/v2、编排 | types, benchmark, intel, mem, sandbox, tools, metrics |
+| sisyphus-dag-renderer | DAG ASCII 渲染器（纯展示） | 无 |
 | [sisyphus-intel](crates/intel.md) | 认知：模拟、反思、SOP 演进、形式化验证 | types, metrics |
 | sisyphus-roadmap | 战略规划：项目 → 里程碑 → 阶段 → 目标 | types, intel, mem, metrics |
 
