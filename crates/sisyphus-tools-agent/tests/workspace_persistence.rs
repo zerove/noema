@@ -2,9 +2,10 @@
 
 use std::sync::Arc;
 
+use sisyphus_config::CacheConfig;
 use sisyphus_mem::MfsStore;
 use sisyphus_tools_agent::workspace_manager::WorkspaceManager;
-use sisyphus_types::{CacheConfig, StateStore};
+use sisyphus_types::StateStore;
 
 #[tokio::test]
 async fn test_workspace_registry_persists_across_restart_and_isolates_state() {

@@ -8,7 +8,7 @@ use crate::Cli;
 pub(crate) fn handle_tool(
     sub: &ToolCommands,
     cli: &Cli,
-    sisyphus_cfg: &sisyphus_types::Config,
+    sisyphus_cfg: &sisyphus_config::Config,
 ) -> Result<()> {
     match sub {
         ToolCommands::RegisterMcp { prefix, command } => {
@@ -27,11 +27,11 @@ pub(crate) fn handle_tool(
             });
 
             let path_str = config_path.to_string_lossy().into_owned();
-            sisyphus_types::Config::update_file_with_read_fallback(
+            sisyphus_config::Config::update_file_with_read_fallback(
                 &path_str,
                 |e| {
                     eprintln!("Warning: failed to load config: {e}, using defaults");
-                    sisyphus_types::Config::default()
+                    sisyphus_config::Config::default()
                 },
                 |cfg| {
                     cfg.mcp.stdio_servers.insert(prefix.clone(), command_str.clone());

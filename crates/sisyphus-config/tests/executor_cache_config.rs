@@ -1,7 +1,7 @@
 //! Integration tests for sisyphus-types `config::sub` module's
 //! `ExecutorConfig` and `CacheConfig` (default + validate).
 
-use sisyphus_types::config::sub::{CacheConfig, ExecutorConfig};
+use sisyphus_config::sub::{CacheConfig, ExecutorConfig};
 
 // ---------------------------------------------------------------------------
 // ExecutorConfig

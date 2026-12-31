@@ -7,7 +7,7 @@ const PROJECT_ID: &str = "test_project";
 #[tokio::test]
 async fn test_basic_get_set() {
     // Use in-memory DB for speed
-    let store = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+    let store = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
         .await
         .expect("Failed to create store");
 
@@ -50,7 +50,7 @@ async fn test_persistence() {
     let _ = std::fs::remove_file(format!("{}-shm", db_path.to_str().unwrap()));
 
     {
-        let store = MfsStore::new(&db_url, &sisyphus_types::CacheConfig::default())
+        let store = MfsStore::new(&db_url, &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to create store");
         let key = "persist_key";
@@ -62,7 +62,7 @@ async fn test_persistence() {
 
     // Re-open store to verify persistence
     {
-        let store = MfsStore::new(&db_url, &sisyphus_types::CacheConfig::default())
+        let store = MfsStore::new(&db_url, &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to create store");
         let key = "persist_key";
@@ -75,7 +75,7 @@ async fn test_persistence() {
 
 #[tokio::test]
 async fn test_snapshot_restore() {
-    let store = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+    let store = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
         .await
         .expect("Failed to create store");
 
@@ -110,7 +110,7 @@ async fn test_snapshot_restore() {
 
 #[tokio::test]
 async fn test_prefix_listing() {
-    let store = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+    let store = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
         .await
         .expect("Failed to create store");
 
@@ -133,7 +133,7 @@ async fn test_prefix_listing() {
 #[tokio::test]
 async fn test_concurrent_access() {
     let store = std::sync::Arc::new(
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to create store"),
     );
@@ -164,7 +164,7 @@ async fn test_concurrent_access() {
 /// limit 决定单页有界。任何一条错了都会表现为「翻页重复」或「尾部丢行」。
 #[tokio::test]
 async fn experience_keys_after_is_keyset_ordered_and_bounded() {
-    let store = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+    let store = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
         .await
         .expect("Failed to create store");
 
@@ -222,7 +222,7 @@ async fn experience_keys_after_is_keyset_ordered_and_bounded() {
 #[tokio::test]
 #[ignore = "耗时基准，按需手动运行；绝对值随机器而变，不适合 CI 断言"]
 async fn probe_state_listing_scales_with_project_keys() {
-    let store = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+    let store = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
         .await
         .expect("Failed to create store");
     let mut written = 0usize;

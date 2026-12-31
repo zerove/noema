@@ -11,7 +11,7 @@ mod core_tests {
     #[tokio::test]
     async fn test_cross_project_isolation_vulnerability() {
         // We use :memory: for fast tests.
-        let config = sisyphus_types::CacheConfig::default();
+        let config = sisyphus_config::CacheConfig::default();
         let store = MfsStore::new("sqlite::memory:", &config).await.expect("Failed to init store");
 
         // Simulation: Project A sets a value
@@ -89,7 +89,7 @@ mod core_tests {
 
     /// In-memory test store helper (mod tests 私有副本，避免借用 cognitive_trace_tests::test_store)
     async fn test_store() -> MfsStore {
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to init store")
     }
@@ -487,7 +487,7 @@ mod cognitive_trace_tests {
     }
 
     async fn test_store() -> MfsStore {
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to init store")
     }
@@ -665,7 +665,7 @@ mod snapshot_restore_tests {
     use sisyphus_types::StateStore;
 
     async fn mem() -> MfsStore {
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default()).await.unwrap()
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap()
     }
 
     #[tokio::test]
@@ -697,7 +697,7 @@ mod list_keys_with_prefix_order_tests {
 
     #[tokio::test]
     async fn list_keys_with_prefix_is_ordered_by_key() {
-        let store = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        let store = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .unwrap();
         store.set_state_json("p", "proposal:c", serde_json::json!(3)).await.unwrap();

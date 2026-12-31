@@ -37,7 +37,7 @@ fn experience(text: &str, project: Option<&str>, ts: u64) -> ExperienceTuple {
 }
 
 async fn bank() -> Arc<VectorExperienceBank> {
-    let cache = sisyphus_types::CacheConfig::default();
+    let cache = sisyphus_config::CacheConfig::default();
     let store = Arc::new(MfsStore::new("sqlite::memory:", &cache).await.expect("建内存状态库"));
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.expect("建内存向量库");
     let vectors = Arc::new(VectorMemoryStore::new(pool).await.expect("初始化向量库"));

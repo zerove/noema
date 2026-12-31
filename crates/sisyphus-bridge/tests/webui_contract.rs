@@ -272,7 +272,7 @@ async fn every_webui_bridge_call_exists_and_is_documented() {
 async fn serve_and_fetch_openapi() -> (String, tokio::task::JoinHandle<()>, serde_json::Value) {
     use std::sync::{Arc, RwLock};
 
-    let mut config = sisyphus_types::Config::default();
+    let mut config = sisyphus_config::Config::default();
     config.cache.database_url = "sqlite::memory:".to_string();
     config.llm.embedding.allow_dummy_embeddings = true;
     config.llm.embedding.provider = "dummy".into();

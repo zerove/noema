@@ -8,7 +8,7 @@
 //! 2. 第二段运行（resume=true）：跳过已完成第 1 步，执行第 2 步 → `Success`。
 
 use async_trait::async_trait;
-use sisyphus_tools_agent::developer::{DevApprover, DevOverallStatus, Developer};
+use sisyphus_tools_developer::{DevApprover, DevOverallStatus, Developer};
 use sisyphus_tools_llm::metis::FixedResponseClient;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;

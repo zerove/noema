@@ -1,9 +1,9 @@
 # 视觉结构化输出 VLM 端到端验收包（无凭据可准备部分）
 
-> 对应 TODO `#visual-structured-output`。当前状态：**BLOCKED** — 缺真实 VLM 凭据与真实样本；
-> 另有一个**代码前置缺口**：生产内核固定使用模拟 `SisyphusVisualProvider`，
-> `HttpVlmProvider` 仅在测试中使用，尚无配置/环境变量接线（见 §2）。
-> 本文件先固定验收清单、样本 manifest schema 与展示字段对照，凭据就绪后直接执行。
+> 对应 TODO `#visual-structured-output`。当前状态：**BLOCKED** — 缺真实 VLM 凭据与真实样本。
+> 代码侧 provider 配置接线已完成（2026-12-31）：`[visual]` / `SISYPHUS_VISUAL_*` 由 Bridge
+> 传入 `KernelBuilder`，默认 `simulated` 保持离线；非法配置会使内核/桥接构造失败而非静默降级。
+> 本文件固定验收清单、样本 manifest schema 与展示字段对照，凭据就绪后直接执行。
 
 ## 1. 已有离线契约（无需凭据，当前可复跑）
 
@@ -27,11 +27,12 @@
 
 - [ ] **凭据与端点**：真实 OpenAI-compatible VLM 端点、API key、model 名；仅用环境变量注入，
       不写入仓库、不打印到日志/证据文件。
-- [ ] **Provider 接线（当前缺口）**：`VlmProviderConfig`（`api_key` / `endpoint` / `model` /
-      `max_retries` / `timeout_secs`）尚未接入配置；`crates/sisyphus-core/src/kernel/construction.rs`
-      固定构造 `SisyphusVisualProvider`（模拟）。真实 e2e 前需实现可配置 provider 选择：
-      默认保持现状（模拟/离线不发起网络）；配置变更按规则同步 `config.example.toml`、
-      `apply_env_overrides()`、`book/src/configuration.md`。
+- ✅ **Provider 接线（已完成，2026-12-31）**：`[visual]`（`SISYPHUS_VISUAL_*`）由
+      `crates/sisyphus-bridge/src/bridge_service/construction.rs` 传入
+      `KernelBuilder::visual_config`，经 `VisualConfig::validate` + `provider_from_config`
+      选择 provider；默认 `simulated` 不发起网络，非法配置直接返回错误。配置字段已同步
+      `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`。
+      其余凭据/样本/展示条目仍需满足后才可执行真实 e2e。
 - [ ] **真实 PNG 样本**：必须是真实 PNG（`VisualPerceptionManager::is_png` 为真）；非 PNG 会走
       占位模拟路径，不得当作真实结果。样本存放本地目录（如
       `/tmp/opencode/visual-e2e/<YYYY-MM-DD>/`），不入库。

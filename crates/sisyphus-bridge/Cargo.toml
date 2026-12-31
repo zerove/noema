@@ -14,6 +14,7 @@ tonic = { version = "0.12", features = ["tls"] }
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0.1", features = ["sync"] }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-core = { version = "0.5.1", path = "../sisyphus-core" }
 sisyphus-sandbox = { version = "0.5.1", path = "../sisyphus-sandbox", optional = true }
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }

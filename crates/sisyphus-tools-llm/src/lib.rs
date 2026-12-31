@@ -11,7 +11,7 @@
 pub mod circuit_breaker {
     pub use sisyphus_types::circuit_breaker::*;
 }
-pub mod http_client;
+pub use sisyphus_tools_http as http_client;
 pub mod llm;
 pub mod metis;
 pub mod model_router;

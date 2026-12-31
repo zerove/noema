@@ -269,8 +269,8 @@ Just a description, no sections.
 
     #[test]
     fn test_register_project_agents() {
+        use sisyphus_config::Config;
         use sisyphus_tools_llm::DynamicLlmClient;
-        use sisyphus_types::Config;
         use std::sync::{Arc, RwLock};
 
         let config = Arc::new(RwLock::new(Config::default()));

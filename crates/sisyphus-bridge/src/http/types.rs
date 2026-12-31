@@ -839,7 +839,7 @@ pub struct SkillEntry {
 
 // ── 共享状态 ──────────────────────────────────────────────────────────
 
-use sisyphus_types::config::JwtConfig;
+use sisyphus_config::JwtConfig;
 
 #[derive(Clone)]
 /// Rest Api State.

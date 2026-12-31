@@ -162,3 +162,17 @@
   > 默认构建不覆盖。属于既有问题，本次未修。
 
 `/api/metrics` 的输出格式与语义在解耦前后逐字节一致（已真机比对）。
+
+---
+
+## 后续变更（2026-12-31）
+
+`ContinuousBenchmark`（含 `Timer` / `BaselineComparison`）已从 `sisyphus-types::benchmark`
+进一步拆出为独立 crate `sisyphus-benchmark`（仅依赖 `sisyphus-types`，
+`sisyphus-tools-build` 不再再导出）。目标是把基准跟踪模块的编辑重编译
+级联从 `sisyphus-types` 的全体依赖方收缩到 `sisyphus-benchmark` 的直接依赖方；
+`sisyphus-core` 改为依赖 `sisyphus-benchmark`，仍保持对 `sisyphus-tools-*` 的零生产依赖。
+
+同批将 `sisyphus-tools-agent::developer`（`Developer`、类型、计划解析、检查点/审批）拆出为
+独立 crate `sisyphus-tools-developer`，缩短开发者模块编辑时的重编译级联；
+`sisyphus-cli::tools::developer` 保留门面再导出。

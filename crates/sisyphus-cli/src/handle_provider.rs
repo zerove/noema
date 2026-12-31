@@ -4,7 +4,8 @@ use std::sync::{Arc, RwLock};
 use std::time::Instant;
 
 use anyhow::Result;
-use sisyphus_types::{Config, ProviderConfig, ProviderKind, TypesError};
+use sisyphus_config::{Config, ProviderConfig, ProviderKind};
+use sisyphus_types::TypesError;
 
 use crate::commands::ProviderCommands;
 
@@ -453,7 +454,7 @@ async fn login(_config: &Config, config_path: Option<&Path>, mut input: LoginInp
             println!("API key（推荐输入 env:VAR 引用环境变量，避免明文写入配置）");
             prompt_line("API key", Some("env:PROVIDER_API_KEY"))?
         },
-        _ if kind == ProviderKind::Custom && sisyphus_types::endpoint_is_local(&endpoint) => {
+        _ if kind == ProviderKind::Custom && sisyphus_config::endpoint_is_local(&endpoint) => {
             String::new()
         },
         _ => {

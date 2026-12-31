@@ -11,7 +11,7 @@
 # 已达成，正当重复说明二作废。后续改原子写或锁只改类型层一处。
 crates/sisyphus-cli/src/tui/theme.rs::dark
 crates/sisyphus-cli/src/tui/theme.rs::light
-crates/sisyphus-types/src/benchmark.rs::load_trends
+crates/sisyphus-benchmark/src/lib.rs::load_trends
 crates/sisyphus-types/src/meta_learner.rs::load_samples
 evals/golden_sop/recall_benchmark.rs::jaccard_ranking
 evals/golden_sop/recall_opt_benchmark.rs::lexical_ranking

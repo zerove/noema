@@ -7,9 +7,9 @@
 //! calls.
 
 use async_trait::async_trait;
+use sisyphus_config::ProviderKind;
 use sisyphus_tools_llm::provider::ProviderRegistry;
 use sisyphus_tools_llm::provider::{ChatMessage, LlmProvider, ProviderError, ProviderResponse};
-use sisyphus_types::ProviderKind;
 use std::sync::Arc;
 
 struct MockProvider {

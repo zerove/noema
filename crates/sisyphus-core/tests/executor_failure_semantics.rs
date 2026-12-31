@@ -463,7 +463,7 @@ async fn kernel_fixture(
     experiences: Arc<Experiences>,
 ) -> sisyphus_core::SisyphusKernel {
     let state = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("内存状态库"),
     );
@@ -497,7 +497,7 @@ async fn kernel_fixture(
         Arc::new(roadmap),
         Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
     )
-    .with_cognitive_loop_config(sisyphus_types::config::CognitiveLoopConfig {
+    .with_cognitive_loop_config(sisyphus_config::CognitiveLoopConfig {
         max_iterations: 1,
         ..Default::default()
     });

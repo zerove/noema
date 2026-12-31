@@ -10,6 +10,8 @@
   - [团队协作与调度](./team-architecture.md)
 - [Crate 参考](./crates.md)
   - [sisyphus-types](./crates/types.md)
+  - [sisyphus-config](./crates/config.md)
+  - [sisyphus-benchmark](./crates/benchmark.md)
   - [sisyphus-metrics](./crates/metrics.md)
   - [sisyphus-core](./crates/core.md)
   - [sisyphus-intel](./crates/intel.md)

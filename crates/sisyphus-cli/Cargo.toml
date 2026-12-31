@@ -19,8 +19,11 @@ path = "src/main.rs"
 [dependencies]
 jiff = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-benchmark = { version = "0.5.1", path = "../sisyphus-benchmark" }
+sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-tools-agent = { version = "0.5.1", path = "../sisyphus-tools-agent" }
 sisyphus-tools-build = { version = "0.5.1", path = "../sisyphus-tools-build" }
+sisyphus-tools-developer = { version = "0.5.1", path = "../sisyphus-tools-developer" }
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
 sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
 sisyphus-tools-llm-tools = { version = "0.5.1", path = "../sisyphus-tools-llm-tools" }

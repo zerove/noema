@@ -1390,6 +1390,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "sisyphus-config",
  "sisyphus-intel",
  "sisyphus-mem",
  "sisyphus-tools-core",
@@ -4621,6 +4622,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-benchmark"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sisyphus-types",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "sisyphus-bridge"
 version = "0.5.1"
 dependencies = [
@@ -4643,6 +4655,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sisyphus-bridge-api",
+ "sisyphus-config",
  "sisyphus-core",
  "sisyphus-intel",
  "sisyphus-mem",
@@ -4703,12 +4716,15 @@ dependencies = [
  "reqwest 0.12.28",
  "serde",
  "serde_json",
+ "sisyphus-benchmark",
  "sisyphus-bridge-api",
+ "sisyphus-config",
  "sisyphus-knowledge",
  "sisyphus-metrics",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
+ "sisyphus-tools-developer",
  "sisyphus-tools-executor",
  "sisyphus-tools-llm",
  "sisyphus-tools-llm-tools",
@@ -4727,6 +4743,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-config"
+version = "0.5.1"
+dependencies = [
+ "metrics",
+ "notify",
+ "serde",
+ "serde_json",
+ "sisyphus-types",
+ "tempfile",
+ "tokio",
+ "toml",
+ "tracing",
+]
+
+[[package]]
 name = "sisyphus-core"
 version = "0.5.1"
 dependencies = [
@@ -4742,6 +4773,8 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
+ "sisyphus-benchmark",
+ "sisyphus-config",
  "sisyphus-intel",
  "sisyphus-knowledge",
  "sisyphus-mem",
@@ -4820,6 +4853,7 @@ dependencies = [
  "reqwest 0.12.28",
  "serde",
  "serde_json",
+ "sisyphus-config",
  "sisyphus-metrics",
  "sisyphus-tools-llm",
  "sisyphus-types",
@@ -4860,6 +4894,7 @@ dependencies = [
  "metrics",
  "serde",
  "serde_json",
+ "sisyphus-config",
  "sisyphus-mem",
  "sisyphus-tools-llm",
  "sisyphus-types",
@@ -4913,8 +4948,10 @@ dependencies = [
  "parking_lot",
  "petgraph 0.6.5",
  "serde_json",
+ "sisyphus-benchmark",
  "sisyphus-bridge",
  "sisyphus-cli",
+ "sisyphus-config",
  "sisyphus-core",
  "sisyphus-intel",
  "sisyphus-knowledge",
@@ -4944,11 +4981,11 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_norway",
+ "sisyphus-config",
  "sisyphus-mem",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
  "sisyphus-tools-llm",
- "sisyphus-tools-system",
  "sisyphus-types",
  "sqlx",
  "tempfile",
@@ -4986,9 +5023,9 @@ dependencies = [
  "metrics",
  "serde",
  "serde_json",
+ "sisyphus-benchmark",
  "sisyphus-tools-core",
  "sisyphus-tools-llm",
- "sisyphus-types",
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
@@ -5004,6 +5041,22 @@ dependencies = [
  "sisyphus-types",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "sisyphus-tools-developer"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "serde",
+ "serde_json",
+ "sisyphus-tools-core",
+ "sisyphus-tools-llm",
+ "sisyphus-tools-system",
+ "sisyphus-types",
+ "tempfile",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -5028,16 +5081,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-tools-http"
+version = "0.5.1"
+dependencies = [
+ "parking_lot",
+ "reqwest 0.12.28",
+ "serde_json",
+ "sisyphus-types",
+ "tokio",
+]
+
+[[package]]
 name = "sisyphus-tools-llm"
 version = "0.5.1"
 dependencies = [
  "async-trait",
  "metrics",
  "parking_lot",
- "reqwest 0.12.28",
  "serde",
  "serde_json",
+ "sisyphus-config",
  "sisyphus-tools-core",
+ "sisyphus-tools-http",
+ "sisyphus-tools-openai",
  "sisyphus-types",
  "thiserror 1.0.69",
  "tokio",
@@ -5082,6 +5148,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-tools-openai"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "reqwest 0.12.28",
+ "serde_json",
+ "sisyphus-config",
+ "sisyphus-tools-http",
+ "sisyphus-types",
+ "tokio",
+]
+
+[[package]]
 name = "sisyphus-tools-scm"
 version = "0.5.1"
 dependencies = [
@@ -5119,6 +5198,7 @@ dependencies = [
  "reqwest 0.12.28",
  "serde",
  "serde_json",
+ "sisyphus-config",
  "sisyphus-tools-core",
  "sisyphus-types",
  "tempfile",
@@ -5134,8 +5214,6 @@ dependencies = [
  "dashmap",
  "imbl",
  "jiff 0.1.29",
- "metrics",
- "notify",
  "petgraph 0.6.5",
  "proptest",
  "serde",
@@ -5184,6 +5262,7 @@ dependencies = [
  "reqwest 0.12.28",
  "serde",
  "serde_json",
+ "sisyphus-config",
  "sisyphus-tools-llm",
  "sisyphus-types",
  "thiserror 1.0.69",

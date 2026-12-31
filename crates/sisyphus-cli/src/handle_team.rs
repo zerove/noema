@@ -4,7 +4,7 @@ use crate::commands::*;
 use sisyphus_cli::delegate;
 
 /// Handle team.
-pub async fn handle_team(sub: &TeamCommands, sisyphus_cfg: &sisyphus_types::Config) -> Result<()> {
+pub async fn handle_team(sub: &TeamCommands, sisyphus_cfg: &sisyphus_config::Config) -> Result<()> {
     match sub {
         TeamCommands::Run {
             goal,

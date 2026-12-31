@@ -2,7 +2,7 @@
 //! pure data types and constructors: `AgentLlmOverride`, `CategoryConfig`,
 //! `BudgetMode`, `EmbeddingConfig`, `LlmConfig`, `default_llm_config`.
 
-use sisyphus_types::config::llm::{
+use sisyphus_config::llm::{
     default_llm_config, AgentLlmOverride, BudgetMode, CategoryConfig, EmbeddingConfig, LlmConfig,
 };
 use sisyphus_types::types::ModelRouteStrategy;

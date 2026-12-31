@@ -21,7 +21,7 @@ pub(crate) async fn handle_dev(
     scenario: &str,
     yes: bool,
     cli_perms: &sisyphus_cli::permission::CliPermission,
-    sisyphus_cfg: &sisyphus_types::Config,
+    sisyphus_cfg: &sisyphus_config::Config,
 ) -> Result<()> {
     // CLI 参数优先；未显式提供时回退 `[dev]` 配置默认值（含环境变量覆盖）。
     // 不能直接用 `main` 传入的 Config：那条路径不会自动应用 env 覆盖，
@@ -228,7 +228,7 @@ fn detect_deleted_public_apis() -> Vec<String> {
 fn resolve_gate(
     cli_verify_cmd: &Option<String>,
     cli_fix_attempts: Option<usize>,
-    cfg: &sisyphus_types::Config,
+    cfg: &sisyphus_config::Config,
 ) -> (Option<String>, usize) {
     let config_verify_cmd = {
         let v = cfg.dev.verify_cmd.trim().to_string();
@@ -333,8 +333,8 @@ mod tests {
         assert!(ensure_recordable(&None, &None).is_ok());
     }
 
-    fn cfg_with_dev(cmd: &str, attempts: usize) -> sisyphus_types::Config {
-        let mut cfg = sisyphus_types::Config::default();
+    fn cfg_with_dev(cmd: &str, attempts: usize) -> sisyphus_config::Config {
+        let mut cfg = sisyphus_config::Config::default();
         cfg.dev.verify_cmd = cmd.to_string();
         cfg.dev.verify_fix_attempts = attempts;
         cfg

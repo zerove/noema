@@ -114,7 +114,7 @@ pub enum ApplyResult {
 /// 内部 `new` 返回 [`MemError`]，对外 API 仍保留 `anyhow::Result` 以兼容 30+ 调用点。
 pub(crate) async fn new_internal(
     db_url: &str,
-    config: &sisyphus_types::CacheConfig,
+    config: &sisyphus_config::CacheConfig,
 ) -> MemResult<MfsStore> {
     let capacity = NonZeroUsize::new(config.l1_capacity)
         .ok_or_else(|| MemError::InvalidL1Capacity(format!("got {}", config.l1_capacity)))?;

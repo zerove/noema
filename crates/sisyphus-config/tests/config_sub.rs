@@ -8,8 +8,8 @@
 //! - `ChaosConfig`
 //! - `LlmConfig` (via `default_llm_config`)
 
-use sisyphus_types::config::llm::default_llm_config;
-use sisyphus_types::config::sub::{
+use sisyphus_config::llm::default_llm_config;
+use sisyphus_config::sub::{
     AdaptiveDepthConfig, AnomalyDetectorConfig, ChaosConfig, CognitiveLoopConfig, TokenBudgetConfig,
 };
 
@@ -204,7 +204,7 @@ fn anomaly_detector_error_rate_nan_rejected() {
 fn anomaly_detector_history_window_zero_rejected() {
     // `AnomalyDetectorConfig` 自身 history_window=0 应被拒绝
     let c = CognitiveLoopConfig {
-        anomaly_detector: sisyphus_types::AnomalyDetectorConfig {
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig {
             history_window: 0,
             ..Default::default()
         },

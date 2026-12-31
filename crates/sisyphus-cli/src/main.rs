@@ -135,18 +135,18 @@ async fn main() -> Result<()> {
     .await
 }
 
-fn default_with_env_overrides() -> sisyphus_types::Config {
-    let mut config = sisyphus_types::Config::default();
+fn default_with_env_overrides() -> sisyphus_config::Config {
+    let mut config = sisyphus_config::Config::default();
     config.apply_env_overrides();
     config
 }
 
 fn resolve_config_with(
     config_path: Option<&Path>,
-    default_with_env: impl FnOnce() -> sisyphus_types::Config,
-) -> sisyphus_types::Config {
+    default_with_env: impl FnOnce() -> sisyphus_config::Config,
+) -> sisyphus_config::Config {
     match config_path {
-        Some(path) => match sisyphus_types::Config::from_file(&path.to_string_lossy()) {
+        Some(path) => match sisyphus_config::Config::from_file(&path.to_string_lossy()) {
             Ok(mut cfg) => {
                 // 覆盖优先级：默认值 < 配置文件 < 环境变量（见 book/src/configuration.md）。
                 cfg.apply_env_overrides();
@@ -161,7 +161,7 @@ fn resolve_config_with(
     }
 }
 
-fn resolve_config(config_path: Option<&Path>) -> sisyphus_types::Config {
+fn resolve_config(config_path: Option<&Path>) -> sisyphus_config::Config {
     resolve_config_with(config_path, default_with_env_overrides)
 }
 
@@ -174,7 +174,7 @@ mod tests {
         let mut applied = false;
         let cfg = resolve_config_with(None, || {
             applied = true;
-            let mut config = sisyphus_types::Config::default();
+            let mut config = sisyphus_config::Config::default();
             config.tool_allow_dangerous = vec!["test-injected".to_string()];
             config
         });
@@ -206,7 +206,7 @@ mod tests {
             Some(Path::new("/nonexistent/sisyphus-missing.toml")),
             || {
                 applied = true;
-                sisyphus_types::Config::default()
+                sisyphus_config::Config::default()
             },
         );
         assert!(applied);

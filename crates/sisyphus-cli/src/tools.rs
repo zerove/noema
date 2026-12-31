@@ -138,7 +138,7 @@ pub mod auto_fix {
     pub use sisyphus_tools_build::auto_fix::*;
 }
 pub mod benchmark {
-    pub use sisyphus_tools_build::benchmark::*;
+    pub use sisyphus_benchmark::*;
 }
 pub use benchmark::*;
 pub mod bug_fixer {
@@ -160,7 +160,7 @@ pub mod delegate {
 pub use delegate::{work_unit, DelegateEvent, WorkOrchestrator, WorkReport, WorkStatus, WorkUnit};
 
 pub mod developer {
-    pub use sisyphus_tools_agent::developer::*;
+    pub use sisyphus_tools_developer::*;
 }
 pub use developer::{
     format_report, DevAction, DevCheckpoint, DevOverallStatus, DevStep, Developer, DevelopmentPlan,

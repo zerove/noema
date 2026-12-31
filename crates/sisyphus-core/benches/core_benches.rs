@@ -168,7 +168,9 @@ fn bench_mfs_storage(c: &mut Criterion) {
 
         // Reuse a single store for set benchmarks to avoid creating many in-memory DBs
         let store = rt.block_on(async {
-            MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default()).await.unwrap()
+            MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
+                .await
+                .unwrap()
         });
         let store_arc = Arc::new(store);
 
@@ -196,7 +198,7 @@ fn bench_mfs_storage(c: &mut Criterion) {
 
         // Pre-populate store for get benchmark
         let store = rt.block_on(async {
-            let s = MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+            let s = MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
                 .await
                 .unwrap();
             s.set_state_json("bench_project", &key, payload_val.clone()).await.unwrap();

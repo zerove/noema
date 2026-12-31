@@ -5,6 +5,7 @@
 //! - 或在 config.toml 中配置 [llm] 节点
 //! - 否则测试会被跳过（而非失败）
 
+use sisyphus_config::Config;
 use sisyphus_tools_agent::agent_registry::AgentRegistry;
 use sisyphus_tools_agent::team::{TeamGoal, TeamOrchestrator, TeamWorkflow};
 use sisyphus_tools_core::feedback::FeedbackStore;
@@ -12,7 +13,6 @@ use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_llm::metis::LlmClient;
 use sisyphus_tools_llm::DynamicLlmClient;
-use sisyphus_types::Config;
 use std::env;
 use std::sync::Arc;
 
@@ -35,12 +35,12 @@ fn get_real_llm_client() -> Option<Arc<dyn LlmClient>> {
 
     api_key.map(|key| {
         let cfg = Config {
-            llm: sisyphus_types::config::LlmConfig {
+            llm: sisyphus_config::LlmConfig {
                 api_key: key,
                 endpoint,
                 model,
-                embedding: sisyphus_types::EmbeddingConfig::default(),
-                budget_mode: sisyphus_types::BudgetMode::Warning,
+                embedding: sisyphus_config::EmbeddingConfig::default(),
+                budget_mode: sisyphus_config::BudgetMode::Warning,
                 fast_fail_cooling_secs: 30,
                 request_timeout_secs: 120,
                 connect_timeout_secs: 10,

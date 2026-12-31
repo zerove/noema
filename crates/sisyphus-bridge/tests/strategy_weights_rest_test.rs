@@ -17,8 +17,8 @@ use axum::http::{Request, StatusCode};
 use axum::Router;
 use sisyphus_bridge::bridge_service::MySisyphusBridge;
 use sisyphus_bridge::http::{build_router, RestApiState};
+use sisyphus_config::Config;
 use sisyphus_types::strategy_weights::{NodeStrategySnapshot, StrategyStat};
-use sisyphus_types::Config;
 use std::sync::{Arc, RwLock};
 use tower::ServiceExt;
 

@@ -154,7 +154,7 @@ impl TeamCheckpointOptions {
 /// 默认危险工具 `Deny` 之前；`auto_approve`（CLI `--yes`）仅放行 `Ask`
 /// 判定，不绕过 `Deny`（含默认危险工具 deny）。
 pub fn build_team_permission_checker(
-    config: &sisyphus_types::Config,
+    config: &sisyphus_config::Config,
     auto_approve: bool,
 ) -> crate::tools::permissions::PermissionChecker {
     crate::tools::permissions::PermissionChecker::with_default_dangerous_deny(
@@ -174,7 +174,7 @@ pub async fn run_team_with_config(
     max_concurrent: usize,
     team_config: sisyphus_tools_agent::team_config::TeamConfig,
     checkpoint_options: TeamCheckpointOptions,
-    app_config: sisyphus_types::Config,
+    app_config: sisyphus_config::Config,
     auto_approve: bool,
 ) -> Result<()> {
     let _ = max_concurrent;
@@ -771,7 +771,7 @@ pub async fn run_team(
     context: Option<String>,
     agents: Option<String>,
     max_concurrent: usize,
-    app_config: sisyphus_types::Config,
+    app_config: sisyphus_config::Config,
     auto_approve: bool,
 ) -> Result<()> {
     let team_config = sisyphus_tools_agent::team_config::TeamConfig::default();
@@ -792,7 +792,7 @@ pub async fn run_team(
 mod tests {
     use super::{build_skill_hook_registry, build_team_permission_checker};
     use crate::tools::{HookPhase, SkillLoader};
-    use sisyphus_types::Config;
+    use sisyphus_config::Config;
 
     #[test]
     fn team_checker_without_yes_or_config_still_denies_dangerous() {

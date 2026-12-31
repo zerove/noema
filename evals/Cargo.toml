@@ -21,6 +21,7 @@ sisyphus-tools-core = { version = "0.5.1", path = "../crates/sisyphus-tools-core
 sisyphus-tools-llm = { version = "0.5.1", path = "../crates/sisyphus-tools-llm" }
 sisyphus-tools-executor = { version = "0.5.1", path = "../crates/sisyphus-tools-executor" }
 sisyphus-types = { version = "0.5.1", path = "../crates/sisyphus-types" }
+sisyphus-config = { version = "0.5.1", path = "../crates/sisyphus-config" }
 sisyphus-intel = { version = "0.5.1", path = "../crates/sisyphus-intel" }
 sisyphus-mem = { version = "0.5.1", path = "../crates/sisyphus-mem" }
 anyhow = "1.0"

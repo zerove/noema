@@ -71,7 +71,7 @@ impl sisyphus_intel::FlowSynthesizer for MockSynthesizer {
 
 async fn setup_kernel() -> SisyphusKernel {
     let state_store = Arc::new(
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default()).await.unwrap(),
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap(),
     );
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     let tool_executor = Arc::new(MockToolExecutor);

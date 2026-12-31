@@ -360,3 +360,80 @@ pub enum WorkspaceCommands {
         yes: bool,
     },
 }
+
+#[cfg(test)]
+mod workspace_command_parse_tests {
+    use super::*;
+    use crate::commands::Commands;
+    use crate::Cli;
+    use clap::Parser;
+
+    fn parse(args: &[&str]) -> Commands {
+        let full: Vec<&str> = std::iter::once("sisyphus").chain(args.iter().copied()).collect();
+        Cli::try_parse_from(full)
+            .expect("workspace command should parse")
+            .command
+            .expect("subcommand should be present")
+    }
+
+    #[test]
+    fn test_workspace_commands_parse_create() {
+        match parse(&[
+            "workspace",
+            "create",
+            "ws-alpha",
+            "proj-alpha",
+            "/tmp/ws-alpha",
+        ]) {
+            Commands::Workspace(WorkspaceCommands::Create {
+                name,
+                project_id,
+                root_dir,
+            }) => {
+                assert_eq!(name, "ws-alpha");
+                assert_eq!(project_id, "proj-alpha");
+                assert_eq!(root_dir, "/tmp/ws-alpha");
+            },
+            _ => panic!("expected workspace create command"),
+        }
+    }
+
+    #[test]
+    fn test_workspace_commands_parse_switch() {
+        match parse(&["workspace", "switch", "ws-42"]) {
+            Commands::Workspace(WorkspaceCommands::Switch { workspace_id }) => {
+                assert_eq!(workspace_id, "ws-42");
+            },
+            _ => panic!("expected workspace switch command"),
+        }
+    }
+
+    #[test]
+    fn test_workspace_commands_parse_list_and_current() {
+        assert!(matches!(
+            parse(&["workspace", "list"]),
+            Commands::Workspace(WorkspaceCommands::List)
+        ));
+        assert!(matches!(
+            parse(&["workspace", "current"]),
+            Commands::Workspace(WorkspaceCommands::Current)
+        ));
+    }
+
+    #[test]
+    fn test_workspace_commands_parse_delete_yes() {
+        match parse(&["workspace", "delete", "ws-42", "--yes"]) {
+            Commands::Workspace(WorkspaceCommands::Delete { workspace_id, yes }) => {
+                assert_eq!(workspace_id, "ws-42");
+                assert!(yes);
+            },
+            _ => panic!("expected workspace delete command"),
+        }
+    }
+
+    #[test]
+    fn test_workspace_commands_reject_missing_id() {
+        assert!(Cli::try_parse_from(["sisyphus", "workspace", "switch"]).is_err());
+        assert!(Cli::try_parse_from(["sisyphus", "workspace", "delete"]).is_err());
+    }
+}

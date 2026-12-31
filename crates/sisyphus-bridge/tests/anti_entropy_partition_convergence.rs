@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 /// 在内存数据库上建一个真实经验库。
 async fn setup_bank(node_id: &str) -> Arc<VectorExperienceBank> {
-    let mut config = sisyphus_types::Config::default();
+    let mut config = sisyphus_config::Config::default();
     config.cluster.node_id = node_id.to_string();
     let store = SisyphusStore::new("sqlite::memory:", &config).await.expect("store init");
     let state_store = store.state.clone();

@@ -7,10 +7,10 @@
 //! - DagRenderer 大型 SOP 图谱渲染（10 / 50 / 200 / 500 节点）
 
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use sisyphus_config::Config;
 use sisyphus_core::AnomalyDetector;
 use sisyphus_core::DagRenderer;
 use sisyphus_core::NodeStatus;
-use sisyphus_types::Config;
 
 #[inline(always)]
 fn black_box<T>(v: T) -> T {
@@ -98,7 +98,7 @@ fn bench_anomaly_detector_boundaries(c: &mut Criterion) {
 // CLI startup 模拟（纯 Config 加载，不含 clap / dynamic loader）
 // ---------------------------------------------------------------------------
 
-/// 模拟 CLI 启动中"sisyphus_types::Config 构造"这一耗时阶段。
+/// 模拟 CLI 启动中"sisyphus_config::Config 构造"这一耗时阶段。
 ///
 /// 真实启动耗时数据见 `docs/benchmarks/cli-startup-v0.2.0-baseline.md`：
 /// release 中位数 10ms，debug 中位数 22ms（包含 fork + dylib + clap）。

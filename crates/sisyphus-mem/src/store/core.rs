@@ -23,7 +23,7 @@ impl MfsStore {
     ///
     /// For file-backed databases, the file is created if it does not exist
     /// (including parent directories for relative paths).
-    pub async fn new(db_url: &str, config: &sisyphus_types::CacheConfig) -> Result<Self> {
+    pub async fn new(db_url: &str, config: &sisyphus_config::CacheConfig) -> Result<Self> {
         Ok(new_internal(db_url, config).await?)
     }
 

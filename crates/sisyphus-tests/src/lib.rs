@@ -3,13 +3,13 @@
 use async_trait::async_trait;
 use parking_lot::Mutex;
 use serde_json::Value;
+use sisyphus_benchmark::ContinuousBenchmark;
 use sisyphus_core::{Consensus, SOPGraph, SisyphusKernel};
 use sisyphus_intel::{
     simulation::LlmLogicalSimulator, GoalDrivenSynthesizer, MonteCarloSimulator, SisyphusIntel,
     StandardEvolver, StandardReflector,
 };
 use sisyphus_mem::MfsStore;
-use sisyphus_tools_build::benchmark::ContinuousBenchmark;
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
@@ -185,13 +185,13 @@ fn test_state_dir(tag: &str) -> String {
 async fn setup_kernel(db_url: Option<&str>) -> SisyphusKernel {
     let url = db_url.unwrap_or("sqlite::memory:");
     let state_store = Arc::new(
-        MfsStore::new(url, &sisyphus_types::CacheConfig::default())
+        MfsStore::new(url, &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to init MfsStore"),
     );
 
     // Get stores from MfsStore internals
-    let store = sisyphus_mem::SisyphusStore::new(url, &sisyphus_types::Config::default())
+    let store = sisyphus_mem::SisyphusStore::new(url, &sisyphus_config::Config::default())
         .await
         .expect("Failed to init SisyphusStore");
     let sop_store = store.sop.clone();
@@ -402,7 +402,7 @@ mod tests {
 
         // Instance 1: Write data
         {
-            let store = MfsStore::new(&db_path, &sisyphus_types::CacheConfig::default())
+            let store = MfsStore::new(&db_path, &sisyphus_config::CacheConfig::default())
                 .await
                 .expect("Failed to init store 1");
             store
@@ -419,7 +419,7 @@ mod tests {
 
         // Instance 2: Read data
         {
-            let store = MfsStore::new(&db_path, &sisyphus_types::CacheConfig::default())
+            let store = MfsStore::new(&db_path, &sisyphus_config::CacheConfig::default())
                 .await
                 .expect("Failed to init store 2");
             let val = store

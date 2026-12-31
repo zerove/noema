@@ -4,8 +4,9 @@
 //! - 文件库重启后各工作区数据仍相互隔离。
 
 use serde_json::json;
+use sisyphus_config::CacheConfig;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::{CacheConfig, StateStore};
+use sisyphus_types::StateStore;
 
 #[tokio::test]
 async fn test_colon_project_id_does_not_collide_with_key() {

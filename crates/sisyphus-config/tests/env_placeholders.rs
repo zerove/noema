@@ -4,8 +4,8 @@
 //! by `Config::resolve_env_placeholders` (and its single-string helper
 //! `resolve_env_placeholders_str`).
 
+use sisyphus_config::resolve_env_placeholders_str;
 use sisyphus_types::env_guard::EnvVarGuard;
-use sisyphus_types::resolve_env_placeholders_str;
 
 /// Use a unique env var name per test to avoid racing with other tests
 /// that mutate the process environment. Names are process-PID-scoped.

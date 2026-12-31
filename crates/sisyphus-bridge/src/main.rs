@@ -1,7 +1,7 @@
 use sisyphus_bridge_api::sisyphus_bridge_server::SisyphusBridgeServer;
+use sisyphus_config::Config;
 use sisyphus_metrics::init_metrics;
 use sisyphus_tools_system::config_store::ConfigStore;
-use sisyphus_types::Config;
 use std::io::IsTerminal;
 use std::sync::{Arc, RwLock};
 use tokio::signal;
@@ -158,7 +158,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         let cfg = match shared_config.read() {
             Ok(c) => c.cluster.clone(),
-            Err(_) => sisyphus_types::ClusterConfig::default(),
+            Err(_) => sisyphus_config::ClusterConfig::default(),
         };
         if !cfg.enabled {
             info!(
@@ -330,7 +330,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         let cfg = match shared_config.read() {
             Ok(c) => c.cluster.clone(),
-            Err(_) => sisyphus_types::ClusterConfig::default(),
+            Err(_) => sisyphus_config::ClusterConfig::default(),
         };
         // ADR-010：service 挂上经验库（控制面已删除，不再装配协调器）。
         let experience_bank = bridge.experience_bank().clone();

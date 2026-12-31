@@ -51,9 +51,9 @@ pub struct StaticPeerConfig {
 }
 
 impl StaticPeerConfig {
-    /// 从 sisyphus_types::Config 构造（cluster section）
+    /// 从 sisyphus_config::Config 构造（cluster section）
     pub fn from_types(
-        cluster_config: &sisyphus_types::ClusterConfig,
+        cluster_config: &sisyphus_config::ClusterConfig,
         self_node_id: String,
         self_grpc_addr: String,
     ) -> Self {
@@ -547,13 +547,13 @@ mod tests {
 
     #[test]
     fn test_static_peer_config_from_types() {
-        let cluster_config = sisyphus_types::ClusterConfig {
+        let cluster_config = sisyphus_config::ClusterConfig {
             peers: vec![
                 "http://node-1:50051".to_string(),
                 "http://node-2:50051".to_string(),
             ],
             join_timeout_secs: 5,
-            ..sisyphus_types::ClusterConfig::default()
+            ..sisyphus_config::ClusterConfig::default()
         };
 
         let cfg = StaticPeerConfig::from_types(
@@ -627,7 +627,7 @@ mod tests {
         use sisyphus_mem::{SisyphusStore, VectorMemoryStore};
         use sisyphus_tools_llm::DummyEmbeddingClient;
 
-        let mut config = sisyphus_types::Config::default();
+        let mut config = sisyphus_config::Config::default();
         config.cluster.node_id = "catchup-test".to_string();
         let store = SisyphusStore::new("sqlite::memory:", &config).await.expect("store init");
         let vector_store =

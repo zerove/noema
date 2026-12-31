@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 use super::provider::ProviderConfig;
-use crate::types::ModelRouteStrategy;
+use sisyphus_types::types::ModelRouteStrategy;
 
 /// Per-agent model override.
 ///

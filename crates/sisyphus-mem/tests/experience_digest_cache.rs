@@ -18,7 +18,7 @@ struct Harness {
 
 /// 在内存数据库上建一个真实经验库，并保留 store 以便测试制造写入失败。
 async fn setup() -> Harness {
-    let mut config = sisyphus_types::Config::default();
+    let mut config = sisyphus_config::Config::default();
     config.cluster.node_id = "digest-cache-test".to_string();
     let store = SisyphusStore::new("sqlite::memory:", &config).await.expect("store init");
     let state_store = store.state.clone();

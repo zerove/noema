@@ -10,7 +10,7 @@
 //!   [INFO] bridge_address = http://[::1]:50051
 //!   [INFO] env override applied: SISYPHUS_BRIDGE_ADDRESS=http://0.0.0.0:50051
 
-use sisyphus_types::config::Config;
+use sisyphus_config::Config;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 1. 从环境变量 + 默认值构造配置（不依赖 TOML 文件）

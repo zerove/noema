@@ -134,7 +134,7 @@ impl ProposalManager {
 mod list_proposals_tests {
     use super::*;
     use crate::strategic_reflection::{ProposalAction, ProposalStatus, StrategicReflection};
-    use sisyphus_types::CacheConfig;
+    use sisyphus_config::CacheConfig;
 
     fn proposal(id: &str, project: &str) -> StrategicProposal {
         StrategicProposal {

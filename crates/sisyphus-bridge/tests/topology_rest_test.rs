@@ -6,8 +6,8 @@ use axum::http::{Request, StatusCode};
 use axum::Router;
 use sisyphus_bridge::bridge_service::MySisyphusBridge;
 use sisyphus_bridge::http::{build_router, RestApiState};
+use sisyphus_config::Config;
 use sisyphus_tools_llm::metis::DummyLlmClient;
-use sisyphus_types::Config;
 use std::sync::{Arc, RwLock};
 use tower::ServiceExt;
 

@@ -49,9 +49,11 @@ RUN rustup toolchain install \
 # 时任何成员缺失都会整体失败（`error: failed to load manifest for
 # workspace member`），`-p sisyphus-bridge` 也不例外。
 COPY Cargo.toml Cargo.lock ./
+COPY crates/sisyphus-benchmark/Cargo.toml crates/sisyphus-benchmark/
 COPY crates/sisyphus-bridge/Cargo.toml crates/sisyphus-bridge/
 COPY crates/sisyphus-bridge-api/Cargo.toml crates/sisyphus-bridge-api/
 COPY crates/sisyphus-cli/Cargo.toml crates/sisyphus-cli/
+COPY crates/sisyphus-config/Cargo.toml crates/sisyphus-config/
 COPY crates/sisyphus-core/Cargo.toml crates/sisyphus-core/
 COPY crates/sisyphus-intel/Cargo.toml crates/sisyphus-intel/
 COPY crates/sisyphus-knowledge/Cargo.toml crates/sisyphus-knowledge/
@@ -65,10 +67,13 @@ COPY crates/sisyphus-tools-agent/Cargo.toml crates/sisyphus-tools-agent/
 COPY crates/sisyphus-tools-audit/Cargo.toml crates/sisyphus-tools-audit/
 COPY crates/sisyphus-tools-build/Cargo.toml crates/sisyphus-tools-build/
 COPY crates/sisyphus-tools-core/Cargo.toml crates/sisyphus-tools-core/
+COPY crates/sisyphus-tools-developer/Cargo.toml crates/sisyphus-tools-developer/
 COPY crates/sisyphus-tools-executor/Cargo.toml crates/sisyphus-tools-executor/
+COPY crates/sisyphus-tools-http/Cargo.toml crates/sisyphus-tools-http/
 COPY crates/sisyphus-tools-llm/Cargo.toml crates/sisyphus-tools-llm/
 COPY crates/sisyphus-tools-llm-tools/Cargo.toml crates/sisyphus-tools-llm-tools/
 COPY crates/sisyphus-tools-mcp/Cargo.toml crates/sisyphus-tools-mcp/
+COPY crates/sisyphus-tools-openai/Cargo.toml crates/sisyphus-tools-openai/
 COPY crates/sisyphus-tools-scm/Cargo.toml crates/sisyphus-tools-scm/
 COPY crates/sisyphus-tools-session/Cargo.toml crates/sisyphus-tools-session/
 COPY crates/sisyphus-tools-system/Cargo.toml crates/sisyphus-tools-system/
@@ -81,10 +86,12 @@ COPY webui/Cargo.toml webui/
 # 显式声明了 path 的 target 文件同样必须在场，否则 cargo 连 metadata
 # 都不给（`can't find ... bin at ...`）。这里只造空壳，用来把**外部
 # 依赖**编进本层缓存；下一层 `COPY . .` 会用真实代码覆盖。
-RUN mkdir -p crates/sisyphus-bridge-api/src && echo "" > crates/sisyphus-bridge-api/src/lib.rs && \
+RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmark/src/lib.rs && \
+    mkdir -p crates/sisyphus-bridge-api/src && echo "" > crates/sisyphus-bridge-api/src/lib.rs && \
     mkdir -p crates/sisyphus-bridge/src && echo "" > crates/sisyphus-bridge/src/lib.rs && \
     mkdir -p crates/sisyphus-cli/src && echo "" > crates/sisyphus-cli/src/lib.rs && \
     mkdir -p crates/sisyphus-cli/src && echo "fn main() {}" > crates/sisyphus-cli/src/main.rs && \
+    mkdir -p crates/sisyphus-config/src && echo "" > crates/sisyphus-config/src/lib.rs && \
     mkdir -p crates/sisyphus-core/benches && echo "fn main() {}" > crates/sisyphus-core/benches/core_benches.rs && \
     mkdir -p crates/sisyphus-core/benches && echo "fn main() {}" > crates/sisyphus-core/benches/lightweight_benches.rs && \
     mkdir -p crates/sisyphus-core/src/bin && echo "fn main() {}" > crates/sisyphus-core/src/bin/integration_stress.rs && \
@@ -103,10 +110,13 @@ RUN mkdir -p crates/sisyphus-bridge-api/src && echo "" > crates/sisyphus-bridge-
     mkdir -p crates/sisyphus-tools-audit/src && echo "fn main() {}" > crates/sisyphus-tools-audit/src/main.rs && \
     mkdir -p crates/sisyphus-tools-build/src && echo "" > crates/sisyphus-tools-build/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-core/src && echo "" > crates/sisyphus-tools-core/src/lib.rs && \
+    mkdir -p crates/sisyphus-tools-developer/src && echo "" > crates/sisyphus-tools-developer/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-executor/src && echo "" > crates/sisyphus-tools-executor/src/lib.rs && \
+    mkdir -p crates/sisyphus-tools-http/src && echo "" > crates/sisyphus-tools-http/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-llm-tools/src && echo "" > crates/sisyphus-tools-llm-tools/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-llm/src && echo "" > crates/sisyphus-tools-llm/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-mcp/src && echo "" > crates/sisyphus-tools-mcp/src/lib.rs && \
+    mkdir -p crates/sisyphus-tools-openai/src && echo "" > crates/sisyphus-tools-openai/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-scm/src && echo "" > crates/sisyphus-tools-scm/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-session/src && echo "" > crates/sisyphus-tools-session/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-system/src && echo "" > crates/sisyphus-tools-system/src/lib.rs && \
@@ -121,10 +131,10 @@ RUN mkdir -p crates/sisyphus-bridge-api/src && echo "" > crates/sisyphus-bridge-
     mkdir -p evals && echo "fn main() {}" > evals/http_client_bench.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/metrics_coverage.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/no_panic_check.rs && \
+    mkdir -p evals && echo "fn main() {}" > evals/p3_audit_bundle.rs && \
+    mkdir -p evals && echo "fn main() {}" > evals/p3_freeze_check.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/p3_shadow_check.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/p3_truth_check.rs && \
-    mkdir -p evals && echo "fn main() {}" > evals/p3_freeze_check.rs && \
-    mkdir -p evals && echo "fn main() {}" > evals/p3_audit_bundle.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/runner.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/self_prog_demo.rs && \
     mkdir -p evals && echo "fn main() {}" > evals/sop_embed_bank_bench.rs && \

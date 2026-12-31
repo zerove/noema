@@ -114,7 +114,7 @@ async fn test_self_evolution_e2e() {
     });
 
     // 2. 持久化
-    let store = SisyphusStore::new("sqlite::memory:", &sisyphus_types::Config::default())
+    let store = SisyphusStore::new("sqlite::memory:", &sisyphus_config::Config::default())
         .await
         .expect("Store init failed");
 

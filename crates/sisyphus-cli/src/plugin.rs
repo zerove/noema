@@ -49,7 +49,7 @@ pub async fn run_watch(path: Option<&Path>) -> Result<()> {
     let tools_dir = match path {
         Some(p) => p.to_path_buf(),
         None => {
-            let cfg = sisyphus_types::Config::default();
+            let cfg = sisyphus_config::Config::default();
             PathBuf::from(&cfg.sandbox.wasm_tools_dir)
         },
     };

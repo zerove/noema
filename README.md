@@ -8,14 +8,16 @@
 
 ```
 sisyphus/
-├── crates/           # 26 个 Rust crate
+├── crates/           # 31 个 Rust crate
 │   ├── sisyphus-core/        # DAG 执行、认知循环、SOP 编排
 │   ├── sisyphus-cli/         # TUI 客户端 (ratatui + crossterm)
 │   ├── sisyphus-bridge/      # gRPC + REST 桥接服务 (tonic + axum)
-│   ├── sisyphus-types/       # 共享类型、配置、trait
+│   ├── sisyphus-types/       # 共享类型、trait、errors
+│   ├── sisyphus-config/      # 配置类型、加载/校验、环境变量覆盖
+│   ├── sisyphus-benchmark/   # 基准趋势跟踪与计时工具
 │   ├── sisyphus-mem/         # 持久化/存储 (SQLite/Postgres + 向量)
 │   ├── sisyphus-intel/       # 情报分析 (仿真、反思、演进)
-│   ├── sisyphus-tools-*/     # 工具 crate (agent、build、executor、llm、mcp、scm、session、system)
+│   ├── sisyphus-tools-*/     # 工具 crate (agent、build、developer、executor、http、llm、openai、mcp、scm、session、system)
 │   ├── sisyphus-roadmap/     # 战略规划 (Project → Milestone → Phase → Goal)
 │   ├── sisyphus-knowledge/   # 知识图谱与认知资产存储
 │   ├── sisyphus-visual/      # 视觉感知与嵌入

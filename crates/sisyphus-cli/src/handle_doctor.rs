@@ -194,7 +194,7 @@ pub async fn handle_doctor(
     http_base: Option<&str>,
     data_dir: &Path,
     config_path: Option<&str>,
-    config: &sisyphus_types::Config,
+    config: &sisyphus_config::Config,
     skip_llm: bool,
     llm_timeout_secs: Option<u64>,
 ) -> Result<()> {

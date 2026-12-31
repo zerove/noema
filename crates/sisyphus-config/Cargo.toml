@@ -1,0 +1,22 @@
+[package]
+name = "sisyphus-config"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+authors = ["Sisyphus Team"]
+description = "Configuration types, loading, validation and env overrides for Sisyphus cognitive engine"
+license = "MIT"
+
+[dependencies]
+sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+serde = { workspace = true, features = ["derive"] }
+toml = "0.8"
+tracing = { workspace = true }
+metrics = "0.24"
+notify = "6.0"
+tokio = { version = "1.0", features = ["rt", "macros", "sync", "time"] }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+tempfile = "3"

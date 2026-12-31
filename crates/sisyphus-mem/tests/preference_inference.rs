@@ -11,7 +11,7 @@ use sisyphus_types::Feedback;
 use std::sync::Arc;
 
 async fn setup() -> UserPreferenceStore {
-    let config = sisyphus_types::CacheConfig::default();
+    let config = sisyphus_config::CacheConfig::default();
     let store =
         Arc::new(MfsStore::new("sqlite::memory:", &config).await.expect("in-memory MfsStore"));
     UserPreferenceStore::new(store, "integration-test".into())

@@ -13,7 +13,7 @@ impl SisyphusKernel {
     pub fn new(
         state_store: Arc<MfsStore>,
         sop_store: Arc<SopSqlStore>,
-        _vector_store: Arc<sisyphus_mem::VectorMemoryStore>,
+        vector_store: Arc<sisyphus_mem::VectorMemoryStore>,
         experience_bank: Arc<dyn sisyphus_types::experience::ExperienceBank>,
         tool_executor: Arc<dyn ToolExecutor>,
         test_executor: Arc<dyn sisyphus_types::TestExecutor>,
@@ -25,8 +25,55 @@ impl SisyphusKernel {
         meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
         consensus: Arc<dyn Consensus>,
         sql_store: Arc<sisyphus_mem::RoadmapSqlStore>,
-        _embedding_client: Arc<dyn sisyphus_types::EmbeddingClient>,
+        embedding_client: Arc<dyn sisyphus_types::EmbeddingClient>,
     ) -> Self {
+        Self::from_parts(
+            KernelParts {
+                state_store,
+                sop_store,
+                vector_store,
+                experience_bank,
+                tool_executor,
+                test_executor,
+                intel,
+                llm_client,
+                fast_llm_client,
+                expert_reviewer,
+                synthesizer,
+                meta_learner,
+                consensus,
+                sql_store,
+                embedding_client,
+            },
+            None,
+        )
+    }
+
+    /// 用统一的依赖集合构造内核，可注入视觉 provider（`None` 走默认 simulated 配置）。
+    pub(crate) fn from_parts(
+        parts: KernelParts,
+        visual_provider: Option<Arc<dyn sisyphus_visual::VisualPerceptionProvider>>,
+    ) -> Self {
+        let KernelParts {
+            state_store,
+            sop_store,
+            vector_store,
+            experience_bank,
+            tool_executor,
+            test_executor,
+            intel,
+            llm_client,
+            fast_llm_client,
+            expert_reviewer,
+            synthesizer,
+            meta_learner,
+            consensus,
+            sql_store,
+            embedding_client,
+        } = parts;
+        // 这两项暂时只用于构造 API 签名对齐（`SisyphusKernel::new` 与
+        // `KernelBuilder` 必填字段）；显式绑定以说明是有意保留，而非漏用。
+        let _ = (&vector_store, &embedding_client);
         let pm = Arc::new(sisyphus_roadmap::proposal_manager::ProposalManager::new(
             state_store.clone(),
         ));
@@ -62,11 +109,21 @@ impl SisyphusKernel {
                 intelligence_manager.llm_client.clone(),
                 knowledge_manager.clone(),
             ));
-        // 视觉 provider 默认模拟/离线（保持既有行为）；配置接线见
-        // `sisyphus_types::config::VisualConfig` + `sisyphus_visual::provider_from_config`。
-        let visual_provider =
-            sisyphus_visual::provider_from_config(&sisyphus_types::config::VisualConfig::default())
-                .unwrap_or_else(|_| Arc::new(sisyphus_visual::SimulatedVisualProvider));
+        // 视觉 provider 由构造方注入（Bridge 传 Config.visual）；未注入时保持
+        // simulated/离线默认行为，仅默认配置构造失败才回退并告警。
+        let visual_provider = match visual_provider {
+            Some(provider) => provider,
+            None => {
+                sisyphus_visual::provider_from_config(&sisyphus_config::VisualConfig::default())
+                    .unwrap_or_else(|e| {
+                        tracing::warn!(
+                            error = %e,
+                            "default visual provider init failed; using simulated"
+                        );
+                        Arc::new(sisyphus_visual::SimulatedVisualProvider)
+                    })
+            },
+        };
         let visual_manager = Arc::new(sisyphus_visual::VisualPerceptionManager::new(
             visual_provider,
             intelligence_manager.llm_client.clone(),
@@ -90,7 +147,7 @@ impl SisyphusKernel {
         let strategic_manager = Arc::new(strategic_manager::StrategicManager::new(
             intelligence_manager.clone(),
             execution_manager.clone(),
-            sisyphus_types::config::CognitiveLoopConfig::default(),
+            sisyphus_config::CognitiveLoopConfig::default(),
             channel.clone(),
             benchmark.clone(),
             meta_learner.clone(),
@@ -143,10 +200,7 @@ impl SisyphusKernel {
 
     /// 覆盖认知循环配置。委托给 `apply_cognitive_loop_config`，
     /// 同时完成 AdaptiveDepthController 的运行时重配（评审 A4 接线）。
-    pub fn with_cognitive_loop_config(
-        self,
-        config: sisyphus_types::config::CognitiveLoopConfig,
-    ) -> Self {
+    pub fn with_cognitive_loop_config(self, config: sisyphus_config::CognitiveLoopConfig) -> Self {
         self.strategic_manager.apply_cognitive_loop_config(config);
         self
     }
@@ -185,7 +239,7 @@ impl SisyphusKernel {
     /// Init mcp executors.
     pub async fn init_mcp_executors(
         &self,
-        config: &sisyphus_types::config::McpConfig,
+        config: &sisyphus_config::McpConfig,
         factory: &dyn sisyphus_types::McpExecutorFactory,
     ) -> Result<(), CoreError> {
         for (prefix, cmd_str) in &config.stdio_servers {

@@ -23,7 +23,7 @@ cargo build --release -p sisyphus-cli
 引擎**没有** `sisyphus init` 之类的“工作区初始化”命令（`sisyphus init` 是从模板
 生成新 Rust 项目，与引擎配置无关）。配置按以下顺序生效：
 
-1. 内置默认值（`sisyphus_types::Config::default()`）；
+1. 内置默认值（`sisyphus_config::Config::default()`）；
 2. `--config <path>`（或环境变量 `SISYPHUS_CONFIG`）指定的 TOML 文件；
 3. `SISYPHUS_*` 环境变量覆盖（见 [配置文档](../book/src/configuration.md)）。
 

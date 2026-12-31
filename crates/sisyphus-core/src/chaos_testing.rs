@@ -109,7 +109,7 @@ impl ChaosRunner {
     /// 更新：
     /// - `enabled`：是否默认启用混沌
     /// - `default_fault_probability`：默认故障注入概率
-    pub fn apply_config(&self, chaos_config: &sisyphus_types::ChaosConfig) {
+    pub fn apply_config(&self, chaos_config: &sisyphus_config::ChaosConfig) {
         self.enabled.store(chaos_config.enabled, Ordering::SeqCst);
         // fault_probability 由实验配置决定，这里记录默认值供参考
         tracing::info!(
@@ -386,7 +386,7 @@ impl sisyphus_types::ToolExecutor for NoopToolExecutor {
 /// Make test store.
 pub async fn make_test_store() -> Arc<sisyphus_mem::MfsStore> {
     Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .unwrap(),
     )

@@ -699,18 +699,18 @@ impl App {
             dev_resume: false,
             dev_verify_cmd: {
                 let mut cfg = if let Ok(p) = std::env::var("SISYPHUS_CONFIG") {
-                    sisyphus_types::Config::from_file(&p).unwrap_or_default()
+                    sisyphus_config::Config::from_file(&p).unwrap_or_default()
                 } else {
-                    sisyphus_types::Config::default()
+                    sisyphus_config::Config::default()
                 };
                 cfg.apply_env_overrides();
                 cfg.dev.verify_cmd.trim().to_string()
             },
             dev_verify_fix_attempts: {
                 let mut cfg = if let Ok(p) = std::env::var("SISYPHUS_CONFIG") {
-                    sisyphus_types::Config::from_file(&p).unwrap_or_default()
+                    sisyphus_config::Config::from_file(&p).unwrap_or_default()
                 } else {
-                    sisyphus_types::Config::default()
+                    sisyphus_config::Config::default()
                 };
                 cfg.apply_env_overrides();
                 cfg.dev.verify_fix_attempts.to_string()

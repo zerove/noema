@@ -162,7 +162,7 @@ impl ExecutionManager {
     /// 也会立刻看到新的并发上限。旧实现通过替换 `Arc<Semaphore>` 实现，
     /// 只能影响之后新建的批次，且要求 `&mut self`——而内核持有的是
     /// `Arc<ExecutionManager>`，实际上永远调不到。
-    pub fn apply_executor_config(&self, executor_config: &sisyphus_types::ExecutorConfig) {
+    pub fn apply_executor_config(&self, executor_config: &sisyphus_config::ExecutorConfig) {
         self.executor.apply_config(executor_config);
     }
 

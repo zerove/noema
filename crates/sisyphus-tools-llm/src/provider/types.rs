@@ -59,6 +59,7 @@ impl ChatRole {
 }
 
 /// Configuration for LLM provider retries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RetryConfig {
     pub max_retries: u32,
     pub base_delay_ms: u64,

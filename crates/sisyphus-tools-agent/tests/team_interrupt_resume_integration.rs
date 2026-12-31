@@ -9,12 +9,13 @@
 //! `SISYPHUS_S5_CHILD_DIR` 存在时才进入真实子进程体——避免开发期无谓起子进程。
 
 use serde_json::json;
+use sisyphus_config::Config;
 use sisyphus_tools_agent::agent_registry::{AgentInfo, AgentRegistry};
 use sisyphus_tools_agent::team::{
     checkpoint::TeamCheckpoint, TaskNode, TeamContext, TeamOrchestrator, TeamPlan,
 };
 use sisyphus_tools_llm::DynamicLlmClient;
-use sisyphus_types::{Config, LlmClient, ToolExecutor};
+use sisyphus_types::{LlmClient, ToolExecutor};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};

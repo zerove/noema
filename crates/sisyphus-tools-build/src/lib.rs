@@ -1,15 +1,11 @@
 //! Build and development tools for the Sisyphus tool ecosystem.
 //!
-//! Provides build system integration, LSP client, benchmarking, test generation,
+//! Provides build system integration, LSP client, test generation,
 //! auto-fix, auto-doc, and architecture analysis.
 
 pub mod architecture;
 pub mod auto_doc;
 pub mod auto_fix;
-pub mod benchmark {
-    pub use sisyphus_types::benchmark::*;
-}
-pub use sisyphus_types::benchmark::*;
 pub mod bug_fixer;
 pub mod build;
 pub mod lsp;
@@ -24,8 +20,8 @@ pub use lsp::{
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::benchmark::Timer;
     use crate::build::{BuildOutput, Diag};
+    use sisyphus_benchmark::Timer;
 
     #[test]
     fn test_timer_basic() {

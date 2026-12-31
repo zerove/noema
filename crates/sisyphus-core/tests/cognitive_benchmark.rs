@@ -71,7 +71,7 @@ const HARD_GOALS: &[BenchmarkGoal] = &[
 
 async fn setup_test_kernel() -> SisyphusKernel {
     let store = Arc::new(
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Store init failed"),
     );

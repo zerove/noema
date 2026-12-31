@@ -123,7 +123,7 @@ async fn test_self_programming_retries_after_compile_failure() {
         coder_prompts: Mutex::new(Vec::new()),
     });
 
-    let store = SisyphusStore::new("sqlite::memory:", &sisyphus_types::Config::default())
+    let store = SisyphusStore::new("sqlite::memory:", &sisyphus_config::Config::default())
         .await
         .expect("Store init failed");
 

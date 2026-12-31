@@ -9,12 +9,13 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
+use sisyphus_config::{BudgetMode, Config};
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_llm::metis::LlmClient;
 use sisyphus_tools_llm::DynamicLlmClient;
-use sisyphus_types::{BudgetMode, Config, ToolExecutor};
+use sisyphus_types::ToolExecutor;
 
 // ── Schema Definitions ──────────────────────────────────────────
 
@@ -189,11 +190,11 @@ impl EvalRunner {
             Arc::new(MockLlmClient)
         } else {
             let cfg = Config {
-                llm: sisyphus_types::LlmConfig {
+                llm: sisyphus_config::LlmConfig {
                     api_key,
                     endpoint,
                     model,
-                    embedding: sisyphus_types::EmbeddingConfig::default(),
+                    embedding: sisyphus_config::EmbeddingConfig::default(),
                     budget_mode: BudgetMode::default(),
                     agents: std::collections::HashMap::new(),
                     categories: std::collections::HashMap::new(),

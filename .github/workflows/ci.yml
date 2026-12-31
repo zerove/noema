@@ -148,7 +148,7 @@ jobs:
       - name: Audit unused dependencies
         run: cargo machete crates webui evals
 
-      # manifest 内部一致性：28 个 [package] version 与 115 处内部 path
+      # manifest 内部一致性：33 个 [package] version 与内部 path
       # 依赖约束必须一致。`--check`
       # 不带版本参数时以当前 workspace 版本为基准；同时跑判别用例自检。
       - name: Audit manifest version consistency
@@ -541,8 +541,9 @@ jobs:
       - run: cargo test -p sisyphus-sandbox
 
   # ── Integration tests (wasmtime, isolated) ──────────────────────────
-  # PR CI 仅跑 --lib；完整跨 crate 集成测试（tests/ 下 11 个文件）因 wasmtime
-  # 重型依赖与耗时只在 nightly.yml 的 integration-tests job 全量运行。
+  # PR/push CI 跑 --lib + 两个低成本集成 smoke 文件（跨工作区经验共享、jcode UDS
+  # 调用链）；完整跨 crate 集成测试（tests/ 下 11 个文件）因 wasmtime 重型依赖
+  # 与耗时只在 nightly.yml 的 integration-tests job 全量运行。
   test-integration:
     timeout-minutes: 40
     name: Test Integration
@@ -554,6 +555,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
       - run: cargo test -p sisyphus-tests --lib
+      - name: Run integration smoke subset
+        env:
+          CARGO_BUILD_JOBS: "1"
+        run: |
+          cargo test -p sisyphus-tests --test cross_project_sharing --test jcode_call_chain_test
 
   # ── Sandboxd daemon integration tests (IPC protocol) ───────────────────
   test-sandboxd:
@@ -811,7 +817,8 @@ jobs:
       - name: Run benchmarks
         run: cargo bench -p sisyphus-core --features sandbox --bench core_benches -- --save-baseline current --warm-up-time 1 --measurement-time 2 --sample-size 10 "dag_execution|wasm_execution|mfs_storage/(set_small|get_small|set_medium_10kb|get_medium_10kb)|v2_adaptive_depth|v2_anomaly_detector|v2_branch_predictor"
 
-      # Compare with cached baseline using critcmp (warn-only, never fails)
+      # Compare with cached baseline using critcmp:
+      # PR: warn-only；main/master: >5% 回归直接失败，避免回归长期无人处理。
       - name: Install critcmp and compare with baseline
         if: steps.cache-baseline.outputs.cache-hit == 'true'
         run: |
@@ -823,7 +830,7 @@ jobs:
           # Parse JSON output for >5% regressions
           critcmp current main-baseline --json 2>&1 > /tmp/critcmp_diff.json || true
           python3 << 'PYEOF'
-          import json, sys
+          import json, os, sys
           try:
               with open('/tmp/critcmp_diff.json') as f:
                   data = json.load(f)
@@ -844,6 +851,9 @@ jobs:
               print(f"::warning::Performance regression >{threshold}% detected in {len(regressions)} benchmark(s)")
               for n, p in regressions:
                   print(f"::warning::  {n}: {p:.1f}% slower")
+              if os.environ.get("GITHUB_REF") in ("refs/heads/main", "refs/heads/master"):
+                  print("::error::Performance regression >5% detected on default branch; failing")
+                  sys.exit(1)
           else:
               print("No performance regressions >5% detected. Performance is stable.")
           PYEOF

@@ -22,7 +22,7 @@ pub(crate) async fn make_test_state(
     http_stats: Option<Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>>,
 ) -> RestApiState {
     use crate::bridge_service::MySisyphusBridge;
-    use sisyphus_types::Config;
+    use sisyphus_config::Config;
     use std::sync::Arc as StdArc;
     use std::sync::RwLock as StdRwLock;
     // 构造一个允许 dummy embedding 的 minimal bridge。

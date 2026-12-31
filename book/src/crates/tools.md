@@ -1,19 +1,22 @@
 # sisyphus-tools — 内置工具与代理
 
-工具生态拆分为 10 个子 crate，以获得更快的编译速度与更清晰的依赖跟踪。CLI 与 bridge 都直接依赖子 crate 完成实际工作。
+工具生态拆分为 13 个子 crate，以获得更快的编译速度与更清晰的依赖跟踪。CLI 与 bridge 都直接依赖子 crate 完成实际工作。
 
 | 子 crate | 说明 |
 |-----------|-------------|
 | `sisyphus-tools-core` | 基础：错误类型、权限、钩子、反馈、bridge 类型 |
+| `sisyphus-tools-http` | 共享 HTTP 客户端：连接池、超时上限、请求统计、优雅关闭 |
 | `sisyphus-tools-llm` | LLM 抽象：客户端 traits、提供商、模型路由、metis 分析 |
+| `sisyphus-tools-openai` | OpenAI 兼容 chat/embedding 客户端 |
 | `sisyphus-tools-scm` | 源码控制：git、patch、hashline、github 集成 |
-| `sisyphus-tools-build` | 构建系统：lsp、benchmark、测试生成、自动修复 |
+| `sisyphus-tools-build` | 构建系统：lsp、测试生成、自动修复 |
 | `sisyphus-tools-system` | 系统工具：bash、file、web、权限、explore、scaffold |
 | `sisyphus-tools-mcp` | MCP 协议：客户端、工具注册表、自定义工具定义 |
 | `sisyphus-tools-llm-tools` | LLM 驱动代理：librarian、oracle、momus、scribe、security |
 | `sisyphus-tools-session` | 会话管理：session、skill、todo、plan、precommit |
 | `sisyphus-tools-executor` | 工具执行引擎：BuiltinToolExecutor、MCP 执行器 |
-| `sisyphus-tools-agent` | 代理编排：代理注册、团队、委托、开发者 |
+| `sisyphus-tools-agent` | 代理编排：代理注册、团队、委托 |
+| `sisyphus-tools-developer` | 自主开发代理：LLM 规划、步骤执行、审批、检查点恢复 |
 
 ## 架构
 

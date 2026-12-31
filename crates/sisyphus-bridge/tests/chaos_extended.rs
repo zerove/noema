@@ -13,8 +13,8 @@ use sisyphus_bridge_api::{
     sisyphus_bridge_client::SisyphusBridgeClient, sisyphus_bridge_server::SisyphusBridgeServer,
     ExecuteSopRequest, ExecuteToolRequest, HealthCheckRequest, ListSoPsRequest,
 };
+use sisyphus_config::Config;
 use sisyphus_tools_llm::metis::DummyLlmClient;
-use sisyphus_types::Config;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::RwLock;

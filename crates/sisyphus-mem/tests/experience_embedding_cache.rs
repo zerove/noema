@@ -42,7 +42,7 @@ impl EmbeddingClient for CountingEmbedder {
 }
 
 async fn bank_with(embedder: Arc<CountingEmbedder>) -> VectorExperienceBank {
-    let cache = sisyphus_types::CacheConfig::default();
+    let cache = sisyphus_config::CacheConfig::default();
     let store = Arc::new(MfsStore::new("sqlite::memory:", &cache).await.expect("状态库"));
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.expect("向量池");
     let vectors = Arc::new(VectorMemoryStore::new(pool).await.expect("向量库"));

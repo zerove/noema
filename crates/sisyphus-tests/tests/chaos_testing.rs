@@ -286,7 +286,7 @@ async fn test_anomaly_detector_concurrent_safety() {
 #[tokio::test]
 async fn test_storage_concurrent_smoke() {
     let store =
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Store init failed");
 
@@ -312,7 +312,7 @@ async fn test_storage_concurrent_smoke() {
 #[tokio::test]
 async fn test_storage_contended_keys() {
     let store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Store init failed"),
     );
@@ -365,7 +365,7 @@ async fn test_sustained_mixed_load_soak() {
     });
 
     let store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Store init failed"),
     );

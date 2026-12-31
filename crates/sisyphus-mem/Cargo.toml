@@ -21,6 +21,7 @@ serde_json = { workspace = true }
 tokio = { version = "1.0", features = ["full"] }
 async-trait = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-metrics = { version = "0.5.1", path = "../sisyphus-metrics" }
 anyhow = { workspace = true }
 tracing = { workspace = true }

@@ -1,6 +1,6 @@
 # 配置
 
-Sisyphus 通过 TOML 文件配置，反序列化为 `sisyphus_types::Config` 结构体。
+Sisyphus 通过 TOML 文件配置，反序列化为 `sisyphus_config::Config` 结构体。
 
 项目根目录提供了示例配置文件 `config.example.toml`。
 
@@ -420,6 +420,9 @@ quality = clamp(
 | `api_key` | `SISYPHUS_VISUAL_API_KEY` | string | `""` | VLM API key（建议环境变量注入） |
 | `timeout_secs` | `SISYPHUS_VISUAL_TIMEOUT_SECS` | u64（1..=600） | `30` | 请求超时秒数 |
 | `max_retries` | `SISYPHUS_VISUAL_MAX_RETRIES` | u32（<=10） | `3` | 最大重试次数 |
+
+`[visual]` 会由 Bridge 构造内核时传入 `KernelBuilder` 并校验：未知 provider、`http` 缺少
+endpoint/model、超时或重试越界都会使启动失败，不会静默回退到模拟 provider。
 
 ### `[cluster.strategy_selection]` 字段（v0.4.0 Phase E，ADR-017 Amendment 3）
 

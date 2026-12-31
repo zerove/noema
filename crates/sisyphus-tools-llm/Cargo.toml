@@ -14,10 +14,12 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 async-trait = { workspace = true }
 tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "rt-multi-thread", "macros"] }
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 tracing = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
+sisyphus-tools-http = { version = "0.5.1", path = "../sisyphus-tools-http" }
+sisyphus-tools-openai = { version = "0.5.1", path = "../sisyphus-tools-openai" }
 parking_lot = "0.12"
 metrics = "0.24"
 

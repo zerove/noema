@@ -401,7 +401,7 @@ impl SisyphusVisualProvider {
 /// - `simulated`（默认）：返回确定性模拟 provider，不调用外部 VLM。
 /// - `http`：返回 OpenAI-compatible HTTP VLM provider。
 pub fn provider_from_config(
-    config: &sisyphus_types::config::VisualConfig,
+    config: &sisyphus_config::VisualConfig,
 ) -> Result<Arc<dyn VisualPerceptionProvider>, VisualError> {
     let provider = config.provider.trim().to_ascii_lowercase();
     match provider.as_str() {
@@ -847,7 +847,7 @@ mod tests {
 
     #[tokio::test]
     async fn provider_from_config_defaults_to_simulated() {
-        let cfg = sisyphus_types::config::VisualConfig::default();
+        let cfg = sisyphus_config::VisualConfig::default();
         let provider = provider_from_config(&cfg).expect("default config should build provider");
         let result = provider
             .analyze_image(&[0u8, 1, 2], "hello")
@@ -859,7 +859,7 @@ mod tests {
 
     #[test]
     fn provider_from_config_rejects_unknown_provider() {
-        let mut cfg = sisyphus_types::config::VisualConfig::default();
+        let mut cfg = sisyphus_config::VisualConfig::default();
         cfg.provider = "mystery".into();
         let err = match provider_from_config(&cfg) {
             Ok(_) => panic!("unknown provider must fail"),

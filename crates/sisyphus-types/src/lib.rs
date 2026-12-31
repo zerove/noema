@@ -1,7 +1,8 @@
-//! Sisyphus Types — 共享类型、配置与核心 trait 定义。
+//! Sisyphus Types — 共享类型与核心 trait 定义。
 //!
-//! 定义 Config、ExecutionContext、SOPGraph、ToolExecutor 等核心类型，
-//! 以及错误类型与跨 crate 通用 trait。
+//! 定义 ExecutionContext、SOPGraph、ToolExecutor 等核心类型，
+//! 以及错误类型与跨 crate 通用 trait。配置类型位于 `sisyphus-config`，
+//! 基准跟踪类型位于 `sisyphus-benchmark`。
 
 // `cast_precision_loss` 属 pedantic 组，本项目 clippy 以默认组运行（无
 // [workspace.lints]，未启用 pedantic），此处为预防性放行：若将来启用 pedantic，
@@ -15,7 +16,6 @@
 pub mod agent_channel;
 pub mod asset;
 pub mod atomic_write;
-pub mod benchmark;
 pub mod env_guard;
 pub mod errors;
 pub mod experience;
@@ -28,7 +28,6 @@ pub mod tools;
 pub mod trace;
 
 pub mod circuit_breaker;
-pub mod config;
 pub mod dirs;
 pub mod execution;
 pub mod graph;
@@ -44,9 +43,8 @@ pub mod usage_scope;
 
 #[cfg(test)]
 pub(crate) mod test_support {
-    /// 构造「正常子目录 + 已存在文件」夹具，供 benchmark/meta_learner 两侧
-    /// 同名测 `storage_path_is_file_yields_empty_without_panic` 共用（基线去重五）：
-    /// 两测仅被测类型与空断言入口不同，存储路径夹具逐行相同，故只抽夹具、断言留各测。
+    /// 构造「正常子目录 + 已存在文件」夹具，供 meta_learner 的
+    /// `storage_path_is_file_yields_empty_without_panic` 测试使用。
     pub(crate) fn storage_path_is_file_fixture(
     ) -> (tempfile::TempDir, std::path::PathBuf, std::path::PathBuf) {
         let dir = tempfile::tempdir().unwrap();
@@ -88,9 +86,7 @@ pub trait GoldenDataset: Send + Sync {
 }
 
 pub use agent_channel::*;
-pub use benchmark::*;
 pub use circuit_breaker::*;
-pub use config::*;
 pub use errors::*;
 pub use execution::*;
 pub use expert::*;

@@ -5,7 +5,7 @@
 use async_trait::async_trait;
 use metrics::counter;
 use serde_json::{json, Value};
-use sisyphus_types::{ProviderConfig, ProviderKind};
+use sisyphus_config::{ProviderConfig, ProviderKind};
 use std::sync::Arc;
 
 use super::{ChatMessage, LlmProvider, ProviderError, ProviderResponse};

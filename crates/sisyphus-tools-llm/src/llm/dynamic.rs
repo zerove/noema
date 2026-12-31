@@ -5,7 +5,7 @@
 use async_trait::async_trait;
 use parking_lot::RwLock as ParkingRwLock;
 use serde_json::{json, Value};
-use sisyphus_types::Config;
+use sisyphus_config::Config;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock, RwLock};
@@ -538,7 +538,7 @@ impl LlmClient for DynamicLlmClient {
                 provider.check_budget(&ctx.project_id, &ctx.goal_id, estimated_cost).await
             {
                 let cfg = self.config.read().unwrap_or_else(std::sync::PoisonError::into_inner);
-                if cfg.llm.budget_mode == sisyphus_types::BudgetMode::Strict {
+                if cfg.llm.budget_mode == sisyphus_config::BudgetMode::Strict {
                     return Err(sisyphus_types::TypesError::InternalError(format!(
                         "Budget exceeded (Strict Mode): {e}"
                     )));
@@ -770,8 +770,8 @@ impl LlmClient for DynamicLlmClient {
 mod tests {
     use super::*;
     use crate::tests::ENV_LOCK;
+    use sisyphus_config::{ProviderConfig, ProviderKind};
     use sisyphus_types::env_guard::EnvVarGuard;
-    use sisyphus_types::{ProviderConfig, ProviderKind};
     use std::sync::Arc;
     use std::time::Duration;
 

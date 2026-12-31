@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-use crate::errors::TypesError;
+use sisyphus_types::errors::TypesError;
 
 // ── CognitiveLoopConfig ─────────────────────────────────────
 
@@ -900,15 +900,15 @@ pub struct ClusterConfig {
     ///
     /// 默认 `enabled = false`：入站经验全量进入 CRDT 合并，行为与 v0.3.0 一致。
     #[serde(default)]
-    pub federated: crate::experience::FederatedAggregatorConfig,
+    pub federated: sisyphus_types::experience::FederatedAggregatorConfig,
 
     /// 执行路径是否消费集群策略权重（v0.4.0 Phase E，ADR-017 Amendment 3）。
     ///
     /// 默认 `enabled = false`：策略提示只依据本地 `MetaLearner`，与 v0.3.0
     /// 行为一致。打开后集群聚合结果只在**本地证据不足**时补位，优先级见
-    /// [`crate::strategy_weights::select_strategy`]。
+    /// [`sisyphus_types::strategy_weights::select_strategy`]。
     #[serde(default)]
-    pub strategy_selection: crate::strategy_weights::StrategySelectionConfig,
+    pub strategy_selection: sisyphus_types::strategy_weights::StrategySelectionConfig,
 }
 
 fn default_cluster_name() -> String {
@@ -942,8 +942,9 @@ impl Default for ClusterConfig {
             join_timeout_secs: default_cluster_join_timeout_secs(),
             peer_ttl_secs: default_cluster_peer_ttl_secs(),
             strategy_sync_interval_secs: default_strategy_sync_interval_secs(),
-            federated: crate::experience::FederatedAggregatorConfig::default(),
-            strategy_selection: crate::strategy_weights::StrategySelectionConfig::default(),
+            federated: sisyphus_types::experience::FederatedAggregatorConfig::default(),
+            strategy_selection: sisyphus_types::strategy_weights::StrategySelectionConfig::default(
+            ),
         }
     }
 }
@@ -956,11 +957,11 @@ impl ClusterConfig {
     /// - peer_ttl_secs ≥ 5（避免误判瞬时网络抖动）
     /// - peer_ttl_secs > join_timeout_secs（heartbeat 间隔应大于 join 超时）
     /// - 联邦聚合参数（`cluster.federated.*`）见
-    ///   [`crate::experience::FederatedAggregatorConfig::validate`]；仅在
+    ///   [`sisyphus_types::experience::FederatedAggregatorConfig::validate`]；仅在
     ///   `federated.enabled` 时校验——未启用时这些字段不参与任何判定，
     ///   让它们拦住启动只会制造「改了个没用的值就起不来」的困惑。
-    pub fn validate(&self) -> Result<(), crate::errors::TypesError> {
-        use crate::errors::TypesError;
+    pub fn validate(&self) -> Result<(), sisyphus_types::errors::TypesError> {
+        use sisyphus_types::errors::TypesError;
         if self.join_timeout_secs < 1 {
             return Err(TypesError::ConfigValidationError(
                 "cluster.join_timeout_secs must be ≥ 1".into(),

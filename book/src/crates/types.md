@@ -1,6 +1,6 @@
 # sisyphus-types — 核心数据结构
 
-其他所有 crate 共享的类型、traits 与配置。
+其他所有 crate 共享的类型、traits 与错误定义。配置类型位于 `sisyphus-config`（见 [sisyphus-config](./config.md)），基准跟踪类型位于 `sisyphus-benchmark`（见 [sisyphus-benchmark](./benchmark.md)）。
 
 ## 关键类型
 
@@ -68,16 +68,6 @@ pub trait StateStore: Send + Sync {
     async fn get_state_json(&self, key: &str) -> Result<Option<serde_json::Value>, String>;
     async fn set_state_json(&self, key: &str, value: serde_json::Value) -> Result<(), String>;
 }
-```
-
-### `Config`
-
-所有子系统均可反序列化 TOML 的配置，支持环境变量覆盖：
-
-```rust
-let config = Config::from_file("config.toml")?;
-config.apply_env_overrides();
-// SISYPHUS_METRICS__PROMETHEUS_PORT=9090 覆盖 metrics.prometheus_port
 ```
 
 ### 其他关键类型

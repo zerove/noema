@@ -6,7 +6,7 @@
 //! `200 OK` + `content-length: 0`（空文档），而所有单元测试都是绿的。
 
 use sisyphus_bridge::http::build_router;
-use sisyphus_types::Config;
+use sisyphus_config::Config;
 use std::sync::{Arc, RwLock};
 
 /// 起一个真实的 axum 服务，绑定随机端口，返回 base url 与后台任务句柄。

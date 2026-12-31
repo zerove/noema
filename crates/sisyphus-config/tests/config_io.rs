@@ -5,7 +5,7 @@
 //! bridge, daemon). Lives in `tests/` so the public API is exercised exactly
 //! as an external consumer would.
 
-use sisyphus_types::Config;
+use sisyphus_config::Config;
 use std::io::Write;
 
 const MINIMAL_TOML: &str = r#"

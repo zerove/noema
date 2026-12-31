@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use tokio::sync::watch;
 
-use crate::errors::TypesError;
+use sisyphus_types::errors::TypesError;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 /// Config.
@@ -182,7 +182,7 @@ impl Config {
     /// 原子写：先写同目录临时文件再 `rename` 覆盖，避免崩溃留下半截
     /// 配置导致下次启动解析失败（见 crate 原子写模块）。
     ///
-    /// 整写前取 [`crate::atomic_write::StorageLock`] 文件锁：串行化并发整写
+    /// 整写前取 [`sisyphus_types::atomic_write::StorageLock`] 文件锁：串行化并发整写
     /// 与外部工具写同一文件，避免后写者在不持锁时静默覆盖先写者的完整件。
     /// 锁只罩住本次写，不罩读改写窗口（需要读改写原子性的调用方须改走 [`Self::update_file`]）。
     pub fn save_to_file(&self, path: &str) -> Result<(), TypesError> {
@@ -194,19 +194,18 @@ impl Config {
 
     /// 无锁原子写：只做序列化 + 同目录临时文件 rename，不取文件锁、不建父目录。
     ///
-    /// 调用方必须已持有覆盖 `path` 的 [`crate::atomic_write::StorageLock`] 且父目录已存在，
+    /// 调用方必须已持有覆盖 `path` 的 [`sisyphus_types::atomic_write::StorageLock`] 且父目录已存在，
     /// 否则并发整写可能互相覆盖。供 [`Self::save_to_file`] 与锁内读改写入口
     /// [`Self::update_file`] 复用；锁内切勿回头调 `save_to_file`（会二次取同一锁自死）。
     fn save_to_file_unlocked(&self, path: &str) -> Result<(), TypesError> {
         let content = toml::to_string_pretty(self).map_err(|e| {
             TypesError::StateStoreError(format!("Config serialization failed: {e}"))
         })?;
-        crate::atomic_write::write_atomic(std::path::Path::new(path), content.as_bytes()).map_err(
-            |source| TypesError::ConfigReadError {
+        sisyphus_types::atomic_write::write_atomic(std::path::Path::new(path), content.as_bytes())
+            .map_err(|source| TypesError::ConfigReadError {
                 path: path.into(),
                 source,
-            },
-        )
+            })
     }
 
     fn ensure_parent_dir(path: &str) -> Result<(), TypesError> {
@@ -223,16 +222,17 @@ impl Config {
 
     /// 取覆盖 `path` 的存储锁，错误映射沿用 `save_to_file` 既有惯例：落盘失败收敛为
     /// `ConfigReadError`，`ToolError::Io` 透传其 io::Error，其余变体转 io::Error 承载原文。
-    fn acquire_config_lock(path: &str) -> Result<crate::atomic_write::StorageLock, TypesError> {
-        crate::atomic_write::StorageLock::acquire_default(std::path::Path::new(path)).map_err(|e| {
-            TypesError::ConfigReadError {
+    fn acquire_config_lock(
+        path: &str,
+    ) -> Result<sisyphus_types::atomic_write::StorageLock, TypesError> {
+        sisyphus_types::atomic_write::StorageLock::acquire_default(std::path::Path::new(path))
+            .map_err(|e| TypesError::ConfigReadError {
                 path: path.into(),
                 source: match e {
-                    crate::tool_error::ToolError::Io(source) => source,
+                    sisyphus_types::tool_error::ToolError::Io(source) => source,
                     other => std::io::Error::other(other),
                 },
-            }
-        })
+            })
     }
 
     /// 锁内读改写（严格版）：建父目录 → 取文件锁 → 读现有配置 → `mutate` 改 →
@@ -797,7 +797,7 @@ impl Config {
     ///
     /// # Example
     /// ```no_run
-    /// # use sisyphus_types::Config;
+    /// # use sisyphus_config::Config;
     /// # #[tokio::main(flavor = "current_thread")]
     /// # async fn main() -> Result<(), sisyphus_types::TypesError> {
     /// let mut watcher = Config::watch("config.toml").await?;
@@ -883,7 +883,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::env_guard::lock_test_env;
+    use sisyphus_types::env_guard::lock_test_env;
     use std::fs;
     use tempfile::tempdir;
 
@@ -953,8 +953,9 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
     fn test_resolve_env_placeholders_str() {
         let _env_lock = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名带 SISYPHUS_TEST_ 前缀。
-        let _guard =
-            unsafe { crate::env_guard::EnvVarGuard::set("SISYPHUS_TEST_VAR", "hello_world") };
+        let _guard = unsafe {
+            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_TEST_VAR", "hello_world")
+        };
         let input = "prefix_{env:SISYPHUS_TEST_VAR}_suffix";
         let result = resolve_env_placeholders_str(input);
         assert_eq!(result, "prefix_hello_world_suffix");
@@ -964,8 +965,9 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
     fn test_resolve_env_placeholders_with_default() {
         let _env_lock = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名带 SISYPHUS_UNLIKELY_ 前缀。
-        let _guard =
-            unsafe { crate::env_guard::EnvVarGuard::set("SISYPHUS_UNLIKELY_VAR_XYZ", "set_value") };
+        let _guard = unsafe {
+            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_UNLIKELY_VAR_XYZ", "set_value")
+        };
         let result = resolve_env_placeholders_str("{env:SISYPHUS_UNLIKELY_VAR_XYZ|fallback}");
         assert_eq!(result, "set_value");
     }
@@ -997,7 +999,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ("SISYPHUS_CACHE_FLUSH_INTERVAL_MS", "500"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名均为配置覆盖专用。
-        let _guard = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _guard = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.cache.batch_size, 250);
@@ -1014,7 +1016,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
                 ("SISYPHUS_CACHE_FLUSH_INTERVAL_MS", "not-a-number"),
             ];
             // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-            let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+            let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
             let mut config = Config::default();
             config.apply_env_overrides();
             assert_eq!(config.cache.batch_size, 100);
@@ -1027,7 +1029,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
                 ("SISYPHUS_CACHE_FLUSH_INTERVAL_MS", "500"),
             ];
             // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-            let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+            let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
             let mut config = Config::default();
             config.apply_env_overrides();
             assert_eq!(config.cache.batch_size, 250);
@@ -1053,7 +1055,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         ];
         let _serial = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.team.checkpoint_out, ".sisyphus/ckpt.json");
@@ -1083,7 +1085,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         ];
         let _serial = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.visual.provider, "http");
@@ -1133,7 +1135,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ("SISYPHUS_JWT_ISSUER", "test-issuer"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名均为配置覆盖专用。
-        let _guard = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _guard = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.llm.fast_fail_cooling_secs, 60);
@@ -1149,7 +1151,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         let _env_lock = lock_test_env();
         static PAIRS: [(&str, &str); 1] = [("SISYPHUS_SSE_REPLAY_CAPACITY", "1024")];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名为配置覆盖专用。
-        let _guard = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _guard = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         assert_eq!(config.sse_replay_capacity, 256, "默认重放窗口 256");
         config.apply_env_overrides();
@@ -1170,8 +1172,9 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         // 创建之后别人对同名变量的改动。所以下面两处显式设置也各自
         // 用独立守卫，而不是靠这一枚「兜住全部」。
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名为配置覆盖专用。
-        let _env =
-            unsafe { crate::env_guard::EnvVarGuard::unset("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY") };
+        let _env = unsafe {
+            sisyphus_types::env_guard::EnvVarGuard::unset("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY")
+        };
         // 默认值应为 false
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1188,7 +1191,10 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         {
             // SAFETY: 同上。
             let _on = unsafe {
-                crate::env_guard::EnvVarGuard::set("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY", "true")
+                sisyphus_types::env_guard::EnvVarGuard::set(
+                    "SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY",
+                    "true",
+                )
             };
             let mut config = Config::default();
             config.apply_env_overrides();
@@ -1199,7 +1205,10 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         {
             // SAFETY: 同上。
             let _off = unsafe {
-                crate::env_guard::EnvVarGuard::set("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY", "false")
+                sisyphus_types::env_guard::EnvVarGuard::set(
+                    "SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY",
+                    "false",
+                )
             };
             let mut config = Config::default();
             config.apply_env_overrides();
@@ -1229,7 +1238,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1255,7 +1264,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         let _envs = KEYS
             .iter()
             // SAFETY: 同上。
-            .map(|k| unsafe { crate::env_guard::EnvVarGuard::unset(k) })
+            .map(|k| unsafe { sisyphus_types::env_guard::EnvVarGuard::unset(k) })
             .collect::<Vec<_>>();
 
         let mut config = Config::default();
@@ -1323,7 +1332,7 @@ deviation_weight = 0.2
             ("SISYPHUS_CLUSTER_FEDERATED_DEVIATION_WEIGHT", "0.1"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1340,7 +1349,7 @@ deviation_weight = 0.2
         let _guard = lock_test_env();
         static PAIRS: [(&str, &str); 1] = [("SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS", "25")];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1356,7 +1365,7 @@ deviation_weight = 0.2
             ("SISYPHUS_CLUSTER_STRATEGY_SELECTION_MIN_USES", "9"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { crate::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         assert!(!config.cluster.strategy_selection.enabled, "默认必须关闭");
@@ -1394,7 +1403,7 @@ deviation_weight = 0.2
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
         let _env = KEYS
             .iter()
-            .map(|k| unsafe { crate::env_guard::EnvVarGuard::unset(k) })
+            .map(|k| unsafe { sisyphus_types::env_guard::EnvVarGuard::unset(k) })
             .collect::<Vec<_>>();
 
         let config = Config::default();

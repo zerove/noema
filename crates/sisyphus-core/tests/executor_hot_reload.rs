@@ -9,8 +9,8 @@
 //! 闸门），也支持「许可正被占用时缩减」——差额记为待回收，下一次调用继续
 //! 回收，直到与目标值一致。
 
+use sisyphus_config::ExecutorConfig;
 use sisyphus_core::Executor;
-use sisyphus_types::ExecutorConfig;
 use std::sync::Arc;
 
 fn make_executor() -> Executor {

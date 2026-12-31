@@ -1,4 +1,4 @@
-use sisyphus_types::Config;
+use sisyphus_config::Config;
 use std::sync::Arc;
 use std::sync::RwLock;
 use tokio::time::{interval, Duration};
@@ -406,7 +406,7 @@ convergence_threshold = 0.3
     #[tokio::test]
     async fn test_config_store_with_config_custom() {
         let custom = Config {
-            llm: sisyphus_types::LlmConfig {
+            llm: sisyphus_config::LlmConfig {
                 api_key: "test-key".into(),
                 endpoint: "http://test:8080".into(),
                 model: "test-model".into(),

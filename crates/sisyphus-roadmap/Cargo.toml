@@ -22,4 +22,5 @@ sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
 anyhow.workspace = true
 
 [dev-dependencies]
+sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 tempfile = "3"

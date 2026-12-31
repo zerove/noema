@@ -1026,9 +1026,9 @@ fn gate_file_context_actually_appends_test_context() {
     // 没有这条，把 `ctx.push_str(&gate_test_context())` 删掉后上面的用例仍全绿，
     // 而 s3 会退回「模型把函数写成模块」。
     //
-    // cargo test 的 cwd 是本 crate 根（src/developer.rs 与 tests/*.rs 都存在），
+    // cargo test 的 cwd 是本 crate 根（src/lib.rs 与 tests/*.rs 都存在），
     // 因此用真实相对路径即可，不需要伪造目录。
-    let ctx = gate_file_context("--> src/developer.rs:1:1");
+    let ctx = gate_file_context("--> src/lib.rs:1:1");
 
     assert!(
         ctx.contains("test expectations"),

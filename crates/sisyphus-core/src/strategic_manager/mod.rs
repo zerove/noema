@@ -10,11 +10,11 @@ pub use cognitive_loop::{CognitiveEngine, PreparedLogicalSimulation};
 use parking_lot::{Mutex, RwLock};
 use std::sync::Arc;
 
+use sisyphus_config::CognitiveLoopConfig;
 use sisyphus_intel::token_budget::TokenBudgetTracker;
 use sisyphus_intel::{
     DeepReflector, FailurePatternLibrary, PlannerConfig, ProbabilisticPlanner, SimulationResult,
 };
-use sisyphus_types::config::CognitiveLoopConfig;
 use sisyphus_types::{ExecutionTrace, SOPGraph};
 
 use crate::cognitive_loop_v2::{AdaptiveDepthController, AnomalyDetector, AnomalyLog};

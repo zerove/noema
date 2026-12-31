@@ -101,7 +101,7 @@ mod test_helpers;
 /// Dispatch.
 pub async fn dispatch(
     cli: &Cli,
-    sisyphus_cfg: &sisyphus_types::Config,
+    sisyphus_cfg: &sisyphus_config::Config,
     todo_db: &Path,
     session_db: &Path,
     cli_perms: &sisyphus_cli::permission::CliPermission,

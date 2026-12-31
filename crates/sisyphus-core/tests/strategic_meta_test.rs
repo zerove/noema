@@ -92,7 +92,7 @@ async fn setup_kernel(
     meta_learner: Arc<Mutex<MetaLearner>>,
 ) -> SisyphusKernel {
     let store = Arc::new(
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default()).await.unwrap(),
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap(),
     );
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     let tool_exec = Arc::new(MockExecutor);

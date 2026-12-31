@@ -1,0 +1,18 @@
+[package]
+name = "sisyphus-benchmark"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+authors = ["Sisyphus Team"]
+description = "Benchmark trend tracking and timing utilities for Sisyphus cognitive engine"
+license = "MIT"
+
+[dependencies]
+sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

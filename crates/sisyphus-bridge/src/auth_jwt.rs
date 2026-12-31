@@ -9,7 +9,7 @@ use jsonwebtoken::{
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use sisyphus_types::config::JwtConfig;
+use sisyphus_config::JwtConfig;
 
 /// JWT claims structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -107,7 +107,7 @@ pub fn extract_bearer_token(auth_header: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::config::JwtConfig;
+    use sisyphus_config::JwtConfig;
 
     fn test_jwt_config() -> JwtConfig {
         JwtConfig {

@@ -82,7 +82,7 @@ pub struct MySisyphusBridge {
     /// 集群 peer 管理器（`None` = 单节点/集群未启用时未创建运行时）。
     pub(crate) peer_manager: Option<Arc<crate::peer::PeerManager>>,
     /// 集群配置快照（只读，用于状态端点）。
-    pub(crate) cluster_config: sisyphus_types::ClusterConfig,
+    pub(crate) cluster_config: sisyphus_config::ClusterConfig,
     /// MCP 服务器 resources/prompts 快照（启动时采集，按 server prefix 聚合）。
     pub(crate) mcp_catalog: Arc<Vec<McpServerCatalog>>,
     /// MCP 执行器按 prefix 索引（用于按需 resources/read、prompts/get 代理）。
@@ -136,7 +136,7 @@ pub struct ClusterRuntime {
     pub peer_manager: Arc<crate::peer::PeerManager>,
     pub node_id: String,
     /// 集群配置快照（用于 `/api/cluster/status` 可观测，不改变行为）。
-    pub cluster_config: sisyphus_types::ClusterConfig,
+    pub cluster_config: sisyphus_config::ClusterConfig,
 }
 
 mod construction;
@@ -347,7 +347,7 @@ impl MySisyphusBridge {
     }
 
     /// 集群配置快照（只读）。
-    pub fn cluster_config(&self) -> &sisyphus_types::ClusterConfig {
+    pub fn cluster_config(&self) -> &sisyphus_config::ClusterConfig {
         &self.cluster_config
     }
 

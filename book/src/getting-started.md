@@ -153,7 +153,7 @@ curl http://[::1]:8080/v1/goals
 
 ```rust
 use sisyphus_core::kernel::SisyphusKernel;
-use sisyphus_types::config::Config;
+use sisyphus_config::Config;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

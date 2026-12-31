@@ -59,7 +59,7 @@ async fn test_execution_manager() -> ExecutionManager {
 
 async fn test_execution_manager_with(db: &str) -> ExecutionManager {
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new(db, &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new(db, &sisyphus_config::CacheConfig::default())
             .await
             .expect("store"),
     );

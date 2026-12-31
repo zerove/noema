@@ -7,7 +7,7 @@
 //! - `apply_env_overrides` (verifying it doesn't panic on clean env)
 //! - `resolve_env_placeholders_str` for known env vars
 
-use sisyphus_types::config::Config;
+use sisyphus_config::Config;
 
 // ---------------------------------------------------------------------------
 // Default values
@@ -76,7 +76,7 @@ fn config_validate_auth_token_requires_jwt_secret() {
 fn config_validate_with_both_auth_token_and_jwt_secret_ok() {
     let c = Config {
         auth_token: "my-token".to_string(),
-        jwt: sisyphus_types::JwtConfig {
+        jwt: sisyphus_config::JwtConfig {
             secret: "secret".to_string(),
             ..Default::default()
         },
@@ -105,8 +105,7 @@ fn resolve_env_placeholders_substitutes() {
     // SAFETY: Single-threaded test; the name is test-only.
     let _guard =
         unsafe { sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_TEST_ENV", "value123") };
-    let result =
-        sisyphus_types::config::resolve_env_placeholders_str("hello {env:SISYPHUS_TEST_ENV}!");
+    let result = sisyphus_config::resolve_env_placeholders_str("hello {env:SISYPHUS_TEST_ENV}!");
     assert!(result.contains("value123"));
 }
 
@@ -118,16 +117,15 @@ fn resolve_env_placeholders_uses_default() {
     // SAFETY: Single-threaded test; the name is test-only.
     let _guard =
         unsafe { sisyphus_types::env_guard::EnvVarGuard::unset("SISYPHUS_NOT_SET_VAR_XYZ") };
-    let result = sisyphus_types::config::resolve_env_placeholders_str(
-        "a={env:SISYPHUS_NOT_SET_VAR_XYZ|fallback}b",
-    );
+    let result =
+        sisyphus_config::resolve_env_placeholders_str("a={env:SISYPHUS_NOT_SET_VAR_XYZ|fallback}b");
     assert!(result.contains("fallback"));
 }
 
 #[test]
 fn resolve_env_placeholders_passthrough() {
     let input = "no placeholders here";
-    let result = sisyphus_types::config::resolve_env_placeholders_str(input);
+    let result = sisyphus_config::resolve_env_placeholders_str(input);
     assert_eq!(result, input);
 }
 

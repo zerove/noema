@@ -599,7 +599,7 @@ async fn test_executor_empty_graph() {
 
 async fn build_test_kernel() -> SisyphusKernel {
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -643,6 +643,29 @@ async fn build_test_kernel() -> SisyphusKernel {
         }),
         Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
     )
+}
+
+#[test]
+fn kernel_builder_rejects_invalid_visual_provider_config() {
+    let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
+        ".omo/test_meta_visual",
+    )));
+    let consensus: Arc<dyn Consensus> = Arc::new(MockConsensus);
+    let mut visual = sisyphus_config::VisualConfig::default();
+    visual.provider = "not-a-provider".into();
+
+    let err = match KernelBuilder::new(meta_learner, consensus).visual_config(visual).build() {
+        Ok(_) => panic!("invalid visual provider config must fail fast"),
+        Err(e) => e,
+    };
+    assert!(
+        matches!(err, CoreError::KernelInitError(_)),
+        "unexpected error variant: {err}"
+    );
+    assert!(
+        err.to_string().contains("visual"),
+        "error should identify visual config: {err}"
+    );
 }
 
 #[tokio::test]
@@ -1014,7 +1037,7 @@ async fn test_critique_zero_timeout_disables_stage() {
 
 #[test]
 fn test_token_budget_default_is_unbounded() {
-    use sisyphus_types::config::sub::TokenBudgetConfig;
+    use sisyphus_config::sub::TokenBudgetConfig;
     let cfg = TokenBudgetConfig::default();
     assert!(cfg.cap.is_none(), "默认应无 cap");
     assert!((0.0..=1.0).contains(&cfg.reserve_ratio));
@@ -1054,7 +1077,7 @@ fn test_token_budget_reserve_ratio() {
 
 #[test]
 fn test_token_budget_config_serde_roundtrip() {
-    use sisyphus_types::config::sub::TokenBudgetConfig;
+    use sisyphus_config::sub::TokenBudgetConfig;
     let cfg = TokenBudgetConfig {
         cap: Some(50000),
         reserve_ratio: 0.2,
@@ -1070,15 +1093,15 @@ fn test_token_budget_config_serde_roundtrip() {
 /// 认知循环现在在每个 LLM 阶段后记账，这里锁定「记账 → 触发跳过」的闭环。
 #[tokio::test]
 async fn test_token_budget_usage_is_recorded_by_llm_stages() {
-    use sisyphus_types::config::sub::TokenBudgetConfig;
+    use sisyphus_config::sub::TokenBudgetConfig;
 
     let manager = setup_manager(vec![0.9]).await;
     manager.apply_cognitive_loop_config(CognitiveLoopConfig {
         max_iterations: 1,
         convergence_threshold: 0.01,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
         token_budget: TokenBudgetConfig {
             cap: Some(10_000),
             reserve_ratio: 0.5,
@@ -1155,7 +1178,7 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
 
     // 构建注入 RecordingExperienceBank 的内核，走真实 kernel 公共入口。
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -1284,7 +1307,7 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
 async fn test_execute_goal_propagates_request_goal_into_cognitive_loop() {
     let recorder = Arc::new(RecordingExperienceBank::new());
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -1316,7 +1339,7 @@ async fn test_execute_goal_propagates_request_goal_into_cognitive_loop() {
 async fn test_prepare_logical_simulation_reused_for_iteration_zero() {
     let recorder = Arc::new(RecordingExperienceBank::new());
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -1326,7 +1349,7 @@ async fn test_prepare_logical_simulation_reused_for_iteration_zero() {
     let kernel =
         build_recording_kernel_with_logical_simulator(state_store, recorder, simulator.clone())
             .await
-            .with_cognitive_loop_config(sisyphus_types::config::CognitiveLoopConfig {
+            .with_cognitive_loop_config(sisyphus_config::CognitiveLoopConfig {
                 max_iterations: 1,
                 ..Default::default()
             });
@@ -1467,7 +1490,7 @@ async fn build_critical_flaw_kernel() -> (
     Arc<CountingToolExecutor>,
 ) {
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -1635,7 +1658,7 @@ async fn build_recording_kernel_with_logical_simulator(
 async fn test_execute_and_record_persists_structured_metadata() {
     let recorder = Arc::new(RecordingExperienceBank::new());
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -1817,9 +1840,12 @@ async fn assert_recording_failure_warns(fail_outcome: bool) {
         )
     } else {
         Arc::new(
-            sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
-                .await
-                .expect("state store"),
+            sisyphus_mem::MfsStore::new(
+                "sqlite::memory:",
+                &sisyphus_config::CacheConfig::default(),
+            )
+            .await
+            .expect("state store"),
         )
     };
 
@@ -2058,7 +2084,7 @@ impl sisyphus_intel::Simulator for MockSimulator {
 }
 
 use crate::strategic_manager::StrategicManager;
-use sisyphus_types::config::CognitiveLoopConfig;
+use sisyphus_config::CognitiveLoopConfig;
 use std::collections::VecDeque;
 
 async fn setup_manager(probs: Vec<f64>) -> StrategicManager {
@@ -2083,7 +2109,7 @@ async fn setup_manager(probs: Vec<f64>) -> StrategicManager {
     ));
 
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -2112,13 +2138,13 @@ async fn setup_manager(probs: Vec<f64>) -> StrategicManager {
         max_iterations: 1,
         convergence_threshold: 0.01,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
-        token_budget: sisyphus_types::config::TokenBudgetConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
+        token_budget: sisyphus_config::TokenBudgetConfig::default(),
     };
 
     let benchmark = Arc::new(parking_lot::Mutex::new(
-        sisyphus_types::ContinuousBenchmark::new(".omo/test_bench"),
+        sisyphus_benchmark::ContinuousBenchmark::new(".omo/test_bench"),
     ));
     let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
         ".omo/test_meta",
@@ -2211,7 +2237,7 @@ async fn setup_manager_with_reflector(deviation: f64) -> StrategicManager {
     ));
 
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -2240,13 +2266,13 @@ async fn setup_manager_with_reflector(deviation: f64) -> StrategicManager {
         max_iterations: 1,
         convergence_threshold: 0.01,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
-        token_budget: sisyphus_types::config::TokenBudgetConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
+        token_budget: sisyphus_config::TokenBudgetConfig::default(),
     };
 
     let benchmark = Arc::new(parking_lot::Mutex::new(
-        sisyphus_types::ContinuousBenchmark::new(".omo/test_bench_pivot"),
+        sisyphus_benchmark::ContinuousBenchmark::new(".omo/test_bench_pivot"),
     ));
     let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
         ".omo/test_meta_pivot",
@@ -2426,7 +2452,7 @@ async fn test_predict_failure_short_circuits_before_logical_sim() {
     ));
 
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -2455,13 +2481,13 @@ async fn test_predict_failure_short_circuits_before_logical_sim() {
         max_iterations: 1,
         convergence_threshold: 0.01,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
-        token_budget: sisyphus_types::config::TokenBudgetConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
+        token_budget: sisyphus_config::TokenBudgetConfig::default(),
     };
 
     let benchmark = Arc::new(parking_lot::Mutex::new(
-        sisyphus_types::ContinuousBenchmark::new(".omo/test_bench_predict_short_circuit"),
+        sisyphus_benchmark::ContinuousBenchmark::new(".omo/test_bench_predict_short_circuit"),
     ));
     let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
         ".omo/test_meta_predict_short_circuit",
@@ -2557,7 +2583,7 @@ async fn setup_manager_with_real_reflector(knowledge_dir: &str) -> StrategicMana
     ));
 
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -2586,13 +2612,13 @@ async fn setup_manager_with_real_reflector(knowledge_dir: &str) -> StrategicMana
         max_iterations: 2,
         convergence_threshold: 0.01,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
-        token_budget: sisyphus_types::config::TokenBudgetConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
+        token_budget: sisyphus_config::TokenBudgetConfig::default(),
     };
 
     let benchmark = Arc::new(parking_lot::Mutex::new(
-        sisyphus_types::ContinuousBenchmark::new(".omo/test_bench_real_refl"),
+        sisyphus_benchmark::ContinuousBenchmark::new(".omo/test_bench_real_refl"),
     ));
     let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
         ".omo/test_meta_real_refl",
@@ -2865,7 +2891,7 @@ async fn setup_manager_with_seq_threshold(
     ));
 
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -2894,13 +2920,13 @@ async fn setup_manager_with_seq_threshold(
         max_iterations,
         convergence_threshold: threshold,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
-        token_budget: sisyphus_types::config::TokenBudgetConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
+        token_budget: sisyphus_config::TokenBudgetConfig::default(),
     };
 
     let benchmark = Arc::new(parking_lot::Mutex::new(
-        sisyphus_types::ContinuousBenchmark::new(".omo/test_bench_seq"),
+        sisyphus_benchmark::ContinuousBenchmark::new(".omo/test_bench_seq"),
     ));
     let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
         ".omo/test_meta_seq",
@@ -3197,7 +3223,7 @@ async fn setup_manager_with_critical_flaw_reflector(deviation: f64) -> Strategic
     ));
 
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("in-memory MfsStore"),
     );
@@ -3226,13 +3252,13 @@ async fn setup_manager_with_critical_flaw_reflector(deviation: f64) -> Strategic
         max_iterations: 1,
         convergence_threshold: 0.01,
         llm_stage_timeout_secs: 30,
-        adaptive_depth: sisyphus_types::config::AdaptiveDepthConfig::default(),
-        anomaly_detector: sisyphus_types::config::AnomalyDetectorConfig::default(),
-        token_budget: sisyphus_types::config::TokenBudgetConfig::default(),
+        adaptive_depth: sisyphus_config::AdaptiveDepthConfig::default(),
+        anomaly_detector: sisyphus_config::AnomalyDetectorConfig::default(),
+        token_budget: sisyphus_config::TokenBudgetConfig::default(),
     };
 
     let benchmark = Arc::new(parking_lot::Mutex::new(
-        sisyphus_types::ContinuousBenchmark::new(".omo/test_bench_flaw"),
+        sisyphus_benchmark::ContinuousBenchmark::new(".omo/test_bench_flaw"),
     ));
     let meta_learner = Arc::new(parking_lot::Mutex::new(sisyphus_types::MetaLearner::new(
         ".omo/test_meta_flaw",

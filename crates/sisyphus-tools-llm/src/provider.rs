@@ -24,7 +24,7 @@ pub use registry::{build_provider_registry, ProviderRegistry};
 pub use types::{ChatMessage, ChatRole, ProviderError, ProviderResponse, RetryConfig};
 
 use async_trait::async_trait;
-use sisyphus_types::ProviderKind;
+use sisyphus_config::ProviderKind;
 use std::any::Any;
 
 // ── Provider trait ─────────────────────────────────────────────────────────
@@ -61,8 +61,8 @@ mod tests {
     use super::*;
     use crate::http_client::SharedHttpClient;
     use crate::tests::ENV_LOCK;
+    use sisyphus_config::ProviderConfig;
     use sisyphus_types::env_guard::EnvVarGuard;
-    use sisyphus_types::ProviderConfig;
     use std::sync::Arc;
 
     /// 测试用：构造一个最小可用的共享 HTTP client（不实际发起请求）。
@@ -361,6 +361,10 @@ mod tests {
         error_to_return: ProviderError,
     ) {
         let mut registry = ProviderRegistry::new();
+        registry.set_retry_config(RetryConfig {
+            max_retries: 3,
+            base_delay_ms: 1,
+        });
         let mock = Arc::new(MockProvider {
             name: mock_name.into(),
             fail_until: 2,
@@ -434,6 +438,10 @@ mod tests {
     #[tokio::test]
     async fn test_chat_with_fallback_exhausts_retries_and_falls_back() {
         let mut registry = ProviderRegistry::new();
+        registry.set_retry_config(RetryConfig {
+            max_retries: 3,
+            base_delay_ms: 1,
+        });
 
         let mock1 = Arc::new(MockProvider {
             name: "mock-fail".into(),

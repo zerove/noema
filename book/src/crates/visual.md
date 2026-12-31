@@ -60,6 +60,16 @@ let result = provider.analyze_image(&image_bytes, "Describe this image").await?;
 - `max_retries` — 失败重试次数
 - `timeout_secs` — 请求超时（秒）
 
+### provider_from_config（配置选择，默认离线）
+
+`provider_from_config(&sisyphus_config::VisualConfig)` 根据 `[visual]` 配置返回 provider：
+
+- `simulated`（默认）→ `SimulatedVisualProvider`（离线确定性模拟，不发起网络）
+- `http` → `HttpVlmProvider`（OpenAI 兼容 Vision API）
+- 其它值 → `VisualError::InvalidRequest`
+
+Bridge 构造内核时传入 `Config.visual`，配置校验或 provider 构造失败会阻止启动（不静默降级）。
+
 ### SisyphusVisualProvider
 
 用于测试与开发的模拟提供器：

@@ -193,8 +193,8 @@ mod tests {
     use std::sync::Mutex;
 
     static ENV_LOCK: Mutex<()> = Mutex::new(());
+    use sisyphus_config::Config;
     use sisyphus_tools_llm::DynamicLlmClient;
-    use sisyphus_types::Config;
     use std::sync::Arc;
 
     fn make_registry() -> AgentRegistry {

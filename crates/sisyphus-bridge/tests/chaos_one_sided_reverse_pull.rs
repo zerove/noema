@@ -124,7 +124,7 @@ impl Node {
 }
 
 async fn build_bank() -> Arc<VectorExperienceBank> {
-    let cache = sisyphus_types::CacheConfig::default();
+    let cache = sisyphus_config::CacheConfig::default();
     let store = Arc::new(
         sisyphus_mem::MfsStore::new("sqlite::memory:", &cache).await.expect("建内存状态库"),
     );

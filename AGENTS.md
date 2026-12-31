@@ -1,7 +1,7 @@
 # Sisyphus 项目知识库
 
 **最近更新:** 2026-11-18（初次生成 2026-08-10）
-**技术栈:** Rust 工作区 (28 成员 = crates/ 下 26 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
+**技术栈:** Rust 工作区 (33 成员 = crates/ 下 31 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
 
 > **门禁口径唯一来源**：同目录 `CONSTRAINTS.md`（数字与命令以该文件为准）；流程正本为 `DEVELOPMENT_STANDARD.md` 六步闭环，与全局分级配合见 CONSTRAINTS 第 6 节。
 
@@ -17,7 +17,9 @@ opencodepro/
 │   ├── sisyphus-core/        # ★ 核心认知引擎: DAG 执行, 认知循环, SOP 编排
 │   ├── sisyphus-cli/         # TUI 客户端 (ratatui + crossterm)
 │   ├── sisyphus-bridge/      # gRPC 桥接服务 (tonic + prost)
-│   ├── sisyphus-types/       # 共享类型, Config, traits
+│   ├── sisyphus-types/       # 共享类型, traits, errors
+│   ├── sisyphus-config/      # 配置类型, 加载/校验, 环境变量覆盖
+│   ├── sisyphus-benchmark/   # 基准趋势跟踪 (ContinuousBenchmark) 与计时工具
 │   ├── sisyphus-mem/         # 持久化/存储层
 │   ├── sisyphus-intel/       # 情报分析模块
 │   ├── sisyphus-metrics/     # 指标收集
@@ -26,8 +28,11 @@ opencodepro/
 │   ├── sisyphus-tools-core/  # 工具核心: 错误类型、反馈
 │   ├── sisyphus-tools-agent/ # 工具: Agent 注册与委托
 │   ├── sisyphus-tools-build/ # 工具: 构建、测试、LSP
+│   ├── sisyphus-tools-developer/ # 工具: 自主开发代理 (规划/执行/检查点)
 │   ├── sisyphus-tools-executor/   # 工具: 任务执行
+│   ├── sisyphus-tools-http/       # 工具: 共享 HTTP 客户端 (池/超时/统计)
 │   ├── sisyphus-tools-llm/        # 工具: LLM 客户端与 provider
+│   ├── sisyphus-tools-openai/     # 工具: OpenAI 兼容 LLM/embedding 客户端
 │   ├── sisyphus-tools-llm-tools/  # 工具: LLM 高阶工具 (oracle, momus)
 │   ├── sisyphus-tools-mcp/        # 工具: MCP 服务器集成
 │   ├── sisyphus-tools-scm/        # 工具: SCM (git) 操作
@@ -67,14 +72,19 @@ opencodepro/
 | 知识管理 | `crates/sisyphus-knowledge/` | KnowledgeGraph, AssetManager |
 | 战略规划 | `crates/sisyphus-roadmap/` | RoadmapManager, 里程碑生成 |
 | 沙箱守护进程 | `crates/sisyphus-sandboxd/` | gRPC 通信、进程隔离 |
-| 共享配置/traits | `crates/sisyphus-types/src/` | Config, traits, errors |
+| 共享类型/traits | `crates/sisyphus-types/src/` | 核心类型, traits, errors |
+| 配置 | `crates/sisyphus-config/src/` | Config, ProviderConfig, 加载/校验/env 覆盖 |
+| 基准跟踪 | `crates/sisyphus-benchmark/src/` | ContinuousBenchmark, BaselineComparison, Timer |
 | 存储层 | `crates/sisyphus-mem/src/` | 持久化实现 |
 | 集成测试 | `crates/sisyphus-tests/` | 跨 crate 场景 |
 | 工具: 核心/反馈 | `crates/sisyphus-tools-core/` | ToolError, FeedbackStore |
 | 工具: Agent | `crates/sisyphus-tools-agent/` | Agent 注册、委托 |
 | 工具: 构建/LSP | `crates/sisyphus-tools-build/` | 构建命令、测试运行、LSP |
+| 工具: 开发者 | `crates/sisyphus-tools-developer/` | Developer、DevelopmentPlan、审批与检查点 |
 | 工具: 执行器 | `crates/sisyphus-tools-executor/` | 任务调度 |
+| 工具: HTTP | `crates/sisyphus-tools-http/` | 共享 HTTP 客户端、连接池、统计 |
 | 工具: LLM | `crates/sisyphus-tools-llm/` | LLM 客户端、provider |
+| 工具: OpenAI 客户端 | `crates/sisyphus-tools-openai/` | OpenAI 兼容 chat/embedding 客户端 |
 | 工具: LLM 高阶 | `crates/sisyphus-tools-llm-tools/` | Oracle, Momus, Metis, Librarian |
 | 工具: MCP | `crates/sisyphus-tools-mcp/` | MCP 服务器 |
 | 工具: SCM | `crates/sisyphus-tools-scm/` | git 操作 |
@@ -119,6 +129,7 @@ make scan-flaky-bridge   # bridge no-sandbox 集成测试重复扫描（19 个�
 make scan-flaky-sandboxd # sandboxd 集成测试重复扫描（12 个用例，串行）
 make ci-parity           # 本地复现 CI 红灯面（fmt/check-all/clippy/deny/machete/no-panic/bridge/契约/smoke）
 make cognitive-stage-baseline  # ADR-022 P1 固定预算/阶段成本基线采集（不改策略，输出 md 报告）
+scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（flock；默认补 CARGO_BUILD_JOBS=1）
 ```
 
 ## 备注
@@ -190,12 +201,12 @@ make cognitive-stage-baseline  # ADR-022 P1 固定预算/阶段成本基线采�
   workflow 里所有 `target/.../release/<name>`（已接进 `make audit` 与 CI）
 - 内部 crate 的路径依赖均带显式 `version = "0.5.1"`，这是 `cargo package` 的
   硬性要求（缺 version 会报 “all dependencies must have a version
-  requirement specified when packaging”）。全部 28 个 crate 当前都是 0.5.1
-  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 112 处内部 path
+  requirement specified when packaging”）。全部 33 个 crate 当前都是 0.5.1
+  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 138 处内部 path
   依赖带显式 version，计数以实跑输出为准）。发版前跑 `make release-check`，见
   CONTRIBUTING §发布流程。
 - **发布策略（2026-11-17 决策）**：本仓库 crate 永不发布到 crates.io，仅本地
-  使用。28 个 manifest 已全覆盖 `publish = false`（`sisyphus-audit version` 门禁
+  使用。33 个 manifest 已全覆盖 `publish = false`（`sisyphus-audit version` 门禁
   拦截回归）。`publish = false` 只阻止误发布，**不会**让 `cargo package`
   变得可用：它仍会去 crates.io 解析未发布的内部 path 依赖并报
   “no matching package named ... found”（与 CONTRIBUTING §发布流程的

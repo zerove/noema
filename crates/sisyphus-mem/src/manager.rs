@@ -22,7 +22,7 @@ pub struct SisyphusStore {
 
 impl SisyphusStore {
     /// Initializes a new SisyphusStore at the given database URL.
-    pub async fn new(db_url: &str, config: &sisyphus_types::Config) -> Result<Self> {
+    pub async fn new(db_url: &str, config: &sisyphus_config::Config) -> Result<Self> {
         // 1. Initialize the shared pool.
         //    文件型 SQLite 需确保父目录存在（CI 干净环境没有 data/ 目录），
         //    且 create_if_missing 让 db 文件不存在时自动创建。

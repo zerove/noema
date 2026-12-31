@@ -18,7 +18,7 @@ use tower::ServiceExt;
 /// Build a router plus a handle to the underlying bridge so tests can record
 /// cognitive events directly into the trace buffer.
 async fn setup() -> (Router, Arc<MySisyphusBridge>) {
-    let mut config = sisyphus_types::Config::default();
+    let mut config = sisyphus_config::Config::default();
     config.cache.database_url = "sqlite::memory:".to_string();
     config.sandbox.wasm_tools_dir = "tests/wasm_tools".to_string();
     // 关键：DummyLlmClient 没有 embedding 凭据，

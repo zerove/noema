@@ -219,7 +219,7 @@ impl AnomalyDetector {
 
     /// 从类型层 `AnomalyDetectorConfig` 构造。
     /// 在 `StrategicManager` 初始化阶段被调用，使阈值可配置而非硬编码。
-    pub fn from_config(cfg: &sisyphus_types::config::AnomalyDetectorConfig) -> Self {
+    pub fn from_config(cfg: &sisyphus_config::AnomalyDetectorConfig) -> Self {
         Self::with_history_window(
             cfg.fuel_threshold,
             cfg.duration_threshold,
@@ -736,7 +736,7 @@ mod tests {
 
     #[test]
     fn test_anomaly_detector_from_config_matches_with_history_window() {
-        use sisyphus_types::config::AnomalyDetectorConfig;
+        use sisyphus_config::AnomalyDetectorConfig;
         let cfg = AnomalyDetectorConfig {
             fuel_threshold: 1.5,
             duration_threshold: 2.5,

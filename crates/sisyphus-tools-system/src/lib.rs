@@ -29,8 +29,8 @@ pub(crate) mod test_support {
 mod tests {
     use crate::config_store::ConfigStore;
     use crate::permissions::PermissionChecker;
+    use sisyphus_config::Config;
     use sisyphus_tools_core::PermissionRules;
-    use sisyphus_types::Config;
     use std::sync::{Arc, RwLock};
 
     #[test]

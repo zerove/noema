@@ -1283,9 +1283,12 @@ mod tests {
         executor: Arc<dyn sisyphus_types::ToolExecutor>,
     ) -> SelfProgrammingManager {
         let state_store = Arc::new(
-            sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
-                .await
-                .expect("state store"),
+            sisyphus_mem::MfsStore::new(
+                "sqlite::memory:",
+                &sisyphus_config::CacheConfig::default(),
+            )
+            .await
+            .expect("state store"),
         );
         let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.expect("pool");
         let sop_store = Arc::new(sisyphus_mem::SopSqlStore::new(pool).await.expect("sop store"));

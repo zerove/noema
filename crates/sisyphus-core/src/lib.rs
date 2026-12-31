@@ -25,7 +25,7 @@ use sisyphus_mem::{MfsStore, SopSqlStore};
 
 use sisyphus_roadmap::RoadmapManager;
 
-use sisyphus_types::ContinuousBenchmark;
+use sisyphus_benchmark::ContinuousBenchmark;
 
 use sisyphus_types::MetaLearner;
 
@@ -261,13 +261,33 @@ pub struct SisyphusKernel {
     pub resource_optimizer: sisyphus_roadmap::resource_optimizer::ResourceOptimizer,
 }
 
+/// 内核构造依赖集合：统一 `SisyphusKernel::new` 与 `KernelBuilder::build`
+/// 的装配输入，避免两处重复维护 15 个位置参数。
+pub(crate) struct KernelParts {
+    pub(crate) state_store: Arc<MfsStore>,
+    pub(crate) sop_store: Arc<SopSqlStore>,
+    pub(crate) vector_store: Arc<sisyphus_mem::VectorMemoryStore>,
+    pub(crate) experience_bank: Arc<dyn sisyphus_types::experience::ExperienceBank>,
+    pub(crate) tool_executor: Arc<dyn ToolExecutor>,
+    pub(crate) test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub(crate) intel: Arc<SisyphusIntel>,
+    pub(crate) llm_client: Arc<dyn sisyphus_types::LlmClient>,
+    pub(crate) fast_llm_client: Arc<dyn sisyphus_types::LlmClient>,
+    pub(crate) expert_reviewer: Arc<dyn sisyphus_types::ExpertReviewer>,
+    pub(crate) synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer>,
+    pub(crate) meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
+    pub(crate) consensus: Arc<dyn Consensus>,
+    pub(crate) sql_store: Arc<sisyphus_mem::RoadmapSqlStore>,
+    pub(crate) embedding_client: Arc<dyn sisyphus_types::EmbeddingClient>,
+}
+
 impl SisyphusKernel {
     /// 热重载执行器配置（并发上限 / 默认 fuel）。
     ///
     /// 就地调整执行器的信号量许可数，无需重启进程，也不影响在途节点
     /// （它们持有的是同一个闸门）。此前这个方法只打一行日志、什么都不做，
     /// 却对外表现为「已支持热重载」。
-    pub fn apply_executor_config_hot_reload(&mut self, config: &sisyphus_types::ExecutorConfig) {
+    pub fn apply_executor_config_hot_reload(&mut self, config: &sisyphus_config::ExecutorConfig) {
         self.execution_manager.apply_executor_config(config);
     }
 }
@@ -315,6 +335,7 @@ pub struct KernelBuilder {
     consensus: Arc<dyn Consensus>,
     sql_store: Option<Arc<sisyphus_mem::RoadmapSqlStore>>,
     embedding_client: Option<Arc<dyn sisyphus_types::EmbeddingClient>>,
+    visual_config: Option<sisyphus_config::VisualConfig>,
 }
 
 macro_rules! builder_setter {
@@ -348,6 +369,7 @@ impl KernelBuilder {
             consensus,
             sql_store: None,
             embedding_client: None,
+            visual_config: None,
         }
     }
 
@@ -367,14 +389,27 @@ impl KernelBuilder {
     builder_setter!(synthesizer, Arc<dyn sisyphus_intel::FlowSynthesizer>);
     builder_setter!(sql_store, Arc<sisyphus_mem::RoadmapSqlStore>);
     builder_setter!(embedding_client, Arc<dyn sisyphus_types::EmbeddingClient>);
+    builder_setter!(visual_config, sisyphus_config::VisualConfig);
 
     /// 消费构建器并生成 `SisyphusKernel`。
     ///
     /// # 错误
-    /// 当任何必填字段未被设置（缺少 setter 调用）时，
-    /// 返回 `CoreError::Internal`，而不是 panic。
+    /// - 当任何必填字段未被设置（缺少 setter 调用）时，返回 `CoreError::Internal`；
+    /// - 当 `[visual]` 配置非法或 provider 构造失败时，返回 `CoreError::KernelInitError`
+    ///   （不静默降级，避免配置了 `http` 却实际走模拟 provider）。
     #[allow(clippy::too_many_arguments)]
     pub fn build(self) -> Result<SisyphusKernel, CoreError> {
+        let visual_provider = match self.visual_config {
+            Some(cfg) => {
+                cfg.validate()
+                    .map_err(|e| CoreError::KernelInitError(format!("visual config: {e}")))?;
+                Some(
+                    sisyphus_visual::provider_from_config(&cfg)
+                        .map_err(|e| CoreError::KernelInitError(format!("visual provider: {e}")))?,
+                )
+            },
+            None => None,
+        };
         let required = |name: &str| -> Result<SisyphusKernel, CoreError> {
             Err(CoreError::Internal(format!(
                 "KernelBuilder: '{name}' was not set. Call .{name}() before .build()."
@@ -432,22 +467,25 @@ impl KernelBuilder {
             Some(v) => v,
             None => return required("embedding_client"),
         };
-        Ok(SisyphusKernel::new(
-            state_store,
-            sop_store,
-            vector_store,
-            experience_bank,
-            tool_executor,
-            test_executor,
-            intel,
-            llm_client,
-            fast_llm_client,
-            expert_reviewer,
-            synthesizer,
-            self.meta_learner,
-            self.consensus,
-            sql_store,
-            embedding_client,
+        Ok(SisyphusKernel::from_parts(
+            KernelParts {
+                state_store,
+                sop_store,
+                vector_store,
+                experience_bank,
+                tool_executor,
+                test_executor,
+                intel,
+                llm_client,
+                fast_llm_client,
+                expert_reviewer,
+                synthesizer,
+                meta_learner: self.meta_learner,
+                consensus: self.consensus,
+                sql_store,
+                embedding_client,
+            },
+            visual_provider,
         ))
     }
 }

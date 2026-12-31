@@ -1,7 +1,7 @@
-//! Integration tests for sisyphus-tools-build `benchmark` module's
-//! pure data types: `BaselineComparison` and the `default_dir` constructor.
+//! Integration tests for `sisyphus-benchmark` pure data types:
+//! `BaselineComparison` and the `default_dir` constructor.
 
-use sisyphus_tools_build::benchmark::{BaselineComparison, ContinuousBenchmark};
+use sisyphus_benchmark::{BaselineComparison, ContinuousBenchmark};
 
 // ---------------------------------------------------------------------------
 // BaselineComparison

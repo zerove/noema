@@ -13,8 +13,9 @@
 //! cargo test -p sisyphus-mem --test repro_p0_traces -- --nocapture
 //! ```
 
+use sisyphus_config::CacheConfig;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::{CacheConfig, StateStore};
+use sisyphus_types::StateStore;
 
 fn db_path_for(test_name: &str) -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target").join(format!(

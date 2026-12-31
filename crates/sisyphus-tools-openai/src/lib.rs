@@ -9,8 +9,8 @@ use serde_json::{json, Value};
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::http_client::{RequestGuard, SharedHttpClient, SharedHttpClientConfig};
-use crate::metis::LlmClient;
+use sisyphus_tools_http::{RequestGuard, SharedHttpClient, SharedHttpClientConfig};
+use sisyphus_types::LlmClient;
 
 /// 旧版 `OpenAiLlmClient` 的默认单次请求超时；实际值再与共享 client 的传输上限取小。
 const OPENAI_LLM_TIMEOUT: Duration = Duration::from_secs(60);
@@ -27,6 +27,45 @@ fn env_shared_http() -> Result<Arc<SharedHttpClient>, sisyphus_types::TypesError
 
 fn capped_timeout(default_timeout: Duration, http: &SharedHttpClient) -> Duration {
     default_timeout.min(http.config().request_timeout)
+}
+
+async fn post_json_with_shared_client(
+    http: &Arc<SharedHttpClient>,
+    request_timeout: Duration,
+    request: reqwest::RequestBuilder,
+    closed_msg: String,
+    timeout_msg: String,
+) -> Result<(reqwest::StatusCode, Value, RequestGuard), sisyphus_types::TypesError> {
+    if !http.on_request_start() {
+        return Err(sisyphus_types::TypesError::InternalError(closed_msg));
+    }
+    let mut req_guard = RequestGuard::new(Arc::clone(http));
+
+    let res = match tokio::time::timeout(request_timeout, request.send()).await {
+        Ok(Ok(r)) => r,
+        Ok(Err(e)) => {
+            req_guard.mark_errored();
+            return Err(sisyphus_types::TypesError::InternalError(format!(
+                "HTTP request failed: {e}"
+            )));
+        },
+        Err(_) => {
+            req_guard.mark_errored();
+            return Err(sisyphus_types::TypesError::InternalError(timeout_msg));
+        },
+    };
+
+    let status = res.status();
+    let response_json: Value = match res.json().await {
+        Ok(v) => v,
+        Err(e) => {
+            req_guard.mark_errored();
+            return Err(sisyphus_types::TypesError::InternalError(format!(
+                "Failed to parse response JSON: {e}"
+            )));
+        },
+    };
+    Ok((status, response_json, req_guard))
 }
 
 /// A production-ready LLM client compatible with OpenAI-style APIs (e.g., vLLM, Ollama).
@@ -96,53 +135,26 @@ impl LlmClient for OpenAiLlmClient {
         }
 
         let request_timeout = capped_timeout(OPENAI_LLM_TIMEOUT, &self.http);
-        if !self.http.on_request_start() {
-            return Err(sisyphus_types::TypesError::InternalError(format!(
-                "shared HTTP client is closed; refusing LLM request for {}",
-                self.model
-            )));
-        }
-        let mut req_guard = RequestGuard::new(Arc::clone(&self.http));
-
-        let res = match tokio::time::timeout(
+        let (status, response_json, mut req_guard) = post_json_with_shared_client(
+            &self.http,
             request_timeout,
             self.http
                 .http()
                 .post(&self.endpoint)
                 .timeout(request_timeout)
                 .header("Authorization", format!("Bearer {}", self.api_key))
-                .json(&body)
-                .send(),
+                .json(&body),
+            format!(
+                "shared HTTP client is closed; refusing LLM request for {}",
+                self.model
+            ),
+            format!(
+                "HTTP request timed out after {}s for {}",
+                request_timeout.as_secs(),
+                self.model
+            ),
         )
-        .await
-        {
-            Ok(Ok(r)) => r,
-            Ok(Err(e)) => {
-                req_guard.mark_errored();
-                return Err(sisyphus_types::TypesError::InternalError(format!(
-                    "HTTP request failed: {e}"
-                )));
-            },
-            Err(_) => {
-                req_guard.mark_errored();
-                return Err(sisyphus_types::TypesError::InternalError(format!(
-                    "HTTP request timed out after {}s for {}",
-                    request_timeout.as_secs(),
-                    self.model
-                )));
-            },
-        };
-
-        let status = res.status();
-        let response_json: Value = match res.json().await {
-            Ok(v) => v,
-            Err(e) => {
-                req_guard.mark_errored();
-                return Err(sisyphus_types::TypesError::InternalError(format!(
-                    "Failed to parse response JSON: {e}"
-                )));
-            },
-        };
+        .await?;
 
         if !status.is_success() {
             req_guard.mark_errored();
@@ -184,8 +196,8 @@ impl LlmClient for OpenAiLlmClient {
         )
     }
 
-    fn breaker(&self) -> crate::circuit_breaker::CircuitBreaker {
-        crate::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_types::CircuitBreaker {
+        sisyphus_types::CircuitBreaker::default()
     }
 }
 
@@ -229,7 +241,7 @@ impl OpenAiEmbeddingClient {
 }
 
 #[async_trait]
-impl crate::llm::EmbeddingClient for OpenAiEmbeddingClient {
+impl sisyphus_types::EmbeddingClient for OpenAiEmbeddingClient {
     async fn embed(&self, text: &str) -> Result<Vec<f32>, sisyphus_types::TypesError> {
         let body = json!({
             "input": text,
@@ -237,14 +249,8 @@ impl crate::llm::EmbeddingClient for OpenAiEmbeddingClient {
         });
 
         let request_timeout = capped_timeout(OPENAI_EMBEDDING_TIMEOUT, &self.http);
-        if !self.http.on_request_start() {
-            return Err(sisyphus_types::TypesError::InternalError(
-                "shared HTTP client is closed; refusing embedding request".into(),
-            ));
-        }
-        let mut req_guard = RequestGuard::new(Arc::clone(&self.http));
-
-        let res = match tokio::time::timeout(
+        let (status, response_json, mut req_guard) = post_json_with_shared_client(
+            &self.http,
             request_timeout,
             self.http
                 .http()
@@ -254,38 +260,15 @@ impl crate::llm::EmbeddingClient for OpenAiEmbeddingClient {
                 ))
                 .timeout(request_timeout)
                 .header("Authorization", format!("Bearer {}", self.api_key))
-                .json(&body)
-                .send(),
+                .json(&body),
+            "shared HTTP client is closed; refusing embedding request".into(),
+            format!(
+                "HTTP request timed out after {}s for embedding model {}",
+                request_timeout.as_secs(),
+                self.model
+            ),
         )
-        .await
-        {
-            Ok(Ok(r)) => r,
-            Ok(Err(e)) => {
-                req_guard.mark_errored();
-                return Err(sisyphus_types::TypesError::InternalError(format!(
-                    "HTTP request failed: {e}"
-                )));
-            },
-            Err(_) => {
-                req_guard.mark_errored();
-                return Err(sisyphus_types::TypesError::InternalError(format!(
-                    "HTTP request timed out after {}s for embedding model {}",
-                    request_timeout.as_secs(),
-                    self.model
-                )));
-            },
-        };
-
-        let status = res.status();
-        let response_json: Value = match res.json().await {
-            Ok(v) => v,
-            Err(e) => {
-                req_guard.mark_errored();
-                return Err(sisyphus_types::TypesError::InternalError(format!(
-                    "Failed to parse response JSON: {e}"
-                )));
-            },
-        };
+        .await?;
 
         if !status.is_success() {
             req_guard.mark_errored();
@@ -313,13 +296,30 @@ impl crate::llm::EmbeddingClient for OpenAiEmbeddingClient {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::llm::EmbeddingClient;
+    use sisyphus_types::EmbeddingClient;
+
+    fn mock_server_once(status: &'static str, body: &'static str) -> String {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("绑定回环端口");
+        let addr = listener.local_addr().expect("读取本地地址");
+        std::thread::spawn(move || {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf);
+                let resp = format!(
+                    "HTTP/1.1 {status}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+                let _ = stream.write_all(resp.as_bytes());
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+        });
+        format!("http://{addr}")
+    }
 
     fn openai_endpoint_once(status: &'static str, body: &'static str) -> String {
-        format!(
-            "{}/v1",
-            crate::llm::test_support::mock_server_once(status, body)
-        )
+        format!("{}/v1", mock_server_once(status, body))
     }
 
     fn test_shared() -> Arc<SharedHttpClient> {
@@ -431,47 +431,6 @@ mod tests {
         assert_eq!(out, "pong");
         let stats = shared.stats();
         assert_eq!(stats.requests_total, 1);
-        assert_eq!(stats.errors_total, 0);
-        assert_eq!(stats.in_flight, 0);
-    }
-
-    #[tokio::test]
-    async fn embedding_and_default_llm_share_dynamic_client_http_stats() {
-        use crate::llm::DynamicLlmClient;
-        use crate::metis::LlmClient;
-        use sisyphus_types::Config;
-        use std::sync::RwLock;
-
-        let chat_base =
-            openai_endpoint_once("200 OK", r#"{"choices":[{"message":{"content":"ok"}}]}"#);
-        let embedding_base = openai_endpoint_once("200 OK", r#"{"data":[{"embedding":[1.0]}]}"#);
-        let mut cfg = Config::default();
-        cfg.llm.endpoint = format!("{chat_base}/chat/completions");
-        cfg.llm.api_key = "key".into();
-        cfg.llm.model = "m".into();
-        let dynamic = DynamicLlmClient::new(Arc::new(RwLock::new(cfg)));
-        let shared = dynamic.shared_http().expect("DynamicLlmClient 应暴露共享 client");
-        let embed = OpenAiEmbeddingClient::new_with_http(
-            "key".into(),
-            embedding_base,
-            "embedding-model".into(),
-            shared,
-        );
-
-        assert_eq!(
-            dynamic.chat("", "hi", false).await.expect("chat 应成功"),
-            "ok"
-        );
-        assert_eq!(
-            embed.embed("hello").await.expect("embed 应成功"),
-            vec![1.0_f32]
-        );
-
-        let stats = dynamic.http_stats().expect("统计来自共享 client");
-        assert_eq!(
-            stats.requests_total, 2,
-            "默认端点与 embedding 必须计入同一共享 HTTP 客户端"
-        );
         assert_eq!(stats.errors_total, 0);
         assert_eq!(stats.in_flight, 0);
     }

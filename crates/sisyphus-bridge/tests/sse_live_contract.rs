@@ -14,7 +14,7 @@
 
 use futures_util::StreamExt;
 use sisyphus_bridge::http::build_router;
-use sisyphus_types::Config;
+use sisyphus_config::Config;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 

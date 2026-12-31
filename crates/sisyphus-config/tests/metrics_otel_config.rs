@@ -1,7 +1,7 @@
 //! Integration tests for sisyphus-types `config::sub` module's
 //! `MetricsConfig` and `OtelConfig` (default + validate).
 
-use sisyphus_types::config::sub::{MetricsConfig, OtelConfig};
+use sisyphus_config::sub::{MetricsConfig, OtelConfig};
 
 // ---------------------------------------------------------------------------
 // MetricsConfig

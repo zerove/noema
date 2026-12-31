@@ -4,7 +4,8 @@
 //! fields are added. The validate() method must surface a
 //! [`TypesError::ConfigValidationError`] for each currently-enforced rule.
 
-use sisyphus_types::{Config, TypesError};
+use sisyphus_config::Config;
+use sisyphus_types::TypesError;
 
 fn err_msg(r: Result<(), TypesError>) -> String {
     match r {
@@ -38,7 +39,7 @@ fn auth_token_without_jwt_secret_is_rejected() {
 fn auth_token_with_jwt_secret_validates() {
     let cfg = Config {
         auth_token: "my-token".to_string(),
-        jwt: sisyphus_types::JwtConfig {
+        jwt: sisyphus_config::JwtConfig {
             secret: "s3cr3t".to_string(),
             ..Default::default()
         },

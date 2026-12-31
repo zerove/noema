@@ -20,8 +20,8 @@ use sisyphus_bridge_api::{
     ListSoPsRequest, ListToolsRequest, LoadPluginRequest, RemoveSkillRequest, ShowSkillRequest,
     UnloadPluginRequest,
 };
+use sisyphus_config::Config;
 use sisyphus_tools_llm::metis::DummyLlmClient;
-use sisyphus_types::Config;
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use tokio_stream::StreamExt;

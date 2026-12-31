@@ -76,7 +76,7 @@ impl TestExecutor for ScriptedTestExecutor {
 
 async fn manager() -> (SelfProgrammingManager, Arc<ScriptedTestExecutor>) {
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("state store"),
     );

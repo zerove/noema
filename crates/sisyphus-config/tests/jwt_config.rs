@@ -3,7 +3,7 @@
 //! Exercises the public surface of [`JwtConfig`]: default values,
 //! field assignment, and serde round-trip.
 
-use sisyphus_types::config::JwtConfig;
+use sisyphus_config::JwtConfig;
 
 // ---------------------------------------------------------------------------
 // Defaults

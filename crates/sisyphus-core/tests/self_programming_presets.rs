@@ -53,7 +53,7 @@ impl TestExecutor for NoopTestExecutor {
 
 async fn build_manager() -> SelfProgrammingManager {
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("state store"),
     );

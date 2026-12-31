@@ -94,7 +94,7 @@ impl Executor {
     /// 缩减上限时若部分许可正被在途节点占用，[`Semaphore::forget_permits`]
     /// 无法立即回收它们；差额会记在 `pending_reduction` 上，由后续
     /// `apply_config` 调用继续回收，直到与目标值一致。
-    pub fn apply_config(&self, executor_config: &sisyphus_types::ExecutorConfig) {
+    pub fn apply_config(&self, executor_config: &sisyphus_config::ExecutorConfig) {
         let target = executor_config.max_concurrent_tasks.max(1);
         let previous = self.configured_limit.swap(target, std::sync::atomic::Ordering::AcqRel);
         let pending = self.pending_reduction.swap(0, std::sync::atomic::Ordering::AcqRel);

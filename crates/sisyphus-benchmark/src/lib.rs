@@ -1,6 +1,8 @@
-use crate::BenchmarkRun;
-use crate::ToolResult;
+//! Benchmark trend tracking (`ContinuousBenchmark`, `BaselineComparison`, `Timer`).
+
 use serde::{Deserialize, Serialize};
+use sisyphus_types::BenchmarkRun;
+use sisyphus_types::ToolResult;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -170,12 +172,12 @@ impl ContinuousBenchmark {
 
     fn save_trends(&self) -> ToolResult<()> {
         let file_path = self.storage_path.join("benchmarks.json");
-        let _lock = crate::atomic_write::StorageLock::acquire_default(&file_path)?;
-        std::fs::create_dir_all(&self.storage_path).map_err(crate::ToolError::Io)?;
+        let _lock = sisyphus_types::atomic_write::StorageLock::acquire_default(&file_path)?;
+        std::fs::create_dir_all(&self.storage_path).map_err(sisyphus_types::ToolError::Io)?;
         let content = serde_json::to_string_pretty(&self.trends)
-            .map_err(|e| crate::ToolError::Generic(e.to_string()))?;
-        crate::atomic_write::write_atomic(&file_path, content.as_bytes())
-            .map_err(crate::ToolError::Io)
+            .map_err(|e| sisyphus_types::ToolError::Generic(e.to_string()))?;
+        sisyphus_types::atomic_write::write_atomic(&file_path, content.as_bytes())
+            .map_err(sisyphus_types::ToolError::Io)
     }
 }
 
@@ -369,7 +371,10 @@ mod tests {
 
     #[test]
     fn storage_path_is_file_yields_empty_without_panic() {
-        let (_dir, normal, file_path) = crate::test_support::storage_path_is_file_fixture();
+        let _dir = tempfile::tempdir().unwrap();
+        let normal = _dir.path().join("normal");
+        let file_path = _dir.path().join("not_a_dir");
+        std::fs::write(&file_path, b"file").unwrap();
         // (a) 正常目录：加载回空不 panic。
         let ok_bm = ContinuousBenchmark::new(normal.to_str().unwrap());
         assert!(ok_bm.list_benchmarks().is_empty());

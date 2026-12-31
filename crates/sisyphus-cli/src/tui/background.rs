@@ -568,7 +568,7 @@ fn dev_permissions(data_dir: &std::path::Path) -> crate::permission::CliPermissi
 ///
 /// T2.1 MVP：同时接线 checkpoint（支持 resume）、中断标志与审批闸（`DevApprover`）。
 pub fn spawn_dev_agent(
-    config: sisyphus_types::Config,
+    config: sisyphus_config::Config,
     goal: String,
     context: String,
     parallel: bool,

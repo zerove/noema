@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 pub(crate) async fn setup_manager_with_store() -> (RoadmapManager, Arc<MfsStore>) {
     let store = Arc::new(
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to create MfsStore"),
     );
@@ -24,7 +24,7 @@ pub(crate) async fn setup_manager_with_store() -> (RoadmapManager, Arc<MfsStore>
 
 async fn setup_manager() -> RoadmapManager {
     let store = std::sync::Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .expect("Failed to create in-memory store"),
     );

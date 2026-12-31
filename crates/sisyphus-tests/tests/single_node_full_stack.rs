@@ -261,7 +261,7 @@ async fn setup_kernel() -> SisyphusKernel {
 
 async fn setup_kernel_with_llm(llm_client: Arc<dyn sisyphus_types::LlmClient>) -> SisyphusKernel {
     let state_store = Arc::new(
-        MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default()).await.unwrap(),
+        MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap(),
     );
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     let tool_executor = Arc::new(MockToolExecutor);

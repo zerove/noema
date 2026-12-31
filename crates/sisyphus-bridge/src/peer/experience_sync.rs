@@ -471,7 +471,7 @@ mod tests {
 
     /// 在内存 sqlite 上建一个真实经验库，与生产路径同一类型。
     async fn make_bank(node_id: &str) -> Arc<VectorExperienceBank> {
-        let mut config = sisyphus_types::Config::default();
+        let mut config = sisyphus_config::Config::default();
         config.cluster.node_id = node_id.to_string();
         let store =
             sisyphus_mem::SisyphusStore::new("sqlite::memory:", &config).await.expect("store init");

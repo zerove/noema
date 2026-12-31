@@ -28,10 +28,10 @@
     - [x] 选择框架 (Axum) 并搭建基础服务 （证据：`crates/sisyphus-bridge/tests/openapi_live_contract.rs::live_service_serves_non_empty_openapi_document`）
     - [x] 将 gRPC `ExecuteGoal`/`ExecuteSop` 映射为 HTTP 接口 （证据：`crates/sisyphus-bridge/tests/execution_event_sse_live.rs::live_execution_emits_events_to_sse_subscribers`）
     - [x] 实现 OpenAPI/Swagger 文档自动生成 (`http_openapi.rs`) （证据：`crates/sisyphus-bridge/tests/openapi_live_contract.rs::live_service_documents_all_previously_missing_routes`）
-- [ ] **多工作区支持 (Multi-Workspace)**:
+- [x] **多工作区支持 (Multi-Workspace)**: （证据：`crates/sisyphus-cli/src/cmd_bridge.rs::test_workspace_commands_parse_switch`、`crates/sisyphus-mem/tests/workspace_isolation.rs::test_colon_project_id_does_not_collide_with_key`）
     - [x] 扩展 `RoadmapManager` 支持多项目 ID 隔离 （证据：`crates/sisyphus-roadmap/src/lib_tests.rs::test_list_projects`）
     - [x] 在 `MfsStore` 中实现工作区级路径隔离（`project_id` 命名空间转义防 `project_id:key` 撞键、LIKE 通配符按字面量转义、失败节点统计提供 `project_id` 作用域、文件库重启后隔离回归；`WorkspaceManager` 拒绝重复/空 `project_id`）（证据：`crates/sisyphus-mem/tests/workspace_isolation.rs::test_colon_project_id_does_not_collide_with_key`、`crates/sisyphus-mem/tests/workspace_isolation.rs::test_workspace_state_persists_and_stays_isolated_across_restart`、`crates/sisyphus-tools-agent/tests/workspace_persistence.rs::test_workspace_registry_persists_across_restart_and_isolates_state`）
-    - [x] 更新 CLI 支持工作区切换 （无测试：`crates/sisyphus-cli/src/handle_workspace.rs` 已实现 workspace 子命令，无自动化测试）
+    - [x] 更新 CLI 支持工作区切换（`workspace create/switch/list/current/delete` 参数解析；证据：`crates/sisyphus-cli/src/cmd_bridge.rs::test_workspace_commands_parse_create`、`crates/sisyphus-cli/src/cmd_bridge.rs::test_workspace_commands_parse_switch`、`crates/sisyphus-cli/src/cmd_bridge.rs::test_workspace_commands_parse_delete_yes`）
 - [x] **技能市场 (Skill Market)**: （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_list_skills_empty`）
     - [x] 设计动态技能加载协议 （证据：`crates/sisyphus-bridge/tests/skill_market_rest_test.rs::test_peer_publish_and_fetch_roundtrip`）
     - [x] 实现从远程/本地仓库安装新工具的能力 （证据：`crates/sisyphus-bridge/tests/bridge_integration_test.rs::test_install_skill_with_dummy_llm`）
@@ -645,7 +645,7 @@
 - [x] **清理环境告警**: `executor_failure_semantics.rs` 已由 `fetch_update` 改用 `try_update`（clippy 无弃用告警）；`.cargo/config.toml` 的 `test-all` 别名补 `-j 1`（嵌套 cargo 仍由 `make test-all` 的 `CARGO_BUILD_JOBS=1` 覆盖）
 
 ### 10.5 发布技术债
-- [x] **内部 crate 不发布（已决策，`cargo package` 失败为已知限制）**: 2026-11-17 决策本仓库 crate 永不发布到 crates.io（仅本地使用），28 个 manifest 全覆盖 `publish = false` 并由 `sisyphus-audit version` 门禁防回归；但 `publish = false` 只阻止误发布，不解决 `cargo package` 解析内部 path 依赖报 "no matching package named ... found" 的问题，属已接受的已知限制（发布产物为平台二进制 + Docker 镜像；若将来确需发布 crate，须先整体发布内部 crate 或改用 workspace 依赖 + 私有 registry）。— 证据：（无测试：决策文档，见 AGENTS.md 发布策略（2026-11-17 决策）与 CONTRIBUTING.md 已知限制）
+- [x] **内部 crate 不发布（已决策，`cargo package` 失败为已知限制）**: 2026-11-17 决策本仓库 crate 永不发布到 crates.io（仅本地使用），全部 manifest 已覆盖 `publish = false` 并由 `sisyphus-audit version` 门禁防回归；但 `publish = false` 只阻止误发布，不解决 `cargo package` 解析内部 path 依赖报 "no matching package named ... found" 的问题，属已接受的已知限制（发布产物为平台二进制 + Docker 镜像；若将来确需发布 crate，须先整体发布内部 crate 或改用 workspace 依赖 + 私有 registry）。— 证据：（无测试：决策文档，见 AGENTS.md 发布策略（2026-11-17 决策）与 CONTRIBUTING.md 已知限制）
 
 ### 10.6 评测（evals-ci）覆盖度技术债（2026-11）
 - [x] **evals-ci 稳定 case 的 Mock 覆盖率提升**（2026-11-21→22）：MockLlmClient 改为按 prompt 启发式返回 metis actionable/non-actionable、librarian 三段式 synthesis、scribe bun 更新；runner/schema 新增 `not_keyword`/`not_regex`（Rust `regex` 无 lookahead，lib-006 从负向 lookahead 改为 `not_regex`）；`scripts/evals-ci-run.sh` 稳定集纳入 not_*。验证：`./scripts/evals-ci-run.sh` → 7/7 pass（artifact `docs/benchmarks/evals-ci/2026-11-22-72b4ed7.json`，score 1.0，已提交到 git）
@@ -657,7 +657,7 @@
 - [x] **M2.1 LLM 定向重规划**：`execute_plan_with_llm_remediation`/`remediate_plan_failures` 与 `TeamEvent::LlmRemediation`（SSE `team_llm_remediation`），Bridge `llm_remediation_rounds`、CLI verify-fix 复验失败后重规划 — 证据：`crates/sisyphus-bridge/src/http/sse_handlers/broadcast.rs::test_llm_remediation_event_maps_to_sse_payload`
 - [x] **M2.2 危险 shell 命令护栏**：工具轨与 CLI 轨统一检测灾难性命令（根目录强删/块设备/`mkfs`/fork bomb/下载管道执行等），独立于 allow 与 `--yes`，审计 `guardrail-denied` — 证据：`crates/sisyphus-tools-system/src/permissions.rs::test_detect_dangerous_shell_command_blocks_catastrophic_commands` + `crates/sisyphus-tools-system/src/permissions.rs::test_require_shell_command_guardrail_is_independent_of_auto_approve`
 - [x] **M2.4 并行编码评测聚合指标**：`evals/parallel_coding_scenarios_eval.sh --json-out` 输出每场景状态/耗时与 `summary.pass_rate`，Make 目标与 CI job 归档实跑结果 — 证据：`make parallel-coding-evals`
-- [x] **M3.2 `SISYPHUS_TEAM_*` 配置收敛**：`Config.team`（`TeamRunConfig`）+ `apply_env_overrides()` + `validate()`；CLI 配置文件存在时环境变量仍按优先级覆盖 — 证据：`crates/sisyphus-types/src/config/mod.rs::test_apply_env_overrides_team_run_config` + `crates/sisyphus-cli/src/main.rs::test_resolver_with_valid_file_applies_env_overrides`
+- [x] **M3.2 `SISYPHUS_TEAM_*` 配置收敛**：`Config.team`（`TeamRunConfig`）+ `apply_env_overrides()` + `validate()`；CLI 配置文件存在时环境变量仍按优先级覆盖 — 证据：`crates/sisyphus-config/src/lib.rs::test_apply_env_overrides_team_run_config` + `crates/sisyphus-cli/src/main.rs::test_resolver_with_valid_file_applies_env_overrides`
 
 ---
 

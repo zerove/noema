@@ -1,6 +1,6 @@
 //! Provider registry with fallback support.
 
-use sisyphus_types::{ProviderConfig, ProviderKind};
+use sisyphus_config::{ProviderConfig, ProviderKind};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
@@ -20,6 +20,7 @@ pub struct ProviderRegistry {
     /// 共享 HTTP 客户端（build_provider_registry_* 时注入；手动 register 时为 None）。
     /// 公开便于测试断言与外部访问 stats/shutdown。
     pub(crate) shared_http: Option<Arc<SharedHttpClient>>,
+    retry_config: RetryConfig,
 }
 
 impl ProviderRegistry {
@@ -28,7 +29,13 @@ impl ProviderRegistry {
             providers: HashMap::new(),
             fallback_order: Vec::new(),
             shared_http: None,
+            retry_config: RetryConfig::default(),
         }
+    }
+
+    /// 覆盖默认重试配置（主要用于测试/受控环境）。
+    pub fn set_retry_config(&mut self, retry_config: RetryConfig) {
+        self.retry_config = retry_config;
     }
 
     /// 拿到 registry 内部的共享 HTTP 客户端（若有）。
@@ -93,7 +100,7 @@ impl ProviderRegistry {
         json_mode: bool,
     ) -> Result<ProviderResponse, ProviderError> {
         let mut last_error = None;
-        let retry_cfg = RetryConfig::default();
+        let retry_cfg = self.retry_config;
 
         for name in &self.fallback_order {
             if let Some(provider) = self.providers.get(name) {
@@ -247,8 +254,8 @@ pub fn build_provider_registry_with(
 mod tests {
     use super::*;
     use crate::tests::ENV_LOCK;
+    use sisyphus_config::{ProviderConfig, ProviderKind};
     use sisyphus_types::env_guard::EnvVarGuard;
-    use sisyphus_types::{ProviderConfig, ProviderKind};
 
     fn make_openai_compatible_cfg(kind: ProviderKind, name: &str, model: &str) -> ProviderConfig {
         ProviderConfig {

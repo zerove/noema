@@ -36,7 +36,7 @@ fn experience(ts: u64, text: &str) -> ExperienceTuple {
 }
 
 async fn bank() -> VectorExperienceBank {
-    let cache = sisyphus_types::CacheConfig::default();
+    let cache = sisyphus_config::CacheConfig::default();
     let store = Arc::new(MfsStore::new("sqlite::memory:", &cache).await.expect("建内存状态库"));
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.expect("建内存向量库");
     let vectors = Arc::new(VectorMemoryStore::new(pool).await.expect("初始化向量库"));
@@ -105,7 +105,7 @@ async fn local_clock_is_monotonic() {
 /// 消失，且**不产生任何错误**。比主键碰撞更隐蔽，因为它丢的是最新数据。
 #[tokio::test]
 async fn sequence_resumes_from_store_after_restart() {
-    let cache = sisyphus_types::CacheConfig::default();
+    let cache = sisyphus_config::CacheConfig::default();
     let store = Arc::new(MfsStore::new("sqlite::memory:", &cache).await.expect("建内存状态库"));
     let vectors = Arc::new(
         VectorMemoryStore::new(

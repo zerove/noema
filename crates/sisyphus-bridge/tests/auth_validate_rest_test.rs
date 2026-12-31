@@ -19,19 +19,16 @@ use sisyphus_tools_llm::metis::DummyLlmClient;
 use std::sync::{Arc, RwLock};
 use tower::ServiceExt;
 
-fn jwt_config(secret: &str) -> sisyphus_types::config::JwtConfig {
-    sisyphus_types::config::JwtConfig {
+fn jwt_config(secret: &str) -> sisyphus_config::JwtConfig {
+    sisyphus_config::JwtConfig {
         secret: secret.into(),
         access_ttl_secs: 900,
         issuer: "sisyphus-bridge".into(),
     }
 }
 
-async fn setup(
-    auth_token: Option<String>,
-    jwt: Option<sisyphus_types::config::JwtConfig>,
-) -> Router {
-    let mut config = sisyphus_types::Config::default();
+async fn setup(auth_token: Option<String>, jwt: Option<sisyphus_config::JwtConfig>) -> Router {
+    let mut config = sisyphus_config::Config::default();
     config.cache.database_url = "sqlite::memory:".to_string();
     config.sandbox.wasm_tools_dir = "tests/wasm_tools".to_string();
     config.llm.embedding.allow_dummy_embeddings = true;

@@ -11,7 +11,6 @@
 
 pub mod budget;
 pub mod dynamic;
-pub mod openai;
 #[cfg(test)]
 pub(crate) mod test_support;
 
@@ -41,7 +40,7 @@ impl EmbeddingClient for DummyEmbeddingClient {
 
 pub use budget::RequestContext;
 pub use dynamic::DynamicLlmClient;
-pub use openai::{OpenAiEmbeddingClient, OpenAiLlmClient};
+pub use sisyphus_tools_openai::{OpenAiEmbeddingClient, OpenAiLlmClient};
 pub use sisyphus_types::BudgetProvider;
 
 #[cfg(test)]
@@ -50,8 +49,8 @@ mod tests {
     use crate::metis::LlmClient;
     use crate::tests::ENV_LOCK;
     use async_trait::async_trait;
+    use sisyphus_config::Config;
     use sisyphus_types::env_guard::EnvVarGuard;
-    use sisyphus_types::Config;
     use std::sync::{Arc, Mutex, RwLock};
 
     struct MockBudgetProvider {
@@ -114,7 +113,7 @@ mod tests {
 
     fn make_config(api_key: &str, endpoint: &str, model: &str) -> Arc<RwLock<Config>> {
         Arc::new(RwLock::new(Config {
-            llm: sisyphus_types::LlmConfig {
+            llm: sisyphus_config::LlmConfig {
                 api_key: api_key.to_string(),
                 endpoint: endpoint.to_string(),
                 model: model.to_string(),
@@ -299,7 +298,7 @@ mod tests {
             let mut cfg = shared.write().unwrap();
             cfg.llm.agents.insert(
                 "metis".into(),
-                sisyphus_types::AgentLlmOverride {
+                sisyphus_config::AgentLlmOverride {
                     model: "o3-mini".into(),
                     endpoint: None,
                     api_key: None,
@@ -324,7 +323,7 @@ mod tests {
             let mut cfg = shared.write().unwrap();
             cfg.llm.agents.insert(
                 "momus".into(),
-                sisyphus_types::AgentLlmOverride {
+                sisyphus_config::AgentLlmOverride {
                     model: "claude-sonnet-4".into(),
                     endpoint: Some("https://api.anthropic.com/v1".into()),
                     api_key: Some("anthropic_key".into()),
@@ -350,7 +349,7 @@ mod tests {
             let mut cfg = shared.write().unwrap();
             cfg.llm.agents.insert(
                 "librarian".into(),
-                sisyphus_types::AgentLlmOverride {
+                sisyphus_config::AgentLlmOverride {
                     model: "gemma-4-31b-it".into(),
                     endpoint: Some("https://generativelanguage.googleapis.com/v1beta".into()),
                     api_key: Some("override_key".into()),
@@ -373,7 +372,7 @@ mod tests {
             for (agent_id, model, endpoint, api_key) in overrides {
                 guard.llm.agents.insert(
                     agent_id.to_string(),
-                    sisyphus_types::AgentLlmOverride {
+                    sisyphus_config::AgentLlmOverride {
                         model: model.to_string(),
                         endpoint: Some(endpoint.to_string()),
                         api_key: Some(api_key.to_string()),
@@ -425,9 +424,9 @@ mod tests {
     #[tokio::test]
     async fn test_budget_blocking_strict() {
         let config = Arc::new(RwLock::new(Config {
-            llm: sisyphus_types::LlmConfig {
-                budget_mode: sisyphus_types::BudgetMode::Strict,
-                ..sisyphus_types::default_llm_config()
+            llm: sisyphus_config::LlmConfig {
+                budget_mode: sisyphus_config::BudgetMode::Strict,
+                ..sisyphus_config::default_llm_config()
             },
             ..Config::default()
         }));
@@ -447,11 +446,60 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn embedding_and_default_llm_share_dynamic_client_http_stats() {
+        use crate::http_client::SharedHttpClientConfig;
+        use crate::llm::DynamicLlmClient;
+        use crate::metis::LlmClient;
+        use sisyphus_config::Config;
+        use std::sync::RwLock;
+
+        fn mock_server_once(status: &'static str, body: &'static str) -> String {
+            format!(
+                "{}/v1",
+                crate::llm::test_support::mock_server_once(status, body)
+            )
+        }
+
+        let chat_base = mock_server_once("200 OK", r#"{"choices":[{"message":{"content":"ok"}}]}"#);
+        let embedding_base = mock_server_once("200 OK", r#"{"data":[{"embedding":[1.0]}]}"#);
+        let mut cfg = Config::default();
+        cfg.llm.endpoint = format!("{chat_base}/chat/completions");
+        cfg.llm.api_key = "key".into();
+        cfg.llm.model = "m".into();
+        let dynamic = DynamicLlmClient::new(Arc::new(RwLock::new(cfg)));
+        let shared = dynamic.shared_http().expect("DynamicLlmClient 应暴露共享 client");
+        let embed = OpenAiEmbeddingClient::new_with_http(
+            "key".into(),
+            embedding_base,
+            "embedding-model".into(),
+            shared,
+        );
+
+        assert_eq!(
+            dynamic.chat("", "hi", false).await.expect("chat 应成功"),
+            "ok"
+        );
+        assert_eq!(
+            embed.embed("hello").await.expect("embed 应成功"),
+            vec![1.0_f32]
+        );
+
+        let stats = dynamic.http_stats().expect("统计来自共享 client");
+        assert_eq!(
+            stats.requests_total, 2,
+            "默认端点与 embedding 必须计入同一共享 HTTP 客户端"
+        );
+        assert_eq!(stats.errors_total, 0);
+        assert_eq!(stats.in_flight, 0);
+        let _ = SharedHttpClientConfig::default();
+    }
+
+    #[tokio::test]
     async fn test_budget_warning_non_blocking() {
         let config = Arc::new(RwLock::new(Config {
-            llm: sisyphus_types::LlmConfig {
-                budget_mode: sisyphus_types::BudgetMode::Warning,
-                ..sisyphus_types::default_llm_config()
+            llm: sisyphus_config::LlmConfig {
+                budget_mode: sisyphus_config::BudgetMode::Warning,
+                ..sisyphus_config::default_llm_config()
             },
             ..Config::default()
         }));

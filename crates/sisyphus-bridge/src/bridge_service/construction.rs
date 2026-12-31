@@ -10,7 +10,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize};
 use std::sync::{Arc, RwLock};
 
 use crate::jcode_caller::DebugSocketToolCaller;
-use sisyphus_core::SisyphusKernel;
+use sisyphus_config::Config;
+use sisyphus_core::KernelBuilder;
 use sisyphus_mem::skill_store::SkillStore;
 use sisyphus_mem::SisyphusStore;
 #[cfg(feature = "sandbox")]
@@ -28,7 +29,7 @@ use sisyphus_tools_mcp::custom_tool::CustomToolLoader;
 use sisyphus_tools_mcp::mcp::McpTool;
 use sisyphus_tools_mcp::tool_registry::{ToolInfo, ToolRegistry, ToolSource};
 use sisyphus_tools_session::skill::SkillLoader;
-use sisyphus_types::{Config, ExecutorRouter, PluginManagerTrait, ToolExecutor};
+use sisyphus_types::{ExecutorRouter, PluginManagerTrait, ToolExecutor};
 
 use super::{ClusterRuntime, McpServerCatalog, MySisyphusBridge};
 use crate::consensus::LocalConsensus;
@@ -569,23 +570,33 @@ impl MySisyphusBridge {
                 None => experience_bank.clone(),
             };
 
-        let kernel = Arc::new(SisyphusKernel::new(
-            state_store.clone(),
-            sop_store.clone(),
-            vector_store.clone(),
-            kernel_experience_bank,
-            tool_executor,
-            Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
-            intel,
-            dyn_llm_client.clone(),
-            dyn_llm_client.clone(),
-            Arc::new(sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer),
-            synthesizer,
-            meta_learner,
-            consensus.clone(),
-            sql_store.clone(),
-            embedding_client,
-        ));
+        let kernel = Arc::new(
+            KernelBuilder::new(meta_learner, consensus.clone())
+                .state_store(state_store.clone())
+                .sop_store(sop_store.clone())
+                .vector_store(vector_store.clone())
+                .experience_bank(kernel_experience_bank)
+                .tool_executor(tool_executor)
+                .test_executor(Arc::new(
+                    sisyphus_tools_executor::executor::test_cmds::TestExecutor::new(),
+                ))
+                .intel(intel)
+                .llm_client(dyn_llm_client.clone())
+                .fast_llm_client(dyn_llm_client.clone())
+                .expert_reviewer(Arc::new(
+                    sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer,
+                ))
+                .synthesizer(synthesizer)
+                .sql_store(sql_store.clone())
+                .embedding_client(embedding_client)
+                .visual_config(config_snapshot.visual.clone())
+                .build()
+                .map_err(|e| {
+                    sisyphus_types::TypesError::ConfigValidationError(format!(
+                        "Kernel 初始化失败: {e}"
+                    ))
+                })?,
+        );
 
         // ── 认知循环配置接线（评审 A4）─────────────────────────────────
         // 此前 SisyphusKernel 内部硬编码 CognitiveLoopConfig::default()，
@@ -813,5 +824,23 @@ mod planner_wiring_tests {
         assert_eq!(inner.tasks[0].id, "inspect");
         assert_eq!(inner.tasks[0].agent_id, "builtin");
         assert_eq!(inner.tasks[0].tool_id, "builtin:file_read");
+    }
+
+    /// `[visual]` 配置必须真正传到内核构造；非法 provider 不应被静默降级为模拟。
+    #[tokio::test]
+    async fn bridge_rejects_invalid_visual_provider_config() {
+        let mut cfg = Config::default();
+        cfg.llm.embedding.allow_dummy_embeddings = true;
+        cfg.cache.database_url = "sqlite::memory:".to_string();
+        cfg.visual.provider = "not-a-provider".to_string();
+
+        let err = match MySisyphusBridge::new(Arc::new(RwLock::new(cfg)), None, None).await {
+            Ok(_) => panic!("invalid visual provider config must fail bridge construction"),
+            Err(e) => e,
+        };
+        assert!(
+            err.to_string().contains("visual"),
+            "error should identify visual config: {err}"
+        );
     }
 }

@@ -53,7 +53,7 @@ impl ToolExecutor for CompositeMockExecutor {
 
 async fn make_kernel() -> (Arc<SisyphusKernel>, Arc<CompositeMockExecutor>) {
     let state_store = Arc::new(
-        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_types::CacheConfig::default())
+        sisyphus_mem::MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default())
             .await
             .unwrap(),
     );

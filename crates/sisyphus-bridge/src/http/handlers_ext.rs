@@ -920,7 +920,7 @@ mod tests {
     async fn test_state() -> RestApiState {
         use crate::bridge_service::MySisyphusBridge;
         use std::sync::{Arc as StdArc, RwLock as StdRwLock};
-        let mut cfg = sisyphus_types::Config::default();
+        let mut cfg = sisyphus_config::Config::default();
         cfg.llm.embedding.allow_dummy_embeddings = true;
         // 单元测试并行构造多个 bridge：默认 `sqlite:data/sisyphus.db` 会让它们
         // 同时初始化/迁移同一个文件库，偶发 "SQLite error in sqlx"。用内存库

@@ -7,7 +7,7 @@ use sisyphus_cli::permission::CliPermission;
 pub async fn handle_delegate(
     sub: &DelegateCommands,
     perms: &CliPermission,
-    sisyphus_cfg: &sisyphus_types::Config,
+    sisyphus_cfg: &sisyphus_config::Config,
 ) -> Result<()> {
     match sub {
         DelegateCommands::Run {

@@ -584,9 +584,9 @@ pub(super) fn handle_dev_key(key: KeyEvent, app: &mut App) {
                 };
                 if app.pending_dev.is_none() {
                     let mut config = if let Ok(p) = std::env::var("SISYPHUS_CONFIG") {
-                        sisyphus_types::Config::from_file(&p).unwrap_or_default()
+                        sisyphus_config::Config::from_file(&p).unwrap_or_default()
                     } else {
-                        sisyphus_types::Config::default()
+                        sisyphus_config::Config::default()
                     };
                     config.apply_env_overrides();
                     app.pending_dev = Some(spawn_dev_agent(

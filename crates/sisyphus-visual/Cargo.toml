@@ -10,6 +10,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 metrics = "0.24"
