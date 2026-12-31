@@ -24,3 +24,4 @@ parking_lot = "0.12"
 metrics = "0.24"
 
 [dev-dependencies]
+sisyphus-env-guard = { version = "0.5.1", path = "../sisyphus-env-guard" }

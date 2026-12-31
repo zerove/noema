@@ -55,6 +55,7 @@ COPY crates/sisyphus-bridge-api/Cargo.toml crates/sisyphus-bridge-api/
 COPY crates/sisyphus-cli/Cargo.toml crates/sisyphus-cli/
 COPY crates/sisyphus-config/Cargo.toml crates/sisyphus-config/
 COPY crates/sisyphus-core/Cargo.toml crates/sisyphus-core/
+COPY crates/sisyphus-env-guard/Cargo.toml crates/sisyphus-env-guard/
 COPY crates/sisyphus-intel/Cargo.toml crates/sisyphus-intel/
 COPY crates/sisyphus-knowledge/Cargo.toml crates/sisyphus-knowledge/
 COPY crates/sisyphus-mem/Cargo.toml crates/sisyphus-mem/
@@ -96,6 +97,7 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
     mkdir -p crates/sisyphus-core/benches && echo "fn main() {}" > crates/sisyphus-core/benches/lightweight_benches.rs && \
     mkdir -p crates/sisyphus-core/src/bin && echo "fn main() {}" > crates/sisyphus-core/src/bin/integration_stress.rs && \
     mkdir -p crates/sisyphus-core/src && echo "" > crates/sisyphus-core/src/lib.rs && \
+    mkdir -p crates/sisyphus-env-guard/src && echo "" > crates/sisyphus-env-guard/src/lib.rs && \
     mkdir -p crates/sisyphus-intel/benches && echo "fn main() {}" > crates/sisyphus-intel/benches/cognitive_benches.rs && \
     mkdir -p crates/sisyphus-intel/src && echo "" > crates/sisyphus-intel/src/lib.rs && \
     mkdir -p crates/sisyphus-knowledge/src && echo "" > crates/sisyphus-knowledge/src/lib.rs && \

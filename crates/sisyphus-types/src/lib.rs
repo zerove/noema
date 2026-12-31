@@ -16,7 +16,6 @@
 pub mod agent_channel;
 pub mod asset;
 pub mod atomic_write;
-pub mod env_guard;
 pub mod errors;
 pub mod experience;
 pub mod expert;

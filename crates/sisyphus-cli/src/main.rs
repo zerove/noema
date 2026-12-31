@@ -190,7 +190,7 @@ mod tests {
             .expect("write config");
         // SAFETY: 测试内串行设置并尽快恢复；只影响本测试关注的 team 字段。
         let _guard = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_TEAM_IMPACT_POLICY", "observe")
+            sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_TEAM_IMPACT_POLICY", "observe")
         };
         let cfg = resolve_config(Some(&cfg_path));
         assert_eq!(
@@ -217,7 +217,7 @@ mod tests {
     /// 避免两测并行改同一进程变量。守卫在 panic 时也恢复原值。
     #[test]
     fn default_config_env_override_single_case() {
-        type Guard = sisyphus_types::env_guard::EnvVarGuard;
+        type Guard = sisyphus_env_guard::EnvVarGuard;
         // SAFETY: 本用例独立且串行改变量；守卫恢复原值，其它测试不读写此名。
         let unset = unsafe { Guard::unset("SISYPHUS_TOOL_ALLOW_DANGEROUS") };
         let cfg = resolve_config(None);

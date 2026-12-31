@@ -23,3 +23,6 @@ ignore = "0.4"
 tempfile = "3"
 tracing = { workspace = true }
 metrics = "0.24"
+
+[dev-dependencies]
+sisyphus-env-guard = { version = "0.5.1", path = "../sisyphus-env-guard" }

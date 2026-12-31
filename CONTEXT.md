@@ -6,7 +6,7 @@ Sisyphus 是一个**认知计算引擎 (Cognitive Computation Engine)**，实现
 
 ## 🎯 当前状态
 
-- **Workspace**: 33 个成员（`crates/` 下 31 个 crate + `webui` + `evals`，`sisyphus-tools` 拆分为子 crate；计数以 `CONSTRAINTS.md` 为准）
+- **Workspace**: 34 个成员（`crates/` 下 32 个 crate + `webui` + `evals`，`sisyphus-tools` 拆分为子 crate；计数以 `CONSTRAINTS.md` 为准）
 - **测试基线**: 全绿（计数随演进取值漂移，以 `make test-all` / CI 实跑输出为准；需真实 LLM/网络的用例单独标记）
 - **核心能力**:
   - 认知循环 v1+v2（自适应深度控制、并行分支预测、运行时异常检测）

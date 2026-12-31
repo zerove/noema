@@ -1,0 +1,11 @@
+[package]
+name = "sisyphus-env-guard"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Test-only environment variable guards for Sisyphus"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]

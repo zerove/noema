@@ -62,7 +62,7 @@ mod tests {
     use crate::http_client::SharedHttpClient;
     use crate::tests::ENV_LOCK;
     use sisyphus_config::ProviderConfig;
-    use sisyphus_types::env_guard::EnvVarGuard;
+    use sisyphus_env_guard::EnvVarGuard;
     use std::sync::Arc;
 
     /// 测试用：构造一个最小可用的共享 HTTP client（不实际发起请求）。

@@ -883,7 +883,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::env_guard::lock_test_env;
+    use sisyphus_env_guard::lock_test_env;
     use std::fs;
     use tempfile::tempdir;
 
@@ -953,9 +953,8 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
     fn test_resolve_env_placeholders_str() {
         let _env_lock = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名带 SISYPHUS_TEST_ 前缀。
-        let _guard = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_TEST_VAR", "hello_world")
-        };
+        let _guard =
+            unsafe { sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_TEST_VAR", "hello_world") };
         let input = "prefix_{env:SISYPHUS_TEST_VAR}_suffix";
         let result = resolve_env_placeholders_str(input);
         assert_eq!(result, "prefix_hello_world_suffix");
@@ -966,7 +965,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         let _env_lock = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名带 SISYPHUS_UNLIKELY_ 前缀。
         let _guard = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_UNLIKELY_VAR_XYZ", "set_value")
+            sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_UNLIKELY_VAR_XYZ", "set_value")
         };
         let result = resolve_env_placeholders_str("{env:SISYPHUS_UNLIKELY_VAR_XYZ|fallback}");
         assert_eq!(result, "set_value");
@@ -999,7 +998,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ("SISYPHUS_CACHE_FLUSH_INTERVAL_MS", "500"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名均为配置覆盖专用。
-        let _guard = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _guard = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.cache.batch_size, 250);
@@ -1016,7 +1015,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
                 ("SISYPHUS_CACHE_FLUSH_INTERVAL_MS", "not-a-number"),
             ];
             // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-            let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+            let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
             let mut config = Config::default();
             config.apply_env_overrides();
             assert_eq!(config.cache.batch_size, 100);
@@ -1029,7 +1028,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
                 ("SISYPHUS_CACHE_FLUSH_INTERVAL_MS", "500"),
             ];
             // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-            let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+            let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
             let mut config = Config::default();
             config.apply_env_overrides();
             assert_eq!(config.cache.batch_size, 250);
@@ -1055,7 +1054,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         ];
         let _serial = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.team.checkpoint_out, ".sisyphus/ckpt.json");
@@ -1085,7 +1084,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         ];
         let _serial = lock_test_env();
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.visual.provider, "http");
@@ -1135,7 +1134,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ("SISYPHUS_JWT_ISSUER", "test-issuer"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名均为配置覆盖专用。
-        let _guard = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _guard = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         config.apply_env_overrides();
         assert_eq!(config.llm.fast_fail_cooling_secs, 60);
@@ -1151,7 +1150,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         let _env_lock = lock_test_env();
         static PAIRS: [(&str, &str); 1] = [("SISYPHUS_SSE_REPLAY_CAPACITY", "1024")];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名为配置覆盖专用。
-        let _guard = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _guard = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
         let mut config = Config::default();
         assert_eq!(config.sse_replay_capacity, 256, "默认重放窗口 256");
         config.apply_env_overrides();
@@ -1172,9 +1171,8 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         // 创建之后别人对同名变量的改动。所以下面两处显式设置也各自
         // 用独立守卫，而不是靠这一枚「兜住全部」。
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试；变量名为配置覆盖专用。
-        let _env = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::unset("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY")
-        };
+        let _env =
+            unsafe { sisyphus_env_guard::EnvVarGuard::unset("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY") };
         // 默认值应为 false
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1191,10 +1189,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         {
             // SAFETY: 同上。
             let _on = unsafe {
-                sisyphus_types::env_guard::EnvVarGuard::set(
-                    "SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY",
-                    "true",
-                )
+                sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY", "true")
             };
             let mut config = Config::default();
             config.apply_env_overrides();
@@ -1205,10 +1200,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         {
             // SAFETY: 同上。
             let _off = unsafe {
-                sisyphus_types::env_guard::EnvVarGuard::set(
-                    "SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY",
-                    "false",
-                )
+                sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY", "false")
             };
             let mut config = Config::default();
             config.apply_env_overrides();
@@ -1238,7 +1230,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
             ),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1264,7 +1256,7 @@ sandbox = { max_memory_pages = 10, default_fuel = 1000000, wasm_tools_dir = "too
         let _envs = KEYS
             .iter()
             // SAFETY: 同上。
-            .map(|k| unsafe { sisyphus_types::env_guard::EnvVarGuard::unset(k) })
+            .map(|k| unsafe { sisyphus_env_guard::EnvVarGuard::unset(k) })
             .collect::<Vec<_>>();
 
         let mut config = Config::default();
@@ -1332,7 +1324,7 @@ deviation_weight = 0.2
             ("SISYPHUS_CLUSTER_FEDERATED_DEVIATION_WEIGHT", "0.1"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1349,7 +1341,7 @@ deviation_weight = 0.2
         let _guard = lock_test_env();
         static PAIRS: [(&str, &str); 1] = [("SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS", "25")];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         config.apply_env_overrides();
@@ -1365,7 +1357,7 @@ deviation_weight = 0.2
             ("SISYPHUS_CLUSTER_STRATEGY_SELECTION_MIN_USES", "9"),
         ];
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
-        let _env = unsafe { sisyphus_types::env_guard::env_var_guards(&PAIRS) };
+        let _env = unsafe { sisyphus_env_guard::env_var_guards(&PAIRS) };
 
         let mut config = Config::default();
         assert!(!config.cluster.strategy_selection.enabled, "默认必须关闭");
@@ -1403,7 +1395,7 @@ deviation_weight = 0.2
         // SAFETY: lock_test_env() 已串行化同二进制的环境变量测试。
         let _env = KEYS
             .iter()
-            .map(|k| unsafe { sisyphus_types::env_guard::EnvVarGuard::unset(k) })
+            .map(|k| unsafe { sisyphus_env_guard::EnvVarGuard::unset(k) })
             .collect::<Vec<_>>();
 
         let config = Config::default();

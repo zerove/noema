@@ -1,6 +1,6 @@
 # 架构总览
 
-Sisyphus 以 **Rust 工作区** 组织，包含 **33 个成员**：`crates/` 下的 **31 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate），加上 `webui` 和 `evals`，每个成员负责一个明确的关注点：
+Sisyphus 以 **Rust 工作区** 组织，包含 **34 个成员**：`crates/` 下的 **32 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate），加上 `webui` 和 `evals`，每个成员负责一个明确的关注点：
 
 - `sisyphus-bridge` — 入口点（HTTP/gRPC/REST API；独立 sisyphus-api 已归档至 ide/api）
 - `sisyphus-core` — 内核：DAG 执行器、编排、认知循环

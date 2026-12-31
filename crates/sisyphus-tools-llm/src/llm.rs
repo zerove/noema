@@ -50,7 +50,7 @@ mod tests {
     use crate::tests::ENV_LOCK;
     use async_trait::async_trait;
     use sisyphus_config::Config;
-    use sisyphus_types::env_guard::EnvVarGuard;
+    use sisyphus_env_guard::EnvVarGuard;
     use std::sync::{Arc, Mutex, RwLock};
 
     struct MockBudgetProvider {

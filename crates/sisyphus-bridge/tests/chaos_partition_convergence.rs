@@ -30,9 +30,9 @@ use sisyphus_bridge::peer::{
     spawn_static_peers_with_catchup, ClusterServiceImpl, ExperienceSyncHandler, JoinGateHandle,
     PeerBroadcastExperienceBank, PeerManager, StaticPeerConfig,
 };
+use sisyphus_env_guard::EnvVarGuard;
 use sisyphus_mem::experience_bank::VectorExperienceBank;
 use sisyphus_mem::VectorMemoryStore;
-use sisyphus_types::env_guard::EnvVarGuard;
 use sisyphus_types::experience::{ExperienceBank, ExperienceTuple};
 use std::sync::Arc;
 use std::time::Duration;

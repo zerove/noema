@@ -771,7 +771,7 @@ mod tests {
     use super::*;
     use crate::tests::ENV_LOCK;
     use sisyphus_config::{ProviderConfig, ProviderKind};
-    use sisyphus_types::env_guard::EnvVarGuard;
+    use sisyphus_env_guard::EnvVarGuard;
     use std::sync::Arc;
     use std::time::Duration;
 

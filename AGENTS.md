@@ -1,7 +1,7 @@
 # Sisyphus 项目知识库
 
 **最近更新:** 2026-11-18（初次生成 2026-08-10）
-**技术栈:** Rust 工作区 (33 成员 = crates/ 下 31 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
+**技术栈:** Rust 工作区 (34 成员 = crates/ 下 32 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
 
 > **门禁口径唯一来源**：同目录 `CONSTRAINTS.md`（数字与命令以该文件为准）；流程正本为 `DEVELOPMENT_STANDARD.md` 六步闭环，与全局分级配合见 CONSTRAINTS 第 6 节。
 
@@ -18,6 +18,7 @@ opencodepro/
 │   ├── sisyphus-cli/         # TUI 客户端 (ratatui + crossterm)
 │   ├── sisyphus-bridge/      # gRPC 桥接服务 (tonic + prost)
 │   ├── sisyphus-types/       # 共享类型, traits, errors
+│   ├── sisyphus-env-guard/   # 测试环境变量守卫（RAII）
 │   ├── sisyphus-config/      # 配置类型, 加载/校验, 环境变量覆盖
 │   ├── sisyphus-benchmark/   # 基准趋势跟踪 (ContinuousBenchmark) 与计时工具
 │   ├── sisyphus-mem/         # 持久化/存储层
@@ -201,12 +202,12 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   workflow 里所有 `target/.../release/<name>`（已接进 `make audit` 与 CI）
 - 内部 crate 的路径依赖均带显式 `version = "0.5.1"`，这是 `cargo package` 的
   硬性要求（缺 version 会报 “all dependencies must have a version
-  requirement specified when packaging”）。全部 33 个 crate 当前都是 0.5.1
-  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 138 处内部 path
+  requirement specified when packaging”）。全部 34 个 crate 当前都是 0.5.1
+  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 144 处内部 path
   依赖带显式 version，计数以实跑输出为准）。发版前跑 `make release-check`，见
   CONTRIBUTING §发布流程。
 - **发布策略（2026-11-17 决策）**：本仓库 crate 永不发布到 crates.io，仅本地
-  使用。33 个 manifest 已全覆盖 `publish = false`（`sisyphus-audit version` 门禁
+  使用。34 个 manifest 已全覆盖 `publish = false`（`sisyphus-audit version` 门禁
   拦截回归）。`publish = false` 只阻止误发布，**不会**让 `cargo package`
   变得可用：它仍会去 crates.io 解析未发布的内部 path 依赖并报
   “no matching package named ... found”（与 CONTRIBUTING §发布流程的

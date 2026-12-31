@@ -5,7 +5,7 @@
 //! `is_openai_compatible`, and `resolve_api_key`.
 
 use sisyphus_config::provider::{ProviderConfig, ProviderKind};
-use sisyphus_types::env_guard::EnvVarGuard;
+use sisyphus_env_guard::EnvVarGuard;
 
 // ---------------------------------------------------------------------------
 // ProviderKind::as_str

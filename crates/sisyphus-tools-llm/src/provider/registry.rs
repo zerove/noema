@@ -255,7 +255,7 @@ mod tests {
     use super::*;
     use crate::tests::ENV_LOCK;
     use sisyphus_config::{ProviderConfig, ProviderKind};
-    use sisyphus_types::env_guard::EnvVarGuard;
+    use sisyphus_env_guard::EnvVarGuard;
 
     fn make_openai_compatible_cfg(kind: ProviderKind, name: &str, model: &str) -> ProviderConfig {
         ProviderConfig {

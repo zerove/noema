@@ -47,7 +47,7 @@ const PRODUCTION_ENV_VARS: &[&str] = &[
     "GOOGLE_GENERATIVE_AI_API_KEY",
 ];
 
-const GUARD_IMPL_LINE_LIMITS: &[(&str, usize)] = &[("crates/sisyphus-types/src/env_guard.rs", 195)];
+const GUARD_IMPL_LINE_LIMITS: &[(&str, usize)] = &[("crates/sisyphus-env-guard/src/lib.rs", 195)];
 
 lazy_static! {
     static ref SET_VAR_RE: Regex = regex_or_never(r"(?:std::)?env::set_var\s*\(\s*");

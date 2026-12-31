@@ -509,7 +509,7 @@ mod tests {
     ) {
         for &(key, value, ref expected) in cases {
             // SAFETY: 调用方已持有 ENV_LOCK，本二进制内 env 访问已串行化。
-            let _g = unsafe { sisyphus_types::env_guard::EnvVarGuard::set(key, value) };
+            let _g = unsafe { sisyphus_env_guard::EnvVarGuard::set(key, value) };
             let cfg = SharedHttpClientConfig::from_env();
             assert_eq!(
                 extract(&cfg),
@@ -595,9 +595,8 @@ mod tests {
     #[test]
     fn connect_timeout_default_applies_only_when_env_absent() {
         let _guard = ENV_LOCK.lock().unwrap();
-        let unset_connect = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::unset("SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS")
-        };
+        let unset_connect =
+            unsafe { sisyphus_env_guard::EnvVarGuard::unset("SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS") };
         let cfg =
             SharedHttpClientConfig::from_env_with_connect_timeout_default(Duration::from_secs(7));
         assert_eq!(
@@ -608,7 +607,7 @@ mod tests {
         drop(unset_connect);
 
         let _set_connect = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS", "3")
+            sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS", "3")
         };
         let cfg =
             SharedHttpClientConfig::from_env_with_connect_timeout_default(Duration::from_secs(7));
@@ -627,11 +626,11 @@ mod tests {
         // 残留在 "60"/"32"，泄漏给同二进制的后续测试。
         // SAFETY: ENV_LOCK 已串行化本二进制的 env 访问。
         let _timeout = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS", "60")
+            sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS", "60")
         };
         // SAFETY: 同上。
         let _pool = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_HTTP_POOL_MAX_PER_HOST", "32")
+            sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_HTTP_POOL_MAX_PER_HOST", "32")
         };
         let cfg = SharedHttpClientConfig::from_env();
         assert_eq!(cfg.request_timeout, Duration::from_secs(60));
@@ -649,7 +648,7 @@ mod tests {
         let _guard = ENV_LOCK.lock().unwrap();
         // SAFETY: ENV_LOCK 已串行化本二进制的 env 访问。
         let _g = unsafe {
-            sisyphus_types::env_guard::EnvVarGuard::set("SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS", "60")
+            sisyphus_env_guard::EnvVarGuard::set("SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS", "60")
         };
         let cfg = SharedHttpClientConfig::from_env();
         // 读取侧断言的是 tls_roots，与写入的 timeout 无关，但值仍被污染。

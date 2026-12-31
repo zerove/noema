@@ -1,12 +1,13 @@
 # Crate 参考
 
-Sisyphus 以 Rust 工作区组织，包含 **33 个成员**：`crates/` 下的 **31 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
+Sisyphus 以 Rust 工作区组织，包含 **34 个成员**：`crates/` 下的 **32 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
 
 ## 基础层
 
 | Crate | 说明 | 依赖 |
 |-------|-------------|-------------|
 | [sisyphus-types](crates/types.md) | 核心数据结构：SOP 图、执行上下文、trait | 无（独立） |
+| sisyphus-env-guard | 测试环境变量守卫（RAII，恢复原值） | 无 |
 | [sisyphus-config](crates/config.md) | 配置类型、加载/校验、环境变量覆盖 | types |
 | [sisyphus-benchmark](crates/benchmark.md) | 基准趋势跟踪（`ContinuousBenchmark`）与计时工具 | types |
 | [sisyphus-metrics](crates/metrics.md) | Prometheus/OpenTelemetry 可观测性埋点 | types |

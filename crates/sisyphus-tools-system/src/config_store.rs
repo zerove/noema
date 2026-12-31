@@ -123,7 +123,7 @@ impl ConfigStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::env_guard::EnvVarGuard;
+    use sisyphus_env_guard::EnvVarGuard;
     use std::fs;
 
     /// 串行化**所有会触发 `apply_env_overrides()` 的用例**，而不仅仅是设置 env

@@ -56,5 +56,6 @@ uuid = { version = "1.0", features = ["v4", "serde"] }
 sisyphus-knowledge = { version = "0.5.1", path = "../sisyphus-knowledge" }
 
 [dev-dependencies]
+sisyphus-env-guard = { version = "0.5.1", path = "../sisyphus-env-guard" }
 tempfile = "3"
 assert_cmd = "2"
