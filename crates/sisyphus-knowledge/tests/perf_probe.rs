@@ -11,7 +11,7 @@
 use hnsw_rs::hnsw::Hnsw;
 use hnsw_rs::prelude::*;
 use sisyphus_knowledge::{AssetManager, KnowledgeGraph};
-use sisyphus_types::asset::{AssetContent, AssetKind, CognitiveAsset, InsightData};
+use sisyphus_sop_model::asset::{AssetContent, AssetKind, CognitiveAsset, InsightData};
 use std::time::Instant;
 
 // 模拟 Embedding 维度：使用 OpenAI text-embedding-3-small 的维度 1536

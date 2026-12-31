@@ -7,8 +7,8 @@
 //! 4. 自动化技能包打包与注册 (`SkillStore`)
 
 use sisyphus_core::self_programming_manager::RegressionTestResult;
+use sisyphus_sop_model::skill::{SkillBundle, SkillMetadata};
 use sisyphus_tool_spec::ToolSpec;
-use sisyphus_types::skill::{SkillBundle, SkillMetadata};
 
 #[test]
 fn test_self_programming_quality_evaluation_matrix() {

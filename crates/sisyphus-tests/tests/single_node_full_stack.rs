@@ -397,12 +397,14 @@ async fn test_cognitive_loop_asset_persistence_e2e() {
         .save_asset(
             "test_cognition_asset_1",
             "Cognition Insight".into(),
-            sisyphus_types::asset::AssetContent::Insight(sisyphus_types::asset::InsightData {
-                observation: "Observed performance bottleneck in cognitive loop".into(),
-                reasoning: "Atomic writes reduce flush overhead".into(),
-                evidence_ids: vec![],
-                confidence: 0.99,
-            }),
+            sisyphus_sop_model::asset::AssetContent::Insight(
+                sisyphus_sop_model::asset::InsightData {
+                    observation: "Observed performance bottleneck in cognitive loop".into(),
+                    reasoning: "Atomic writes reduce flush overhead".into(),
+                    evidence_ids: vec![],
+                    confidence: 0.99,
+                },
+            ),
             1.0,
         )
         .await
@@ -423,7 +425,7 @@ async fn test_cognitive_loop_asset_persistence_e2e() {
     assert_eq!(restarted_manager.asset_count().await, 1);
     let loaded_asset = restarted_manager.get_asset("test_cognition_asset_1").await.unwrap();
     assert_eq!(loaded_asset.name, "Cognition Insight");
-    if let sisyphus_types::asset::AssetContent::Insight(data) = &loaded_asset.content {
+    if let sisyphus_sop_model::asset::AssetContent::Insight(data) = &loaded_asset.content {
         assert_eq!(data.confidence, 0.99);
         assert!(data.observation.contains("performance bottleneck"));
     } else {

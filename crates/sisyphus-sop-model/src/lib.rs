@@ -1,8 +1,10 @@
+pub mod asset;
 pub mod execution;
 pub mod graph;
 pub mod graph_dsl;
 pub mod node;
 pub mod runtime;
+pub mod skill;
 
 pub use runtime::{CognitiveEvent, NotepadSnapshot, PluginDescriptor, SisyphusNotepad};
 

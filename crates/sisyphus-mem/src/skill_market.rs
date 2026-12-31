@@ -2,7 +2,7 @@
 //! Allows discovering, downloading, and installing skills from remote registries.
 
 use serde::{Deserialize, Serialize};
-use sisyphus_types::skill::{SkillBundle, SkillMetadata};
+use sisyphus_sop_model::skill::{SkillBundle, SkillMetadata};
 
 /// Remote skill registry entry
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -447,7 +447,7 @@ mod tests {
         // 反序列化时 signature 默认为空字符串（向后兼容旧注册表条目）
         // 直接测试 default 值，不依赖 SkillMetadata 完整结构
         let entry = SkillRegistryEntry {
-            metadata: sisyphus_types::skill::SkillMetadata {
+            metadata: sisyphus_sop_model::skill::SkillMetadata {
                 id: "x".into(),
                 name: "x".into(),
                 version: "1".into(),

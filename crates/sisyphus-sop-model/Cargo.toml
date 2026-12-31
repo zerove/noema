@@ -10,6 +10,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 sisyphus-types-error = { version = "0.5.1", path = "../sisyphus-types-error" }
+sisyphus-tool-spec = { version = "0.5.1", path = "../sisyphus-tool-spec" }
 async-trait = { workspace = true }
 dashmap = "6.1"
 petgraph = "0.6"

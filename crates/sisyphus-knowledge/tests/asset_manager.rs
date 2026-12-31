@@ -6,7 +6,7 @@
 //! invariants an external consumer depends on.
 
 use sisyphus_knowledge::{AssetKind, AssetRelation, KnowledgeGraph, RelationType};
-use sisyphus_types::asset::{AssetContent, ConstraintData, InsightData};
+use sisyphus_sop_model::asset::{AssetContent, ConstraintData, InsightData};
 
 fn insight_asset(id: &str) -> sisyphus_knowledge::CognitiveAsset {
     sisyphus_knowledge::CognitiveAsset {

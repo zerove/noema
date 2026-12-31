@@ -2,8 +2,8 @@
 //! Handles the storage, retrieval, and lifecycle of SkillBundles in SQLite.
 
 use serde_json;
+use sisyphus_sop_model::skill::{SkillBundle, SkillMetadata};
 use sisyphus_types::TypesError;
-use sisyphus_types::skill::{SkillBundle, SkillMetadata};
 use sqlx::{Row, SqlitePool};
 
 /// bundle_json 预览最大字符数（按字符截断，避免多字节字符被切断）。

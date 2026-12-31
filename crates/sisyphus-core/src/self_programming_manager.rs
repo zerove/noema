@@ -17,9 +17,9 @@
 use crate::ExecutionManager;
 use sisyphus_intel::{ToolCoder, ToolGap, WasmCompiler};
 use sisyphus_mem::SkillStore;
+use sisyphus_sop_model::skill::{SkillBundle, SkillMetadata};
 use sisyphus_sop_model::CognitiveEvent;
 use sisyphus_tool_spec::ToolSpec;
-use sisyphus_types::skill::{SkillBundle, SkillMetadata};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc;

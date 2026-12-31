@@ -138,7 +138,7 @@ pub struct TeamSseFilter {
 /// Remote Skill Entry.
 pub struct RemoteSkillEntry {
     pub id: String,
-    pub metadata: sisyphus_types::skill::SkillMetadata,
+    pub metadata: sisyphus_sop_model::skill::SkillMetadata,
 }
 
 #[derive(Deserialize)]
@@ -471,7 +471,7 @@ pub struct SharedExperiencesResponse {
 /// Skill Detail Response.
 pub struct SkillDetailResponse {
     pub found: bool,
-    pub skill: Option<sisyphus_types::skill::SkillMetadata>,
+    pub skill: Option<sisyphus_sop_model::skill::SkillMetadata>,
 }
 
 // --- Skill Market / Peer Registry Types ---
@@ -500,7 +500,7 @@ pub struct SkillSearchResponse {
 /// Response for the peer protocol used by other Sisyphus instances.
 #[derive(Serialize)]
 pub struct PeerSkillListResponse {
-    pub skills: Vec<sisyphus_types::skill::SkillMetadata>,
+    pub skills: Vec<sisyphus_sop_model::skill::SkillMetadata>,
 }
 
 #[derive(Deserialize)]

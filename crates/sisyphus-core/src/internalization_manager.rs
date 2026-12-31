@@ -45,13 +45,14 @@ impl InternalizationManager {
         let asset_id = format!("insight_{}_{}", req.node_id, uuid::Uuid::new_v4());
 
         // 我们将洞察封装为专用的 Insight 资产。
-        let content =
-            sisyphus_types::asset::AssetContent::Insight(sisyphus_types::asset::InsightData {
+        let content = sisyphus_sop_model::asset::AssetContent::Insight(
+            sisyphus_sop_model::asset::InsightData {
                 observation: insight.clone(),
                 reasoning: "Human-provided correction".into(),
                 evidence_ids: vec![req.node_id.clone()],
                 confidence: 1.0,
-            });
+            },
+        );
 
         self.knowledge_manager
             .save_asset(
@@ -108,13 +109,14 @@ mod tests {
         // 既然无法轻松 Mock，采用「验证文件是否存在/更新」策略
 
         // 简单路径：直接调用 manager 的 save_asset 并验证版本号变化
-        let content =
-            sisyphus_types::asset::AssetContent::Insight(sisyphus_types::asset::InsightData {
+        let content = sisyphus_sop_model::asset::AssetContent::Insight(
+            sisyphus_sop_model::asset::InsightData {
                 observation: "test".into(),
                 reasoning: "test".into(),
                 evidence_ids: vec![],
                 confidence: 1.0,
-            });
+            },
+        );
 
         knowledge_manager.save_asset("test_id", "test".into(), content, 1.0).await.unwrap();
         assert!(knowledge_manager.is_dirty());

@@ -173,7 +173,7 @@ pub(super) async fn peer_get_skill_handler(
 /// Receive a skill bundle published by a peer and install it locally.
 pub(super) async fn peer_publish_skill_handler(
     State(state): State<RestApiState>,
-    Json(bundle): Json<sisyphus_types::skill::SkillBundle>,
+    Json(bundle): Json<sisyphus_sop_model::skill::SkillBundle>,
 ) -> impl IntoResponse {
     match state.bridge.skill_store.install(bundle).await {
         Ok(_) => StatusCode::CREATED.into_response(),

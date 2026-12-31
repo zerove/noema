@@ -1,7 +1,7 @@
 //! Integration tests for sisyphus-knowledge `KnowledgeGraph` pure methods.
 
 use sisyphus_knowledge::KnowledgeGraph;
-use sisyphus_types::asset::{AssetContent, AssetKind, CognitiveAsset, InsightData};
+use sisyphus_sop_model::asset::{AssetContent, AssetKind, CognitiveAsset, InsightData};
 
 fn make_asset(id: &str, kind: AssetKind) -> CognitiveAsset {
     let content = match kind {
@@ -100,7 +100,7 @@ fn knowledge_graph_find_assets_by_kind_no_matches() {
 #[test]
 fn knowledge_graph_get_related_unknown() {
     let g = KnowledgeGraph::new();
-    let r = g.get_related_assets("nope", sisyphus_types::asset::RelationType::Solves);
+    let r = g.get_related_assets("nope", sisyphus_sop_model::asset::RelationType::Solves);
     assert!(r.is_empty());
 }
 
@@ -108,10 +108,10 @@ fn knowledge_graph_get_related_unknown() {
 fn knowledge_graph_add_relation_missing_from() {
     let mut g = KnowledgeGraph::new();
     let _ = g.add_asset(make_asset("to1", AssetKind::Insight));
-    let rel = sisyphus_types::asset::AssetRelation {
+    let rel = sisyphus_sop_model::asset::AssetRelation {
         from_id: "missing".into(),
         to_id: "to1".into(),
-        relation_type: sisyphus_types::asset::RelationType::Solves,
+        relation_type: sisyphus_sop_model::asset::RelationType::Solves,
         weight: 1.0,
     };
     assert!(g.add_relation(rel).is_err());
@@ -121,10 +121,10 @@ fn knowledge_graph_add_relation_missing_from() {
 fn knowledge_graph_add_relation_missing_to() {
     let mut g = KnowledgeGraph::new();
     let _ = g.add_asset(make_asset("from1", AssetKind::Insight));
-    let rel = sisyphus_types::asset::AssetRelation {
+    let rel = sisyphus_sop_model::asset::AssetRelation {
         from_id: "from1".into(),
         to_id: "missing".into(),
-        relation_type: sisyphus_types::asset::RelationType::Solves,
+        relation_type: sisyphus_sop_model::asset::RelationType::Solves,
         weight: 1.0,
     };
     assert!(g.add_relation(rel).is_err());
@@ -135,14 +135,14 @@ fn knowledge_graph_add_relation_succeeds() {
     let mut g = KnowledgeGraph::new();
     let _ = g.add_asset(make_asset("from1", AssetKind::Insight));
     let _ = g.add_asset(make_asset("to1", AssetKind::Insight));
-    let rel = sisyphus_types::asset::AssetRelation {
+    let rel = sisyphus_sop_model::asset::AssetRelation {
         from_id: "from1".into(),
         to_id: "to1".into(),
-        relation_type: sisyphus_types::asset::RelationType::Solves,
+        relation_type: sisyphus_sop_model::asset::RelationType::Solves,
         weight: 1.0,
     };
     assert!(g.add_relation(rel).is_ok());
-    let related = g.get_related_assets("from1", sisyphus_types::asset::RelationType::Solves);
+    let related = g.get_related_assets("from1", sisyphus_sop_model::asset::RelationType::Solves);
     assert_eq!(related.len(), 1);
     assert_eq!(related[0].id, "to1");
 }
@@ -152,15 +152,15 @@ fn knowledge_graph_get_related_wrong_relation_type() {
     let mut g = KnowledgeGraph::new();
     let _ = g.add_asset(make_asset("a", AssetKind::Insight));
     let _ = g.add_asset(make_asset("b", AssetKind::Insight));
-    let rel = sisyphus_types::asset::AssetRelation {
+    let rel = sisyphus_sop_model::asset::AssetRelation {
         from_id: "a".into(),
         to_id: "b".into(),
-        relation_type: sisyphus_types::asset::RelationType::Solves,
+        relation_type: sisyphus_sop_model::asset::RelationType::Solves,
         weight: 1.0,
     };
     g.add_relation(rel).unwrap();
     // Query with different relation type → empty
-    let related = g.get_related_assets("a", sisyphus_types::asset::RelationType::Requires);
+    let related = g.get_related_assets("a", sisyphus_sop_model::asset::RelationType::Requires);
     assert!(related.is_empty());
 }
 

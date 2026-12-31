@@ -2,7 +2,7 @@
 // Tests the KnowledgeGraph and AssetManager public APIs
 
 use sisyphus_knowledge::{AssetManager, KnowledgeGraph};
-use sisyphus_types::asset::{
+use sisyphus_sop_model::asset::{
     AssetContent, AssetKind, AssetRelation, CognitiveAsset, InsightData, RelationType,
 };
 use std::collections::HashMap;

@@ -6,7 +6,7 @@
 //! - RateLimiter 行为（用 tempdir-based 测试避免文件 IO）
 
 use sisyphus_mem::skill_market::SkillMarketConfig;
-use sisyphus_types::skill::SkillMetadata;
+use sisyphus_sop_model::skill::SkillMetadata;
 
 // ---------------------------------------------------------------------------
 // SkillMarketConfig

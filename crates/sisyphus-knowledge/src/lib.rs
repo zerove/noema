@@ -7,8 +7,8 @@ use metrics::counter;
 use petgraph::graph::{DiGraph, NodeIndex};
 use petgraph::visit::EdgeRef;
 use serde::{Deserialize, Serialize};
+pub use sisyphus_sop_model::asset::{AssetKind, AssetRelation, CognitiveAsset, RelationType};
 use sisyphus_tool_spec::ToolSpec;
-pub use sisyphus_types::asset::{AssetKind, AssetRelation, CognitiveAsset, RelationType};
 use std::collections::HashMap;
 use std::sync::Arc;
 use thiserror::Error;
@@ -390,20 +390,20 @@ impl AssetManager {
         &self,
         id: &str,
         name: String,
-        content: sisyphus_types::asset::AssetContent,
+        content: sisyphus_sop_model::asset::AssetContent,
         _confidence: f32,
     ) -> Result<(), KnowledgeError> {
         let (kind, description) = match &content {
-            sisyphus_types::asset::AssetContent::Tool(_) => {
+            sisyphus_sop_model::asset::AssetContent::Tool(_) => {
                 (AssetKind::Tool, "Sedimented tool".into())
             },
-            sisyphus_types::asset::AssetContent::SOP(_) => {
+            sisyphus_sop_model::asset::AssetContent::SOP(_) => {
                 (AssetKind::SOP, "Sedimented SOP".into())
             },
-            sisyphus_types::asset::AssetContent::Insight(i) => {
+            sisyphus_sop_model::asset::AssetContent::Insight(i) => {
                 (AssetKind::Insight, i.observation.clone())
             },
-            sisyphus_types::asset::AssetContent::Constraint(c) => {
+            sisyphus_sop_model::asset::AssetContent::Constraint(c) => {
                 (AssetKind::Constraint, c.description.clone())
             },
         };
@@ -440,7 +440,7 @@ impl AssetManager {
     ) -> Result<String, KnowledgeError> {
         let id = format!("asset_tool_{}", uuid::Uuid::new_v4());
         let name = spec.tool_id.clone();
-        let content = sisyphus_types::asset::AssetContent::Tool(spec);
+        let content = sisyphus_sop_model::asset::AssetContent::Tool(spec);
 
         self.save_asset(&id, name, content, 1.0).await?;
 
@@ -559,7 +559,7 @@ impl AssetManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::asset::{AssetContent, InsightData};
+    use sisyphus_sop_model::asset::{AssetContent, InsightData};
 
     fn make_test_asset(id: &str, name: &str, description: &str) -> CognitiveAsset {
         CognitiveAsset {

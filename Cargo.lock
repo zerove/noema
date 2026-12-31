@@ -5051,6 +5051,7 @@ dependencies = [
  "petgraph 0.6.5",
  "serde",
  "serde_json",
+ "sisyphus-tool-spec",
  "sisyphus-types-error",
  "tokio",
  "tracing",
