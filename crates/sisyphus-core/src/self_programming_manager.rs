@@ -17,8 +17,8 @@
 use crate::ExecutionManager;
 use sisyphus_intel::{ToolCoder, ToolGap, WasmCompiler};
 use sisyphus_mem::SkillStore;
+use sisyphus_tool_spec::ToolSpec;
 use sisyphus_types::skill::{SkillBundle, SkillMetadata};
-use sisyphus_types::tools::ToolSpec;
 use sisyphus_types::CognitiveEvent;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -831,7 +831,7 @@ impl SelfProgrammingManager {
 ///
 /// 定义已下沉到依赖根 `sisyphus-types`（纯数据），此处仅作 re-export，
 /// 保持 `sisyphus_core::self_programming_manager::PresetToolTemplates` 路径可用。
-pub use sisyphus_types::tools::PresetToolTemplates;
+pub use sisyphus_tool_spec::PresetToolTemplates;
 
 // ---------------------------------------------------------------
 // 测试
@@ -840,7 +840,7 @@ pub use sisyphus_types::tools::PresetToolTemplates;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::tools::ToolSpec;
+    use sisyphus_tool_spec::ToolSpec;
 
     fn make_test_spec(tool_id: &str) -> ToolSpec {
         ToolSpec {

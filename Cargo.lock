@@ -1395,6 +1395,7 @@ dependencies = [
  "sisyphus-intel",
  "sisyphus-llm-traits",
  "sisyphus-mem",
+ "sisyphus-tool-spec",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
  "sisyphus-tools-llm-contract",
@@ -4679,6 +4680,7 @@ dependencies = [
  "sisyphus-roadmap-types",
  "sisyphus-sandbox",
  "sisyphus-time",
+ "sisyphus-tool-spec",
  "sisyphus-tools-agent",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
@@ -4755,6 +4757,7 @@ dependencies = [
  "sisyphus-llm-traits",
  "sisyphus-metrics",
  "sisyphus-time",
+ "sisyphus-tool-spec",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
@@ -4825,6 +4828,7 @@ dependencies = [
  "sisyphus-roadmap",
  "sisyphus-roadmap-types",
  "sisyphus-sandbox",
+ "sisyphus-tool-spec",
  "sisyphus-tools-executor",
  "sisyphus-tools-llm-contract",
  "sisyphus-tools-llm-tools",
@@ -4872,6 +4876,7 @@ dependencies = [
  "sisyphus-circuit-breaker",
  "sisyphus-llm-traits",
  "sisyphus-metrics",
+ "sisyphus-tool-spec",
  "sisyphus-tools-llm-contract",
  "sisyphus-tools-llm-tools",
  "sisyphus-types",
@@ -4891,6 +4896,7 @@ dependencies = [
  "rand 0.10.4",
  "serde",
  "serde_json",
+ "sisyphus-tool-spec",
  "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "tempfile",
@@ -5045,6 +5051,7 @@ dependencies = [
  "sisyphus-mem",
  "sisyphus-roadmap-types",
  "sisyphus-sandbox",
+ "sisyphus-tool-spec",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
@@ -5063,6 +5070,14 @@ name = "sisyphus-time"
 version = "0.5.1"
 dependencies = [
  "jiff 0.1.29",
+]
+
+[[package]]
+name = "sisyphus-tool-spec"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -5396,6 +5411,7 @@ dependencies = [
  "sisyphus-llm-traits",
  "sisyphus-roadmap-types",
  "sisyphus-time",
+ "sisyphus-tool-spec",
  "sisyphus-trace",
  "sisyphus-types-error",
  "tempfile",

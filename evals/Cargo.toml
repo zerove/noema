@@ -22,6 +22,7 @@ sisyphus-tools-llm-contract = { version = "0.5.1", path = "../crates/sisyphus-to
 sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../crates/sisyphus-tools-llm-dynamic" }
 sisyphus-tools-executor = { version = "0.5.1", path = "../crates/sisyphus-tools-executor" }
 sisyphus-types = { version = "0.5.1", path = "../crates/sisyphus-types" }
+sisyphus-tool-spec = { version = "0.5.1", path = "../crates/sisyphus-tool-spec" }
 sisyphus-llm-traits = { version = "0.5.1", path = "../crates/sisyphus-llm-traits" }
 sisyphus-circuit-breaker = { version = "0.5.1", path = "../crates/sisyphus-circuit-breaker" }
 sisyphus-config = { version = "0.5.1", path = "../crates/sisyphus-config" }

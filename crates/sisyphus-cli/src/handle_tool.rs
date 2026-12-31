@@ -65,12 +65,12 @@ pub(crate) fn handle_tool(
                 }
             }
             println!("\nAvailable self-programming presets (use `tool bootstrap <id>`):");
-            for id in sisyphus_types::tools::PresetToolTemplates::ALL_IDS {
+            for id in sisyphus_tool_spec::PresetToolTemplates::ALL_IDS {
                 println!("    {id}");
             }
         },
         ToolCommands::Bootstrap { template_id } => {
-            match sisyphus_types::tools::PresetToolTemplates::get_preset(template_id) {
+            match sisyphus_tool_spec::PresetToolTemplates::get_preset(template_id) {
                 Some(spec) => {
                     println!("✅ Resolved preset template: {}", spec.tool_id);
                     println!("   Capability : {}", spec.required_capability);
@@ -87,7 +87,7 @@ pub(crate) fn handle_tool(
                     println!("loop will compile and register it automatically.");
                 },
                 None => {
-                    let available = sisyphus_types::tools::PresetToolTemplates::ALL_IDS.join(", ");
+                    let available = sisyphus_tool_spec::PresetToolTemplates::ALL_IDS.join(", ");
                     anyhow::bail!(
                         "Unknown preset template: {template_id} (available: {available})"
                     );

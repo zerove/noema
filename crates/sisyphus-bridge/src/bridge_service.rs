@@ -8,6 +8,7 @@ use std::time::Duration;
 use sisyphus_core::{Consensus, SisyphusKernel};
 use sisyphus_intel::ToolGap;
 
+use sisyphus_tool_spec::ToolSpec;
 use sisyphus_tools_agent::agent_registry::AgentRegistry;
 use sisyphus_tools_agent::jcode_executor::JcodeToolCaller;
 use sisyphus_tools_agent::skill_registry::SkillRegistry;
@@ -18,7 +19,6 @@ use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use sisyphus_tools_mcp::tool_registry::ToolRegistry;
 use sisyphus_tools_session::skill::SkillLoader;
-use sisyphus_types::tools::ToolSpec;
 use sisyphus_types::{MetaLearningSample, PluginManagerTrait};
 
 /// MCP 服务器启动时采集的 resources/prompts 快照（HTTP API 与目录展示用）。

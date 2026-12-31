@@ -1,7 +1,7 @@
 //! Sisyphus 的自主工具编码代理。
 
+use sisyphus_tool_spec::ToolSpec;
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::tools::ToolSpec;
 use std::sync::Arc;
 
 /// 生成代码的入口签名（编译器的 ABI 适配层依赖它）。

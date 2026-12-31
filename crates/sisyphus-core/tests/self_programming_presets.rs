@@ -11,7 +11,7 @@ use sisyphus_core::self_programming_manager::{
     PresetToolTemplates, ProbeOutcome, RegressionTestResult, SelfProgrammingManager,
 };
 use sisyphus_intel::ToolGap;
-use sisyphus_types::tools::ToolSpec;
+use sisyphus_tool_spec::ToolSpec;
 use sisyphus_types::{TestExecutor, TestResult, ToolExecutor, TypesError};
 use std::sync::Arc;
 

@@ -2,7 +2,7 @@
 //! pure data type: `ToolGap`.
 
 use sisyphus_intel::gap_analyzer::ToolGap;
-use sisyphus_types::tools::ToolSpec;
+use sisyphus_tool_spec::ToolSpec;
 
 fn sample_tool_spec() -> ToolSpec {
     ToolSpec {

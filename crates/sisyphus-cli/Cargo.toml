@@ -19,6 +19,7 @@ path = "src/main.rs"
 [dependencies]
 jiff = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-tool-spec = { version = "0.5.1", path = "../sisyphus-tool-spec" }
 sisyphus-dirs = { version = "0.5.1", path = "../sisyphus-dirs" }
 sisyphus-time = { version = "0.5.1", path = "../sisyphus-time" }
 sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }

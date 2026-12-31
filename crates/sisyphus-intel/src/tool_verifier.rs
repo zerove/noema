@@ -12,8 +12,8 @@
 //! 发合格证；这两个字段已被删除。
 
 use serde::{Deserialize, Serialize};
+use sisyphus_tool_spec::ToolSpec;
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::tools::ToolSpec;
 use std::path::Path;
 use std::sync::Arc;
 

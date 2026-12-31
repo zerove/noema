@@ -10,6 +10,7 @@ license = "MIT"
 
 [dependencies]
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-tool-spec = { version = "0.5.1", path = "../sisyphus-tool-spec" }
 sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
 sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-metrics = { version = "0.5.1", path = "../sisyphus-metrics" }

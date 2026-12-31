@@ -246,7 +246,7 @@ async fn test_asset_manager_sediment_tool() {
     let dir = TempDir::new().unwrap();
     let manager = AssetManager::new(dir.path().join("tool.json"));
 
-    let spec = sisyphus_types::tools::ToolSpec {
+    let spec = sisyphus_tool_spec::ToolSpec {
         tool_id: "test_tool".into(),
         required_capability: "file reading".into(),
         expected_input: serde_json::json!({"type": "object"}),
