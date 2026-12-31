@@ -275,7 +275,7 @@ async fn test_http_provider_offline_fixture_display_contract() {
 
     let output = manager
         .process_visual_node(
-            &sisyphus_types::graph::NodeKind::VisualAnalysis {
+            &sisyphus_sop_model::graph::NodeKind::VisualAnalysis {
                 prompt: "描述这个界面".into(),
                 image_source: "screenshot".into(),
             },
@@ -335,7 +335,7 @@ async fn test_visual_perception_manager_visual_analysis() {
 
     let result = manager
         .process_visual_node(
-            &sisyphus_types::graph::NodeKind::VisualAnalysis {
+            &sisyphus_sop_model::graph::NodeKind::VisualAnalysis {
                 prompt: "describe the UI".into(),
                 image_source: "screen".into(),
             },
@@ -357,7 +357,7 @@ async fn test_visual_perception_manager_visual_action() {
 
     let result = manager
         .process_visual_node(
-            &sisyphus_types::graph::NodeKind::VisualAction {
+            &sisyphus_sop_model::graph::NodeKind::VisualAction {
                 action_type: "click".into(),
                 target_selector: "button#submit".into(),
                 params: "{}".into(),
@@ -380,7 +380,7 @@ async fn test_visual_perception_manager_invalid_node() {
 
     let result = manager
         .process_visual_node(
-            &sisyphus_types::graph::NodeKind::Test {
+            &sisyphus_sop_model::graph::NodeKind::Test {
                 command: "echo test".into(),
                 workdir: None,
             },
@@ -474,7 +474,7 @@ async fn test_manager_with_http_provider_placeholder() {
     // Test with placeholder bytes - should return simulated response
     let result = manager
         .process_visual_node(
-            &sisyphus_types::graph::NodeKind::VisualAnalysis {
+            &sisyphus_sop_model::graph::NodeKind::VisualAnalysis {
                 prompt: "test".into(),
                 image_source: "screen".into(),
             },
@@ -502,7 +502,7 @@ async fn test_manager_with_http_provider_png() {
     let valid_png = simulated_visual_state("test goal");
     let result = manager
         .process_visual_node(
-            &sisyphus_types::graph::NodeKind::VisualAnalysis {
+            &sisyphus_sop_model::graph::NodeKind::VisualAnalysis {
                 prompt: "test".into(),
                 image_source: "screen".into(),
             },

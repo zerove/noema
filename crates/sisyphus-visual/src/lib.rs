@@ -14,8 +14,8 @@ pub use crate::helpers::{base64_encode, is_png, simulated_visual_state, PNG_MAGI
 use async_trait::async_trait;
 use metrics::counter;
 use serde::{Deserialize, Serialize};
+use sisyphus_sop_model::graph::NodeKind;
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::graph::NodeKind;
 use std::sync::Arc;
 use thiserror::Error;
 

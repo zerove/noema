@@ -12,6 +12,7 @@ license = "MIT"
 tokio = { version = "1", features = ["full"] }
 sisyphus-sandbox = { version = "0.5.1", path = "../sisyphus-sandbox" }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-sop-model = { version = "0.5.1", path = "../sisyphus-sop-model" }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 tracing = { workspace = true }

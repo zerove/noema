@@ -7,7 +7,7 @@ use axum::{
     response::IntoResponse,
     Json,
 };
-use sisyphus_types::graph::SOPGraphConfig;
+use sisyphus_sop_model::graph::SOPGraphConfig;
 
 pub(crate) async fn list_sops_handler(
     State(state): State<RestApiState>,

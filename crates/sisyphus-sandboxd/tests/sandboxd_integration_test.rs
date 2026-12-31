@@ -531,7 +531,7 @@ fn test_peak_memory_is_absent_not_zero_for_memoryless_module() {
 fn test_fuel_limit_actually_bounds_a_runaway_guest() {
     let small_budget = 1_000_000u64;
     let large_budget = small_budget * 1_000;
-    let wall_clock = Duration::from_millis(sisyphus_types::node::EXECUTION_TIMEOUT_MS);
+    let wall_clock = Duration::from_millis(sisyphus_sop_model::node::EXECUTION_TIMEOUT_MS);
 
     let (mut child, mut stdout, mut stdin, tmpdir) = spawn_sandboxd();
     install_tool(&tmpdir, "infinite_loop");
@@ -627,7 +627,7 @@ fn test_fuel_limit_actually_bounds_a_runaway_guest() {
 ///   `epoch_deadline_trap()` 只是把默认值写显而已，删掉不改变行为。
 #[test]
 fn test_wall_clock_bound_stops_runaway_guest_when_fuel_metering_fails() {
-    use sisyphus_types::node::EXECUTION_TIMEOUT_MS;
+    use sisyphus_sop_model::node::EXECUTION_TIMEOUT_MS;
 
     let (mut child, mut stdout, mut stdin, tmpdir) = spawn_sandboxd();
     install_tool(&tmpdir, "infinite_loop");

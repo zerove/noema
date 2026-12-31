@@ -26,7 +26,7 @@ fn test_bundle(id: &str) -> SkillBundle {
             tags: vec!["test".to_string()],
             created_at: 1,
         },
-        main_sop: sisyphus_types::graph::SOPGraphConfig {
+        main_sop: sisyphus_sop_model::graph::SOPGraphConfig {
             nodes: vec![],
             edges: vec![],
         },

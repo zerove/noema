@@ -194,7 +194,7 @@ pub struct SopSaveRequest {
     pub id: String,
     pub name: String,
     pub version: Option<String>,
-    pub config: sisyphus_types::graph::SOPGraphConfig,
+    pub config: sisyphus_sop_model::graph::SOPGraphConfig,
 }
 
 #[derive(Serialize)]
@@ -203,7 +203,7 @@ pub struct SopDetailResponse {
     pub id: String,
     pub name: String,
     pub version: Option<String>,
-    pub config: sisyphus_types::graph::SOPGraphConfig,
+    pub config: sisyphus_sop_model::graph::SOPGraphConfig,
 }
 
 // --- Cognitive Map Types ---

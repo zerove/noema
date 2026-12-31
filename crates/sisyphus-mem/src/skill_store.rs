@@ -159,7 +159,7 @@ mod tests {
                 tags: vec![],
                 created_at: 0,
             },
-            sisyphus_types::graph::SOPGraphConfig {
+            sisyphus_sop_model::graph::SOPGraphConfig {
                 nodes: vec![],
                 edges: vec![],
             },
@@ -237,7 +237,7 @@ mod scale_probe_tests {
                 tags: vec!["probe".to_string()],
                 created_at: 0,
             },
-            sisyphus_types::graph::SOPGraphConfig {
+            sisyphus_sop_model::graph::SOPGraphConfig {
                 nodes: vec![],
                 edges: vec![],
             },
