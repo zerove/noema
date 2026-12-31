@@ -1,7 +1,7 @@
 # Sisyphus 项目知识库
 
 **最近更新:** 2026-11-18（初次生成 2026-08-10）
-**技术栈:** Rust 工作区 (48 成员 = crates/ 下 46 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
+**技术栈:** Rust 工作区 (49 成员 = crates/ 下 47 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
 
 > **门禁口径唯一来源**：同目录 `CONSTRAINTS.md`（数字与命令以该文件为准）；流程正本为 `DEVELOPMENT_STANDARD.md` 六步闭环，与全局分级配合见 CONSTRAINTS 第 6 节。
 
@@ -26,6 +26,7 @@ opencodepro/
 │   ├── sisyphus-atomic-write/# 原子写与存储锁
 │   ├── sisyphus-roadmap-types/# 路线图数据类型
 │   ├── sisyphus-tool-spec/   # ToolSpec/预置工具模板
+│   ├── sisyphus-sop-model/   # SOP graph/node/execution 运行时模型
 │   ├── sisyphus-env-guard/   # 测试环境变量守卫（RAII）
 │   ├── sisyphus-http-stats/  # 共享 HTTP 运行时统计类型
 │   ├── sisyphus-trace/       # trace id 生成/校验
@@ -95,6 +96,7 @@ opencodepro/
 | 原子写/锁 | `crates/sisyphus-atomic-write/src/` | 原子写文件与 StorageLock |
 | 路线图类型 | `crates/sisyphus-roadmap-types/src/` | Milestone/Phase/GoalRef/Project 等数据类型 |
 | ToolSpec | `crates/sisyphus-tool-spec/src/` | ToolSpec 与预置工具模板 |
+| SOP 模型 | `crates/sisyphus-sop-model/src/` | graph/node/execution/CognitiveEvent/Notepad |
 | 配置 | `crates/sisyphus-config/src/` | Config, ProviderConfig, 加载/校验/env 覆盖 |
 | HTTP 统计 | `crates/sisyphus-http-stats/src/` | HttpClientStats 共享统计类型 |
 | Trace | `crates/sisyphus-trace/src/` | trace id 生成/校验/请求上下文 |
@@ -229,8 +231,8 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   workflow 里所有 `target/.../release/<name>`（已接进 `make audit` 与 CI）
 - 内部 crate 的路径依赖均带显式 `version = "0.5.1"`，这是 `cargo package` 的
   硬性要求（缺 version 会报 “all dependencies must have a version
-  requirement specified when packaging”）。全部 48 个 crate 当前都是 0.5.1
-  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 235 处内部 path
+  requirement specified when packaging”）。全部 49 个 crate 当前都是 0.5.1
+  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 237 处内部 path
   依赖带显式 version，计数以实跑输出为准）。发版前跑 `make release-check`，见
   CONTRIBUTING §发布流程。
 - **发布策略（2026-11-17 决策）**：本仓库 crate 永不发布到 crates.io，仅本地

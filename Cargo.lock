@@ -5032,6 +5032,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-sop-model"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "dashmap",
+ "imbl",
+ "petgraph 0.6.5",
+ "serde",
+ "serde_json",
+ "sisyphus-types-error",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "sisyphus-tests"
 version = "0.5.1"
 dependencies = [
@@ -5410,6 +5425,7 @@ dependencies = [
  "sisyphus-http-stats",
  "sisyphus-llm-traits",
  "sisyphus-roadmap-types",
+ "sisyphus-sop-model",
  "sisyphus-time",
  "sisyphus-tool-spec",
  "sisyphus-trace",

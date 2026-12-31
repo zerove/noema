@@ -1,6 +1,6 @@
 # Crate 参考
 
-Sisyphus 以 Rust 工作区组织，包含 **48 个成员**：`crates/` 下的 **46 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
+Sisyphus 以 Rust 工作区组织，包含 **49 个成员**：`crates/` 下的 **47 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
 
 ## 基础层
 
@@ -14,6 +14,7 @@ Sisyphus 以 Rust 工作区组织，包含 **48 个成员**：`crates/` 下的 *
 | sisyphus-atomic-write | 原子写文件与存储锁（`write_atomic/StorageLock`） | types-error |
 | sisyphus-roadmap-types | 路线图数据类型（Milestone/Phase/GoalRef/Project 等） | serde |
 | sisyphus-tool-spec | ToolSpec 与预置工具模板 | serde, serde_json |
+| sisyphus-sop-model | SOP 运行时模型（graph/node/execution/Notepad/CognitiveEvent） | types-error, serde, petgraph, tokio |
 | sisyphus-env-guard | 测试环境变量守卫（RAII，恢复原值） | 无 |
 | sisyphus-http-stats | 共享 HTTP 运行时统计类型（`HttpClientStats`） | 无 |
 | sisyphus-trace | trace id 生成/校验/请求上下文 | uuid |

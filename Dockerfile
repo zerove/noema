@@ -92,6 +92,7 @@ COPY crates/sisyphus-dirs/Cargo.toml crates/sisyphus-dirs/
 COPY crates/sisyphus-atomic-write/Cargo.toml crates/sisyphus-atomic-write/
 COPY crates/sisyphus-roadmap-types/Cargo.toml crates/sisyphus-roadmap-types/
 COPY crates/sisyphus-tool-spec/Cargo.toml crates/sisyphus-tool-spec/
+COPY crates/sisyphus-sop-model/Cargo.toml crates/sisyphus-sop-model/
 COPY crates/sisyphus-types/Cargo.toml crates/sisyphus-types/
 COPY crates/sisyphus-visual/Cargo.toml crates/sisyphus-visual/
 COPY crates/sisyphus-wasm-sdk/Cargo.toml crates/sisyphus-wasm-sdk/
@@ -150,6 +151,7 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
     mkdir -p crates/sisyphus-atomic-write/src && echo "" > crates/sisyphus-atomic-write/src/lib.rs && \
     mkdir -p crates/sisyphus-roadmap-types/src && echo "" > crates/sisyphus-roadmap-types/src/lib.rs && \
     mkdir -p crates/sisyphus-tool-spec/src && echo "" > crates/sisyphus-tool-spec/src/lib.rs && \
+    mkdir -p crates/sisyphus-sop-model/src && echo "" > crates/sisyphus-sop-model/src/lib.rs && \
     mkdir -p crates/sisyphus-types/src && echo "" > crates/sisyphus-types/src/lib.rs && \
     mkdir -p crates/sisyphus-visual/src && echo "" > crates/sisyphus-visual/src/lib.rs && \
     mkdir -p crates/sisyphus-wasm-sdk/src && echo "" > crates/sisyphus-wasm-sdk/src/lib.rs && \
