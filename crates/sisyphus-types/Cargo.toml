@@ -21,18 +21,15 @@ sisyphus-roadmap-types = { version = "0.5.1", path = "../sisyphus-roadmap-types"
 sisyphus-tool-spec = { version = "0.5.1", path = "../sisyphus-tool-spec" }
 sisyphus-sop-model = { version = "0.5.1", path = "../sisyphus-sop-model" }
 async-trait = { workspace = true }
-petgraph = "0.6"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-toml = "0.8"
-thiserror = { workspace = true }
-tracing = { workspace = true }
-# imbl: API 兼容 fork of im (maintained); 修复 RUSTSEC-2026-0247/0248/0251 + 2023-0126
-imbl = { version = "2", features = ["serde"] }
-dashmap = "6.1"
 tokio = { version = "1.0", features = ["rt", "macros", "sync", "time"] }
+tracing = { workspace = true }
 
 [dev-dependencies]
+imbl = { version = "2", features = ["serde"] }
+petgraph = "0.6"
 proptest = "1"
 tempfile = "3"
+toml = "0.8"
 

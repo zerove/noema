@@ -5428,7 +5428,6 @@ name = "sisyphus-types"
 version = "0.5.1"
 dependencies = [
  "async-trait",
- "dashmap",
  "imbl",
  "petgraph 0.6.5",
  "proptest",
@@ -5446,7 +5445,6 @@ dependencies = [
  "sisyphus-trace",
  "sisyphus-types-error",
  "tempfile",
- "thiserror 1.0.69",
  "tokio",
  "toml",
  "tracing",
