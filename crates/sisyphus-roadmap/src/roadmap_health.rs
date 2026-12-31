@@ -5,7 +5,7 @@ use crate::types::*;
 use crate::RoadmapError;
 use crate::RoadmapManager;
 use sisyphus_roadmap_types::{GoalRef, MilestoneStatus};
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 
 impl RoadmapManager {
     /// 将目标执行结果记录到持久化存储。

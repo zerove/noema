@@ -51,8 +51,9 @@ impl MySisyphusBridge {
             .unwrap_or("default")
             .to_string();
         let req = request.into_inner();
-        let feedback: sisyphus_types::ExecutionFeedback = serde_json::from_str(&req.feedback_json)
-            .map_err(|e| Status::invalid_argument(format!("Invalid feedback JSON: {e}")))?;
+        let feedback: sisyphus_sop_model::ExecutionFeedback =
+            serde_json::from_str(&req.feedback_json)
+                .map_err(|e| Status::invalid_argument(format!("Invalid feedback JSON: {e}")))?;
 
         match self.kernel.handle_feedback(feedback, &project_id).await {
             Ok(evolution) => {
@@ -84,7 +85,7 @@ impl MySisyphusBridge {
             .unwrap_or("default")
             .to_string();
         let req = request.into_inner();
-        let plan: sisyphus_types::CognitivePlan = serde_json::from_str(&req.plan_json)
+        let plan: sisyphus_sop_model::CognitivePlan = serde_json::from_str(&req.plan_json)
             .map_err(|e| Status::invalid_argument(format!("Invalid plan JSON: {e}")))?;
 
         match self.kernel.capture_success(&req.plan_id, &project_id, plan).await {

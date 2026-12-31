@@ -230,7 +230,7 @@ impl ChaosRunner {
 /// DAG 边界条件的测试辅助工具。
 pub mod dag_test {
     use crate::CoreError;
-    use sisyphus_types::{SOPGraph, SOPGraphConfig, WasmSOPNode};
+    use sisyphus_sop_model::{SOPGraph, SOPGraphConfig, WasmSOPNode};
     use std::sync::Arc;
 
     /// 创建只有一个节点的 DAG。
@@ -371,7 +371,7 @@ use async_trait::async_trait;
 pub struct NoopToolExecutor;
 
 #[async_trait]
-impl sisyphus_types::ToolExecutor for NoopToolExecutor {
+impl sisyphus_sop_model::ToolExecutor for NoopToolExecutor {
     async fn execute(
         &self,
         tool_id: &str,
@@ -399,8 +399,8 @@ pub async fn make_test_store() -> Arc<sisyphus_mem::MfsStore> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::StateStore;
-    use sisyphus_types::ToolExecutor;
+    use sisyphus_sop_model::StateStore;
+    use sisyphus_sop_model::ToolExecutor;
 
     #[tokio::test]
     async fn test_chaos_runner_enable_disable() {

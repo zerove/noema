@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use petgraph::graph::NodeIndex;
+use sisyphus_sop_model::{CompositeGraph, ExecutionContext, SOPGraph, SOPGraphConfig};
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::{CompositeGraph, ExecutionContext, SOPGraph, SOPGraphConfig};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -175,12 +175,12 @@ fn build_plan_description(actions: &[ActionType], parallel: bool) -> String {
 
 /// Goal Driven Synthesizer.
 pub struct GoalDrivenSynthesizer {
-    pub tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+    pub tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
 }
 
 impl GoalDrivenSynthesizer {
     /// New.
-    pub fn new(tool_executor: Arc<dyn sisyphus_types::ToolExecutor>) -> Self {
+    pub fn new(tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>) -> Self {
         Self { tool_executor }
     }
 }
@@ -200,7 +200,7 @@ impl FlowSynthesizer for GoalDrivenSynthesizer {
         let mut graph = SOPGraph::new();
 
         if actions.is_empty() {
-            let n = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let n = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "default".into(),
                 tool_id: "builtin:bash_exec".into(),
                 fuel_limit: 1_000_000,
@@ -217,7 +217,7 @@ impl FlowSynthesizer for GoalDrivenSynthesizer {
         if actions.len() == 1 {
             let action = &actions[0];
             let label = action_label(action);
-            let n = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let n = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: label.into(),
                 tool_id: tool_id_for_action(action).into(),
                 fuel_limit: 1_000_000,
@@ -233,21 +233,21 @@ impl FlowSynthesizer for GoalDrivenSynthesizer {
 
         if is_parallel && actions.len() >= 2 {
             // 扇出：多个独立节点汇聚到合并节点
-            let n1 = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let n1 = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: action_label(&actions[0]).into(),
                 tool_id: tool_id_for_action(&actions[0]).into(),
                 fuel_limit: 1_000_000,
                 executor: self.tool_executor.clone(),
                 args: default_args_for_action(&actions[0], goal),
             }));
-            let n2 = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let n2 = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: action_label(&actions[1]).into(),
                 tool_id: tool_id_for_action(&actions[1]).into(),
                 fuel_limit: 1_000_000,
                 executor: self.tool_executor.clone(),
                 args: default_args_for_action(&actions[1], goal),
             }));
-            let merge = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let merge = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "merge".into(),
                 tool_id: "builtin:bash_exec".into(),
                 fuel_limit: 1_000_000,
@@ -273,7 +273,7 @@ impl FlowSynthesizer for GoalDrivenSynthesizer {
 
             for action in &actions {
                 let label = action_label(action);
-                let n = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+                let n = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                     name: label.into(),
                     tool_id: tool_id_for_action(action).into(),
                     fuel_limit: 1_000_000,
@@ -325,14 +325,14 @@ pub struct DynamicEdge {
 
 /// Dynamic Sop Synthesizer.
 pub struct DynamicSopSynthesizer {
-    pub tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+    pub tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
     pub llm_client: Arc<dyn LlmClient>,
 }
 
 impl DynamicSopSynthesizer {
     /// New.
     pub fn new(
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
         llm_client: Arc<dyn LlmClient>,
     ) -> Self {
         Self {
@@ -378,7 +378,7 @@ impl FlowSynthesizer for DynamicSopSynthesizer {
         let mut id_map = HashMap::new();
 
         for node in &plan.nodes {
-            let idx = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let idx = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: node.name.clone(),
                 tool_id: node.tool_id.clone(),
                 fuel_limit: 1_000_000,
@@ -855,13 +855,13 @@ mod tests {
     // GoalDrivenSynthesizer::synthesize — 图谱结构
     // -----------------------------------------------------------------------
 
-    fn dummy_executor() -> Arc<dyn sisyphus_types::ToolExecutor> {
+    fn dummy_executor() -> Arc<dyn sisyphus_sop_model::ToolExecutor> {
         Arc::new(DummyExecutor)
     }
 
     struct DummyExecutor;
     #[async_trait::async_trait]
-    impl sisyphus_types::ToolExecutor for DummyExecutor {
+    impl sisyphus_sop_model::ToolExecutor for DummyExecutor {
         async fn execute(
             &self,
             _tool_id: &str,

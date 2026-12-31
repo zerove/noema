@@ -1,7 +1,7 @@
 //! 其余 lib 级测试（非 DAG）。
 
 use super::*;
-use sisyphus_types::{NodeKind, NodeOutput, SOPGraphConfig, SOPNodeConfig};
+use sisyphus_sop_model::{NodeKind, NodeOutput, SOPGraphConfig, SOPNodeConfig};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::sync::mpsc;
@@ -35,7 +35,7 @@ impl ToolExecutor for MockToolExecutor {
 struct FailingToolExecutor;
 
 #[async_trait::async_trait]
-impl sisyphus_types::ToolExecutor for FailingToolExecutor {
+impl sisyphus_sop_model::ToolExecutor for FailingToolExecutor {
     async fn execute(
         &self,
         _tool_id: &str,
@@ -50,13 +50,13 @@ impl sisyphus_types::ToolExecutor for FailingToolExecutor {
 
 struct MockTestExecutor;
 #[async_trait::async_trait]
-impl sisyphus_types::TestExecutor for MockTestExecutor {
+impl sisyphus_sop_model::TestExecutor for MockTestExecutor {
     async fn run_test(
         &self,
         _command: &str,
         _workdir: Option<&str>,
-    ) -> Result<sisyphus_types::TestResult, sisyphus_types::TypesError> {
-        Ok(sisyphus_types::TestResult {
+    ) -> Result<sisyphus_sop_model::TestResult, sisyphus_types::TypesError> {
+        Ok(sisyphus_sop_model::TestResult {
             success: true,
             stdout: "Mock Success".into(),
             stderr: "".into(),
@@ -748,7 +748,7 @@ async fn test_kernel_load_nonexistent() {
 
 #[tokio::test]
 async fn test_strategic_manager_evolution_verification() {
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     // MockSimulator 与 setup_manager 已提升到模块级（见文件末尾）。
 
@@ -1853,7 +1853,7 @@ async fn assert_recording_failure_warns(fail_outcome: bool) {
     };
 
     if fail_outcome {
-        let failure = sisyphus_types::StateStore::set_state_json(
+        let failure = sisyphus_sop_model::StateStore::set_state_json(
             state_store.as_ref(),
             "warn-project",
             "closed-writer-probe",
@@ -3368,7 +3368,7 @@ fn apply_cognitive_loop_config_completes_without_deadlock() {
 #[test]
 fn test_cognitive_loop_records_stage_cost_metrics() {
     use metrics_util::debugging::{DebugValue, DebuggingRecorder};
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     let recorder = DebuggingRecorder::new();
     let snapshotter = recorder.snapshotter();
@@ -3438,7 +3438,7 @@ fn test_cognitive_loop_records_stage_cost_metrics() {
 #[test]
 fn test_cognitive_loop_baseline_sample_report() {
     use metrics_util::debugging::DebuggingRecorder;
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     let recorder = DebuggingRecorder::new();
     let snapshotter = recorder.snapshotter();
@@ -3520,7 +3520,7 @@ fn test_cognitive_loop_baseline_sample_report() {
 #[test]
 fn test_cognitive_loop_baseline_multi_sample_report() {
     use metrics_util::debugging::DebuggingRecorder;
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     let recorder = DebuggingRecorder::new();
     let snapshotter = recorder.snapshotter();
@@ -3699,7 +3699,7 @@ fn test_cognitive_loop_baseline_multi_sample_report() {
 #[test]
 fn test_cognitive_loop_baseline_graph_size_report() {
     use metrics_util::debugging::DebuggingRecorder;
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     let recorder = DebuggingRecorder::new();
     let snapshotter = recorder.snapshotter();
@@ -3898,7 +3898,7 @@ fn test_cognitive_loop_baseline_failure_mode_report() {
 #[test]
 fn test_cognitive_loop_baseline_multi_sample_report_with_static_cap() {
     use metrics_util::debugging::DebuggingRecorder;
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     let recorder = DebuggingRecorder::new();
     let snapshotter = recorder.snapshotter();
@@ -4080,7 +4080,7 @@ fn test_cognitive_loop_baseline_multi_sample_report_with_static_cap() {
 #[test]
 fn test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps() {
     use metrics_util::debugging::DebuggingRecorder;
-    use sisyphus_types::{NodeKind, SOPGraphConfig, SOPNodeConfig};
+    use sisyphus_sop_model::{NodeKind, SOPGraphConfig, SOPNodeConfig};
 
     let recorder = DebuggingRecorder::new();
     let snapshotter = recorder.snapshotter();

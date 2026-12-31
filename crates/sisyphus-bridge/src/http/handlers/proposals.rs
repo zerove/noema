@@ -7,7 +7,7 @@ use axum::{
     response::IntoResponse,
     Json,
 };
-use sisyphus_types::ToolExecutor;
+use sisyphus_sop_model::ToolExecutor;
 
 pub(crate) async fn list_proposals_handler(
     State(state): State<RestApiState>,

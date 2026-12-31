@@ -6,22 +6,22 @@ use crate::{
     SynthesisResult,
 };
 use async_trait::async_trait;
-use sisyphus_types::{ExecutionContext, SOPGraph};
+use sisyphus_sop_model::{ExecutionContext, SOPGraph};
 use std::sync::Arc;
 
 /// Llm Driven Synthesizer.
 pub struct LlmDrivenSynthesizer {
     pub decomposer: Arc<dyn GoalDecomposer>,
-    pub tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
-    pub test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
+    pub test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
 }
 
 impl LlmDrivenSynthesizer {
     /// New.
     pub fn new(
         decomposer: Arc<dyn GoalDecomposer>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
-        test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
+        test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
     ) -> Self {
         Self {
             decomposer,
@@ -46,7 +46,7 @@ impl FlowSynthesizer for LlmDrivenSynthesizer {
             let mut graph = SOPGraph::new();
 
             if actions.is_empty() {
-                let n = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+                let n = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                     name: "default".into(),
                     tool_id: "builtin:bash_exec".into(),
                     fuel_limit: 1_000_000,
@@ -65,7 +65,7 @@ impl FlowSynthesizer for LlmDrivenSynthesizer {
 
             for action in &actions {
                 let label = action_label(action);
-                let n = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+                let n = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                     name: label.into(),
                     tool_id: tool_id_for_action(action).into(),
                     fuel_limit: 1_000_000,
@@ -94,14 +94,14 @@ impl FlowSynthesizer for LlmDrivenSynthesizer {
             // `ExecutorRouter` 只按已注册前缀分发，裸 ID 会落到 default
             // 执行器（WASM），必然找不到同名工具——与 913ae9d 修掉的
             // `fast_tool` 是同一类路由缺陷，只是当时只覆盖了 mapping 函数。
-            let explore = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let explore = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "Rigorous-Explore".into(),
                 tool_id: "builtin:lsp_symbol_search".into(),
                 fuel_limit: 2_000_000,
                 executor: self.tool_executor.clone(),
                 args: serde_json::to_vec(&serde_json::json!({ "query": goal })).unwrap_or_default(),
             }));
-            let plan = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let plan = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "Rigorous-Plan".into(),
                 tool_id: "builtin:metis/analyse".into(),
                 fuel_limit: 2_000_000,
@@ -110,7 +110,7 @@ impl FlowSynthesizer for LlmDrivenSynthesizer {
                     .unwrap_or_default(),
             }));
             graph.add_edge(explore, plan);
-            let implement = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let implement = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "Rigorous-Implement".into(),
                 tool_id: "builtin:bash_exec".into(),
                 fuel_limit: 5_000_000,
@@ -118,7 +118,7 @@ impl FlowSynthesizer for LlmDrivenSynthesizer {
                 args: default_args_for_action(&crate::ActionType::Process, goal),
             }));
             graph.add_edge(plan, implement);
-            let verify = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            let verify = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "Rigorous-Verify".into(),
                 tool_id: "builtin:type_check".into(),
                 fuel_limit: 1_000_000,

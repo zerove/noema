@@ -4,8 +4,8 @@ use crate::simulation::SimulationResult;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use sisyphus_metrics::{record_evolution, record_reflection};
+use sisyphus_sop_model::SOPGraph;
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::SOPGraph;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -190,8 +190,8 @@ impl SOPEvolver for StandardEvolver {
                 .ok_or_else(|| "invalid node index in graph".to_string())?;
             let name = node.name().to_string();
 
-            let mut evolved_node: Arc<dyn sisyphus_types::SOPNode> = if let Some(wasm_node) =
-                node.as_any().downcast_ref::<sisyphus_types::WasmSOPNode>()
+            let mut evolved_node: Arc<dyn sisyphus_sop_model::SOPNode> = if let Some(wasm_node) =
+                node.as_any().downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
             {
                 let mut fuel = wasm_node.fuel_limit;
                 if needs_fuel {
@@ -200,7 +200,7 @@ impl SOPEvolver for StandardEvolver {
                     tracing::debug!(node = %name, new_fuel = fuel, "Fuel adjusted");
                 }
 
-                Arc::new(sisyphus_types::WasmSOPNode {
+                Arc::new(sisyphus_sop_model::WasmSOPNode {
                     name: wasm_node.name.clone(),
                     tool_id: wasm_node.tool_id.clone(),
                     fuel_limit: fuel,
@@ -212,7 +212,7 @@ impl SOPEvolver for StandardEvolver {
             };
 
             if needs_retry {
-                evolved_node = Arc::new(sisyphus_types::RetrySOPNode {
+                evolved_node = Arc::new(sisyphus_sop_model::RetrySOPNode {
                     name: format!("{}_retry", name),
                     child: evolved_node,
                     max_retries: 3,
@@ -520,7 +520,7 @@ impl Reflector for HybridReflector {
 pub struct LlmEvolver {
     pub llm_client: Arc<dyn LlmClient>,
     pub topo_evolver: Arc<crate::topological_evolver::TopologicalSOPEvolver>,
-    pub tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+    pub tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
     /// 演进阶段 LLM 调用的超时（评审 B3：原硬编码 2s）。
     pub timeout: Duration,
 }
@@ -530,7 +530,7 @@ impl LlmEvolver {
     pub fn new(
         llm_client: Arc<dyn LlmClient>,
         topo_evolver: Arc<crate::topological_evolver::TopologicalSOPEvolver>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
     ) -> Self {
         Self::with_timeout(
             llm_client,
@@ -544,7 +544,7 @@ impl LlmEvolver {
     pub fn with_timeout(
         llm_client: Arc<dyn LlmClient>,
         topo_evolver: Arc<crate::topological_evolver::TopologicalSOPEvolver>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
         timeout: Duration,
     ) -> Self {
         Self {

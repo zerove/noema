@@ -35,7 +35,7 @@ use sisyphus_types::AgentMessage;
 
 use crate::intent_gate::IntentGate;
 
-pub use sisyphus_types::{
+pub use sisyphus_sop_model::{
     CompositeGraph, DataMapping, ExecutionContext, ExecutionEvent, ExecutorRouter, GraphDependency,
     NodeOutput, SOPGraph, SOPGraphConfig, StateStore, ToolExecutor, WasmSOPNode,
 };
@@ -246,9 +246,9 @@ pub struct SisyphusKernel {
 
     pub experience_bank: Arc<dyn sisyphus_types::experience::ExperienceBank>,
 
-    pub micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+    pub micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
 
-    pub test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
 
     /// 阶段 3 — 战略反思引擎（LLM 增强的路线图分析）。
     pub strategic_reflector:
@@ -269,7 +269,7 @@ pub(crate) struct KernelParts {
     pub(crate) vector_store: Arc<sisyphus_mem::VectorMemoryStore>,
     pub(crate) experience_bank: Arc<dyn sisyphus_types::experience::ExperienceBank>,
     pub(crate) tool_executor: Arc<dyn ToolExecutor>,
-    pub(crate) test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub(crate) test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
     pub(crate) intel: Arc<SisyphusIntel>,
     pub(crate) llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
     pub(crate) fast_llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
@@ -308,7 +308,7 @@ impl SisyphusKernel {
 /// #     consensus: Arc<dyn Consensus>,
 /// #     store: Arc<sisyphus_mem::MfsStore>,
 /// #     llm: Arc<dyn sisyphus_llm_traits::LlmClient>,
-/// #     exec: Arc<dyn sisyphus_types::ToolExecutor>,
+/// #     exec: Arc<dyn sisyphus_sop_model::ToolExecutor>,
 /// # ) {
 /// let kernel = KernelBuilder::new(meta_learner, consensus)
 ///     .state_store(store)
@@ -325,7 +325,7 @@ pub struct KernelBuilder {
     vector_store: Option<Arc<sisyphus_mem::VectorMemoryStore>>,
     experience_bank: Option<Arc<dyn sisyphus_types::experience::ExperienceBank>>,
     tool_executor: Option<Arc<dyn ToolExecutor>>,
-    test_executor: Option<Arc<dyn sisyphus_types::TestExecutor>>,
+    test_executor: Option<Arc<dyn sisyphus_sop_model::TestExecutor>>,
     intel: Option<Arc<SisyphusIntel>>,
     llm_client: Option<Arc<dyn sisyphus_llm_traits::LlmClient>>,
     fast_llm_client: Option<Arc<dyn sisyphus_llm_traits::LlmClient>>,
@@ -381,7 +381,7 @@ impl KernelBuilder {
         Arc<dyn sisyphus_types::experience::ExperienceBank>
     );
     builder_setter!(tool_executor, Arc<dyn ToolExecutor>);
-    builder_setter!(test_executor, Arc<dyn sisyphus_types::TestExecutor>);
+    builder_setter!(test_executor, Arc<dyn sisyphus_sop_model::TestExecutor>);
     builder_setter!(expert_reviewer, Arc<dyn sisyphus_types::ExpertReviewer>);
     builder_setter!(intel, Arc<SisyphusIntel>);
     builder_setter!(llm_client, Arc<dyn sisyphus_llm_traits::LlmClient>);

@@ -1048,10 +1048,10 @@ pub(super) fn render_cognitive_trace_dialog(frame: &mut ratatui::Frame, area: Re
 
 /// 将认知事件归结为 (标签, 摘要, 标签样式)，供表格单行显示。
 fn cognitive_event_summary(
-    event: &sisyphus_types::ExecutionEvent,
+    event: &sisyphus_sop_model::ExecutionEvent,
     theme: &super::super::theme::Theme,
 ) -> (String, String, Style) {
-    use sisyphus_types::ExecutionEvent;
+    use sisyphus_sop_model::ExecutionEvent;
     match event {
         ExecutionEvent::NodeStarted { node_name } => (
             "START".into(),

@@ -20,7 +20,7 @@ pub struct SopTraceEvent {
 pub struct CognitiveTraceRow {
     pub timestamp_ms: u128,
     pub sop_id: String,
-    pub event: sisyphus_types::ExecutionEvent,
+    pub event: sisyphus_sop_model::ExecutionEvent,
 }
 
 /// REST 异常观测条目（与 `sisyphus-bridge` 的 `/api/anomaly` 响应对齐）。
@@ -99,7 +99,7 @@ pub struct HttpClientStatsRow {
     pub uptime_seconds: u64,
 }
 
-/// REST 认知决策健康摘要（与 `sisyphus_types::CognitiveTraceSummary` 对齐）。
+/// REST 认知决策健康摘要（与 `sisyphus_sop_model::CognitiveTraceSummary` 对齐）。
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 pub struct CognitiveSummaryRow {
     pub total_decisions: u64,

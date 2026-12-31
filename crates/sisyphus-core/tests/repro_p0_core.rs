@@ -25,7 +25,7 @@ use sisyphus_core::{
     CompositeGraph, ExecutionEvent, Executor, GraphDependency, SOPGraph, SOPGraphConfig,
     SisyphusKernel, WasmSOPNode,
 };
-use sisyphus_types::{SubGraphSOPNode, ToolExecutor};
+use sisyphus_sop_model::{SubGraphSOPNode, ToolExecutor};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;

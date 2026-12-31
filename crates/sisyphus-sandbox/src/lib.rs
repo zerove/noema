@@ -1,7 +1,8 @@
 use async_trait::async_trait;
 use dashmap::DashMap;
 use sisyphus_metrics::record_wasm_execution;
-use sisyphus_types::{SandboxErrorKind, ToolExecutor};
+use sisyphus_sop_model::ToolExecutor;
+use sisyphus_types::SandboxErrorKind;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
@@ -227,7 +228,7 @@ impl Drop for EpochTicker {
     }
 }
 
-impl sisyphus_types::CacheInvalidatable for WasmToolExecutor {
+impl sisyphus_sop_model::CacheInvalidatable for WasmToolExecutor {
     fn invalidate_cache(&self, tool_id: &str) {
         tracing::debug!(tool_id = %tool_id, "Invalidating WASM module cache");
         self.module_cache.remove(tool_id);
@@ -682,22 +683,24 @@ impl ToolExecutor for WasmToolExecutor {
         tool_id: &str,
         args: Vec<u8>,
         fuel_limit: u64,
-    ) -> Result<(Vec<u8>, Option<sisyphus_types::ExecutionMeasurement>), sisyphus_types::TypesError>
-    {
+    ) -> Result<
+        (Vec<u8>, Option<sisyphus_sop_model::ExecutionMeasurement>),
+        sisyphus_types::TypesError,
+    > {
         use sisyphus_types::TypesError;
         let exec_start = Instant::now();
         let (data, fuel_consumed, peak_memory_bytes) =
             self.execute_internal(tool_id, &args, fuel_limit).await.map_err(|e: TypesError| e)?;
         Ok((
             data,
-            Some(sisyphus_types::ExecutionMeasurement {
+            Some(sisyphus_sop_model::ExecutionMeasurement {
                 fuel_consumed,
                 duration_ms: exec_start.elapsed().as_millis() as u64,
                 peak_memory_bytes,
             }),
         ))
     }
-    fn as_cache_invalidatable(&self) -> Option<&dyn sisyphus_types::CacheInvalidatable> {
+    fn as_cache_invalidatable(&self) -> Option<&dyn sisyphus_sop_model::CacheInvalidatable> {
         Some(self)
     }
 }
@@ -821,7 +824,7 @@ mod tests {
     /// 而合理变化，需连同 wasmtime 升级一起更新本断言，并在提交里写明原因。
     #[tokio::test]
     async fn test_fuel_consumption_baseline_is_stable() {
-        use sisyphus_types::ToolExecutor;
+        use sisyphus_sop_model::ToolExecutor;
 
         let executor = test_executor();
         for (tool_id, expected_fuel) in [("hello", 2u64), ("fast_tool", 2u64)] {
@@ -1058,7 +1061,7 @@ mod tests {
     /// 所以这是可复现的确定值；若上游默认值改变，需连同变更一起更新。
     #[tokio::test]
     async fn test_peak_memory_is_actually_measured() {
-        use sisyphus_types::ToolExecutor;
+        use sisyphus_sop_model::ToolExecutor;
 
         let executor = test_executor();
         for tool_id in ["hello", "fast_tool"] {
@@ -1103,7 +1106,7 @@ mod tests {
     /// 1 + 64 = 65 does not.
     #[tokio::test]
     async fn test_memory_limit_bounds_a_growing_guest() {
-        use sisyphus_types::ToolExecutor;
+        use sisyphus_sop_model::ToolExecutor;
 
         let executor = test_executor();
         let output = |data: Vec<u8>| {
@@ -1155,7 +1158,7 @@ mod tests {
     /// with it, which is what rules out a hard-coded 10 pages in the engine.
     #[tokio::test]
     async fn test_max_memory_pages_actually_moves_the_boundary() {
-        use sisyphus_types::ToolExecutor;
+        use sisyphus_sop_model::ToolExecutor;
 
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tools")

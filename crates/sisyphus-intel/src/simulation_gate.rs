@@ -20,7 +20,8 @@
 //! - `kernel.execute_goal` 在合成 SOP 后、首次执行前调 `gate.check()`
 
 use parking_lot::Mutex;
-use sisyphus_types::{ExecutionContext, IntelError, SOPGraph};
+use sisyphus_sop_model::{ExecutionContext, SOPGraph};
+use sisyphus_types::IntelError;
 use std::sync::Arc;
 use std::time::Instant;
 

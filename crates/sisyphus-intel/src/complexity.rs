@@ -1,6 +1,7 @@
 //! 任务复杂度分析，用于动态认知深度调整。
 
-use sisyphus_types::{experience::ExperienceBank, SOPGraph};
+use sisyphus_sop_model::SOPGraph;
+use sisyphus_types::experience::ExperienceBank;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

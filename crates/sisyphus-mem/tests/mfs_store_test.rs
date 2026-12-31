@@ -1,6 +1,6 @@
 use serde_json::json;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 
 const PROJECT_ID: &str = "test_project";
 

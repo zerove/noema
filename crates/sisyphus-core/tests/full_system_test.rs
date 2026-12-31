@@ -6,9 +6,9 @@ use sisyphus_intel::{
 };
 use sisyphus_mem::MfsStore;
 use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
-use sisyphus_types::ToolExecutor;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use tokio::sync::mpsc;
@@ -237,7 +237,7 @@ async fn test_complex_strategic_goal() {
 
     let complex_goal =
         "Fetch API specs, process rate limiting rules, validate security, and save configuration";
-    let (_event_tx, _event_rx) = mpsc::unbounded_channel::<sisyphus_types::ExecutionEvent>();
+    let (_event_tx, _event_rx) = mpsc::unbounded_channel::<sisyphus_sop_model::ExecutionEvent>();
     let (res, report) =
         kernel.execute_goal(complex_goal, "complex_sop_id", "default", None, None).await.unwrap();
 

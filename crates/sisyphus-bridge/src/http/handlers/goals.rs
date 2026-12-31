@@ -421,7 +421,7 @@ pub(crate) async fn goal_stream_handler(
     Path(goal): Path<String>,
 ) -> impl IntoResponse {
     let project_id = workspace.project_id.unwrap_or_else(|| "default".to_string());
-    let (tx, rx) = mpsc::unbounded_channel::<sisyphus_types::ExecutionEvent>();
+    let (tx, rx) = mpsc::unbounded_channel::<sisyphus_sop_model::ExecutionEvent>();
     let bridge_clone = state.bridge.clone();
     let goal_clone = goal.clone();
     let pid_clone = project_id.clone();

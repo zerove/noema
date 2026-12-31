@@ -8,6 +8,7 @@ use std::time::Duration;
 use sisyphus_core::{Consensus, SisyphusKernel};
 use sisyphus_intel::ToolGap;
 
+use sisyphus_sop_model::PluginManagerTrait;
 use sisyphus_tool_spec::ToolSpec;
 use sisyphus_tools_agent::agent_registry::AgentRegistry;
 use sisyphus_tools_agent::jcode_executor::JcodeToolCaller;
@@ -19,7 +20,7 @@ use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use sisyphus_tools_mcp::tool_registry::ToolRegistry;
 use sisyphus_tools_session::skill::SkillLoader;
-use sisyphus_types::{MetaLearningSample, PluginManagerTrait};
+use sisyphus_types::MetaLearningSample;
 
 /// MCP 服务器启动时采集的 resources/prompts 快照（HTTP API 与目录展示用）。
 #[derive(Clone, Debug, serde::Serialize)]
@@ -36,7 +37,7 @@ pub struct MySisyphusBridge {
     pub(crate) kernel: Arc<SisyphusKernel>,
     pub(crate) event_bus: tokio::sync::broadcast::Sender<sisyphus_bridge_api::BridgeEvent>,
     pub(crate) consensus: Arc<dyn Consensus>,
-    pub(crate) state_store: Arc<dyn sisyphus_types::StateStore>,
+    pub(crate) state_store: Arc<dyn sisyphus_sop_model::StateStore>,
     /// Concrete L2-backed store. `state_store` is a trait object, which hides
     /// key-listing; the `/api/state` family needs it.
     pub(crate) concrete_store: Arc<sisyphus_mem::store::MfsStore>,

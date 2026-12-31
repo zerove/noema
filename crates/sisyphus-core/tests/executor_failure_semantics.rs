@@ -4,10 +4,11 @@
 
 use async_trait::async_trait;
 use sisyphus_core::{CoreError, ExecutionContext, ExecutionEvent, Executor, SOPGraph};
-use sisyphus_types::{
+use sisyphus_sop_model::{
     BranchSOPNode, NodeOutput, RetrySOPNode, RuntimeSupervisor, SupervisorDecision, ToolExecutor,
-    TypesError, WasmSOPNode,
+    WasmSOPNode,
 };
+use sisyphus_types::TypesError;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -387,11 +388,11 @@ impl sisyphus_intel::Simulator for Prediction {
     }
 }
 
-fn fixture_config() -> sisyphus_types::SOPGraphConfig {
-    sisyphus_types::SOPGraphConfig {
-        nodes: vec![sisyphus_types::SOPNodeConfig {
+fn fixture_config() -> sisyphus_sop_model::SOPGraphConfig {
+    sisyphus_sop_model::SOPGraphConfig {
+        nodes: vec![sisyphus_sop_model::SOPNodeConfig {
             name: "fixture-node".into(),
-            kind: sisyphus_types::NodeKind::Wasm {
+            kind: sisyphus_sop_model::NodeKind::Wasm {
                 tool_id: "fixture".into(),
                 fuel_limit: 100,
                 args: Vec::new(),
@@ -569,8 +570,8 @@ async fn goal_entrypoints_preserve_failure_and_success_semantics() {
             let mut complete = 0;
             while let Some(event) = cognition.recv().await {
                 match event {
-                    sisyphus_types::CognitiveEvent::Execute { .. } => execute += 1,
-                    sisyphus_types::CognitiveEvent::Complete { .. } => complete += 1,
+                    sisyphus_sop_model::CognitiveEvent::Execute { .. } => execute += 1,
+                    sisyphus_sop_model::CognitiveEvent::Complete { .. } => complete += 1,
                     _ => {},
                 }
             }

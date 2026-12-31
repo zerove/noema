@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use serde_json::Value;
 use sisyphus_core::{Executor, NodeOutput, SOPGraph};
-use sisyphus_types::SOPNode;
+use sisyphus_sop_model::SOPNode;
 use std::sync::Arc;
 
 // ---------------------------------------------------------------------------
@@ -51,8 +51,8 @@ impl SOPNode for MockNode {
     fn as_any(&self) -> &dyn std::any::Any {
         self
     }
-    fn to_kind(&self) -> sisyphus_types::NodeKind {
-        sisyphus_types::NodeKind::Wasm {
+    fn to_kind(&self) -> sisyphus_sop_model::NodeKind {
+        sisyphus_sop_model::NodeKind::Wasm {
             tool_id: "mock".into(),
             fuel_limit: 100,
             args: Vec::new(),
@@ -66,7 +66,7 @@ impl SOPNode for MockNode {
 struct MockToolExecutor;
 
 #[async_trait]
-impl sisyphus_types::ToolExecutor for MockToolExecutor {
+impl sisyphus_sop_model::ToolExecutor for MockToolExecutor {
     async fn execute(
         &self,
         _tool_id: &str,

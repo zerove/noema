@@ -13,7 +13,8 @@ use sisyphus_core::{Consensus, SOPGraph, WasmSOPNode};
 use sisyphus_intel::simulation::LogicalSimulationResult;
 use sisyphus_intel::simulation::LogicalSimulator;
 use sisyphus_intel::{ReflectionReport, SimulationResult};
-use sisyphus_types::{experience::ExperienceTuple, ExecutionContext, ToolExecutor, WorkMode};
+use sisyphus_sop_model::{ExecutionContext, ToolExecutor};
+use sisyphus_types::{experience::ExperienceTuple, WorkMode};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 

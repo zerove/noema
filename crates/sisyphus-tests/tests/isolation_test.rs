@@ -4,8 +4,9 @@ use sisyphus_core::SisyphusKernel;
 use sisyphus_intel::StrategicSopSynthesizer;
 use sisyphus_intel::{simulation::LlmLogicalSimulator, MonteCarloSimulator, SisyphusIntel};
 use sisyphus_mem::SisyphusStore;
+use sisyphus_sop_model::{SOPGraph, ToolExecutor};
 use sisyphus_tools_llm_contract::{DummyEmbeddingClient, DummyLlmClient};
-use sisyphus_types::{SOPGraph, ToolExecutor, TypesError};
+use sisyphus_types::TypesError;
 use std::sync::Arc;
 
 // --- Mocks ---
@@ -101,7 +102,7 @@ async fn test_project_isolation() {
 
     // 3. Create graphs before kernel consumes tool_executor
     let mut graph_alpha_inner = SOPGraph::new();
-    graph_alpha_inner.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+    graph_alpha_inner.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
         name: "alpha_node".into(),
         tool_id: "t1".into(),
         fuel_limit: 100,
@@ -111,7 +112,7 @@ async fn test_project_isolation() {
     let graph_alpha = Arc::new(graph_alpha_inner);
 
     let mut graph_beta_inner = SOPGraph::new();
-    graph_beta_inner.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+    graph_beta_inner.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
         name: "beta_node".into(),
         tool_id: "t2".into(),
         fuel_limit: 100,

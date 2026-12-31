@@ -4,8 +4,8 @@
 use async_trait::async_trait;
 use reqwest::Client;
 use sisyphus_mem::skill_store::SkillStore;
+use sisyphus_sop_model::ExecutorRouter;
 use sisyphus_types::skill::{SkillBundle, SkillMetadata};
-use sisyphus_types::ExecutorRouter;
 use sisyphus_types::TypesError;
 use std::sync::Arc;
 use std::time::Duration;
@@ -156,7 +156,7 @@ impl SkillRegistry for RemoteSkillRegistry {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::ToolExecutor;
+    use sisyphus_sop_model::ToolExecutor;
 
     struct NoopExecutor;
 

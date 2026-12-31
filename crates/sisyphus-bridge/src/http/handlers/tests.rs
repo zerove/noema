@@ -7,7 +7,7 @@
 mod wiring_tests {
     use super::super::wire_execution_events;
     use crate::http::sse_replay::SsePublisher;
-    use sisyphus_types::ExecutionEvent;
+    use sisyphus_sop_model::ExecutionEvent;
 
     /// 核心回归测试：接线必须产生一个**活的**转发器，
     /// 内核通过返回的 sender 发送的事件必须真的到达 SSE 订阅者。
@@ -68,7 +68,7 @@ mod wiring_tests {
 
         kern_tx
             .send(ExecutionEvent::ExecutionComplete {
-                result: sisyphus_types::NodeOutput::from(serde_json::json!("done")),
+                result: sisyphus_sop_model::NodeOutput::from(serde_json::json!("done")),
             })
             .expect("sender 应有效");
 
@@ -88,7 +88,7 @@ mod sse_forwarder_tests {
     use super::super::spawn_sse_event_forwarder;
     use crate::http::sse_handlers::{matches_filters, SseFilters};
     use crate::http::sse_replay::SsePublisher;
-    use sisyphus_types::ExecutionEvent;
+    use sisyphus_sop_model::ExecutionEvent;
     use tokio::sync::mpsc;
 
     /// 端到端验证转发器：内核 mpsc 里的 ExecutionEvent 必须真的到达
@@ -110,14 +110,14 @@ mod sse_forwarder_tests {
         kern_tx
             .send(ExecutionEvent::NodeCompleted {
                 node_name: "fetch".to_string(),
-                output: sisyphus_types::NodeOutput::from(serde_json::json!("rows")),
+                output: sisyphus_sop_model::NodeOutput::from(serde_json::json!("rows")),
                 fuel_consumed: 5,
                 duration_ms: 50,
             })
             .expect("转发器应仍在运行");
         kern_tx
             .send(ExecutionEvent::ExecutionComplete {
-                result: sisyphus_types::NodeOutput::from(serde_json::json!("all done")),
+                result: sisyphus_sop_model::NodeOutput::from(serde_json::json!("all done")),
             })
             .expect("转发器应仍在运行");
 
@@ -264,7 +264,7 @@ mod cognitive_map_payload_tests {
 }
 
 mod execution_event_tx_tests {
-    use sisyphus_types::ExecutionEvent;
+    use sisyphus_sop_model::ExecutionEvent;
     use tokio::sync::mpsc;
 
     /// 当前 `execute_goal_handler` / `execute_composite_handler` 的写法：
@@ -288,7 +288,7 @@ mod execution_event_tx_tests {
         assert!(tx
             .send(ExecutionEvent::NodeCompleted {
                 node_name: "fetch".to_string(),
-                output: sisyphus_types::NodeOutput::from(serde_json::json!("ok")),
+                output: sisyphus_sop_model::NodeOutput::from(serde_json::json!("ok")),
                 fuel_consumed: 0,
                 duration_ms: 1,
             })

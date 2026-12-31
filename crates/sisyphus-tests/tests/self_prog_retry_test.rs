@@ -23,10 +23,10 @@ use sisyphus_intel::ToolGap;
 use sisyphus_knowledge::AssetManager;
 use sisyphus_mem::SisyphusStore;
 use sisyphus_sop_model::node::TestExecutor;
+use sisyphus_sop_model::TestResult;
 use sisyphus_tool_spec::ToolSpec;
 use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::errors::TypesError;
-use sisyphus_types::TestResult;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 

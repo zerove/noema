@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use sisyphus_core::{SOPGraph, SisyphusKernel, WasmSOPNode};
 use sisyphus_intel::{MonteCarloSimulator, SisyphusIntel, StandardEvolver, StandardReflector};
 use sisyphus_mem::MfsStore;
-use sisyphus_types::ToolExecutor;
+use sisyphus_sop_model::ToolExecutor;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 

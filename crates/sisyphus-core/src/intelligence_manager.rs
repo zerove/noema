@@ -1,5 +1,5 @@
 use sisyphus_intel::{ReflectionReport, SimulationResult, SisyphusIntel};
-use sisyphus_types::{ExecutionContext, SOPGraph};
+use sisyphus_sop_model::{ExecutionContext, SOPGraph};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -17,8 +17,8 @@ pub struct IntelligenceManager {
 
 /// 批判阶段的宽松默认结果：无发现、零风险、允许继续。
 /// 用于 LLM 不可达、超时或被显式禁用时的安全降级。
-fn permissive_critique(reason: &str) -> sisyphus_types::CritiqueResult {
-    sisyphus_types::CritiqueResult {
+fn permissive_critique(reason: &str) -> sisyphus_sop_model::CritiqueResult {
+    sisyphus_sop_model::CritiqueResult {
         critical_findings: Vec::new(),
         risk_score: 0.0,
         suggested_refinement: format!("No critique available ({})", reason),
@@ -135,7 +135,7 @@ impl IntelligenceManager {
         // B3：统一的循环内 LLM 阶段超时（秒），来自 cognitive_loop 配置；
         // 0 表示禁用该阶段的 LLM 调用。
         timeout_secs: u64,
-    ) -> Result<sisyphus_types::CritiqueResult, sisyphus_types::IntelError> {
+    ) -> Result<sisyphus_sop_model::CritiqueResult, sisyphus_types::IntelError> {
         let prompt = format!(
             "You are a rigorous AI Architecture Critic. Analyze the following reflection report and simulation prediction.\n\n\
             Simulation Prediction:\n{:?}\n\n\
@@ -180,7 +180,7 @@ impl IntelligenceManager {
         };
 
         let json_text = sisyphus_intel::json_extract::extract_json(&response);
-        serde_json::from_str::<sisyphus_types::CritiqueResult>(&json_text).map_err(|e| {
+        serde_json::from_str::<sisyphus_sop_model::CritiqueResult>(&json_text).map_err(|e| {
             sisyphus_types::IntelError::Internal(format!(
                 "Failed to parse critique JSON: {}. Response was: {}",
                 e, response

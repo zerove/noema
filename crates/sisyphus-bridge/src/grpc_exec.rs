@@ -14,7 +14,7 @@ impl MySisyphusBridge {
         &self,
         sop_id: String,
         project_id: &str,
-        event_tx: Option<mpsc::UnboundedSender<sisyphus_types::ExecutionEvent>>,
+        event_tx: Option<mpsc::UnboundedSender<sisyphus_sop_model::ExecutionEvent>>,
     ) -> Result<(String, String), Status> {
         let start = Instant::now();
         let result = if let Some(goal) = sop_id.strip_prefix("goal:") {

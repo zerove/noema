@@ -1,5 +1,6 @@
 use async_trait::async_trait;
-use sisyphus_types::{ToolExecutor, TypesError};
+use sisyphus_sop_model::ToolExecutor;
+use sisyphus_types::TypesError;
 use std::sync::{Arc, Mutex};
 
 /// Trait for calling a tool on the Jcode platform.

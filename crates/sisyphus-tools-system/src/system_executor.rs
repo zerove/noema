@@ -2,7 +2,8 @@ use async_trait::async_trait;
 use std::path::Path;
 
 use crate::{bash, file};
-use sisyphus_types::{ToolExecutor, TypesError};
+use sisyphus_sop_model::ToolExecutor;
+use sisyphus_types::TypesError;
 
 /// A specialized executor for system-level operations (File I/O, Shell commands).
 pub struct SystemExecutor;

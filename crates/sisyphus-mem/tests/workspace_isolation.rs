@@ -6,7 +6,7 @@
 use serde_json::json;
 use sisyphus_config::CacheConfig;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 
 #[tokio::test]
 async fn test_colon_project_id_does_not_collide_with_key() {

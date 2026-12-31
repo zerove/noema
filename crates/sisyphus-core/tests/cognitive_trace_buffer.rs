@@ -6,7 +6,7 @@
 //! - recent 倒序（newest first）
 
 use sisyphus_core::execution_manager::{CognitiveTraceBuffer, CognitiveTraceEntry};
-use sisyphus_types::ExecutionEvent;
+use sisyphus_sop_model::ExecutionEvent;
 
 fn make_entry(sop_id: &str, ts: u128) -> CognitiveTraceEntry {
     CognitiveTraceEntry {

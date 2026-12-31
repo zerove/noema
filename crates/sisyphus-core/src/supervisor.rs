@@ -1,6 +1,6 @@
 use crate::{ExecutionContext, NodeOutput};
 use async_trait::async_trait;
-use sisyphus_types::{RuntimeSupervisor, SupervisorDecision};
+use sisyphus_sop_model::{RuntimeSupervisor, SupervisorDecision};
 use std::sync::Arc;
 
 /// Default Supervisor.

@@ -1,6 +1,8 @@
 use super::*;
 use dashmap::DashMap;
-use sisyphus_types::{CompositeGraph, DataMapping, GraphDependency, NodeOutput, SOPGraphConfig};
+use sisyphus_sop_model::{
+    CompositeGraph, DataMapping, GraphDependency, NodeOutput, SOPGraphConfig,
+};
 use std::collections::HashMap;
 
 #[test]

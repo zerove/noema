@@ -3,7 +3,7 @@
 //! 本模块将结构化的 ExecutionEvent 数据转换为人类可读的、
 //! 格式化的终端输出，使 AI 的"思考"过程可观测。
 
-use sisyphus_types::{CognitiveMetrics, ExecutionEvent};
+use sisyphus_sop_model::{CognitiveMetrics, ExecutionEvent};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Off by default: `broadcast_event` calls `render` for every event, so a

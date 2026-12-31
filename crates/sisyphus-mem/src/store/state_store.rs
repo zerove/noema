@@ -9,7 +9,7 @@ use super::MfsStore;
 use super::core_def::state_key;
 
 #[async_trait]
-impl sisyphus_types::StateStore for MfsStore {
+impl sisyphus_sop_model::StateStore for MfsStore {
     async fn get_state_json(
         &self,
         project_id: &str,

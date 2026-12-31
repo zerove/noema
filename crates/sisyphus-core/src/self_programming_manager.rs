@@ -17,9 +17,9 @@
 use crate::ExecutionManager;
 use sisyphus_intel::{ToolCoder, ToolGap, WasmCompiler};
 use sisyphus_mem::SkillStore;
+use sisyphus_sop_model::CognitiveEvent;
 use sisyphus_tool_spec::ToolSpec;
 use sisyphus_types::skill::{SkillBundle, SkillMetadata};
-use sisyphus_types::CognitiveEvent;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc;
@@ -787,13 +787,13 @@ impl SelfProgrammingManager {
         };
 
         // 为工具创建最小化的 SOPGraphConfig
-        let mut main_sop = sisyphus_types::SOPGraphConfig {
+        let mut main_sop = sisyphus_sop_model::SOPGraphConfig {
             nodes: vec![],
             edges: vec![],
         };
-        main_sop.nodes.push(sisyphus_types::SOPNodeConfig {
+        main_sop.nodes.push(sisyphus_sop_model::SOPNodeConfig {
             name: tool_id.clone(),
-            kind: sisyphus_types::NodeKind::Wasm {
+            kind: sisyphus_sop_model::NodeKind::Wasm {
                 tool_id: tool_id.clone(),
                 fuel_limit: 1000,
                 args: Vec::new(),
@@ -1175,10 +1175,10 @@ mod tests {
             created_at: now,
         };
 
-        let main_sop = sisyphus_types::SOPGraphConfig {
-            nodes: vec![sisyphus_types::SOPNodeConfig {
+        let main_sop = sisyphus_sop_model::SOPGraphConfig {
+            nodes: vec![sisyphus_sop_model::SOPNodeConfig {
                 name: "test_tool".into(),
-                kind: sisyphus_types::NodeKind::Wasm {
+                kind: sisyphus_sop_model::NodeKind::Wasm {
                     tool_id: "test_tool".into(),
                     fuel_limit: 1000,
                     args: Vec::new(),
@@ -1207,7 +1207,7 @@ mod tests {
                 tags: vec![],
                 created_at: now,
             },
-            sisyphus_types::SOPGraphConfig {
+            sisyphus_sop_model::SOPGraphConfig {
                 nodes: vec![],
                 edges: vec![],
             },
@@ -1215,7 +1215,7 @@ mod tests {
 
         bundle.add_sub_sop(
             "sub1".into(),
-            sisyphus_types::SOPGraphConfig {
+            sisyphus_sop_model::SOPGraphConfig {
                 nodes: vec![],
                 edges: vec![],
             },
@@ -1233,7 +1233,7 @@ mod tests {
     struct PlainExecutor;
 
     #[async_trait::async_trait]
-    impl sisyphus_types::ToolExecutor for PlainExecutor {
+    impl sisyphus_sop_model::ToolExecutor for PlainExecutor {
         async fn execute(
             &self,
             _tool_id: &str,
@@ -1248,7 +1248,7 @@ mod tests {
     struct ErrorPayloadExecutor;
 
     #[async_trait::async_trait]
-    impl sisyphus_types::ToolExecutor for ErrorPayloadExecutor {
+    impl sisyphus_sop_model::ToolExecutor for ErrorPayloadExecutor {
         async fn execute(
             &self,
             _tool_id: &str,
@@ -1264,13 +1264,13 @@ mod tests {
             args: Vec<u8>,
             fuel: u64,
         ) -> Result<
-            (Vec<u8>, Option<sisyphus_types::ExecutionMeasurement>),
+            (Vec<u8>, Option<sisyphus_sop_model::ExecutionMeasurement>),
             sisyphus_types::TypesError,
         > {
             let data = self.execute(tool_id, args, fuel).await?;
             Ok((
                 data,
-                Some(sisyphus_types::ExecutionMeasurement {
+                Some(sisyphus_sop_model::ExecutionMeasurement {
                     fuel_consumed: 1_000,
                     duration_ms: 1,
                     peak_memory_bytes: None,
@@ -1280,7 +1280,7 @@ mod tests {
     }
 
     async fn manager_with_executor(
-        executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
     ) -> SelfProgrammingManager {
         let state_store = Arc::new(
             sisyphus_mem::MfsStore::new(
@@ -1295,13 +1295,13 @@ mod tests {
 
         struct NoopTest;
         #[async_trait::async_trait]
-        impl sisyphus_types::TestExecutor for NoopTest {
+        impl sisyphus_sop_model::TestExecutor for NoopTest {
             async fn run_test(
                 &self,
                 _command: &str,
                 _workdir: Option<&str>,
-            ) -> Result<sisyphus_types::TestResult, sisyphus_types::TypesError> {
-                Ok(sisyphus_types::TestResult {
+            ) -> Result<sisyphus_sop_model::TestResult, sisyphus_types::TypesError> {
+                Ok(sisyphus_sop_model::TestResult {
                     success: true,
                     stdout: String::new(),
                     stderr: String::new(),

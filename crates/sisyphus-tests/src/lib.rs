@@ -11,12 +11,12 @@ use sisyphus_intel::{
     StandardEvolver, StandardReflector,
 };
 use sisyphus_mem::MfsStore;
+use sisyphus_sop_model::StateStore;
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_llm_contract::{DummyEmbeddingClient, LlmClient};
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
-use sisyphus_types::StateStore;
 use sisyphus_types::{
     experience::{ExperienceBank, ExperienceQuery, ExperienceTuple},
     BenchmarkRun, CircuitState, ExecutorRouter, MetaLearningSample, ToolExecutor, TypesError,

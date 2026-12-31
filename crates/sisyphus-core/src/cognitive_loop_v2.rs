@@ -12,8 +12,8 @@
 
 use parking_lot::Mutex;
 use sisyphus_intel::ComplexityAnalyzer;
+use sisyphus_sop_model::SOPGraph;
 use sisyphus_types::experience::ExperienceBank;
-use sisyphus_types::SOPGraph;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;

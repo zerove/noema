@@ -431,10 +431,10 @@ async fn test_select_session_empty_noop() {
 
 #[test]
 fn test_format_cognitive_step_event() {
-    let event = sisyphus_types::ExecutionEvent::CognitiveStep {
+    let event = sisyphus_sop_model::ExecutionEvent::CognitiveStep {
         step: "Predicting".into(),
         message: "predict node output".into(),
-        metrics: Some(sisyphus_types::CognitiveMetrics {
+        metrics: Some(sisyphus_sop_model::CognitiveMetrics {
             iteration: 2,
             deviation: 0.35,
             confidence: 0.85,
@@ -454,7 +454,7 @@ fn test_format_cognitive_step_event() {
 
 #[test]
 fn test_format_micro_reflection_event() {
-    let event = sisyphus_types::ExecutionEvent::MicroReflection {
+    let event = sisyphus_sop_model::ExecutionEvent::MicroReflection {
         node_name: "node-1".into(),
         prediction: "expected output".into(),
         actual: "actual output".into(),
@@ -476,7 +476,7 @@ fn test_format_micro_reflection_event() {
 
 #[test]
 fn test_format_tool_call_event() {
-    let event = sisyphus_types::ExecutionEvent::ToolCall {
+    let event = sisyphus_sop_model::ExecutionEvent::ToolCall {
         tool_id: "builtin:file_read".into(),
         phase: "completed".into(),
         duration_ms: Some(12),
@@ -491,7 +491,7 @@ fn test_format_tool_call_event() {
 
 #[test]
 fn test_format_tool_call_failure_event() {
-    let event = sisyphus_types::ExecutionEvent::ToolCall {
+    let event = sisyphus_sop_model::ExecutionEvent::ToolCall {
         tool_id: "builtin:bash_exec".into(),
         phase: "failed".into(),
         duration_ms: Some(30),
@@ -505,7 +505,7 @@ fn test_format_tool_call_failure_event() {
 
 #[test]
 fn test_format_token_usage_event() {
-    let event = sisyphus_types::ExecutionEvent::TokenUsage {
+    let event = sisyphus_sop_model::ExecutionEvent::TokenUsage {
         model: Some("gpt-probe".into()),
         prompt_tokens: 10,
         completion_tokens: 20,
@@ -545,7 +545,7 @@ fn test_cognitive_trace_row_deserialize_from_rest_contract() {
     assert_eq!(row.timestamp_ms, 1700000000123);
     assert_eq!(row.sop_id, "sop-test");
     match row.event {
-        sisyphus_types::ExecutionEvent::CognitiveStep { step, metrics, .. } => {
+        sisyphus_sop_model::ExecutionEvent::CognitiveStep { step, metrics, .. } => {
             assert_eq!(step, "Reflecting");
             let m = metrics.expect("metrics present");
             assert_eq!(m.deviation, 0.1);

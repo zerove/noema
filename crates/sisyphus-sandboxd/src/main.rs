@@ -43,7 +43,8 @@
 
 use clap::Parser;
 use sisyphus_sandbox::{SandboxError, WasmToolExecutor};
-use sisyphus_types::{SandboxErrorKind, ToolExecutionError, ToolExecutor, TypesError};
+use sisyphus_sop_model::ToolExecutor;
+use sisyphus_types::{SandboxErrorKind, ToolExecutionError, TypesError};
 use std::path::PathBuf;
 use tokio::io::{stdin, stdout, AsyncBufReadExt, AsyncWriteExt, BufReader, BufWriter};
 use tracing::{error, info, warn};

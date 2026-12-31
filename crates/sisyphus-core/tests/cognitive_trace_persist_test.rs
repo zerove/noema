@@ -6,9 +6,8 @@
 use async_trait::async_trait;
 use sisyphus_core::execution_manager::CognitiveTraceEntry;
 use sisyphus_core::ExecutionManager;
-use sisyphus_types::{
-    ExecutionEvent, TestExecutor, TestResult, ToolExecutor, ToolMetadata, TypesError,
-};
+use sisyphus_sop_model::{ExecutionEvent, TestExecutor, TestResult, ToolExecutor, ToolMetadata};
+use sisyphus_types::TypesError;
 use std::sync::Arc;
 
 // ── 最小 mock ──────────────────────────────────────────
@@ -99,7 +98,7 @@ fn step_event(step: &str) -> ExecutionEvent {
     ExecutionEvent::CognitiveStep {
         step: step.to_string(),
         message: format!("{step} message"),
-        metrics: Some(sisyphus_types::CognitiveMetrics {
+        metrics: Some(sisyphus_sop_model::CognitiveMetrics {
             iteration: 1,
             deviation: 0.2,
             confidence: 0.8,

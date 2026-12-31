@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use sisyphus_intel::*;
-use sisyphus_types::{ExecutionContext, SOPGraph, ToolExecutor, WasmSOPNode};
+use sisyphus_sop_model::{ExecutionContext, SOPGraph, ToolExecutor, WasmSOPNode};
 use std::sync::Arc;
 use std::time::Duration;
 

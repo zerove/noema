@@ -12,10 +12,10 @@ impl SisyphusKernel {
     pub async fn handle_feedback(
         &self,
 
-        feedback: sisyphus_types::ExecutionFeedback,
+        feedback: sisyphus_sop_model::ExecutionFeedback,
 
         project_id: &str,
-    ) -> Result<sisyphus_types::EvolutionResponse, CoreError> {
+    ) -> Result<sisyphus_sop_model::EvolutionResponse, CoreError> {
         tracing::info!(
 
             plan_id = %feedback.plan_id,
@@ -56,7 +56,7 @@ impl SisyphusKernel {
             .await
             .map_err(|e| CoreError::Internal(format!("Reflection failed: {e}")))?;
 
-        let should_pivot = feedback.status == sisyphus_types::FeedbackStatus::Failed
+        let should_pivot = feedback.status == sisyphus_sop_model::FeedbackStatus::Failed
             || reflection.deviation_score > 0.7;
 
         let mut revised_plan = None;
@@ -72,7 +72,7 @@ impl SisyphusKernel {
                 reflection.suggested_improvements.first().cloned().unwrap_or_default()
             );
 
-            let ctx = sisyphus_types::ExecutionContext::new();
+            let ctx = sisyphus_sop_model::ExecutionContext::new();
 
             let synthesis = self
                 .intelligence_manager
@@ -86,14 +86,14 @@ impl SisyphusKernel {
                 .await
                 .map_err(|e| CoreError::Internal(e.to_string()))?;
 
-            let config = sisyphus_types::SOPGraphConfig::from_graph(&synthesis.graph)
+            let config = sisyphus_sop_model::SOPGraphConfig::from_graph(&synthesis.graph)
                 .map_err(|e| CoreError::Internal(e.to_string()))?;
 
             revised_plan =
                 Some(config.into_cognitive_plan(feedback.plan_id.clone(), augmented_goal.clone()));
         }
 
-        Ok(sisyphus_types::EvolutionResponse {
+        Ok(sisyphus_sop_model::EvolutionResponse {
             should_pivot,
 
             revised_plan,
@@ -114,7 +114,7 @@ impl SisyphusKernel {
 
         project_id: &str,
 
-        final_plan: sisyphus_types::CognitivePlan,
+        final_plan: sisyphus_sop_model::CognitivePlan,
     ) -> Result<(), CoreError> {
         tracing::info!(plan_id = %plan_id, "Capturing successful cognitive plan as SOP");
 
@@ -124,11 +124,11 @@ impl SisyphusKernel {
 
         for step in &final_plan.steps {
             let (tool_id, args) = match &step.action {
-                sisyphus_types::CognitiveAction::ToolCall { tool_id, args } => {
+                sisyphus_sop_model::CognitiveAction::ToolCall { tool_id, args } => {
                     (tool_id.clone(), args.clone())
                 },
 
-                sisyphus_types::CognitiveAction::FileEdit { path, patch } => (
+                sisyphus_sop_model::CognitiveAction::FileEdit { path, patch } => (
                     "builtin:file_edit".into(),
                     serde_json::json!({
                         "path": path,
@@ -136,7 +136,7 @@ impl SisyphusKernel {
                     }),
                 ),
 
-                sisyphus_types::CognitiveAction::ShellExecute { command, timeout } => (
+                sisyphus_sop_model::CognitiveAction::ShellExecute { command, timeout } => (
                     "builtin:bash_exec".into(),
                     serde_json::json!({
                         "command": command,
@@ -181,7 +181,7 @@ impl SisyphusKernel {
         project_id: &str,
         graph: &SOPGraph,
     ) -> Result<(), CoreError> {
-        let config = sisyphus_types::SOPGraphConfig::from_graph(graph)
+        let config = sisyphus_sop_model::SOPGraphConfig::from_graph(graph)
             .map_err(|e| CoreError::Internal(e.to_string()))?;
 
         let value =

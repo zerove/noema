@@ -19,7 +19,7 @@ use std::sync::Arc;
 struct NoopExecutor;
 
 #[async_trait::async_trait]
-impl sisyphus_types::ToolExecutor for NoopExecutor {
+impl sisyphus_sop_model::ToolExecutor for NoopExecutor {
     async fn execute(
         &self,
         _tool_id: &str,

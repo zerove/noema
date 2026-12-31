@@ -2,7 +2,8 @@
 //! Handles the lifecycle and switching of independent project environments.
 
 use serde::{Deserialize, Serialize};
-use sisyphus_types::{StateStore, TypesError};
+use sisyphus_sop_model::StateStore;
+use sisyphus_types::TypesError;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;

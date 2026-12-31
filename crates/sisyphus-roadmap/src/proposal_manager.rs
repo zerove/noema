@@ -1,7 +1,7 @@
 use crate::strategic_reflection::{ProposalStatus, StrategicProposal};
 use crate::RoadmapError;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 use std::sync::Arc;
 
 /// 管理战略提案的生命周期。

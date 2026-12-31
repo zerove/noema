@@ -15,10 +15,9 @@ use sisyphus_intel::{
     StandardEvolver, StandardReflector,
 };
 use sisyphus_mem::{MfsStore, SisyphusStore};
+use sisyphus_sop_model::{StateStore, ToolExecutor};
 use sisyphus_tools_llm_contract::{DummyEmbeddingClient, DummyLlmClient};
-use sisyphus_types::{
-    experience::ExperienceBank, experience::ExperienceTuple, StateStore, ToolExecutor, TypesError,
-};
+use sisyphus_types::{experience::ExperienceBank, experience::ExperienceTuple, TypesError};
 use std::sync::Arc;
 
 // Mock implementations for testing
@@ -248,10 +247,10 @@ async fn test_sop_sql_store_cross_project_isolation() {
     let project_b = "project_beta";
     let sop_id = "shared_sop_id";
 
-    let config_a = sisyphus_types::SOPGraphConfig {
-        nodes: vec![sisyphus_types::SOPNodeConfig {
+    let config_a = sisyphus_sop_model::SOPGraphConfig {
+        nodes: vec![sisyphus_sop_model::SOPNodeConfig {
             name: "node_a".into(),
-            kind: sisyphus_types::NodeKind::Wasm {
+            kind: sisyphus_sop_model::NodeKind::Wasm {
                 tool_id: "tool_a".into(),
                 fuel_limit: 100,
                 args: Vec::new(),
@@ -260,10 +259,10 @@ async fn test_sop_sql_store_cross_project_isolation() {
         edges: vec![],
     };
 
-    let config_b = sisyphus_types::SOPGraphConfig {
-        nodes: vec![sisyphus_types::SOPNodeConfig {
+    let config_b = sisyphus_sop_model::SOPGraphConfig {
+        nodes: vec![sisyphus_sop_model::SOPNodeConfig {
             name: "node_b".into(),
-            kind: sisyphus_types::NodeKind::Wasm {
+            kind: sisyphus_sop_model::NodeKind::Wasm {
                 tool_id: "tool_b".into(),
                 fuel_limit: 200,
                 args: Vec::new(),
@@ -502,7 +501,7 @@ async fn test_full_kernel_cross_project_isolation() {
 
     let mut graph_alpha = sisyphus_core::SOPGraph::new();
     let tool_executor: Arc<dyn ToolExecutor> = Arc::new(MockToolExecutor);
-    graph_alpha.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+    graph_alpha.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
         name: "alpha_node".into(),
         tool_id: "tool_alpha".into(),
         fuel_limit: 100,
@@ -511,7 +510,7 @@ async fn test_full_kernel_cross_project_isolation() {
     }));
 
     let mut graph_beta = sisyphus_core::SOPGraph::new();
-    graph_beta.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+    graph_beta.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
         name: "beta_node".into(),
         tool_id: "tool_beta".into(),
         fuel_limit: 100,
@@ -805,7 +804,7 @@ async fn test_concurrent_projects_no_interference() {
         let handle = tokio::spawn(async move {
             let mut graph = sisyphus_core::SOPGraph::new();
             let tool_executor: Arc<dyn ToolExecutor> = Arc::new(MockToolExecutor);
-            graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+            graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
                 name: "node".into(),
                 tool_id: format!("tool_{}", i),
                 fuel_limit: 100,

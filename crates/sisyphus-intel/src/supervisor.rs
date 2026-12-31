@@ -1,8 +1,8 @@
 use crate::reflect::{RecordedNode, Reflector};
 use crate::simulation::SimulationResult;
 use async_trait::async_trait;
-use sisyphus_types::SOPGraph;
-use sisyphus_types::{
+use sisyphus_sop_model::SOPGraph;
+use sisyphus_sop_model::{
     ExecutionContext, NodeOutput, RuntimeSupervisor, SupervisorDecision, TracePoint,
 };
 use std::sync::Arc;
@@ -220,7 +220,7 @@ impl RuntimeSupervisor for SisyphusSupervisor {
 mod tests {
     use super::{render_trace, scaled_deviation_threshold, MIN_EFFECTIVE_THRESHOLD};
     use crate::reflect::StandardReflector;
-    use sisyphus_types::TracePoint;
+    use sisyphus_sop_model::TracePoint;
 
     fn point(name: &str, output: &str, status: Option<&str>) -> TracePoint {
         TracePoint {
@@ -353,12 +353,11 @@ mod tests {
     use crate::reflect::{ReflectionReport, Reflector};
     use crate::simulation::SimulationResult;
     use async_trait::async_trait;
+    use sisyphus_sop_model::{ExecutionContext, NodeOutput, RuntimeSupervisor, SupervisorDecision};
     use sisyphus_types::experience::{
         ExperienceBank, ExperienceDigest, ExperienceQuery, ExperienceTuple,
     };
-    use sisyphus_types::{
-        ExecutionContext, IntelError, NodeOutput, RuntimeSupervisor, SupervisorDecision, TypesError,
-    };
+    use sisyphus_types::{IntelError, TypesError};
     use std::sync::{Arc, Mutex};
 
     /// query_similar 恒失败的经验库 stub。
@@ -439,7 +438,7 @@ mod tests {
                 predicted_effort: 0,
                 predicted_outcome: String::new(),
             },
-            Arc::new(sisyphus_types::SOPGraph::new()),
+            Arc::new(sisyphus_sop_model::SOPGraph::new()),
             0.5,
             bank,
             "goal-text".into(),

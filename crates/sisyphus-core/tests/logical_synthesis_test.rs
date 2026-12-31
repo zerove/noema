@@ -15,7 +15,7 @@ struct MockExecutor {
 }
 
 #[async_trait::async_trait]
-impl sisyphus_types::ToolExecutor for MockExecutor {
+impl sisyphus_sop_model::ToolExecutor for MockExecutor {
     async fn execute(
         &self,
         tool_id: &str,
@@ -85,7 +85,7 @@ async fn test_logical_synthesis_branching_execution() {
 
     // 3. Use GoalDrivenSynthesizer
     let synthesizer = Arc::new(GoalDrivenSynthesizer::new(
-        tool_executor.clone() as Arc<dyn sisyphus_types::ToolExecutor>
+        tool_executor.clone() as Arc<dyn sisyphus_sop_model::ToolExecutor>
     ));
 
     // 4. Setup Kernel
@@ -105,7 +105,7 @@ async fn test_logical_synthesis_branching_execution() {
         Arc::new(sisyphus_mem::SopSqlStore::new(pool.clone()).await.unwrap()),
         Arc::new(sisyphus_mem::VectorMemoryStore::new(pool.clone()).await.unwrap()),
         Arc::new(MockExperienceBank),
-        tool_executor.clone() as Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor.clone() as Arc<dyn sisyphus_sop_model::ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
         llm.clone() as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,

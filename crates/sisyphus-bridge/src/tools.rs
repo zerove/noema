@@ -225,7 +225,8 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use sisyphus_intel::FlowSynthesizer;
-    use sisyphus_types::{ExecutionContext, ToolExecutor, TypesError, WorkMode};
+    use sisyphus_sop_model::{ExecutionContext, ToolExecutor};
+    use sisyphus_types::{TypesError, WorkMode};
 
     struct Stub;
     #[async_trait]
@@ -285,7 +286,8 @@ mod tests {
             // implementation detail of sisyphus-tools-mcp rather than a new
             // dependency here.
             for node in result.graph.graph.node_weights() {
-                let Some(wasm) = node.as_any().downcast_ref::<sisyphus_types::WasmSOPNode>() else {
+                let Some(wasm) = node.as_any().downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
+                else {
                     continue;
                 };
                 let id = wasm.tool_id.as_str();

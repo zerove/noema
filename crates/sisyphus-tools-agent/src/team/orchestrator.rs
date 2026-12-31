@@ -5,8 +5,8 @@ use super::{
     TeamWorkflow,
 };
 use crate::agent_registry::AgentRegistry;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::ToolExecutor;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use tokio::sync::mpsc;

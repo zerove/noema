@@ -10,7 +10,7 @@ use axum::{
     Json,
 };
 use serde::{Deserialize, Serialize};
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 use std::collections::HashMap;
 use tracing::instrument;
 

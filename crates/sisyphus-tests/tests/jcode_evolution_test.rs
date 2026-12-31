@@ -1,8 +1,9 @@
 use async_trait::async_trait;
 use sisyphus_core::SOPGraph;
 use sisyphus_intel::{simulation::SimulationResult, LlmEvolver, SOPEvolver};
+use sisyphus_sop_model::{ToolExecutor, WasmSOPNode};
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::{ToolExecutor, TypesError, WasmSOPNode};
+use sisyphus_types::TypesError;
 use std::sync::Arc;
 
 struct MockLlmClient;
@@ -74,7 +75,7 @@ async fn test_jcode_evolution_loop() {
 
     // 2. Setup Kernel Components
     let llm_client = Arc::new(MockLlmClient);
-    let _tool_executor = Arc::new(sisyphus_types::ExecutorRouter::new(Arc::new(
+    let _tool_executor = Arc::new(sisyphus_sop_model::ExecutorRouter::new(Arc::new(
         MockJcodeExecutor,
     )));
 

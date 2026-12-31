@@ -2,7 +2,7 @@ use crate::MfsStore;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 

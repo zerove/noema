@@ -8,7 +8,7 @@
 use crate::store::MfsStore;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 use std::sync::Arc;
 
 #[derive(Serialize, Deserialize, Debug, PartialEq, Clone)]

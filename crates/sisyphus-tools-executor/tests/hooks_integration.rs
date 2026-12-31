@@ -1,4 +1,5 @@
 use serde_json::json;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_core::{
     feedback::FeedbackStore,
     hook::{hooks_from_skill, HookDef, HookPhase, HookRegistry},
@@ -6,7 +7,6 @@ use sisyphus_tools_core::{
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_session::skill::SkillLoader;
-use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
 use tempfile::tempdir;
 

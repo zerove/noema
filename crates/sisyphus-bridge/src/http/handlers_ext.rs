@@ -7,8 +7,8 @@ use axum::{
     response::IntoResponse,
     Json,
 };
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_types::types::BenchmarkRun;
-use sisyphus_types::ToolExecutor;
 use tracing::instrument;
 use uuid::Uuid;
 
@@ -301,7 +301,7 @@ pub(super) async fn delegate_cognitive_task_handler(
     Json(req): Json<DelegateCognitiveTaskRequest>,
 ) -> impl IntoResponse {
     let project_id = extract_project_id(&headers, req.project_id.as_deref());
-    let ctx = sisyphus_types::ExecutionContext::new();
+    let ctx = sisyphus_sop_model::ExecutionContext::new();
     ctx.write_notepad("context".into(), req.context);
     match state
         .bridge
@@ -317,7 +317,7 @@ pub(super) async fn delegate_cognitive_task_handler(
         .await
     {
         Ok(result) => {
-            let graph_config = match sisyphus_types::SOPGraphConfig::from_graph(&result.graph) {
+            let graph_config = match sisyphus_sop_model::SOPGraphConfig::from_graph(&result.graph) {
                 Ok(c) => c,
                 Err(e) => {
                     return (
@@ -375,21 +375,21 @@ pub(super) async fn submit_feedback_handler(
     Json(req): Json<SubmitFeedbackRequest>,
 ) -> impl IntoResponse {
     let project_id = extract_project_id(&headers, req.project_id.as_deref());
-    let feedback: sisyphus_types::ExecutionFeedback = match serde_json::from_str(&req.feedback_json)
-    {
-        Ok(f) => f,
-        Err(e) => {
-            return (
-                StatusCode::BAD_REQUEST,
-                Json(SubmitFeedbackResponse {
-                    success: false,
-                    error: format!("Invalid feedback JSON: {e}"),
-                    evolution_json: "".into(),
-                }),
-            )
-                .into_response();
-        },
-    };
+    let feedback: sisyphus_sop_model::ExecutionFeedback =
+        match serde_json::from_str(&req.feedback_json) {
+            Ok(f) => f,
+            Err(e) => {
+                return (
+                    StatusCode::BAD_REQUEST,
+                    Json(SubmitFeedbackResponse {
+                        success: false,
+                        error: format!("Invalid feedback JSON: {e}"),
+                        evolution_json: "".into(),
+                    }),
+                )
+                    .into_response();
+            },
+        };
     match state.bridge.kernel().handle_feedback(feedback, project_id).await {
         Ok(evolution) => {
             let evolution_json = serde_json::to_string(&evolution).unwrap_or_default();
@@ -421,7 +421,7 @@ pub(super) async fn capture_experience_handler(
     Json(req): Json<CaptureExperienceRequest>,
 ) -> impl IntoResponse {
     let project_id = extract_project_id(&headers, req.project_id.as_deref());
-    let plan: sisyphus_types::CognitivePlan = match serde_json::from_str(&req.plan_json) {
+    let plan: sisyphus_sop_model::CognitivePlan = match serde_json::from_str(&req.plan_json) {
         Ok(p) => p,
         Err(e) => {
             return (
@@ -615,7 +615,7 @@ pub(super) async fn load_plugin_handler(
     State(state): State<RestApiState>,
     Json(req): Json<LoadPluginRequest>,
 ) -> impl IntoResponse {
-    let descriptor = sisyphus_types::PluginDescriptor {
+    let descriptor = sisyphus_sop_model::PluginDescriptor {
         name: req.name,
         version: req.version,
         wasm_path: req.wasm_path.into(),

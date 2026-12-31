@@ -9,7 +9,7 @@ impl SisyphusKernel {
     pub async fn cache_plan(
         &self,
         plan_id: &str,
-        plan: &sisyphus_types::CognitivePlan,
+        plan: &sisyphus_sop_model::CognitivePlan,
     ) -> Result<(), CoreError> {
         let json = serde_json::to_value(plan).map_err(|e| CoreError::Internal(e.to_string()))?;
 
@@ -24,7 +24,7 @@ impl SisyphusKernel {
     pub async fn get_cached_plan(
         &self,
         plan_id: &str,
-    ) -> Result<Option<sisyphus_types::CognitivePlan>, CoreError> {
+    ) -> Result<Option<sisyphus_sop_model::CognitivePlan>, CoreError> {
         let val = self
             .execution_manager
             .state_store

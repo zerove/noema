@@ -15,7 +15,7 @@
 
 use sisyphus_config::CacheConfig;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::StateStore;
+use sisyphus_sop_model::StateStore;
 
 fn db_path_for(test_name: &str) -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target").join(format!(

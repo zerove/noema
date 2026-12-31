@@ -5,8 +5,8 @@ use crate::{
     intelligence_manager::IntelligenceManager, strategic_manager::StrategicManager, CoreError,
 };
 use parking_lot::RwLock;
+use sisyphus_sop_model::SOPGraphConfig;
 use sisyphus_types::AgentChannel;
-use sisyphus_types::SOPGraphConfig;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

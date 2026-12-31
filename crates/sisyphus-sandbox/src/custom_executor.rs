@@ -1,7 +1,8 @@
 use async_trait::async_trait;
 use dashmap::DashMap;
 use serde_json::Value;
-use sisyphus_types::{CustomToolDefinition, SandboxErrorKind, ToolExecutor, TypesError};
+use sisyphus_sop_model::ToolExecutor;
+use sisyphus_types::{CustomToolDefinition, SandboxErrorKind, TypesError};
 use std::collections::HashMap;
 use std::sync::Arc;
 use wasmtime::*;
@@ -330,12 +331,12 @@ impl ToolExecutor for CustomToolExecutor {
         tool_id: &str,
         args: Vec<u8>,
         fuel_limit: u64,
-    ) -> Result<(Vec<u8>, Option<sisyphus_types::ExecutionMeasurement>), TypesError> {
+    ) -> Result<(Vec<u8>, Option<sisyphus_sop_model::ExecutionMeasurement>), TypesError> {
         let exec_start = std::time::Instant::now();
         let (data, fuel_consumed) = self.execute_internal(tool_id, args, fuel_limit).await?;
         Ok((
             data,
-            fuel_consumed.map(|fuel_consumed| sisyphus_types::ExecutionMeasurement {
+            fuel_consumed.map(|fuel_consumed| sisyphus_sop_model::ExecutionMeasurement {
                 fuel_consumed,
                 duration_ms: exec_start.elapsed().as_millis() as u64,
                 // Native (non-WASM) tools have no linear memory to report.

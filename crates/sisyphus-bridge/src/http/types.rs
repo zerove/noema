@@ -62,7 +62,7 @@ pub struct GoalExecuteRequest {
 #[derive(Serialize)]
 /// Goal Execute Response.
 pub struct GoalExecuteResponse {
-    pub output: sisyphus_types::NodeOutput,
+    pub output: sisyphus_sop_model::NodeOutput,
     pub report: String,
 }
 
@@ -77,7 +77,7 @@ pub struct CompositeExecuteRequest {
 #[derive(Serialize)]
 /// Composite Execute Response.
 pub struct CompositeExecuteResponse {
-    pub results: std::collections::HashMap<String, sisyphus_types::NodeOutput>,
+    pub results: std::collections::HashMap<String, sisyphus_sop_model::NodeOutput>,
     pub execution_order: Vec<String>,
     /// 本次复合执行在 SSE 中的事件归属标识（`composite-<uuid>`）。
     ///

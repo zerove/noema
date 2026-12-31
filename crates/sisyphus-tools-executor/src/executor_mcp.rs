@@ -97,7 +97,7 @@ impl MCPToolExecutor {
 }
 
 #[async_trait::async_trait]
-impl sisyphus_types::ToolExecutor for MCPToolExecutor {
+impl sisyphus_sop_model::ToolExecutor for MCPToolExecutor {
     async fn execute(
         &self,
         tool_id: &str,
@@ -186,8 +186,8 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use serde_json::json;
+    use sisyphus_sop_model::ToolExecutor;
     use sisyphus_tools_core::ToolResult;
-    use sisyphus_types::ToolExecutor;
     use std::sync::{Arc, Mutex};
 
     /// A mock transport for testing MCPToolExecutor.
@@ -477,7 +477,7 @@ impl sisyphus_types::McpExecutorFactory for DefaultMcpExecutorFactory {
     ) -> std::pin::Pin<
         Box<
             dyn std::future::Future<
-                    Output = Result<std::sync::Arc<dyn sisyphus_types::ToolExecutor>, String>,
+                    Output = Result<std::sync::Arc<dyn sisyphus_sop_model::ToolExecutor>, String>,
                 > + Send
                 + '_,
         >,
@@ -486,7 +486,9 @@ impl sisyphus_types::McpExecutorFactory for DefaultMcpExecutorFactory {
             let borrowed: Vec<&str> = args.iter().map(String::as_str).collect();
             MCPToolExecutor::from_stdio(&command, &borrowed)
                 .await
-                .map(|e| std::sync::Arc::new(e) as std::sync::Arc<dyn sisyphus_types::ToolExecutor>)
+                .map(|e| {
+                    std::sync::Arc::new(e) as std::sync::Arc<dyn sisyphus_sop_model::ToolExecutor>
+                })
                 .map_err(|e| e.to_string())
         })
     }
@@ -497,7 +499,7 @@ impl sisyphus_types::McpExecutorFactory for DefaultMcpExecutorFactory {
     ) -> std::pin::Pin<
         Box<
             dyn std::future::Future<
-                    Output = Result<std::sync::Arc<dyn sisyphus_types::ToolExecutor>, String>,
+                    Output = Result<std::sync::Arc<dyn sisyphus_sop_model::ToolExecutor>, String>,
                 > + Send
                 + '_,
         >,
@@ -505,7 +507,9 @@ impl sisyphus_types::McpExecutorFactory for DefaultMcpExecutorFactory {
         Box::pin(async move {
             MCPToolExecutor::from_url(&url)
                 .await
-                .map(|e| std::sync::Arc::new(e) as std::sync::Arc<dyn sisyphus_types::ToolExecutor>)
+                .map(|e| {
+                    std::sync::Arc::new(e) as std::sync::Arc<dyn sisyphus_sop_model::ToolExecutor>
+                })
                 .map_err(|e| e.to_string())
         })
     }

@@ -5,17 +5,17 @@
 use crate::simulation::Simulator;
 use crate::{FlowSynthesizer, SynthesisResult};
 use async_trait::async_trait;
-use sisyphus_types::{ExecutionContext, SOPGraph};
+use sisyphus_sop_model::{ExecutionContext, SOPGraph};
 use std::sync::Arc;
 
 /// Logical Synthesizer.
 pub struct LogicalSOPSynthesizer {
     pub llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
-    pub tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
-    pub test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
+    pub test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
     pub simulator: Arc<dyn Simulator>,
     pub retriever: Arc<dyn sisyphus_types::ExperienceRetriever>,
-    pub evaluator: Arc<dyn sisyphus_types::SopEvaluator>,
+    pub evaluator: Arc<dyn sisyphus_sop_model::SopEvaluator>,
     pub golden_dataset: Arc<dyn sisyphus_types::GoldenDataset>,
 }
 
@@ -23,11 +23,11 @@ impl LogicalSOPSynthesizer {
     /// New.
     pub fn new(
         llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
-        test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
+        test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
         simulator: Arc<dyn Simulator>,
         retriever: Arc<dyn sisyphus_types::ExperienceRetriever>,
-        evaluator: Arc<dyn sisyphus_types::SopEvaluator>,
+        evaluator: Arc<dyn sisyphus_sop_model::SopEvaluator>,
         golden_dataset: Arc<dyn sisyphus_types::GoldenDataset>,
     ) -> Self {
         Self {
@@ -188,7 +188,7 @@ Plan: <updated strategy>"#,
         sub_goal: &str,
         tools: &str,
         project_id: &str,
-    ) -> Result<sisyphus_types::SOPGraphConfig, String> {
+    ) -> Result<sisyphus_sop_model::SOPGraphConfig, String> {
         let lessons = self.retrieve_lessons(sub_goal, project_id).await;
         let (_, json_str, _) = self.propose(sub_goal, tools, &lessons).await?;
         serde_json::from_str(&json_str).map_err(|e| format!("Invalid sub-graph JSON: {}", e))
@@ -233,18 +233,18 @@ Plan: <high-level strategy>"#,
         let plan_desc =
             response.split("Plan:").nth(1).unwrap_or("Hierarchical SOP").trim().to_string();
 
-        let mut config: sisyphus_types::SOPGraphConfig = serde_json::from_str(json_str)
+        let mut config: sisyphus_sop_model::SOPGraphConfig = serde_json::from_str(json_str)
             .map_err(|e| format!("Invalid hierarchical JSON: {}", e))?;
 
         for node in &mut config.nodes {
-            if let sisyphus_types::NodeKind::SubGraph { config: sub_cfg } = &mut node.kind {
+            if let sisyphus_sop_model::NodeKind::SubGraph { config: sub_cfg } = &mut node.kind {
                 let sub_goal = node.name.clone();
                 let detailed_cfg = self.synthesize_subgraph(&sub_goal, tools, project_id).await?;
                 **sub_cfg = detailed_cfg;
             }
         }
 
-        let graph = sisyphus_types::SOPGraph::from_config(
+        let graph = sisyphus_sop_model::SOPGraph::from_config(
             &config,
             self.tool_executor.clone(),
             self.test_executor.clone(),
@@ -318,7 +318,7 @@ impl FlowSynthesizer for LogicalSOPSynthesizer {
             current_json = json_str;
             current_plan = plan_desc;
 
-            let config: sisyphus_types::SOPGraphConfig = serde_json::from_str(&current_json)
+            let config: sisyphus_sop_model::SOPGraphConfig = serde_json::from_str(&current_json)
                 .map_err(|e| format!("Invalid JSON in attempt {}: {}", current_attempt, e))?;
 
             let graph = SOPGraph::from_config(
@@ -398,7 +398,7 @@ impl FlowSynthesizer for LogicalSOPSynthesizer {
         }
 
         if !current_json.is_empty() {
-            let config: sisyphus_types::SOPGraphConfig =
+            let config: sisyphus_sop_model::SOPGraphConfig =
                 serde_json::from_str(&current_json).map_err(|e| e.to_string())?;
             let graph = SOPGraph::from_config(
                 &config,

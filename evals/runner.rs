@@ -10,12 +10,12 @@ use std::path::Path;
 use std::sync::Arc;
 
 use sisyphus_config::{BudgetMode, Config};
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_llm_dynamic::DynamicLlmClient;
-use sisyphus_types::ToolExecutor;
 
 // ── Schema Definitions ──────────────────────────────────────────
 

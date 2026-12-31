@@ -17,13 +17,14 @@ use sisyphus_intel::{
     FlowSynthesizer, MonteCarloSimulator, SisyphusIntel, StandardEvolver, StandardReflector,
 };
 use sisyphus_mem::MfsStore;
+use sisyphus_sop_model::{ExecutionContext, ToolExecutor};
 use sisyphus_tools_llm_contract::{DummyEmbeddingClient, LlmClient};
 use sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer;
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
 use sisyphus_types::experience::{
     ExperienceBank, ExperienceDigest, ExperienceQuery, ExperienceTuple,
 };
-use sisyphus_types::{ExecutionContext, ToolExecutor, WorkMode};
+use sisyphus_types::WorkMode;
 use std::sync::Arc;
 
 // ---------------------------------------------------------------------------
@@ -157,14 +158,14 @@ impl FlowSynthesizer for MockSynthesizer {
     ) -> Result<sisyphus_intel::SynthesisResult, sisyphus_intel::IntelError> {
         // 构造一条真实可执行的 DAG：start -> mock node，保证 start node 可定位。
         let mut graph = SOPGraph::new();
-        let start_node = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+        let start_node = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
             name: "mock_start".into(),
             tool_id: "mock".into(),
             fuel_limit: 1_000_000,
             executor: Arc::new(MockToolExecutor) as Arc<dyn ToolExecutor>,
             args: b"{}".to_vec(),
         }));
-        let _second_node = graph.add_node(Arc::new(sisyphus_types::WasmSOPNode {
+        let _second_node = graph.add_node(Arc::new(sisyphus_sop_model::WasmSOPNode {
             name: "mock_step".into(),
             tool_id: "mock".into(),
             fuel_limit: 1_000_000,

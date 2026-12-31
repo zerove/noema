@@ -1,6 +1,6 @@
 use sisyphus_bridge::jcode_caller::DebugSocketToolCaller;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_agent::jcode_executor::{JcodeToolCaller, JcodeToolExecutor};
-use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
 use tempfile::tempdir;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};

@@ -229,7 +229,7 @@ impl MySisyphusBridge {
         request: Request<LoadPluginRequest>,
     ) -> Result<Response<LoadPluginResponse>, Status> {
         let req = request.into_inner();
-        let descriptor = sisyphus_types::PluginDescriptor {
+        let descriptor = sisyphus_sop_model::PluginDescriptor {
             name: req.name,
             version: req.version,
             wasm_path: std::path::PathBuf::from(&req.wasm_path),

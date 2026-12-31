@@ -1,5 +1,6 @@
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_system::system_executor::SystemExecutor;
-use sisyphus_types::{ToolExecutor, TypesError};
+use sisyphus_types::TypesError;
 use std::sync::Arc;
 
 struct DummyExecutor;
@@ -19,7 +20,7 @@ impl ToolExecutor for DummyExecutor {
 async fn test_dynamic_tool_routing() {
     // 1. Setup Router with a default executor
     let default_exec = Arc::new(DummyExecutor);
-    let router = sisyphus_types::ExecutorRouter::new(default_exec);
+    let router = sisyphus_sop_model::ExecutorRouter::new(default_exec);
     let router_arc = Arc::new(router);
 
     // 2. Register SystemExecutor under 'sys' prefix

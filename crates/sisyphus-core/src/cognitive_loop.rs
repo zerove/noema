@@ -22,7 +22,7 @@ impl SisyphusKernel {
         project_id: Option<&str>,
         initial_ctx: Option<Arc<ExecutionContext>>,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        stream_tx: Option<mpsc::UnboundedSender<sisyphus_types::CognitiveEvent>>,
+        stream_tx: Option<mpsc::UnboundedSender<sisyphus_sop_model::CognitiveEvent>>,
     ) -> Result<
         (
             NodeOutput,
@@ -62,7 +62,7 @@ impl SisyphusKernel {
         project_id: Option<&str>,
         initial_ctx: Option<Arc<ExecutionContext>>,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        stream_tx: Option<mpsc::UnboundedSender<sisyphus_types::CognitiveEvent>>,
+        stream_tx: Option<mpsc::UnboundedSender<sisyphus_sop_model::CognitiveEvent>>,
         prepared_logic: Option<crate::strategic_manager::PreparedLogicalSimulation>,
     ) -> Result<
         (

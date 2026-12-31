@@ -13,10 +13,11 @@
 
 use super::{TeamContext, WorkspaceChange, WorkspaceChangeKind};
 use async_trait::async_trait;
+use sisyphus_sop_model::{ExecutionMeasurement, ToolExecutor};
 use sisyphus_tools_core::mutation_paths::{
     extract_patch_write_paths, extract_shell_write_paths_from_value,
 };
-use sisyphus_types::{ExecutionMeasurement, ToolExecutor, TypesError};
+use sisyphus_types::TypesError;
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -120,11 +121,11 @@ impl ToolExecutor for ContextFileMutationExecutor {
         result
     }
 
-    async fn list_tools(&self) -> Result<Vec<sisyphus_types::ToolMetadata>, TypesError> {
+    async fn list_tools(&self) -> Result<Vec<sisyphus_sop_model::ToolMetadata>, TypesError> {
         self.inner.list_tools().await
     }
 
-    fn as_cache_invalidatable(&self) -> Option<&dyn sisyphus_types::CacheInvalidatable> {
+    fn as_cache_invalidatable(&self) -> Option<&dyn sisyphus_sop_model::CacheInvalidatable> {
         self.inner.as_cache_invalidatable()
     }
 }

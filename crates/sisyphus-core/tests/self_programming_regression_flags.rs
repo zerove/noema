@@ -17,8 +17,9 @@
 
 use async_trait::async_trait;
 use sisyphus_core::self_programming_manager::SelfProgrammingManager;
+use sisyphus_sop_model::{TestExecutor, TestResult, ToolExecutor};
 use sisyphus_tool_spec::ToolSpec;
-use sisyphus_types::{TestExecutor, TestResult, ToolExecutor, TypesError};
+use sisyphus_types::TypesError;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 

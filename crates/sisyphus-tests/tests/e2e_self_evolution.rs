@@ -16,10 +16,11 @@ use sisyphus_core::SelfProgrammingManager;
 use sisyphus_intel::ToolGap;
 use sisyphus_knowledge::AssetManager;
 use sisyphus_mem::SisyphusStore;
+use sisyphus_sop_model::TestResult;
+use sisyphus_sop_model::{node::TestExecutor, CognitiveEvent};
 use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::errors::TypesError;
-use sisyphus_types::TestResult;
-use sisyphus_types::{node::TestExecutor, tools::ToolSpec, CognitiveEvent};
+use sisyphus_types::tools::ToolSpec;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 

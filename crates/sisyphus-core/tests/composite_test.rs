@@ -5,7 +5,7 @@ use sisyphus_core::{
     CompositeGraph, CompositeOutput, DataMapping, GraphDependency, SOPGraph, SOPGraphConfig,
     SisyphusKernel, WasmSOPNode,
 };
-use sisyphus_types::ToolExecutor;
+use sisyphus_sop_model::ToolExecutor;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -253,7 +253,7 @@ async fn test_execute_goals_single_goal() {
 #[tokio::test]
 async fn test_synthesize_composite_independent_graphs() {
     let (kernel, _executor) = make_kernel().await;
-    let ctx = sisyphus_types::ExecutionContext::new();
+    let ctx = sisyphus_sop_model::ExecutionContext::new();
 
     let goals = ["read config", "process data", "write output"];
     let goal_refs: Vec<&str> = goals.to_vec();

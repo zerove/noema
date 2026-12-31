@@ -15,7 +15,7 @@ use sisyphus_intel::token_budget::TokenBudgetTracker;
 use sisyphus_intel::{
     DeepReflector, FailurePatternLibrary, PlannerConfig, ProbabilisticPlanner, SimulationResult,
 };
-use sisyphus_types::{ExecutionTrace, SOPGraph};
+use sisyphus_sop_model::{ExecutionTrace, SOPGraph};
 
 use crate::cognitive_loop_v2::{AdaptiveDepthController, AnomalyDetector, AnomalyLog};
 use crate::{
@@ -97,7 +97,7 @@ pub struct StrategicManager {
     /// concrete one from `sisyphus-tools-executor`, which is why core had to
     /// depend on that crate in production for a role unrelated to tool
     /// execution. The kernel now hands down the instance it was given.
-    pub test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
     /// 使用蒙特卡洛仿真结果的概率路径规划器
     pub probabilistic_planner: ProbabilisticPlanner,
     /// 用于针对性 SOP 演进的失败模式库
@@ -136,7 +136,7 @@ impl StrategicManager {
         intervention_manager: Arc<crate::intervention_manager::InterventionManager>,
         internalization_manager: Arc<crate::internalization_manager::InternalizationManager>,
         visual_manager: Option<Arc<sisyphus_visual::VisualPerceptionManager>>,
-        test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+        test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
     ) -> Self {
         Self {
             intelligence_manager: intelligence_manager.clone(),

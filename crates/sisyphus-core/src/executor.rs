@@ -14,7 +14,7 @@ use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 
 use crate::{CoreError, ExecutionContext, ExecutionEvent, NodeOutput, SOPGraph};
-use sisyphus_types::{RuntimeSupervisor, SupervisorDecision};
+use sisyphus_sop_model::{RuntimeSupervisor, SupervisorDecision};
 
 fn default_node_requirements() -> &'static HashMap<crate::resource_registry::ResourceType, u64> {
     static REQS: std::sync::OnceLock<HashMap<crate::resource_registry::ResourceType, u64>> =
@@ -54,7 +54,7 @@ pub struct Executor {
     pub graph_cache: Arc<dashmap::DashMap<String, Arc<SOPGraph>>>,
     pub prediction_cache: Arc<dashmap::DashMap<String, String>>,
     pub output_cache: Arc<crate::performance::OutputCache>,
-    pub test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+    pub test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
     pub visual_manager: Option<Arc<sisyphus_visual::VisualPerceptionManager>>,
     pub intervention_manager: Arc<crate::intervention_manager::InterventionManager>,
     pub internalization_manager: Arc<crate::internalization_manager::InternalizationManager>,
@@ -63,7 +63,7 @@ pub struct Executor {
 impl Executor {
     /// New.
     pub fn new(
-        test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+        test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
         intervention_manager: Arc<crate::intervention_manager::InterventionManager>,
         internalization_manager: Arc<crate::internalization_manager::InternalizationManager>,
         visual_manager: Option<Arc<sisyphus_visual::VisualPerceptionManager>>,
@@ -140,9 +140,9 @@ impl Executor {
         _start_node: NodeIndex,
         initial_ctx: Option<Arc<ExecutionContext>>,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
         supervisor: Option<Arc<dyn RuntimeSupervisor>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         visual_manager: Option<Arc<sisyphus_visual::VisualPerceptionManager>>,
     ) -> BoxFuture<'static, Result<Arc<ExecutionContext>, CoreError>> {
         let executor = Arc::new(Executor {
@@ -179,7 +179,7 @@ impl Executor {
         node: NodeIndex,
         sop_graph: Arc<SOPGraph>,
         ctx: Arc<ExecutionContext>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
     ) {
         let Some(ref reflector) = micro_reflector else {
             return;
@@ -216,9 +216,9 @@ impl Executor {
         _start_node: NodeIndex,
         initial_ctx: Option<Arc<ExecutionContext>>,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
         supervisor: Option<Arc<dyn RuntimeSupervisor>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
     ) -> Result<Arc<ExecutionContext>, CoreError> {
         let span = tracing::info_span!(
             "executor.execute",
@@ -297,7 +297,7 @@ impl Executor {
                         // P0 ③ 并发不变量：子图节点在等待子图执行前释放并发许可，
                         // 因为子节点需从同一信号量取许可；父节点持许可等待子节点
                         // 会形成 hold-and-wait 死锁（≥16 个并发子图时必现）。
-                        if node_ref.as_any().is::<sisyphus_types::SubGraphSOPNode>() {
+                        if node_ref.as_any().is::<sisyphus_sop_model::SubGraphSOPNode>() {
                             drop(permit);
                             // 注意：这里没有释放资源，资源在节点执行期间应一直持有
                         }
@@ -327,7 +327,7 @@ impl Executor {
                                     .unwrap_or_else(|| {
                                         node_ref
                                             .as_any()
-                                            .downcast_ref::<sisyphus_types::WasmSOPNode>()
+                                            .downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
                                             .map(|wasm| wasm.fuel_limit as i64)
                                             .unwrap_or(0)
                                     });
@@ -348,7 +348,7 @@ impl Executor {
                                     .unwrap_or_else(|| {
                                         node_ref
                                             .as_any()
-                                            .downcast_ref::<sisyphus_types::WasmSOPNode>()
+                                            .downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
                                             .map(|wasm| wasm.fuel_limit as i64)
                                             .unwrap_or(0)
                                     });
@@ -398,7 +398,7 @@ impl Executor {
                 // 实测 sisyphus-tests 的 5 个集成用例（test_full_pipeline、
                 // test_dag_execution、test_cognitive_loop、
                 // test_wasm_tool_chain、test_concurrent_execution）即以此失败。
-                ctx.push_trace_point(sisyphus_types::TracePoint {
+                ctx.push_trace_point(sisyphus_sop_model::TracePoint {
                     node_name: name.clone(),
                     timestamp: std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
@@ -444,7 +444,7 @@ impl Executor {
                         };
                         if !marked {
                             // 理论上不会发生（evaluate 前刚写入）；保底补写以免丢失 pivot 事实。
-                            ctx.push_trace_point(sisyphus_types::TracePoint {
+                            ctx.push_trace_point(sisyphus_sop_model::TracePoint {
                                 node_name: name.clone(),
                                 timestamp: std::time::SystemTime::now()
                                     .duration_since(std::time::UNIX_EPOCH)
@@ -473,7 +473,7 @@ impl Executor {
                 let mut has_recovery_branch = false;
                 while let Some(next) = descendants.next(&sop_graph.graph) {
                     if next != node
-                        && sop_graph.graph[next].as_any().is::<sisyphus_types::BranchSOPNode>()
+                        && sop_graph.graph[next].as_any().is::<sisyphus_sop_model::BranchSOPNode>()
                     {
                         has_recovery_branch = true;
                         break;
@@ -504,7 +504,11 @@ impl Executor {
             tracing::debug!(node = %name, "Node result stored");
 
             let chosen_target = if let Some(node_weight) = sop_graph.graph.node_weight(node) {
-                if node_weight.as_any().downcast_ref::<sisyphus_types::BranchSOPNode>().is_some() {
+                if node_weight
+                    .as_any()
+                    .downcast_ref::<sisyphus_sop_model::BranchSOPNode>()
+                    .is_some()
+                {
                     // P1 修复：分支决策必须解析为真实出边目标。旧行为把任意
                     // 数值（NaN、越界、非整数）静默转成 NodeIndex；匹配不到
                     // 出边时会递减全部出边且不放行任何节点 —— 调度静默停摆。
@@ -590,7 +594,7 @@ impl Executor {
                                 // P0 ③ 并发不变量：子图节点在等待子图执行前释放并发许可，
                                 // 因为子节点需从同一信号量取许可；父节点持许可等待子节点
                                 // 会形成 hold-and-wait 死锁（≥16 个并发子图时必现）。
-                                if node_ref.as_any().is::<sisyphus_types::SubGraphSOPNode>() {
+                                if node_ref.as_any().is::<sisyphus_sop_model::SubGraphSOPNode>() {
                                     drop(permit);
                                 }
 
@@ -615,7 +619,7 @@ impl Executor {
                                             .unwrap_or_else(|| {
                                                 node_ref
                                                     .as_any()
-                                                    .downcast_ref::<sisyphus_types::WasmSOPNode>()
+                                                    .downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
                                                     .map(|wasm| wasm.fuel_limit as i64)
                                                     .unwrap_or(0)
                                             });
@@ -636,7 +640,7 @@ impl Executor {
                                             .unwrap_or_else(|| {
                                                 node_ref
                                                     .as_any()
-                                                    .downcast_ref::<sisyphus_types::WasmSOPNode>()
+                                                    .downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
                                                     .map(|wasm| wasm.fuel_limit as i64)
                                                     .unwrap_or(0)
                                             });
@@ -676,11 +680,11 @@ impl Executor {
 
     async fn execute_node_cognitively(
         &self,
-        node_ref: Arc<dyn sisyphus_types::SOPNode>,
+        node_ref: Arc<dyn sisyphus_sop_model::SOPNode>,
         ctx: Arc<ExecutionContext>,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         node_name: String,
     ) -> Result<NodeOutput, sisyphus_types::TypesError> {
         let prediction = if let Some(ref reflector) = micro_reflector {
@@ -693,7 +697,7 @@ impl Executor {
             None
         };
         let output = if let Some(subgraph_node) =
-            node_ref.as_any().downcast_ref::<sisyphus_types::SubGraphSOPNode>()
+            node_ref.as_any().downcast_ref::<sisyphus_sop_model::SubGraphSOPNode>()
         {
             // 缓存键取配置内容的哈希：直接序列化进哈希器，避免为每次
             // 节点执行分配完整 JSON 字符串（配置可能很大）。
@@ -707,7 +711,7 @@ impl Executor {
             let subgraph = if let Some(cached) = self.graph_cache.get(&config_key) {
                 cached.clone()
             } else {
-                let g = sisyphus_types::SOPGraph::from_config(
+                let g = sisyphus_sop_model::SOPGraph::from_config(
                     &subgraph_node.config,
                     tool_executor.clone(),
                     self.test_executor.clone(),
@@ -754,7 +758,7 @@ impl Executor {
 
                     // 使用 VisualSOPNode 的 kind 驱动 VLM
                     if let Some(visual_node) =
-                        node_ref.as_any().downcast_ref::<sisyphus_types::VisualSOPNode>()
+                        node_ref.as_any().downcast_ref::<sisyphus_sop_model::VisualSOPNode>()
                     {
                         let visual_result = v_manager
                             .process_visual_node(&visual_node.kind, &image_data)
@@ -770,7 +774,7 @@ impl Executor {
 
                 // 查找节点配置以获取提示词
                 if let Some(interv_node) =
-                    node_ref.as_any().downcast_ref::<sisyphus_types::HumanInterventionSOPNode>()
+                    node_ref.as_any().downcast_ref::<sisyphus_sop_model::HumanInterventionSOPNode>()
                 {
                     let feedback = self
                         .intervention_manager
@@ -806,14 +810,14 @@ impl Executor {
         }
 
         if let (Some(ref reflector), Some(pred)) = (&micro_reflector, prediction) {
-            if node_ref.reflection_priority() == sisyphus_types::ReflectionPriority::None {
+            if node_ref.reflection_priority() == sisyphus_sop_model::ReflectionPriority::None {
                 tracing::debug!(node = %node_name, "Skipping reflection due to None priority");
                 return Ok(final_output);
             }
 
             let actual = final_output.to_string();
             match reflector.reflect(&node_name, &pred, &actual, &ctx).await {
-                Ok(sisyphus_types::MicroReflectionDecision::Continue) => {
+                Ok(sisyphus_sop_model::MicroReflectionDecision::Continue) => {
                     tracing::debug!(node = %node_name, "Micro-reflection: Continue");
                     if let Some(ref tx) = event_tx {
                         let _ = tx.send(ExecutionEvent::MicroReflection {
@@ -826,7 +830,7 @@ impl Executor {
                         });
                     }
                 },
-                Ok(sisyphus_types::MicroReflectionDecision::Adjust { updates }) => {
+                Ok(sisyphus_sop_model::MicroReflectionDecision::Adjust { updates }) => {
                     tracing::info!(node = %node_name, updates = ?updates, "Micro-reflection: Adjusting context");
                     if let Some(ref tx) = event_tx {
                         let _ = tx.send(ExecutionEvent::MicroReflection {
@@ -842,7 +846,7 @@ impl Executor {
                         ctx.set_result(k, NodeOutput::from(v));
                     }
                 },
-                Ok(sisyphus_types::MicroReflectionDecision::Pivot { reason }) => {
+                Ok(sisyphus_sop_model::MicroReflectionDecision::Pivot { reason }) => {
                     tracing::warn!(node = %node_name, reason = %reason, "Micro-reflection: Strategic Pivot requested!");
                     if let Some(ref tx) = event_tx {
                         let _ = tx.send(ExecutionEvent::MicroReflection {
@@ -872,7 +876,7 @@ impl Executor {
         &self,
         sop_graph: Arc<SOPGraph>,
         start_node: NodeIndex,
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
     ) -> Result<Arc<ExecutionContext>, CoreError> {
         self.execute_with_context(
             sop_graph,

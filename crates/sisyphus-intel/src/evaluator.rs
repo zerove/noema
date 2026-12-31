@@ -1,6 +1,7 @@
 use async_trait::async_trait;
+use sisyphus_sop_model::{SOPGraphConfig, SopEvaluation, SopEvaluator};
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::{SOPGraphConfig, SopEvaluation, SopEvaluator, TypesError};
+use sisyphus_types::TypesError;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -42,8 +43,8 @@ impl HeuristicSopEvaluator {
         let mut robustness_bonus = 0.0;
         for node in &config.nodes {
             match &node.kind {
-                sisyphus_types::NodeKind::Retry { .. } => robustness_bonus += 0.2,
-                sisyphus_types::NodeKind::Branch { .. } => robustness_bonus += 0.1,
+                sisyphus_sop_model::NodeKind::Retry { .. } => robustness_bonus += 0.2,
+                sisyphus_sop_model::NodeKind::Branch { .. } => robustness_bonus += 0.1,
                 _ => {},
             }
         }

@@ -15,7 +15,7 @@ use tokio::sync::mpsc;
 /// 已全部推送（直接 abort 会丢掉执行末尾的完成事件）。
 pub(crate) fn spawn_sse_event_forwarder(
     publisher: crate::http::sse_replay::SsePublisher,
-    mut rx: mpsc::UnboundedReceiver<sisyphus_types::ExecutionEvent>,
+    mut rx: mpsc::UnboundedReceiver<sisyphus_sop_model::ExecutionEvent>,
     sop_id: String,
     trace_id: Option<String>,
 ) -> tokio::task::JoinHandle<()> {
@@ -52,7 +52,7 @@ pub(crate) fn wire_execution_events(
     sop_id: String,
     trace_id: Option<String>,
 ) -> (
-    Option<mpsc::UnboundedSender<sisyphus_types::ExecutionEvent>>,
+    Option<mpsc::UnboundedSender<sisyphus_sop_model::ExecutionEvent>>,
     Option<tokio::task::JoinHandle<()>>,
 ) {
     if event_tx == Some(false) {

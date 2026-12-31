@@ -6,10 +6,10 @@
 #[cfg(not(feature = "sandbox"))]
 use async_trait::async_trait;
 #[cfg(not(feature = "sandbox"))]
-use sisyphus_types::{
+use sisyphus_sop_model::{
     CacheInvalidatable, PluginDescriptor, PluginManagerTrait, ToolExecutor, ToolMetadata,
-    TypesError,
 };
+use sisyphus_types::TypesError;
 
 // ── Noop fallbacks (used when sandbox feature is disabled) ────────────────
 

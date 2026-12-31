@@ -2,8 +2,8 @@
 //! Handles the relational mapping of SOPs, their nodes, and their topology.
 
 use anyhow::{Context, Result};
+use sisyphus_sop_model::StateStore;
 use sisyphus_sop_model::graph::{NodeKind, SOPGraphConfig, SOPNodeConfig};
-use sisyphus_types::StateStore;
 use sqlx::SqlitePool;
 
 /// SQLite-backed storage for [`SOPGraph`](sisyphus_sop_model::graph::SOPGraph) records

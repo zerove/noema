@@ -1,4 +1,5 @@
-use sisyphus_types::{TestExecutor as TestExecutorTrait, TestResult, TypesError};
+use sisyphus_sop_model::{TestExecutor as TestExecutorTrait, TestResult};
+use sisyphus_types::TypesError;
 use std::path::Path;
 
 /// Test Executor.

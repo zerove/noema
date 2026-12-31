@@ -16,6 +16,7 @@ use sisyphus_mem::skill_store::SkillStore;
 use sisyphus_mem::SisyphusStore;
 #[cfg(feature = "sandbox")]
 use sisyphus_sandbox::{PluginManager, WasmToolExecutor};
+use sisyphus_sop_model::{ExecutorRouter, PluginManagerTrait, ToolExecutor};
 use sisyphus_tools_agent::agent_registry::AgentRegistry;
 use sisyphus_tools_agent::jcode_executor::JcodeToolExecutor;
 use sisyphus_tools_agent::skill_registry::RemoteSkillRegistry;
@@ -30,7 +31,6 @@ use sisyphus_tools_mcp::custom_tool::CustomToolLoader;
 use sisyphus_tools_mcp::mcp::McpTool;
 use sisyphus_tools_mcp::tool_registry::{ToolInfo, ToolRegistry, ToolSource};
 use sisyphus_tools_session::skill::SkillLoader;
-use sisyphus_types::{ExecutorRouter, PluginManagerTrait, ToolExecutor};
 
 use super::{ClusterRuntime, McpServerCatalog, MySisyphusBridge};
 use crate::consensus::LocalConsensus;

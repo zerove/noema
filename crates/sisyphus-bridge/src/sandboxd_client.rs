@@ -9,10 +9,8 @@
 //! See `crates/sisyphus-sandboxd/src/main.rs` for the full protocol spec.
 
 use async_trait::async_trait;
-use sisyphus_types::{
-    CacheInvalidatable, SandboxErrorKind, ToolExecutionError, ToolExecutor, ToolMetadata,
-    TypesError,
-};
+use sisyphus_sop_model::{CacheInvalidatable, ToolExecutor, ToolMetadata};
+use sisyphus_types::{SandboxErrorKind, ToolExecutionError, TypesError};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncWrite, AsyncWriteExt, BufReader};
@@ -321,7 +319,7 @@ where
         tool_id: &str,
         args: Vec<u8>,
         fuel_limit: u64,
-    ) -> Result<(Vec<u8>, Option<sisyphus_types::ExecutionMeasurement>), TypesError> {
+    ) -> Result<(Vec<u8>, Option<sisyphus_sop_model::ExecutionMeasurement>), TypesError> {
         let exec_start = tokio::time::Instant::now();
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let request = serde_json::json!({
@@ -355,7 +353,7 @@ where
             .get("result")
             .and_then(|r| r.get("fuel_consumed"))
             .and_then(|v| v.as_u64())
-            .map(|fuel_consumed| sisyphus_types::ExecutionMeasurement {
+            .map(|fuel_consumed| sisyphus_sop_model::ExecutionMeasurement {
                 fuel_consumed,
                 duration_ms: exec_start.elapsed().as_millis() as u64,
                 // Added after `fuel_consumed`; older daemons omit it entirely,
@@ -391,7 +389,7 @@ where
         tool_id: &str,
         args: Vec<u8>,
         fuel_limit: u64,
-    ) -> Result<(Vec<u8>, Option<sisyphus_types::ExecutionMeasurement>), TypesError> {
+    ) -> Result<(Vec<u8>, Option<sisyphus_sop_model::ExecutionMeasurement>), TypesError> {
         self.execute_with_measurement(tool_id, args, fuel_limit).await
     }
 
@@ -594,7 +592,7 @@ mod tests {
 
         let measurement =
             legacy.get("result").and_then(|r| r.get("fuel_consumed")).and_then(|v| v.as_u64()).map(
-                |fuel_consumed| sisyphus_types::ExecutionMeasurement {
+                |fuel_consumed| sisyphus_sop_model::ExecutionMeasurement {
                     fuel_consumed,
                     duration_ms: 0,
                     peak_memory_bytes: legacy

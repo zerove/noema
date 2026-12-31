@@ -3,7 +3,8 @@ use crate::simulation::SimulationResult;
 use crate::IntelError;
 use async_trait::async_trait;
 use petgraph::graph::NodeIndex;
-use sisyphus_types::{EvolutionOp, SOPGraph, WasmSOPNode};
+use sisyphus_sop_model::{SOPGraph, WasmSOPNode};
+use sisyphus_types::EvolutionOp;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -27,7 +28,7 @@ impl TopologicalSOPEvolver {
         &self,
         graph: &SOPGraph,
         ops: &[EvolutionOp],
-        tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor: Arc<dyn sisyphus_sop_model::ToolExecutor>,
     ) -> Result<SOPGraph, IntelError> {
         let mut new_graph = SOPGraph::new();
         let mut node_map = HashMap::new();
@@ -89,7 +90,7 @@ impl TopologicalSOPEvolver {
                         .node_weight(node_idx)
                         .ok_or_else(|| IntelError::Internal("valid index".to_string()))?;
 
-                    let evolved_node = Arc::new(sisyphus_types::RetrySOPNode {
+                    let evolved_node = Arc::new(sisyphus_sop_model::RetrySOPNode {
                         name: format!("{}_retry", node_name),
                         child: node.clone(),
                         max_retries: *max_retries,
@@ -307,7 +308,7 @@ impl SOPEvolver for TopologicalSOPEvolver {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use sisyphus_types::{ToolExecutor, WasmSOPNode};
+    use sisyphus_sop_model::{ToolExecutor, WasmSOPNode};
 
     struct MockExecutor;
     #[async_trait]

@@ -5,12 +5,12 @@ use crate::team::TaskResult;
 use serde_json::json;
 use sisyphus_circuit_breaker::CircuitBreaker;
 use sisyphus_config::Config;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_llm_contract::DummyLlmClient;
 use sisyphus_tools_llm_dynamic::DynamicLlmClient;
-use sisyphus_types::ToolExecutor;
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 

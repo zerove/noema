@@ -65,13 +65,13 @@ fn test_self_programming_skill_bundle_packaging() {
         created_at: now,
     };
 
-    let mut main_sop = sisyphus_types::SOPGraphConfig {
+    let mut main_sop = sisyphus_sop_model::SOPGraphConfig {
         nodes: vec![],
         edges: vec![],
     };
-    main_sop.nodes.push(sisyphus_types::SOPNodeConfig {
+    main_sop.nodes.push(sisyphus_sop_model::SOPNodeConfig {
         name: tool_id.to_string(),
-        kind: sisyphus_types::NodeKind::Wasm {
+        kind: sisyphus_sop_model::NodeKind::Wasm {
             tool_id: tool_id.to_string(),
             fuel_limit: 2000,
             args: Vec::new(),

@@ -1,6 +1,6 @@
 use petgraph::graph::NodeIndex;
 use petgraph::visit::EdgeRef;
-use sisyphus_types::SOPGraph;
+use sisyphus_sop_model::SOPGraph;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -105,7 +105,7 @@ impl PatternAnalyzer {
             let node = graph.graph[node_idx].as_ref();
             // 我们关注模式中的 tool_id，名称次要但为清晰起见保留
             let tool_id = match node.to_kind() {
-                sisyphus_types::NodeKind::Wasm { ref tool_id, .. } => tool_id.clone(),
+                sisyphus_sop_model::NodeKind::Wasm { ref tool_id, .. } => tool_id.clone(),
                 _ => "unknown".to_string(),
             };
             let name = node.name().to_string();

@@ -7,7 +7,7 @@
 
 use super::*;
 use proptest::prelude::*;
-use sisyphus_types::{GraphDependency, SOPGraphConfig};
+use sisyphus_sop_model::{GraphDependency, SOPGraphConfig};
 
 /// 生成 [0, n) 的无环边集合：仅允许 i -> j (i < j)，天然无环。
 fn acyclic_edges(max_nodes: usize) -> impl Strategy<Value = Vec<(usize, usize)>> {

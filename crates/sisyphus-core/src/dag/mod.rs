@@ -6,7 +6,7 @@ use petgraph::algo::toposort;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use sisyphus_types::{CompositeGraph, ExecutionContext, NodeOutput};
+use sisyphus_sop_model::{CompositeGraph, ExecutionContext, NodeOutput};
 
 use crate::CoreError;
 

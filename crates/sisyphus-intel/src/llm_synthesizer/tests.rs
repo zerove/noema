@@ -34,7 +34,7 @@ mod llm_synthesizer_tests {
 mod adversarial_tests {
     use super::*;
     use crate::simulation::MonteCarloSimulator;
-    use sisyphus_types::ExecutionContext;
+    use sisyphus_sop_model::ExecutionContext;
     use std::sync::Arc;
 
     struct MockLlm {
@@ -96,7 +96,9 @@ mod adversarial_tests {
     #[tokio::test]
     async fn test_adversarial_loop_convergence() {
         let llm = Arc::new(MockLlm::new());
-        let executor = Arc::new(sisyphus_types::ExecutorRouter::new(Arc::new(MockExecutor)));
+        let executor = Arc::new(sisyphus_sop_model::ExecutorRouter::new(Arc::new(
+            MockExecutor,
+        )));
         let sim = Arc::new(MonteCarloSimulator::new(10));
         let _store = Arc::new(MockStateStore::new());
 
@@ -130,7 +132,9 @@ mod adversarial_tests {
     #[tokio::test]
     async fn test_strategic_memory_retrieval() {
         let llm = Arc::new(MockLlm::new());
-        let executor = Arc::new(sisyphus_types::ExecutorRouter::new(Arc::new(MockExecutor)));
+        let executor = Arc::new(sisyphus_sop_model::ExecutorRouter::new(Arc::new(
+            MockExecutor,
+        )));
         let sim = Arc::new(MonteCarloSimulator::new(10));
         let _store = Arc::new(MockStateStore::new());
 
@@ -178,13 +182,13 @@ mod adversarial_tests {
 
     struct MockTestExecutor;
     #[async_trait::async_trait]
-    impl sisyphus_types::TestExecutor for MockTestExecutor {
+    impl sisyphus_sop_model::TestExecutor for MockTestExecutor {
         async fn run_test(
             &self,
             _command: &str,
             _workdir: Option<&str>,
-        ) -> Result<sisyphus_types::TestResult, sisyphus_types::TypesError> {
-            Ok(sisyphus_types::TestResult {
+        ) -> Result<sisyphus_sop_model::TestResult, sisyphus_types::TypesError> {
+            Ok(sisyphus_sop_model::TestResult {
                 success: true,
                 stdout: "Mock Success".into(),
                 stderr: "".into(),
@@ -197,7 +201,7 @@ mod adversarial_tests {
 
     struct MockExecutor;
     #[async_trait::async_trait]
-    impl sisyphus_types::ToolExecutor for MockExecutor {
+    impl sisyphus_sop_model::ToolExecutor for MockExecutor {
         async fn execute(
             &self,
             _: &str,
@@ -208,7 +212,7 @@ mod adversarial_tests {
         }
         async fn list_tools(
             &self,
-        ) -> Result<Vec<sisyphus_types::ToolMetadata>, sisyphus_types::TypesError> {
+        ) -> Result<Vec<sisyphus_sop_model::ToolMetadata>, sisyphus_types::TypesError> {
             Ok(vec![])
         }
     }
@@ -258,7 +262,7 @@ mod adversarial_tests {
         }
     }
     #[async_trait::async_trait]
-    impl sisyphus_types::StateStore for MockStateStore {
+    impl sisyphus_sop_model::StateStore for MockStateStore {
         async fn get_state_json(
             &self,
             _project_id: &str,
@@ -315,7 +319,7 @@ impl sisyphus_types::GoldenDataset for MockGoldenDataset {
     async fn enroll(
         &self,
         _goal: &str,
-        _config: sisyphus_types::SOPGraphConfig,
+        _config: sisyphus_sop_model::SOPGraphConfig,
         _metric: f64,
     ) -> Result<(), sisyphus_types::TypesError> {
         Ok(())
@@ -329,7 +333,7 @@ impl sisyphus_types::GoldenDataset for MockGoldenDataset {
     async fn verify_no_regression(
         &self,
         _goal: &str,
-        _candidate: &sisyphus_types::SOPGraphConfig,
+        _candidate: &sisyphus_sop_model::SOPGraphConfig,
         _current_metric: f64,
     ) -> Result<bool, sisyphus_types::TypesError> {
         Ok(true)
@@ -350,16 +354,16 @@ impl MockEvaluator {
 }
 #[cfg(test)]
 #[async_trait::async_trait]
-impl sisyphus_types::SopEvaluator for MockEvaluator {
+impl sisyphus_sop_model::SopEvaluator for MockEvaluator {
     async fn evaluate(
         &self,
         _goal: &str,
-        _config: &sisyphus_types::SOPGraphConfig,
-    ) -> Result<sisyphus_types::SopEvaluation, sisyphus_types::TypesError> {
+        _config: &sisyphus_sop_model::SOPGraphConfig,
+    ) -> Result<sisyphus_sop_model::SopEvaluation, sisyphus_types::TypesError> {
         let count = self.call_count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         if count == 0 {
             // 第一次调用：拒绝以强制保存教训
-            Ok(sisyphus_types::SopEvaluation {
+            Ok(sisyphus_sop_model::SopEvaluation {
                 score: 0.0,
                 metrics: std::collections::HashMap::new(),
                 feedback: "Rejected for testing".into(),
@@ -367,7 +371,7 @@ impl sisyphus_types::SopEvaluator for MockEvaluator {
             })
         } else {
             // 后续调用：接受
-            Ok(sisyphus_types::SopEvaluation {
+            Ok(sisyphus_sop_model::SopEvaluation {
                 score: 1.0,
                 metrics: std::collections::HashMap::new(),
                 feedback: "Perfect".into(),

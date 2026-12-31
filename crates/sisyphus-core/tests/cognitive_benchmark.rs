@@ -10,8 +10,9 @@ use sisyphus_intel::{
     StandardReflector,
 };
 use sisyphus_mem::MfsStore;
+use sisyphus_sop_model::ExecutionContext;
 use sisyphus_tools_llm_contract::DummyLlmClient;
-use sisyphus_types::{ExecutionContext, TypesError};
+use sisyphus_types::TypesError;
 use std::sync::Arc;
 
 mod common;
@@ -36,7 +37,7 @@ impl GoalDecomposer for MockGoalDecomposer {
 
 struct MockExecutor;
 #[async_trait]
-impl sisyphus_types::ToolExecutor for MockExecutor {
+impl sisyphus_sop_model::ToolExecutor for MockExecutor {
     async fn execute(
         &self,
         _tool_id: &str,
@@ -89,9 +90,9 @@ async fn setup_test_kernel() -> SisyphusKernel {
 
     let synthesizer = Arc::new(LlmDrivenSynthesizer::new(
         Arc::new(MockGoalDecomposer),
-        tool_executor.clone() as Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor.clone() as Arc<dyn sisyphus_sop_model::ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new())
-            as Arc<dyn sisyphus_types::TestExecutor>,
+            as Arc<dyn sisyphus_sop_model::TestExecutor>,
     ));
 
     SisyphusKernel::new(
@@ -99,7 +100,7 @@ async fn setup_test_kernel() -> SisyphusKernel {
         Arc::new(sisyphus_mem::SopSqlStore::new(pool.clone()).await.unwrap()),
         Arc::new(sisyphus_mem::VectorMemoryStore::new(pool.clone()).await.unwrap()),
         Arc::new(MockExperienceBank),
-        tool_executor as Arc<dyn sisyphus_types::ToolExecutor>,
+        tool_executor as Arc<dyn sisyphus_sop_model::ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
         llm_client.clone() as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,

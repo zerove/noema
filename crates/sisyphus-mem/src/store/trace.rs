@@ -7,7 +7,7 @@ pub struct CognitiveTraceRecord {
     /// 所属 SOP。
     pub sop_id: String,
     /// 决策事件本体。
-    pub event: sisyphus_types::ExecutionEvent,
+    pub event: sisyphus_sop_model::ExecutionEvent,
 }
 
 impl MfsStore {
@@ -17,7 +17,7 @@ impl MfsStore {
         project_id: &str,
         sop_id: &str,
         timestamp_ms: u128,
-        event: &sisyphus_types::ExecutionEvent,
+        event: &sisyphus_sop_model::ExecutionEvent,
     ) -> std::result::Result<(), sisyphus_types::TypesError> {
         let event_json = serde_json::to_string(event)
             .map_err(|e| sisyphus_types::TypesError::InternalError(e.to_string()))?;
@@ -66,7 +66,7 @@ impl MfsStore {
 
         rows.into_iter()
             .map(|(sop_id, ts, json)| {
-                let event: sisyphus_types::ExecutionEvent = serde_json::from_str(&json)
+                let event: sisyphus_sop_model::ExecutionEvent = serde_json::from_str(&json)
                     .map_err(|e| sisyphus_types::TypesError::InternalError(e.to_string()))?;
                 Ok(CognitiveTraceRecord {
                     timestamp_ms: ts as u128,
@@ -87,10 +87,10 @@ impl MfsStore {
         project_id: &str,
         sop_id: Option<&str>,
         limit: usize,
-    ) -> std::result::Result<sisyphus_types::CognitiveTraceSummary, sisyphus_types::TypesError>
+    ) -> std::result::Result<sisyphus_sop_model::CognitiveTraceSummary, sisyphus_types::TypesError>
     {
         let records = self.get_cognitive_traces(project_id, sop_id, limit).await?;
-        let mut summary = sisyphus_types::CognitiveTraceSummary::default();
+        let mut summary = sisyphus_sop_model::CognitiveTraceSummary::default();
         let mut deviation_sum = 0.0_f64;
         let mut confidence_sum = 0.0_f64;
         let mut stability_sum = 0.0_f64;
@@ -106,7 +106,7 @@ impl MfsStore {
             summary.first_timestamp_ms = rec.timestamp_ms;
 
             match &rec.event {
-                sisyphus_types::ExecutionEvent::CognitiveStep { metrics, .. } => {
+                sisyphus_sop_model::ExecutionEvent::CognitiveStep { metrics, .. } => {
                     summary.step_count += 1;
                     if let Some(m) = metrics {
                         deviation_sum += m.deviation;
@@ -117,7 +117,7 @@ impl MfsStore {
                         metric_samples += 1;
                     }
                 },
-                sisyphus_types::ExecutionEvent::MicroReflection { decision, .. } => {
+                sisyphus_sop_model::ExecutionEvent::MicroReflection { decision, .. } => {
                     summary.reflection_count += 1;
                     *summary.decision_counts.entry(decision.to_uppercase()).or_insert(0) += 1;
                 },

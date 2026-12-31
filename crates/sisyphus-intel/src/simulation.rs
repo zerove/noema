@@ -4,7 +4,7 @@ use rand::rngs::SmallRng;
 use rand::{Rng, SeedableRng};
 use serde::{Deserialize, Serialize};
 use sisyphus_metrics::record_simulation;
-use sisyphus_types::{ExecutionContext, SOPGraph};
+use sisyphus_sop_model::{ExecutionContext, SOPGraph};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
@@ -289,7 +289,7 @@ impl MctsNode {
 /// Monte Carlo Simulator.
 pub struct MonteCarloSimulator {
     pub iterations: usize,
-    pub state_store: Option<Arc<dyn sisyphus_types::StateStore>>,
+    pub state_store: Option<Arc<dyn sisyphus_sop_model::StateStore>>,
     pub experience_bank: Option<Arc<dyn sisyphus_types::experience::ExperienceBank>>,
 }
 
@@ -304,7 +304,10 @@ impl MonteCarloSimulator {
     }
 
     /// With state store.
-    pub fn with_state_store(iterations: usize, store: Arc<dyn sisyphus_types::StateStore>) -> Self {
+    pub fn with_state_store(
+        iterations: usize,
+        store: Arc<dyn sisyphus_sop_model::StateStore>,
+    ) -> Self {
         Self {
             iterations,
             state_store: Some(store),
@@ -456,7 +459,7 @@ impl MonteCarloSimulator {
                 }
             })?;
             let cost = if let Some(wasm) =
-                node_weight.as_any().downcast_ref::<sisyphus_types::WasmSOPNode>()
+                node_weight.as_any().downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
             {
                 wasm.fuel_limit
             } else {
@@ -486,7 +489,7 @@ impl MonteCarloSimulator {
         };
 
         if let Some(branch_node) =
-            node_weight.as_any().downcast_ref::<sisyphus_types::BranchSOPNode>()
+            node_weight.as_any().downcast_ref::<sisyphus_sop_model::BranchSOPNode>()
         {
             let mut total_weight = 0.0;
             let mut weights = std::collections::HashMap::new();
@@ -612,7 +615,7 @@ impl Simulator for MonteCarloSimulator {
             match store.get_state_json(project_id, &history_key).await {
                 Ok(Some(val)) => {
                     if let Ok(hist) =
-                        serde_json::from_value::<sisyphus_types::ExecutionHistory>(val)
+                        serde_json::from_value::<sisyphus_sop_model::ExecutionHistory>(val)
                     {
                         let total = hist.records.len() as f64;
                         let successes = hist.records.iter().filter(|r| r.success).count() as f64;
@@ -738,7 +741,7 @@ impl Simulator for MonteCarloSimulator {
                 let node_weight = graph.graph.node_weight(curr_idx);
                 total_cost += if let Some(weight) = node_weight {
                     if let Some(wasm) =
-                        weight.as_any().downcast_ref::<sisyphus_types::WasmSOPNode>()
+                        weight.as_any().downcast_ref::<sisyphus_sop_model::WasmSOPNode>()
                     {
                         wasm.fuel_limit
                     } else {
@@ -791,7 +794,7 @@ impl Simulator for MonteCarloSimulator {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::ExecutionContext;
+    use sisyphus_sop_model::ExecutionContext;
 
     #[tokio::test]
     async fn test_monte_carlo_empty_graph() {
@@ -807,7 +810,7 @@ mod tests {
     async fn test_monte_carlo_branching_graph() {
         struct DummyExecutor;
         #[async_trait::async_trait]
-        impl sisyphus_types::ToolExecutor for DummyExecutor {
+        impl sisyphus_sop_model::ToolExecutor for DummyExecutor {
             async fn execute(
                 &self,
                 _: &str,
@@ -818,13 +821,13 @@ mod tests {
             }
         }
         #[async_trait::async_trait]
-        impl sisyphus_types::TestExecutor for DummyExecutor {
+        impl sisyphus_sop_model::TestExecutor for DummyExecutor {
             async fn run_test(
                 &self,
                 _: &str,
                 _: Option<&str>,
-            ) -> Result<sisyphus_types::TestResult, sisyphus_types::TypesError> {
-                Ok(sisyphus_types::TestResult {
+            ) -> Result<sisyphus_sop_model::TestResult, sisyphus_types::TypesError> {
+                Ok(sisyphus_sop_model::TestResult {
                     success: true,
                     stdout: "".to_string(),
                     stderr: "".to_string(),
@@ -845,11 +848,12 @@ mod tests {
             ],
             "edges": [ [0, 1], [1, 2], [1, 3] ]
         });
-        let config: sisyphus_types::SOPGraphConfig = serde_json::from_value(config_val).unwrap();
+        let config: sisyphus_sop_model::SOPGraphConfig =
+            serde_json::from_value(config_val).unwrap();
         let dummy_exec = Arc::new(DummyExecutor);
         let graph = SOPGraph::from_config(
             &config,
-            Arc::new(sisyphus_types::ExecutorRouter::new(dummy_exec.clone())),
+            Arc::new(sisyphus_sop_model::ExecutorRouter::new(dummy_exec.clone())),
             dummy_exec,
         )
         .unwrap();

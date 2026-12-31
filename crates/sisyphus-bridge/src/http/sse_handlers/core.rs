@@ -325,7 +325,7 @@ mod tests {
 
     #[test]
     fn test_every_execution_event_variant_maps_to_sse() {
-        use sisyphus_types::ExecutionEvent as E;
+        use sisyphus_sop_model::ExecutionEvent as E;
 
         // 覆盖全部 10 个变体：任何新增变体若忘记映射，本测试的
         // 「变体数量」断言会先失败，强制补齐。
@@ -339,7 +339,7 @@ mod tests {
             (
                 E::NodeCompleted {
                     node_name: "fetch".to_string(),
-                    output: sisyphus_types::NodeOutput::from(serde_json::json!("ok")),
+                    output: sisyphus_sop_model::NodeOutput::from(serde_json::json!("ok")),
                     fuel_consumed: 42,
                     duration_ms: 120,
                 },
@@ -375,13 +375,13 @@ mod tests {
             ),
             (
                 E::ExecutionComplete {
-                    result: sisyphus_types::NodeOutput::from(serde_json::json!("done")),
+                    result: sisyphus_sop_model::NodeOutput::from(serde_json::json!("done")),
                 },
                 "execution_complete",
             ),
             (
                 E::CognitivePlan {
-                    plan: sisyphus_types::CognitivePlan::default(),
+                    plan: sisyphus_sop_model::CognitivePlan::default(),
                 },
                 "cognitive_plan",
             ),
@@ -448,9 +448,9 @@ mod tests {
     fn test_execution_event_payload_preserves_metric_fields() {
         // fuel_consumed / duration_ms 在 SseEvent 枚举中无处安放，
         // 放入 Custom payload 是无损保留它们的关键，必须逐字段核对。
-        let event = sisyphus_types::ExecutionEvent::NodeCompleted {
+        let event = sisyphus_sop_model::ExecutionEvent::NodeCompleted {
             node_name: "fetch".to_string(),
-            output: sisyphus_types::NodeOutput::from(serde_json::json!({"rows": 3})),
+            output: sisyphus_sop_model::NodeOutput::from(serde_json::json!({"rows": 3})),
             fuel_consumed: 99,
             duration_ms: 1234,
         };
@@ -469,7 +469,7 @@ mod tests {
     #[test]
     fn test_mapped_execution_events_carry_trace_id() {
         // T4.4：事件负载携带 trace id，便于与发起请求串联
-        let event = sisyphus_types::ExecutionEvent::NodeStarted {
+        let event = sisyphus_sop_model::ExecutionEvent::NodeStarted {
             node_name: "fetch".to_string(),
         };
         let sse = SseEvent::from_execution_event_with_trace(&event, "sop-abc", Some("trace-abc"));
@@ -490,7 +490,7 @@ mod tests {
     #[test]
     fn test_mapped_execution_events_pass_sop_filter() {
         // 端到端：内核事件经映射后必须能通过自己所属 sop 的过滤
-        let event = sisyphus_types::ExecutionEvent::NodeStarted {
+        let event = sisyphus_sop_model::ExecutionEvent::NodeStarted {
             node_name: "fetch".to_string(),
         };
         let sse = SseEvent::from_execution_event(&event, "sop-abc");
@@ -548,8 +548,8 @@ mod tests {
         // 确认不是只有纯函数层面正确。
         let publisher = crate::http::sse_replay::SsePublisher::new(16, 16);
         let mut rx = publisher.subscribe();
-        let event = sisyphus_types::ExecutionEvent::ExecutionComplete {
-            result: sisyphus_types::NodeOutput::from(serde_json::json!("finished")),
+        let event = sisyphus_sop_model::ExecutionEvent::ExecutionComplete {
+            result: sisyphus_sop_model::NodeOutput::from(serde_json::json!("finished")),
         };
 
         let outcome = publisher.publish(SseEvent::from_execution_event(&event, "sop-e2e"));

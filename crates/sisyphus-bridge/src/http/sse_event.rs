@@ -449,7 +449,7 @@ impl SseEvent {
     ///
     /// T4.4：让订阅方能把事件与发起它的 HTTP/gRPC 请求串联（`trace_id` 键）。
     pub fn from_execution_event_with_trace(
-        event: &sisyphus_types::ExecutionEvent,
+        event: &sisyphus_sop_model::ExecutionEvent,
         sop_id: &str,
         trace_id: Option<&str>,
     ) -> Self {
@@ -465,7 +465,7 @@ impl SseEvent {
         sse
     }
 
-    pub fn from_execution_event(event: &sisyphus_types::ExecutionEvent, sop_id: &str) -> Self {
+    pub fn from_execution_event(event: &sisyphus_sop_model::ExecutionEvent, sop_id: &str) -> Self {
         // 序列化为 {"NodeStarted": {...}} 的外部标签形态，取出内部值。
         // 失败时退回 NullValue 而不是丢弃事件：SSE 流的语义是「尽力送达」，
         // 一个无法序列化的变体不应中断整条流。
@@ -498,8 +498,8 @@ impl SseEvent {
 }
 
 /// 内核执行事件的 snake_case 事件名
-fn execution_event_type(event: &sisyphus_types::ExecutionEvent) -> String {
-    use sisyphus_types::ExecutionEvent as E;
+fn execution_event_type(event: &sisyphus_sop_model::ExecutionEvent) -> String {
+    use sisyphus_sop_model::ExecutionEvent as E;
     match event {
         E::NodeStarted { .. } => "node_started",
         E::NodeCompleted { .. } => "node_completed",

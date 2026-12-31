@@ -3,11 +3,11 @@ use serde_json::json;
 use std::sync::{Arc, Mutex, RwLock};
 
 use sisyphus_config::{AgentLlmOverride, Config};
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_agent::{
     agent_registry::{AgentInfo, AgentRegistry},
     team::{TaskNode, TeamGoal, TeamOrchestrator},
 };
-use sisyphus_types::ToolExecutor;
 use {sisyphus_tools_llm_contract::LlmClient, sisyphus_tools_llm_dynamic::DynamicLlmClient};
 
 // ── Mocks ──────────────────────────────────────────────────────────────────

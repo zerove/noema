@@ -502,7 +502,7 @@ impl MfsStore {
 
     /// 删除一个 state 条目：L1 立即失效，L2 通过写队列异步删除。
     ///
-    /// [`sisyphus_types::StateStore`] trait 没有删除语义（多数实现只追加），
+    /// [`sisyphus_sop_model::StateStore`] trait 没有删除语义（多数实现只追加），
     /// 因此以 inherent 方法提供。需要「按前缀清理」的调用方先
     /// [`MfsStore::list_keys_with_prefix`] 再逐个删除。
     pub async fn delete_state(&self, project_id: &str, key: &str) -> Result<()> {

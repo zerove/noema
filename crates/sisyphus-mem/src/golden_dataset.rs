@@ -1,5 +1,6 @@
 use async_trait::async_trait;
-use sisyphus_types::{GoldenDataset, GoldenSop, SOPGraphConfig, TypesError};
+use sisyphus_sop_model::SOPGraphConfig;
+use sisyphus_types::{GoldenDataset, GoldenSop, TypesError};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};

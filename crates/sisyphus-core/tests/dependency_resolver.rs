@@ -10,7 +10,7 @@ use sisyphus_core::dag::DependencyResolver;
 use sisyphus_sop_model::graph::{
     CompositeGraph, DataMapping, GraphDependency, SOPGraphConfig, SOPNodeConfig,
 };
-use sisyphus_types::NodeKind;
+use sisyphus_sop_model::NodeKind;
 
 fn make_cfg(name: &str) -> SOPGraphConfig {
     SOPGraphConfig {

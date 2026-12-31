@@ -11,9 +11,9 @@ use sisyphus_bridge_api::{
 };
 use sisyphus_core::{SOPGraph, WasmSOPNode};
 use sisyphus_metrics::record_bridge_request;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_agent::team::TeamGoal;
 use sisyphus_tools_llm_dynamic::DynamicLlmClient;
-use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
@@ -248,7 +248,7 @@ impl MySisyphusBridge {
         let req = request.into_inner();
         let sop_id = req.sop_id.clone();
 
-        let (tx, rx) = mpsc::unbounded_channel::<sisyphus_types::ExecutionEvent>();
+        let (tx, rx) = mpsc::unbounded_channel::<sisyphus_sop_model::ExecutionEvent>();
 
         let kernel = self.kernel.clone();
         let default_fuel = self.default_fuel;
@@ -381,14 +381,16 @@ impl MySisyphusBridge {
         let output_stream = tokio_stream::wrappers::UnboundedReceiverStream::new(rx).map(
             |event| -> Result<ExecutionEvent, Status> {
                 Ok(match event {
-                    sisyphus_types::ExecutionEvent::NodeStarted { node_name } => ExecutionEvent {
-                        event_type: 0,
-                        node_name,
-                        status: "STARTED".into(),
-                        message: "".into(),
-                        timestamp: 0,
+                    sisyphus_sop_model::ExecutionEvent::NodeStarted { node_name } => {
+                        ExecutionEvent {
+                            event_type: 0,
+                            node_name,
+                            status: "STARTED".into(),
+                            message: "".into(),
+                            timestamp: 0,
+                        }
                     },
-                    sisyphus_types::ExecutionEvent::NodeCompleted {
+                    sisyphus_sop_model::ExecutionEvent::NodeCompleted {
                         node_name, output, ..
                     } => ExecutionEvent {
                         event_type: 1,
@@ -397,7 +399,7 @@ impl MySisyphusBridge {
                         message: output.to_string(),
                         timestamp: 0,
                     },
-                    sisyphus_types::ExecutionEvent::NodeFailed {
+                    sisyphus_sop_model::ExecutionEvent::NodeFailed {
                         node_name, error, ..
                     } => ExecutionEvent {
                         event_type: 2,
@@ -406,7 +408,7 @@ impl MySisyphusBridge {
                         message: error,
                         timestamp: 0,
                     },
-                    sisyphus_types::ExecutionEvent::ExecutionComplete { result } => {
+                    sisyphus_sop_model::ExecutionEvent::ExecutionComplete { result } => {
                         ExecutionEvent {
                             event_type: 3,
                             node_name: "".into(),
@@ -443,13 +445,13 @@ impl MySisyphusBridge {
         let goal = req.goal;
         let context_str = req.context;
 
-        let (tx, rx) = mpsc::unbounded_channel::<sisyphus_types::CognitiveEvent>();
+        let (tx, rx) = mpsc::unbounded_channel::<sisyphus_sop_model::CognitiveEvent>();
 
         let kernel = self.kernel.clone();
         // usage-scope: no-llm:non_llm_task
         tokio::spawn(async move {
             let project_id = project_id.clone();
-            let ctx = sisyphus_types::ExecutionContext::new();
+            let ctx = sisyphus_sop_model::ExecutionContext::new();
             ctx.write_notepad("context".into(), context_str);
 
             let _sop_graph = match kernel
@@ -464,12 +466,12 @@ impl MySisyphusBridge {
                 .await
             {
                 Ok(res) => {
-                    let plan = sisyphus_types::SOPGraphConfig::from_graph(&res.graph)
+                    let plan = sisyphus_sop_model::SOPGraphConfig::from_graph(&res.graph)
                         .map(|c| c.into_cognitive_plan(goal.clone(), goal.clone()))
                         .unwrap_or_default();
                     Arc::new(plan)
                 },
-                Err(_) => Arc::new(sisyphus_types::CognitivePlan::default()),
+                Err(_) => Arc::new(sisyphus_sop_model::CognitivePlan::default()),
             };
 
             let _ = kernel
@@ -480,23 +482,23 @@ impl MySisyphusBridge {
         let output_stream = tokio_stream::wrappers::UnboundedReceiverStream::new(rx).map(
             |event| -> Result<CognitiveTaskEvent, Status> {
                 let (event_type, payload) = match event {
-                    sisyphus_types::CognitiveEvent::Predict { prediction } => {
+                    sisyphus_sop_model::CognitiveEvent::Predict { prediction } => {
                         (0, serde_json::to_string(&prediction).unwrap_or_default())
                     },
-                    sisyphus_types::CognitiveEvent::Execute { node, result } => {
+                    sisyphus_sop_model::CognitiveEvent::Execute { node, result } => {
                         (1, format!("Node {}: {}", node, result))
                     },
-                    sisyphus_types::CognitiveEvent::Reflect { report } => {
+                    sisyphus_sop_model::CognitiveEvent::Reflect { report } => {
                         (2, serde_json::to_string(&report).unwrap_or_default())
                     },
-                    sisyphus_types::CognitiveEvent::Evolve { revised_plan } => {
+                    sisyphus_sop_model::CognitiveEvent::Evolve { revised_plan } => {
                         (3, serde_json::to_string(&revised_plan).unwrap_or_default())
                     },
-                    sisyphus_types::CognitiveEvent::Complete { final_result, .. } => {
+                    sisyphus_sop_model::CognitiveEvent::Complete { final_result, .. } => {
                         (4, final_result.to_string())
                     },
-                    sisyphus_types::CognitiveEvent::Verify { .. }
-                    | sisyphus_types::CognitiveEvent::StrategicShift { .. } => {
+                    sisyphus_sop_model::CognitiveEvent::Verify { .. }
+                    | sisyphus_sop_model::CognitiveEvent::StrategicShift { .. } => {
                         (5, "Cognitive update: internal state evolved".to_string())
                     },
                     _ => (6, "Unknown cognitive event".to_string()),
@@ -529,7 +531,7 @@ impl MySisyphusBridge {
         let goal = req.goal;
         let context_str = req.context;
 
-        let ctx = sisyphus_types::ExecutionContext::new();
+        let ctx = sisyphus_sop_model::ExecutionContext::new();
         ctx.write_notepad("context".into(), context_str);
 
         match self
@@ -545,7 +547,7 @@ impl MySisyphusBridge {
             .await
         {
             Ok(result) => {
-                let plan = sisyphus_types::SOPGraphConfig::from_graph(&result.graph)
+                let plan = sisyphus_sop_model::SOPGraphConfig::from_graph(&result.graph)
                     .map_err(|e| Status::internal(format!("Graph error: {e}")))?
                     .into_cognitive_plan(goal.clone(), goal.clone());
                 let _ = self.kernel.cache_plan(&plan.plan_id, &plan).await;

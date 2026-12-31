@@ -25,7 +25,8 @@ use sisyphus_core::{
     CompositeGraph, CoreError, ExecutionEvent, Executor, GraphDependency, SOPGraph, SOPGraphConfig,
     SisyphusKernel, WasmSOPNode,
 };
-use sisyphus_types::{BranchSOPNode, ToolExecutor, TypesError};
+use sisyphus_sop_model::{BranchSOPNode, ToolExecutor};
+use sisyphus_types::TypesError;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;

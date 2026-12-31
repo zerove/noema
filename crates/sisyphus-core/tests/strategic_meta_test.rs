@@ -6,9 +6,9 @@ use sisyphus_intel::{
     StandardEvolver, StandardReflector, StrategicSopSynthesizer,
 };
 use sisyphus_mem::MfsStore;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
-use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
 
 mod common;

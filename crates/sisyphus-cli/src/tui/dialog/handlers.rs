@@ -690,12 +690,12 @@ pub(crate) fn handle_cognitive_trace_key(code: KeyCode, app: &mut App) {
 }
 
 /// 将认知事件格式化为可读的详情文本（Enter 查看）。
-pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> String {
+pub(crate) fn format_cognitive_event(event: &sisyphus_sop_model::ExecutionEvent) -> String {
     match event {
-        sisyphus_types::ExecutionEvent::NodeStarted { node_name } => {
+        sisyphus_sop_model::ExecutionEvent::NodeStarted { node_name } => {
             format!("▶ Node started: {node_name}")
         }
-        sisyphus_types::ExecutionEvent::NodeCompleted {
+        sisyphus_sop_model::ExecutionEvent::NodeCompleted {
             node_name,
             output,
             fuel_consumed,
@@ -707,7 +707,7 @@ pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> 
                 "✔ Node completed: {node_name}\nfuel: {fuel_consumed} | duration: {duration_ms}ms\n\noutput:\n{out}"
             )
         }
-        sisyphus_types::ExecutionEvent::NodeFailed {
+        sisyphus_sop_model::ExecutionEvent::NodeFailed {
             node_name,
             error,
             fuel_consumed,
@@ -715,7 +715,7 @@ pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> 
         } => format!(
             "✖ Node failed: {node_name}\nerror: {error}\nfuel: {fuel_consumed} | duration: {duration_ms}ms"
         ),
-        sisyphus_types::ExecutionEvent::ToolCall {
+        sisyphus_sop_model::ExecutionEvent::ToolCall {
             tool_id,
             phase,
             duration_ms,
@@ -734,7 +734,7 @@ pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> 
             }
             out
         },
-        sisyphus_types::ExecutionEvent::TokenUsage {
+        sisyphus_sop_model::ExecutionEvent::TokenUsage {
             model,
             prompt_tokens,
             completion_tokens,
@@ -743,17 +743,17 @@ pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> 
             "🪙 Token usage ({})\nprompt: {prompt_tokens} | completion: {completion_tokens} | total: {total_tokens}",
             model.as_deref().unwrap_or("llm")
         ),
-        sisyphus_types::ExecutionEvent::ExecutionComplete { result } => {
+        sisyphus_sop_model::ExecutionEvent::ExecutionComplete { result } => {
             format!("✓ Execution complete\nresult: {}", result.0)
         }
-        sisyphus_types::ExecutionEvent::CognitivePlan { plan } => {
+        sisyphus_sop_model::ExecutionEvent::CognitivePlan { plan } => {
             format!(
                 "🧠 Cognitive plan: {}\nsteps: {}",
                 plan.goal,
                 plan.steps.len()
             )
         }
-        sisyphus_types::ExecutionEvent::CognitiveStep {
+        sisyphus_sop_model::ExecutionEvent::CognitiveStep {
             step,
             message,
             metrics,
@@ -771,7 +771,7 @@ pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> 
             }
             out
         }
-        sisyphus_types::ExecutionEvent::MicroReflection {
+        sisyphus_sop_model::ExecutionEvent::MicroReflection {
             node_name,
             prediction,
             actual,
@@ -792,7 +792,7 @@ pub(crate) fn format_cognitive_event(event: &sisyphus_types::ExecutionEvent) -> 
             }
             out
         }
-        sisyphus_types::ExecutionEvent::CognitiveComplete { report } => {
+        sisyphus_sop_model::ExecutionEvent::CognitiveComplete { report } => {
             format!("🎯 Cognitive loop complete\nreport:\n{report}")
         }
     }

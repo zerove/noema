@@ -129,7 +129,7 @@ impl BuiltinToolExecutor {
 }
 
 #[async_trait::async_trait]
-impl sisyphus_types::ToolExecutor for BuiltinToolExecutor {
+impl sisyphus_sop_model::ToolExecutor for BuiltinToolExecutor {
     async fn execute(
         &self,
         tool_id: &str,
@@ -375,8 +375,8 @@ mod tests {
     use super::*;
     use serde_json::{json, Value};
     use sisyphus_circuit_breaker::CircuitBreaker;
+    use sisyphus_sop_model::ToolExecutor;
     use sisyphus_tools_llm_contract::LlmClient;
-    use sisyphus_types::ToolExecutor;
 
     struct MockLlmClient;
     #[async_trait::async_trait]
@@ -822,7 +822,7 @@ mod tests {
 #[cfg(test)]
 mod permission_tests {
     use super::*;
-    use sisyphus_types::ToolExecutor;
+    use sisyphus_sop_model::ToolExecutor;
 
     fn perm_executor() -> BuiltinToolExecutor {
         BuiltinToolExecutor {

@@ -6,7 +6,7 @@ use sqlx::sqlite::SqlitePoolOptions;
 #[cfg(test)]
 mod core_tests {
     use super::*;
-    use sisyphus_types::StateStore;
+    use sisyphus_sop_model::StateStore;
 
     #[tokio::test]
     async fn test_cross_project_isolation_vulnerability() {
@@ -468,13 +468,13 @@ mod core_tests {
 #[cfg(test)]
 mod cognitive_trace_tests {
     use super::*;
-    use sisyphus_types::ExecutionEvent;
+    use sisyphus_sop_model::ExecutionEvent;
 
     fn step_event(step: &str) -> ExecutionEvent {
         ExecutionEvent::CognitiveStep {
             step: step.to_string(),
             message: format!("{step} message"),
-            metrics: Some(sisyphus_types::CognitiveMetrics {
+            metrics: Some(sisyphus_sop_model::CognitiveMetrics {
                 iteration: 1,
                 deviation: 0.2,
                 confidence: 0.8,
@@ -662,7 +662,7 @@ mod cognitive_trace_tests {
 mod snapshot_restore_tests {
     use super::*;
     use serde_json::json;
-    use sisyphus_types::StateStore;
+    use sisyphus_sop_model::StateStore;
 
     async fn mem() -> MfsStore {
         MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap()
@@ -693,7 +693,7 @@ mod snapshot_restore_tests {
 #[cfg(test)]
 mod list_keys_with_prefix_order_tests {
     use super::*;
-    use sisyphus_types::StateStore;
+    use sisyphus_sop_model::StateStore;
 
     #[tokio::test]
     async fn list_keys_with_prefix_is_ordered_by_key() {

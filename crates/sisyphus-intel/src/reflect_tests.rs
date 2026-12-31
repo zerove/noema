@@ -14,8 +14,8 @@ fn make_pred(estimated_cost: u64) -> SimulationResult {
 }
 
 /// 构造 StandardEvolver 行为测试用的最小 WASM 图。
-fn setup_evolver_graph() -> (SOPGraph, Arc<dyn sisyphus_types::ToolExecutor>) {
-    use sisyphus_types::{ToolExecutor, WasmSOPNode};
+fn setup_evolver_graph() -> (SOPGraph, Arc<dyn sisyphus_sop_model::ToolExecutor>) {
+    use sisyphus_sop_model::{ToolExecutor, WasmSOPNode};
 
     let exec: Arc<dyn ToolExecutor> = Arc::new(NoopExecutor);
     let mut graph = SOPGraph::new();
@@ -31,7 +31,7 @@ fn setup_evolver_graph() -> (SOPGraph, Arc<dyn sisyphus_types::ToolExecutor>) {
 
 struct NoopExecutor;
 #[async_trait::async_trait]
-impl sisyphus_types::ToolExecutor for NoopExecutor {
+impl sisyphus_sop_model::ToolExecutor for NoopExecutor {
     async fn execute(
         &self,
         _: &str,

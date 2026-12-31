@@ -1,8 +1,8 @@
 use sisyphus_core::SisyphusKernel;
 use sisyphus_intel::{MonteCarloSimulator, SisyphusIntel, StandardEvolver, StandardReflector};
 use sisyphus_mem::MfsStore;
+use sisyphus_sop_model::ToolExecutor;
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
 
 mod common;

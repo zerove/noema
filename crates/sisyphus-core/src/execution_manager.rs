@@ -2,10 +2,10 @@ use crate::{CoreError, ExecutionStatus, Executor};
 use dashmap::DashMap;
 use serde::{Deserialize, Serialize};
 use sisyphus_mem::{MfsStore, SopSqlStore};
-use sisyphus_types::{
-    CogMap, ExecutionContext, ExecutionEvent, ExecutorRouter, SOPGraph, SOPGraphConfig,
-    ToolExecutor,
+use sisyphus_sop_model::{
+    ExecutionContext, ExecutionEvent, ExecutorRouter, SOPGraph, SOPGraphConfig, ToolExecutor,
 };
+use sisyphus_types::CogMap;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc;
@@ -126,7 +126,7 @@ impl ExecutionManager {
         state_store: Arc<MfsStore>,
         sop_store: Arc<SopSqlStore>,
         tool_executor: Arc<dyn ToolExecutor>,
-        test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+        test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
         intervention_manager: Arc<crate::intervention_manager::InterventionManager>,
         internalization_manager: Arc<crate::internalization_manager::InternalizationManager>,
         visual_manager: Option<Arc<sisyphus_visual::VisualPerceptionManager>>,
@@ -394,7 +394,7 @@ impl ExecutionManager {
         project_id: &str,
         sop_id: Option<&str>,
         limit: usize,
-    ) -> Result<sisyphus_types::CognitiveTraceSummary, CoreError> {
+    ) -> Result<sisyphus_sop_model::CognitiveTraceSummary, CoreError> {
         self.state_store
             .cognitive_trace_summary(project_id, sop_id, limit)
             .await
@@ -408,7 +408,7 @@ impl ExecutionManager {
         start_node: petgraph::graph::NodeIndex,
         initial_ctx: Option<Arc<ExecutionContext>>,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        supervisor: Option<Arc<dyn sisyphus_types::RuntimeSupervisor>>,
+        supervisor: Option<Arc<dyn sisyphus_sop_model::RuntimeSupervisor>>,
     ) -> Result<Arc<ExecutionContext>, CoreError> {
         self.executor
             .execute_with_context(
@@ -428,7 +428,7 @@ impl ExecutionManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::CognitiveMetrics;
+    use sisyphus_sop_model::CognitiveMetrics;
     use std::collections::HashMap;
 
     fn step_event(step: &str) -> ExecutionEvent {

@@ -16,7 +16,7 @@ impl SisyphusKernel {
         vector_store: Arc<sisyphus_mem::VectorMemoryStore>,
         experience_bank: Arc<dyn sisyphus_types::experience::ExperienceBank>,
         tool_executor: Arc<dyn ToolExecutor>,
-        test_executor: Arc<dyn sisyphus_types::TestExecutor>,
+        test_executor: Arc<dyn sisyphus_sop_model::TestExecutor>,
         intel: Arc<SisyphusIntel>,
         llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
         fast_llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,

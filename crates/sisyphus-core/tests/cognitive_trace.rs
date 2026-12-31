@@ -9,7 +9,7 @@
 //! (entries are sequenced by timestamp in the buffer).
 
 use sisyphus_core::execution_manager::{CognitiveTraceBuffer, CognitiveTraceEntry};
-use sisyphus_types::{ExecutionEvent, NodeOutput};
+use sisyphus_sop_model::{ExecutionEvent, NodeOutput};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 fn now_ms() -> u128 {

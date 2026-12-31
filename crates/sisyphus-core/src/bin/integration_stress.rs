@@ -1,6 +1,6 @@
 use sisyphus_core::{Executor, SOPGraph};
 use sisyphus_sandbox::WasmToolExecutor;
-use sisyphus_types::WasmSOPNode;
+use sisyphus_sop_model::WasmSOPNode;
 use std::sync::Arc;
 use std::time::Instant;
 use tokio::task::JoinSet;
@@ -66,12 +66,12 @@ impl sisyphus_llm_traits::LlmClient for UnusedLlmClient {
 struct UnusedTestExecutor;
 
 #[async_trait::async_trait]
-impl sisyphus_types::TestExecutor for UnusedTestExecutor {
+impl sisyphus_sop_model::TestExecutor for UnusedTestExecutor {
     async fn run_test(
         &self,
         command: &str,
         _workdir: Option<&str>,
-    ) -> Result<sisyphus_types::TestResult, sisyphus_types::TypesError> {
+    ) -> Result<sisyphus_sop_model::TestResult, sisyphus_types::TypesError> {
         Err(sisyphus_types::TypesError::ToolExecutionError {
             tool_id: "integration_stress".into(),
             details: format!(

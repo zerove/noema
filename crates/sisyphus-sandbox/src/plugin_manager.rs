@@ -8,8 +8,8 @@ use tracing::{debug, info, warn};
 
 use crate::WasmToolExecutor;
 use async_trait::async_trait;
-use sisyphus_types::PluginDescriptor;
-use sisyphus_types::PluginManagerTrait;
+use sisyphus_sop_model::PluginDescriptor;
+use sisyphus_sop_model::PluginManagerTrait;
 
 /// Plugin Manager.
 pub struct PluginManager {

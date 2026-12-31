@@ -11,8 +11,9 @@ use sisyphus_core::self_programming_manager::{
     PresetToolTemplates, ProbeOutcome, RegressionTestResult, SelfProgrammingManager,
 };
 use sisyphus_intel::ToolGap;
+use sisyphus_sop_model::{TestExecutor, TestResult, ToolExecutor};
 use sisyphus_tool_spec::ToolSpec;
-use sisyphus_types::{TestExecutor, TestResult, ToolExecutor, TypesError};
+use sisyphus_types::TypesError;
 use std::sync::Arc;
 
 /// 不执行任何工具的占位执行器（本测试只验证质量评估，不真正跑工具）。
@@ -234,5 +235,5 @@ async fn failing_regression_lowers_preset_quality() {
 #[test]
 fn execution_event_import_is_used() {
     // 保持 import 与 workspace 类型编译一致性（无行为断言）。
-    let _ = std::mem::size_of::<sisyphus_types::ExecutionEvent>();
+    let _ = std::mem::size_of::<sisyphus_sop_model::ExecutionEvent>();
 }

@@ -1,5 +1,5 @@
 use sisyphus_sandbox::WasmToolExecutor;
-use sisyphus_types::ToolExecutor;
+use sisyphus_sop_model::ToolExecutor;
 use std::path::PathBuf;
 
 fn test_executor() -> WasmToolExecutor {

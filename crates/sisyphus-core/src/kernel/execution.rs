@@ -264,7 +264,7 @@ impl SisyphusKernel {
         // --- Swarm 审计与逻辑仿真循环 ---
         tracing::debug!("[prepare] Entering refinement loop (Swarm Audit + Logical Simulation)...");
         let refine_started = std::time::Instant::now();
-        let mut current_config = sisyphus_types::SOPGraphConfig::from_graph(&synthesis.graph)
+        let mut current_config = sisyphus_sop_model::SOPGraphConfig::from_graph(&synthesis.graph)
             .map_err(|e| CoreError::Internal(e.to_string()))?;
         let mut simulation_attempts = 0;
         let max_simulation_attempts = 3;
@@ -290,7 +290,7 @@ impl SisyphusKernel {
                 .map_err(|e| CoreError::Internal(format!("Swarm audit failed: {}", e)))?;
 
             // 2. 逻辑仿真用于深层缺陷检测
-            let sim_graph = sisyphus_types::SOPGraph::from_config(
+            let sim_graph = sisyphus_sop_model::SOPGraph::from_config(
                 &evolved_config,
                 self.execution_manager.tool_router.clone(),
                 self.test_executor.clone(),
@@ -446,7 +446,7 @@ impl SisyphusKernel {
         sop_id: &str,
         project_id: &str,
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
-        stream_tx: Option<mpsc::UnboundedSender<sisyphus_types::CognitiveEvent>>,
+        stream_tx: Option<mpsc::UnboundedSender<sisyphus_sop_model::CognitiveEvent>>,
     ) -> Result<(NodeOutput, String), CoreError> {
         let ctx = ExecutionContext::new();
 

@@ -2,7 +2,8 @@
 
 use crate::reflect::ReflectionReport;
 use serde::{Deserialize, Serialize};
-use sisyphus_types::{tools::ToolSpec, SOPGraph};
+use sisyphus_sop_model::SOPGraph;
+use sisyphus_types::tools::ToolSpec;
 use std::sync::Arc;
 use std::time::Duration;
 

@@ -3,7 +3,7 @@ use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criteri
 use sisyphus_core::{AdaptiveDepthController, AnomalyDetector, Executor, StateStore};
 use sisyphus_mem::MfsStore;
 use sisyphus_sandbox::WasmToolExecutor;
-use sisyphus_types::{SOPGraph, ToolExecutor, WasmSOPNode};
+use sisyphus_sop_model::{SOPGraph, ToolExecutor, WasmSOPNode};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;

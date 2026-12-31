@@ -12,6 +12,7 @@ license = "MIT OR Apache-2.0"
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
 sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-sop-model = { version = "0.5.1", path = "../sisyphus-sop-model" }
 sisyphus-atomic-write = { version = "0.5.1", path = "../sisyphus-atomic-write" }
 sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
 sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }

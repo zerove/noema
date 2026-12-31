@@ -16,8 +16,8 @@ use tracing::{error, instrument, Instrument};
 use sisyphus_intel::reflect::ReflectionReport;
 use sisyphus_intel::{SimulationResult, SisyphusSupervisor};
 use sisyphus_mem::MfsStore;
-use sisyphus_types::SOPGraph;
-use sisyphus_types::{CognitiveEvent, CognitiveMetrics};
+use sisyphus_sop_model::SOPGraph;
+use sisyphus_sop_model::{CognitiveEvent, CognitiveMetrics};
 
 use crate::cognitive_loop_v2::{AdaptiveDepthController, AnomalyDetector, AnomalyLog};
 use crate::{CoreError, ExecutionContext, ExecutionEvent, ExecutionStatus, Executor, NodeOutput};
@@ -102,7 +102,7 @@ pub trait CognitiveEngine: Send + Sync {
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: F,
         stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
     ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError>
     where
         F: Fn(&str, ExecutionEvent) + Send + Sync;
@@ -121,7 +121,7 @@ pub trait CognitiveEngine: Send + Sync {
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: F,
         stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         _prepared_logic: Option<PreparedLogicalSimulation>,
     ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError>
     where
@@ -203,7 +203,7 @@ impl CognitiveEngine for StrategicManager {
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: F,
         stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
     ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError>
     where
         F: Fn(&str, ExecutionEvent) + Send + Sync,
@@ -233,7 +233,7 @@ impl CognitiveEngine for StrategicManager {
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: F,
         stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         prepared_logic: Option<PreparedLogicalSimulation>,
     ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError>
     where
@@ -289,7 +289,7 @@ impl StrategicManager {
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: impl Fn(&str, ExecutionEvent),
         stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
     ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError> {
         self.run_cognitive_loop_with_prepared(
             sop_graph,
@@ -318,7 +318,7 @@ impl StrategicManager {
         event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: impl Fn(&str, ExecutionEvent),
         stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         prepared_logic: Option<PreparedLogicalSimulation>,
     ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError> {
         let _start_time = std::time::Instant::now();
@@ -1099,7 +1099,7 @@ impl StrategicManager {
         iteration: usize,
         max_iterations: usize,
         convergence_threshold: f64,
-        micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+        micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         event_tx: &Option<mpsc::UnboundedSender<ExecutionEvent>>,
         broadcast_fn: &impl Fn(&str, ExecutionEvent),
         stream_tx: &Option<mpsc::UnboundedSender<CognitiveEvent>>,
@@ -1608,7 +1608,7 @@ impl StrategicManager {
             let _ = tx.send(CognitiveEvent::Evolve {
                 revised_plan: final_evolved_graph
                     .as_ref()
-                    .and_then(|g| sisyphus_types::SOPGraphConfig::from_graph(g).ok())
+                    .and_then(|g| sisyphus_sop_model::SOPGraphConfig::from_graph(g).ok())
                     .unwrap_or_default(),
             });
         }
@@ -2018,7 +2018,7 @@ mod tests {
             _event_tx: Option<mpsc::UnboundedSender<ExecutionEvent>>,
             _broadcast_fn: F,
             _stream_tx: Option<mpsc::UnboundedSender<CognitiveEvent>>,
-            _micro_reflector: Option<Arc<dyn sisyphus_types::MicroReflector>>,
+            _micro_reflector: Option<Arc<dyn sisyphus_sop_model::MicroReflector>>,
         ) -> Result<(NodeOutput, CognitiveReport, Option<Arc<SOPGraph>>), CoreError>
         where
             F: Fn(&str, ExecutionEvent) + Send + Sync,
