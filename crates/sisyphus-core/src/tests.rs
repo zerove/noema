@@ -1239,11 +1239,11 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
         .roadmap_manager
         .add_milestone(
             project_id,
-            sisyphus_types::Milestone {
+            sisyphus_roadmap_types::Milestone {
                 id: "ms-1".into(),
                 name: "ms".into(),
                 phases: vec![],
-                status: sisyphus_types::MilestoneStatus::Pending,
+                status: sisyphus_roadmap_types::MilestoneStatus::Pending,
             },
         )
         .await
@@ -1253,7 +1253,7 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
         .add_phase(
             project_id,
             "ms-1",
-            sisyphus_types::Phase {
+            sisyphus_roadmap_types::Phase {
                 id: "ph-1".into(),
                 name: "ph".into(),
                 goals: vec![],
@@ -1268,10 +1268,10 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
             project_id,
             "ms-1",
             "ph-1",
-            sisyphus_types::GoalRef {
+            sisyphus_roadmap_types::GoalRef {
                 goal_id: sop_id.to_string(),
                 description: unique_goal.to_string(),
-                status: sisyphus_types::MilestoneStatus::Pending,
+                status: sisyphus_roadmap_types::MilestoneStatus::Pending,
                 priority: None,
             },
         )

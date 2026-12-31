@@ -11,7 +11,7 @@ pub fn run_list() -> Result<()> {
         println!("No skills found.");
         println!();
         println!("  Skill directories scanned:");
-        if let Some(dir) = sisyphus_types::dirs::user_skill_dir() {
+        if let Some(dir) = sisyphus_dirs::user_skill_dir() {
             println!("    {}/", dir.display());
         }
         println!("    .sisyphus/skills/");
@@ -80,7 +80,7 @@ pub fn run_install(path: &Path) -> Result<()> {
         anyhow::bail!("File not found: {}", path.display());
     }
 
-    let skill_dir = sisyphus_types::dirs::user_skill_dir()
+    let skill_dir = sisyphus_dirs::user_skill_dir()
         .context("Cannot determine home directory for skill installation")?;
     std::fs::create_dir_all(&skill_dir)?;
 
@@ -114,8 +114,7 @@ pub fn run_install(path: &Path) -> Result<()> {
 
 /// 移除已安装的技能
 pub fn run_remove(name: &str) -> Result<()> {
-    let skill_dir =
-        sisyphus_types::dirs::user_skill_dir().context("Cannot determine home directory")?;
+    let skill_dir = sisyphus_dirs::user_skill_dir().context("Cannot determine home directory")?;
     let path = skill_dir.join(format!("{name}.md"));
 
     if !path.exists() {

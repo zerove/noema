@@ -6,8 +6,8 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
-// 统一实现见 `sisyphus_types::time`；这里 re-export 保持既有调用路径。
-pub use sisyphus_types::time::now_iso;
+// 统一实现见 `sisyphus_time`；这里 re-export 保持既有调用路径。
+pub use sisyphus_time::now_iso;
 
 /// A single message in a session.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

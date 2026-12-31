@@ -1,6 +1,6 @@
 //! 路线图数据类型 — 进度跟踪、执行结果、健康评估。
 
-use sisyphus_types::MilestoneStatus;
+use sisyphus_roadmap_types::MilestoneStatus;
 
 // ---------------------------------------------------------------------------
 // 阶段 2 — 进度跟踪类型

@@ -336,21 +336,21 @@ async fn test_roadmap_sql_store_cross_project_isolation() {
 
     // Create projects
     roadmap_store
-        .insert_project(&sisyphus_types::Project {
+        .insert_project(&sisyphus_roadmap_types::Project {
             id: project_a.into(),
             name: "Alpha".into(),
             description: "Project Alpha".into(),
-            roadmap: sisyphus_types::Roadmap { milestones: vec![] },
+            roadmap: sisyphus_roadmap_types::Roadmap { milestones: vec![] },
         })
         .await
         .expect("Insert project A failed");
 
     roadmap_store
-        .insert_project(&sisyphus_types::Project {
+        .insert_project(&sisyphus_roadmap_types::Project {
             id: project_b.into(),
             name: "Beta".into(),
             description: "Project Beta".into(),
-            roadmap: sisyphus_types::Roadmap { milestones: vec![] },
+            roadmap: sisyphus_roadmap_types::Roadmap { milestones: vec![] },
         })
         .await
         .expect("Insert project B failed");

@@ -13,8 +13,8 @@ use sisyphus_roadmap::{
     },
     ExecutionOutcome, RoadmapManager,
 };
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 
 /// Mock LLM client for testing
 struct MockLlmClient;

@@ -6,7 +6,7 @@ use sisyphus_roadmap::types::{
     ExecutionOutcome, GoalProgress, MilestoneProgress, PhaseProgress, ProblemSeverity,
     ProgressReport,
 };
-use sisyphus_types::roadmap::MilestoneStatus;
+use sisyphus_roadmap_types::MilestoneStatus;
 
 // ---------------------------------------------------------------------------
 // GoalProgress

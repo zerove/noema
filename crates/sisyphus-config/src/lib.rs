@@ -182,7 +182,7 @@ impl Config {
     /// 原子写：先写同目录临时文件再 `rename` 覆盖，避免崩溃留下半截
     /// 配置导致下次启动解析失败（见 crate 原子写模块）。
     ///
-    /// 整写前取 [`sisyphus_types::atomic_write::StorageLock`] 文件锁：串行化并发整写
+    /// 整写前取 [`sisyphus_atomic_write::StorageLock`] 文件锁：串行化并发整写
     /// 与外部工具写同一文件，避免后写者在不持锁时静默覆盖先写者的完整件。
     /// 锁只罩住本次写，不罩读改写窗口（需要读改写原子性的调用方须改走 [`Self::update_file`]）。
     pub fn save_to_file(&self, path: &str) -> Result<(), TypesError> {
@@ -194,18 +194,19 @@ impl Config {
 
     /// 无锁原子写：只做序列化 + 同目录临时文件 rename，不取文件锁、不建父目录。
     ///
-    /// 调用方必须已持有覆盖 `path` 的 [`sisyphus_types::atomic_write::StorageLock`] 且父目录已存在，
+    /// 调用方必须已持有覆盖 `path` 的 [`sisyphus_atomic_write::StorageLock`] 且父目录已存在，
     /// 否则并发整写可能互相覆盖。供 [`Self::save_to_file`] 与锁内读改写入口
     /// [`Self::update_file`] 复用；锁内切勿回头调 `save_to_file`（会二次取同一锁自死）。
     fn save_to_file_unlocked(&self, path: &str) -> Result<(), TypesError> {
         let content = toml::to_string_pretty(self).map_err(|e| {
             TypesError::StateStoreError(format!("Config serialization failed: {e}"))
         })?;
-        sisyphus_types::atomic_write::write_atomic(std::path::Path::new(path), content.as_bytes())
-            .map_err(|source| TypesError::ConfigReadError {
+        sisyphus_atomic_write::write_atomic(std::path::Path::new(path), content.as_bytes()).map_err(
+            |source| TypesError::ConfigReadError {
                 path: path.into(),
                 source,
-            })
+            },
+        )
     }
 
     fn ensure_parent_dir(path: &str) -> Result<(), TypesError> {
@@ -222,17 +223,16 @@ impl Config {
 
     /// 取覆盖 `path` 的存储锁，错误映射沿用 `save_to_file` 既有惯例：落盘失败收敛为
     /// `ConfigReadError`，`ToolError::Io` 透传其 io::Error，其余变体转 io::Error 承载原文。
-    fn acquire_config_lock(
-        path: &str,
-    ) -> Result<sisyphus_types::atomic_write::StorageLock, TypesError> {
-        sisyphus_types::atomic_write::StorageLock::acquire_default(std::path::Path::new(path))
-            .map_err(|e| TypesError::ConfigReadError {
+    fn acquire_config_lock(path: &str) -> Result<sisyphus_atomic_write::StorageLock, TypesError> {
+        sisyphus_atomic_write::StorageLock::acquire_default(std::path::Path::new(path)).map_err(
+            |e| TypesError::ConfigReadError {
                 path: path.into(),
                 source: match e {
                     sisyphus_types::tool_error::ToolError::Io(source) => source,
                     other => std::io::Error::other(other),
                 },
-            })
+            },
+        )
     }
 
     /// 锁内读改写（严格版）：建父目录 → 取文件锁 → 读现有配置 → `mutate` 改 →

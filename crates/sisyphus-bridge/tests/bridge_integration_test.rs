@@ -398,7 +398,7 @@ async fn test_execute_tool_strategic_next_goal_missing_project() {
 /// 「记录与实际发生的事自洽」，而非断言某个具体结局。
 #[tokio::test]
 async fn test_execute_tool_strategic_next_goal_records_kernel_outcome_with_dummy() {
-    use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
+    use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 
     let (bridge, mut client, server) = setup_bridge_with_kernel().await;
     let manager = &bridge.kernel().roadmap_manager;

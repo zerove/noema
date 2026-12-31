@@ -5,7 +5,7 @@ use sisyphus_roadmap::{
     proposal_manager::ProposalManager, Bottleneck, CostProjection, ExecutionOutcome,
     GoalResourceEstimate, ParallelizationOpportunity, RoadmapManager,
 };
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -184,7 +184,7 @@ async fn test_project_costs_with_history() {
                 &ms1_id,
                 "ms1-ph1",
                 gid,
-                sisyphus_types::MilestoneStatus::Completed,
+                sisyphus_roadmap_types::MilestoneStatus::Completed,
             )
             .await
             .unwrap();
@@ -309,7 +309,7 @@ async fn test_suggest_parallel_execution() {
                 &ms1_id,
                 "ms1-ph1",
                 gid,
-                sisyphus_types::MilestoneStatus::Completed,
+                sisyphus_roadmap_types::MilestoneStatus::Completed,
             )
             .await
             .unwrap();

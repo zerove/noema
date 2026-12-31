@@ -8,8 +8,8 @@
 
 use crate::{RoadmapError, RoadmapManager};
 use serde::{Deserialize, Serialize};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 use std::sync::Arc;
 
 // ---------------------------------------------------------------------------

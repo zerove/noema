@@ -6,7 +6,7 @@
 //! goals, dependencies or statuses.
 
 use sisyphus_mem::roadmap_store::RoadmapSqlStore;
-use sisyphus_types::roadmap::{GoalRef, Milestone, MilestoneStatus, Phase, Project, Roadmap};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project, Roadmap};
 use sqlx::SqlitePool;
 
 async fn store() -> RoadmapSqlStore {

@@ -360,7 +360,7 @@ impl JsonFileTeamMemory {
         };
         let bytes = serde_json::to_vec_pretty(&file)
             .map_err(|e| TeamError::Memory(format!("failed to serialize team memory: {e}")))?;
-        sisyphus_types::atomic_write::write_atomic(&self.path, &bytes).map_err(|e| {
+        sisyphus_atomic_write::write_atomic(&self.path, &bytes).map_err(|e| {
             TeamError::Memory(format!(
                 "failed to write team memory file '{}': {e}",
                 self.path.display()

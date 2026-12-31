@@ -245,7 +245,7 @@ pub async fn handle_doctor(
     // 技能钩子计数与权限默认态：只读可见性，与 team 单机路径同口径。
     // 目录不存在时如实说明盘点范围，不假装 0 个为正常态；目录存在但非
     // 目录/不可读时以 WARN 标出，避免静默少注册掩盖问题。
-    let user_skills = sisyphus_types::dirs::user_skill_dir();
+    let user_skills = sisyphus_dirs::user_skill_dir();
     let project_skills = Path::new(".sisyphus/skills");
     let snapshot = snapshot_skill_hooks(user_skills.as_deref(), project_skills);
     let (is_warn, line) = skill_hook_line(&snapshot);

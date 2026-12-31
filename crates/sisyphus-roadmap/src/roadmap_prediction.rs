@@ -1,7 +1,7 @@
 use crate::types::*;
 use crate::RoadmapError;
 use crate::RoadmapManager;
-use sisyphus_types::MilestoneStatus;
+use sisyphus_roadmap_types::MilestoneStatus;
 use std::collections::HashMap;
 
 impl RoadmapManager {
@@ -13,7 +13,7 @@ impl RoadmapManager {
     pub async fn get_next_goal(
         &self,
         project_id: &str,
-    ) -> Result<Option<sisyphus_types::GoalRef>, RoadmapError> {
+    ) -> Result<Option<sisyphus_roadmap_types::GoalRef>, RoadmapError> {
         let project = self.get_project_or_err(project_id).await?;
 
         for milestone in &project.roadmap.milestones {

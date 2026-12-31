@@ -44,7 +44,7 @@ impl SkillLoader {
 
     /// 添加用户全局技能目录（`XDG_CONFIG_HOME` 有效时用之，否则 `~/.config/sisyphus/skills/`）
     pub fn with_user_dir(mut self) -> Self {
-        if let Some(p) = sisyphus_types::dirs::user_skill_dir() {
+        if let Some(p) = sisyphus_dirs::user_skill_dir() {
             self.dirs.push(p);
         }
         self
@@ -366,8 +366,7 @@ pub fn render_instructions(skill: &Skill, vars: &HashMap<String, String>) -> Str
 
 /// Copy a SKILL.md file into the user's skill directory, returning the skill name.
 pub fn install_skill(source: &Path) -> Result<String, String> {
-    let dest_dir =
-        sisyphus_types::dirs::user_skill_dir().ok_or("Cannot determine home directory")?;
+    let dest_dir = sisyphus_dirs::user_skill_dir().ok_or("Cannot determine home directory")?;
     std::fs::create_dir_all(&dest_dir).map_err(|e| format!("Failed to create skill dir: {e}"))?;
 
     let stem = source
@@ -388,7 +387,7 @@ pub fn install_skill(source: &Path) -> Result<String, String> {
 
 /// Remove an installed skill by name from the user's skill directory.
 pub fn remove_skill(name: &str) -> Result<(), String> {
-    let dir = sisyphus_types::dirs::user_skill_dir().ok_or("Cannot determine home directory")?;
+    let dir = sisyphus_dirs::user_skill_dir().ok_or("Cannot determine home directory")?;
     let path = dir.join(format!("{name}.md"));
     if path.exists() {
         std::fs::remove_file(&path).map_err(|e| format!("Failed to remove skill: {e}"))

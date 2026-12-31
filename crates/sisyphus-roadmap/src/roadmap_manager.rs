@@ -7,8 +7,8 @@ use crate::{
 };
 use anyhow::Result;
 use sisyphus_mem::{roadmap_store::RoadmapSqlStore, MfsStore};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project, Roadmap};
 use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project, Roadmap};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::time::interval;

@@ -4,7 +4,7 @@ use sisyphus_mem::{MfsStore, RoadmapSqlStore};
 use sisyphus_roadmap::{
     proposal_manager::ProposalManager, DelayAlert, ExecutionOutcome, RoadmapManager,
 };
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -180,7 +180,7 @@ async fn test_predict_completion_time_with_history() {
             &ms1_id,
             "ms1-ph1",
             "g1",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();
@@ -190,7 +190,7 @@ async fn test_predict_completion_time_with_history() {
             &ms1_id,
             "ms1-ph1",
             "g2",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();
@@ -200,7 +200,7 @@ async fn test_predict_completion_time_with_history() {
             &ms1_id,
             "ms1-ph1",
             "g3",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();
@@ -276,7 +276,7 @@ async fn test_check_delay_alerts() {
             &ms1_id,
             "ms1-ph1",
             "g1",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();
@@ -329,7 +329,7 @@ async fn test_check_delay_alerts_critical() {
             &ms1_id,
             "ms1-ph1",
             "g1",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();
@@ -339,7 +339,7 @@ async fn test_check_delay_alerts_critical() {
             &ms1_id,
             "ms1-ph1",
             "g2",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();
@@ -349,7 +349,7 @@ async fn test_check_delay_alerts_critical() {
             &ms1_id,
             "ms1-ph1",
             "g3",
-            sisyphus_types::MilestoneStatus::Completed,
+            sisyphus_roadmap_types::MilestoneStatus::Completed,
         )
         .await
         .unwrap();

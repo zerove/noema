@@ -1,8 +1,8 @@
 use crate::types::*;
 use crate::RoadmapError;
 use crate::RoadmapManager;
-use sisyphus_types::GoalRef;
-use sisyphus_types::MilestoneStatus;
+use sisyphus_roadmap_types::GoalRef;
+use sisyphus_roadmap_types::MilestoneStatus;
 
 impl RoadmapManager {
     /// 生成含逐里程碑与逐阶段明细的详细进度报告。

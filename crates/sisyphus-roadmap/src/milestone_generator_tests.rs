@@ -75,7 +75,7 @@ async fn test_propose_refinements_returns_suggestions() {
     mgr.create_project("p3", "Refine", "desc").await.unwrap();
 
     // 添加带目标的里程碑
-    use sisyphus_types::{GoalRef, MilestoneStatus};
+    use sisyphus_roadmap_types::{GoalRef, MilestoneStatus};
     let goal = GoalRef {
         goal_id: "g1".into(),
         description: "Implement feature X".into(),

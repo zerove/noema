@@ -4,7 +4,8 @@ use serde_json::Value;
 use crate::types::*;
 use crate::RoadmapError;
 use crate::RoadmapManager;
-use sisyphus_types::{GoalRef, MilestoneStatus, StateStore};
+use sisyphus_roadmap_types::{GoalRef, MilestoneStatus};
+use sisyphus_types::StateStore;
 
 impl RoadmapManager {
     /// 将目标执行结果记录到持久化存储。

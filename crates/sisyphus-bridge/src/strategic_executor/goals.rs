@@ -27,7 +27,7 @@ fn parse_project_id(tool_id: &str, args: &[u8]) -> Result<String, TypesError> {
 struct PreparedGoal {
     manager: RoadmapManager,
     project_id: String,
-    goal: sisyphus_types::GoalRef,
+    goal: sisyphus_roadmap_types::GoalRef,
     enriched_goal: String,
     synth_id: String,
     ms_id: String,

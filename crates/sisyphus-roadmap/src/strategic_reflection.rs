@@ -321,8 +321,8 @@ Respond ONLY with valid JSON matching this structure:
 mod tests {
     use super::*;
     use crate::tests::setup_manager_with_store as setup_manager;
+    use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
     use sisyphus_tools_llm_contract::FixedResponseClient;
-    use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
     use std::sync::Arc;
 
     fn make_goal(id: &str, desc: &str, status: MilestoneStatus) -> GoalRef {

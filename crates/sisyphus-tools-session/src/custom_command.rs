@@ -177,7 +177,7 @@ impl CustomCommandLoader {
 
     /// 追加用户级目录（`XDG_CONFIG_HOME` 有效时用之，否则 `~/.config/sisyphus/commands`；无法确定时忽略）。
     pub fn with_user_dir(mut self) -> Self {
-        if let Some(dir) = sisyphus_types::dirs::user_command_dir() {
+        if let Some(dir) = sisyphus_dirs::user_command_dir() {
             self.dirs.push(dir);
         }
         self

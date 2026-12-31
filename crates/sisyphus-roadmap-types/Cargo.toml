@@ -1,0 +1,12 @@
+[package]
+name = "sisyphus-roadmap-types"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Roadmap data types for Sisyphus"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }

@@ -134,7 +134,7 @@ impl FeedbackStore {
         // 锁的生命周期不跨越任何 await 保存点，故本未来仍满足发送（Send）。
         // 锁内同步退避阻塞当前线程（与会话/待办同步取锁惯例一致），
         // 最长默认 5 秒后以超时错误上抛，不改错误类型。
-        let _lock = sisyphus_types::atomic_write::StorageLock::acquire_default(&path)?;
+        let _lock = sisyphus_atomic_write::StorageLock::acquire_default(&path)?;
         let mut feedbacks = load_sync(&path, &feedback.agent_id)?;
         feedbacks.push(feedback);
         let json = serde_json::to_string_pretty(&feedbacks).map_err(std::io::Error::other)?;

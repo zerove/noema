@@ -16,6 +16,7 @@ async-trait = { workspace = true }
 parking_lot = "0.12"
 
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-roadmap-types = { version = "0.5.1", path = "../sisyphus-roadmap-types" }
 sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
 sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-benchmark = { version = "0.5.1", path = "../sisyphus-benchmark" }

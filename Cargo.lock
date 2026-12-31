@@ -4625,11 +4625,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-atomic-write"
+version = "0.5.1"
+dependencies = [
+ "sisyphus-types-error",
+]
+
+[[package]]
 name = "sisyphus-benchmark"
 version = "0.5.1"
 dependencies = [
  "serde",
  "serde_json",
+ "sisyphus-atomic-write",
  "sisyphus-types",
  "tempfile",
  "tracing",
@@ -4667,7 +4675,9 @@ dependencies = [
  "sisyphus-mem",
  "sisyphus-metrics",
  "sisyphus-roadmap",
+ "sisyphus-roadmap-types",
  "sisyphus-sandbox",
+ "sisyphus-time",
  "sisyphus-tools-agent",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
@@ -4738,10 +4748,12 @@ dependencies = [
  "sisyphus-bridge-api",
  "sisyphus-circuit-breaker",
  "sisyphus-config",
+ "sisyphus-dirs",
  "sisyphus-env-guard",
  "sisyphus-knowledge",
  "sisyphus-llm-traits",
  "sisyphus-metrics",
+ "sisyphus-time",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
@@ -4775,6 +4787,7 @@ dependencies = [
  "notify",
  "serde",
  "serde_json",
+ "sisyphus-atomic-write",
  "sisyphus-env-guard",
  "sisyphus-types",
  "tempfile",
@@ -4809,6 +4822,7 @@ dependencies = [
  "sisyphus-mem",
  "sisyphus-metrics",
  "sisyphus-roadmap",
+ "sisyphus-roadmap-types",
  "sisyphus-sandbox",
  "sisyphus-tools-executor",
  "sisyphus-tools-llm-contract",
@@ -4827,6 +4841,10 @@ dependencies = [
 
 [[package]]
 name = "sisyphus-dag-renderer"
+version = "0.5.1"
+
+[[package]]
+name = "sisyphus-dirs"
 version = "0.5.1"
 
 [[package]]
@@ -4911,6 +4929,7 @@ dependencies = [
  "sisyphus-config",
  "sisyphus-llm-traits",
  "sisyphus-metrics",
+ "sisyphus-roadmap-types",
  "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "sqlx",
@@ -4953,12 +4972,20 @@ dependencies = [
  "sisyphus-circuit-breaker",
  "sisyphus-config",
  "sisyphus-mem",
+ "sisyphus-roadmap-types",
  "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "sisyphus-roadmap-types"
+version = "0.5.1"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
@@ -5015,6 +5042,7 @@ dependencies = [
  "sisyphus-knowledge",
  "sisyphus-llm-traits",
  "sisyphus-mem",
+ "sisyphus-roadmap-types",
  "sisyphus-sandbox",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
@@ -5030,6 +5058,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-time"
+version = "0.5.1"
+dependencies = [
+ "jiff 0.1.29",
+]
+
+[[package]]
 name = "sisyphus-tools-agent"
 version = "0.5.1"
 dependencies = [
@@ -5040,6 +5075,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_norway",
+ "sisyphus-atomic-write",
  "sisyphus-circuit-breaker",
  "sisyphus-config",
  "sisyphus-llm-traits",
@@ -5100,6 +5136,7 @@ version = "0.5.1"
 dependencies = [
  "serde",
  "serde_json",
+ "sisyphus-atomic-write",
  "sisyphus-types",
  "tempfile",
  "tokio",
@@ -5239,6 +5276,7 @@ dependencies = [
  "serde_json",
  "sisyphus-circuit-breaker",
  "sisyphus-llm-traits",
+ "sisyphus-time",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
  "sisyphus-tools-llm-contract",
@@ -5301,6 +5339,9 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_norway",
+ "sisyphus-atomic-write",
+ "sisyphus-dirs",
+ "sisyphus-time",
  "sisyphus-tools-core",
  "sisyphus-types",
  "tempfile",
@@ -5343,14 +5384,17 @@ dependencies = [
  "async-trait",
  "dashmap",
  "imbl",
- "jiff 0.1.29",
  "petgraph 0.6.5",
  "proptest",
  "serde",
  "serde_json",
+ "sisyphus-atomic-write",
  "sisyphus-circuit-breaker",
+ "sisyphus-dirs",
  "sisyphus-http-stats",
  "sisyphus-llm-traits",
+ "sisyphus-roadmap-types",
+ "sisyphus-time",
  "sisyphus-trace",
  "sisyphus-types-error",
  "tempfile",

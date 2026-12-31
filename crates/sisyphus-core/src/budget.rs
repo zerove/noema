@@ -43,7 +43,7 @@ impl BudgetProvider for SisyphusKernel {
             .iter()
             .flat_map(|m| &m.phases)
             .flat_map(|p| &p.goals)
-            .filter(|g| g.status == sisyphus_types::MilestoneStatus::Completed)
+            .filter(|g| g.status == sisyphus_roadmap_types::MilestoneStatus::Completed)
             .count();
 
         let outcomes = match self.roadmap_manager.get_outcomes(project_id).await {

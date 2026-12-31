@@ -125,7 +125,7 @@ pub(crate) fn record_execution(
         completion_tokens,
         revision.as_ref(),
         now_ms(),
-        sisyphus_types::time::now_iso(),
+        sisyphus_time::now_iso(),
     );
 
     if let Err(e) = write_record(&dir, &record.task_id, &record) {

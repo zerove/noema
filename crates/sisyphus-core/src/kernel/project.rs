@@ -100,7 +100,7 @@ impl SisyphusKernel {
         project_id: &str,
 
         description: &str,
-    ) -> Option<Vec<sisyphus_types::Milestone>> {
+    ) -> Option<Vec<sisyphus_roadmap_types::Milestone>> {
         let generator = self.milestone_generator.as_ref()?;
 
         match generator.generate_milestones(&self.roadmap_manager, project_id, description).await {
@@ -298,7 +298,7 @@ impl SisyphusKernel {
         project_id: &str,
 
         vision: &str,
-    ) -> Result<sisyphus_types::Project, CoreError> {
+    ) -> Result<sisyphus_roadmap_types::Project, CoreError> {
         tracing::info!(project_id, vision = %vision, "Initializing project from vision");
 
         // 1. 创建项目元数据

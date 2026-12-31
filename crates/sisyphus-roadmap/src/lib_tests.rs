@@ -1,6 +1,6 @@
 use super::*;
 use sisyphus_mem::MfsStore;
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase};
 use std::sync::Arc;
 
 pub(crate) async fn setup_manager_with_store() -> (RoadmapManager, Arc<MfsStore>) {
@@ -895,16 +895,16 @@ async fn test_goal_priority_field_and_reprioritize() {
     mgr.create_project("p", "p", "").await.unwrap();
     mgr.add_milestone(
         "p",
-        sisyphus_types::Milestone {
+        sisyphus_roadmap_types::Milestone {
             id: "m".into(),
             name: "m".into(),
-            phases: vec![sisyphus_types::Phase {
+            phases: vec![sisyphus_roadmap_types::Phase {
                 id: "ph".into(),
                 name: "ph".into(),
                 goals: vec![],
                 depends_on: vec![],
             }],
-            status: sisyphus_types::MilestoneStatus::Pending,
+            status: sisyphus_roadmap_types::MilestoneStatus::Pending,
         },
     )
     .await
@@ -913,10 +913,10 @@ async fn test_goal_priority_field_and_reprioritize() {
         "p",
         "m",
         "ph",
-        sisyphus_types::GoalRef {
+        sisyphus_roadmap_types::GoalRef {
             goal_id: "g".into(),
             description: String::new(),
-            status: sisyphus_types::MilestoneStatus::Pending,
+            status: sisyphus_roadmap_types::MilestoneStatus::Pending,
             priority: None,
         },
     )

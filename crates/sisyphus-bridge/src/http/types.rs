@@ -352,14 +352,14 @@ pub struct UpdateGoalStatusRequest {
     pub project_id: String,
     pub milestone_id: String,
     pub phase_id: String,
-    pub status: sisyphus_types::MilestoneStatus,
+    pub status: sisyphus_roadmap_types::MilestoneStatus,
 }
 
 #[derive(Serialize, Deserialize)]
 /// Add Milestone Request.
 pub struct AddMilestoneRequest {
     pub project_id: String,
-    pub milestone: sisyphus_types::Milestone,
+    pub milestone: sisyphus_roadmap_types::Milestone,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -367,7 +367,7 @@ pub struct AddMilestoneRequest {
 pub struct AddPhaseRequest {
     pub project_id: String,
     pub milestone_id: String,
-    pub phase: sisyphus_types::Phase,
+    pub phase: sisyphus_roadmap_types::Phase,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -376,7 +376,7 @@ pub struct AddGoalRequest {
     pub project_id: String,
     pub milestone_id: String,
     pub phase_id: String,
-    pub goal: sisyphus_types::GoalRef,
+    pub goal: sisyphus_roadmap_types::GoalRef,
 }
 
 // --- Tool Execution Types ---

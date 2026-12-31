@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use sqlx::SqlitePool;
 use std::collections::HashMap;
 
-use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project};
+use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project};
 
 /// Structured storage for the Sisyphus Roadmap.
 /// Handles relational mapping of Project -> Milestone -> Phase -> Goal.
@@ -218,7 +218,7 @@ impl RoadmapSqlStore {
             id: pid,
             name,
             description: description.unwrap_or_default(),
-            roadmap: sisyphus_types::Roadmap { milestones },
+            roadmap: sisyphus_roadmap_types::Roadmap { milestones },
         }))
     }
 
@@ -326,7 +326,7 @@ impl RoadmapSqlStore {
     pub async fn insert_milestone_tree(
         &self,
         project_id: &str,
-        milestone: &sisyphus_types::roadmap::Milestone,
+        milestone: &sisyphus_roadmap_types::Milestone,
     ) -> Result<()> {
         use sqlx::Acquire;
         let mut conn = self.pool.acquire().await?;
@@ -553,7 +553,7 @@ impl RoadmapSqlStore {
 #[cfg(test)]
 mod list_projects_tests {
     use super::*;
-    use sisyphus_types::Project;
+    use sisyphus_roadmap_types::Project;
 
     #[tokio::test]
     async fn list_projects_is_sorted_alphabetically() {
@@ -574,7 +574,7 @@ mod list_projects_tests {
 #[cfg(test)]
 mod execution_outcomes_tests {
     use super::*;
-    use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project};
+    use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project};
 
     async fn store_with_goal() -> RoadmapSqlStore {
         let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();

@@ -4,4 +4,4 @@
 //! 一份：类型层为被全部 crate 依赖的基础层，本 crate 直接依赖之，再导出
 //! 保持既有 `crate::atomic_write::*` 调用写法与公开面不变。
 
-pub use sisyphus_types::atomic_write::{write_atomic, StorageLock};
+pub use sisyphus_atomic_write::{write_atomic, StorageLock};

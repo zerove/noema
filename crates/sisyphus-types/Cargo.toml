@@ -14,8 +14,11 @@ sisyphus-trace = { version = "0.5.1", path = "../sisyphus-trace" }
 sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-types-error = { version = "0.5.1", path = "../sisyphus-types-error" }
 sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-time = { version = "0.5.1", path = "../sisyphus-time" }
+sisyphus-dirs = { version = "0.5.1", path = "../sisyphus-dirs" }
+sisyphus-atomic-write = { version = "0.5.1", path = "../sisyphus-atomic-write" }
+sisyphus-roadmap-types = { version = "0.5.1", path = "../sisyphus-roadmap-types" }
 async-trait = { workspace = true }
-jiff = { workspace = true }
 petgraph = "0.6"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

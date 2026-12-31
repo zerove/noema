@@ -172,11 +172,11 @@ impl ContinuousBenchmark {
 
     fn save_trends(&self) -> ToolResult<()> {
         let file_path = self.storage_path.join("benchmarks.json");
-        let _lock = sisyphus_types::atomic_write::StorageLock::acquire_default(&file_path)?;
+        let _lock = sisyphus_atomic_write::StorageLock::acquire_default(&file_path)?;
         std::fs::create_dir_all(&self.storage_path).map_err(sisyphus_types::ToolError::Io)?;
         let content = serde_json::to_string_pretty(&self.trends)
             .map_err(|e| sisyphus_types::ToolError::Generic(e.to_string()))?;
-        sisyphus_types::atomic_write::write_atomic(&file_path, content.as_bytes())
+        sisyphus_atomic_write::write_atomic(&file_path, content.as_bytes())
             .map_err(sisyphus_types::ToolError::Io)
     }
 }

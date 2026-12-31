@@ -3,7 +3,7 @@
 //! Defines ResearchFinding, ResearchReport, ResearchScope, DocPage, CodeExample.
 
 use serde::{Deserialize, Serialize};
-pub use sisyphus_types::time::now_iso;
+pub use sisyphus_time::now_iso;
 
 /// A researched fact with source attribution.
 #[derive(Debug, Clone, Serialize, Deserialize)]
