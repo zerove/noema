@@ -20,6 +20,7 @@ pub mod errors;
 pub mod experience;
 pub mod expert;
 pub mod http_stats;
+pub mod mcp_factory;
 pub mod roadmap;
 pub mod sandbox_error;
 pub mod tool_error;
