@@ -11,7 +11,7 @@ fn make_asset(id: &str, kind: AssetKind) -> CognitiveAsset {
             evidence_ids: vec![],
             confidence: 0.5,
         }),
-        _ => AssetContent::SOP(sisyphus_types::graph::SOPGraphConfig::default()),
+        _ => AssetContent::SOP(sisyphus_sop_model::graph::SOPGraphConfig::default()),
     };
     CognitiveAsset {
         id: id.into(),

@@ -7,7 +7,7 @@
 //!   [INFO] CompositeGraph with 3 SOPs: ["analyze", "ingest", "report"]
 //!   [INFO] topological order: ["ingest", "analyze", "report"]
 
-use sisyphus_types::graph::{CompositeGraph, GraphDependency, SOPGraphConfig};
+use sisyphus_sop_model::graph::{CompositeGraph, GraphDependency, SOPGraphConfig};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // 1. 创建空的 SOP 注册表

@@ -132,7 +132,7 @@ fn synthesis_result_construct() {
     // We can build a SynthesisResult from a default SOPGraph and
     // verify the field access.
     use std::sync::Arc;
-    let g = Arc::new(sisyphus_types::graph::SOPGraph::new());
+    let g = Arc::new(sisyphus_sop_model::graph::SOPGraph::new());
     let r = SynthesisResult {
         graph: g,
         start_node: petgraph::graph::NodeIndex::new(0),
@@ -281,7 +281,7 @@ fn dynamic_edge_serde_round_trip() {
 #[test]
 fn synthesis_result_field_access_unicode() {
     use std::sync::Arc;
-    let g = Arc::new(sisyphus_types::graph::SOPGraph::new());
+    let g = Arc::new(sisyphus_sop_model::graph::SOPGraph::new());
     let r = SynthesisResult {
         graph: g,
         start_node: petgraph::graph::NodeIndex::new(0),
@@ -293,7 +293,7 @@ fn synthesis_result_field_access_unicode() {
 #[test]
 fn synthesis_result_plan_with_long_description() {
     use std::sync::Arc;
-    let g = Arc::new(sisyphus_types::graph::SOPGraph::new());
+    let g = Arc::new(sisyphus_sop_model::graph::SOPGraph::new());
     let long = "x".repeat(5000);
     let r = SynthesisResult {
         graph: g,

@@ -4,7 +4,7 @@
 //! and [`OutputCache`] (new, content_hash, get, insert, len, is_empty).
 
 use sisyphus_core::performance::{OutputCache, PipelineMetrics};
-use sisyphus_types::execution::NodeOutput;
+use sisyphus_sop_model::execution::NodeOutput;
 use std::collections::HashMap;
 use std::sync::Arc;
 

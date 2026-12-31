@@ -7,7 +7,7 @@
 //! topological sort to derive the execution order.
 
 use sisyphus_core::dag::DependencyResolver;
-use sisyphus_types::graph::{
+use sisyphus_sop_model::graph::{
     CompositeGraph, DataMapping, GraphDependency, SOPGraphConfig, SOPNodeConfig,
 };
 use sisyphus_types::NodeKind;

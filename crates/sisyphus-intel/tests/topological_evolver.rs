@@ -7,8 +7,8 @@
 //! edges while applying the operations.
 
 use sisyphus_intel::TopologicalSOPEvolver;
-use sisyphus_types::graph::{NodeKind, SOPGraph};
-use sisyphus_types::node::WasmSOPNode;
+use sisyphus_sop_model::graph::{NodeKind, SOPGraph};
+use sisyphus_sop_model::node::WasmSOPNode;
 use sisyphus_types::types::EvolutionOp;
 use std::sync::Arc;
 

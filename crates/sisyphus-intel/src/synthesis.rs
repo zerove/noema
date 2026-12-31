@@ -119,7 +119,7 @@ pub(crate) fn classify_goal(goal: &str) -> Vec<ActionType> {
 /// it. Mapping them to a plausible-looking but unregistered name would make
 /// every synthesized plan fail at execution time.
 ///
-/// [`ExecutorRouter`]: sisyphus_types::node::ExecutorRouter
+/// [`ExecutorRouter`]: sisyphus_sop_model::node::ExecutorRouter
 pub(crate) fn tool_id_for_action(action: &ActionType) -> &str {
     match action {
         ActionType::Fetch => "builtin:web_fetch",
