@@ -1,6 +1,6 @@
 use super::*;
 use crate::tests::setup_manager_with_store as setup_manager;
-use sisyphus_tools_llm::metis::FixedResponseClient;
+use sisyphus_tools_llm_contract::FixedResponseClient;
 use std::sync::Arc;
 
 #[tokio::test]

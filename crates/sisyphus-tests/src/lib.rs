@@ -4,6 +4,7 @@ use async_trait::async_trait;
 use parking_lot::Mutex;
 use serde_json::Value;
 use sisyphus_benchmark::ContinuousBenchmark;
+use sisyphus_circuit_breaker::{BreakerConfig, CircuitBreaker};
 use sisyphus_core::{Consensus, SOPGraph, SisyphusKernel};
 use sisyphus_intel::{
     simulation::LlmLogicalSimulator, GoalDrivenSynthesizer, MonteCarloSimulator, SisyphusIntel,
@@ -13,8 +14,7 @@ use sisyphus_mem::MfsStore;
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
-use sisyphus_tools_llm::circuit_breaker::{BreakerConfig, CircuitBreaker};
-use sisyphus_tools_llm::{DummyEmbeddingClient, LlmClient};
+use sisyphus_tools_llm_contract::{DummyEmbeddingClient, LlmClient};
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
 use sisyphus_types::StateStore;
 use sisyphus_types::{
@@ -202,7 +202,7 @@ async fn setup_kernel(db_url: Option<&str>) -> SisyphusKernel {
             .expect("Failed to init VectorMemoryStore"),
     );
 
-    let llm_client: Arc<dyn LlmClient> = Arc::new(sisyphus_tools_llm::metis::DummyLlmClient);
+    let llm_client: Arc<dyn LlmClient> = Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let embedding_client = Arc::new(DummyEmbeddingClient);
 
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -234,7 +234,7 @@ async fn setup_kernel(db_url: Option<&str>) -> SisyphusKernel {
     // 这里原先只传了裸的 WasmToolExecutor，等于测的是一条生产中不存在的配置。
     let builtin_executor: Arc<dyn ToolExecutor> = Arc::new(BuiltinToolExecutor {
         registry: HookRegistry::new(),
-        llm_client: Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+        llm_client: Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
         feedback_store: Arc::new(FeedbackStore::new(test_state_dir("feedback"))),
         file_mutation_sink: None,
         permission_checker: None,

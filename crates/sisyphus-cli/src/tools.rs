@@ -38,31 +38,34 @@ pub use patch::*;
 
 // ── LLM 抽象 ─────────────────────────────────────────────────
 pub mod llm {
-    pub use sisyphus_tools_llm::llm::*;
+    pub use sisyphus_llm_traits::{BudgetProvider, EmbeddingClient};
+    pub use sisyphus_tools_llm_contract::DummyEmbeddingClient;
+    pub use sisyphus_tools_llm_dynamic::{DynamicLlmClient, RequestContext};
+    pub use sisyphus_tools_openai::{OpenAiEmbeddingClient, OpenAiLlmClient};
 }
 pub use llm::*;
 
 pub mod metis {
-    pub use sisyphus_tools_llm::metis::*;
+    pub use sisyphus_tools_llm_contract::*;
 }
 pub use metis::*;
 
 pub mod provider {
-    pub use sisyphus_tools_llm::provider::*;
+    pub use sisyphus_tools_llm_provider::*;
 }
-pub use sisyphus_tools_llm::provider::{
+pub use sisyphus_tools_llm_provider::{
     build_provider_registry, AnthropicProvider, ChatMessage, ChatRole, GoogleGeminiProvider,
     LlmProvider, OpenAiCompatibleProvider, ProviderError, ProviderRegistry, ProviderResponse,
     RetryConfig,
 };
 
 pub mod model_router {
-    pub use sisyphus_tools_llm::model_router::*;
+    pub use sisyphus_tools_llm_dynamic::{ModelConfig, ModelRouter, UsageRecord};
 }
 pub use model_router::*;
 
 pub mod circuit_breaker {
-    pub use sisyphus_tools_llm::circuit_breaker::*;
+    pub use sisyphus_circuit_breaker::*;
 }
 pub use circuit_breaker::*;
 

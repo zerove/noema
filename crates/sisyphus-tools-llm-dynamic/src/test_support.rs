@@ -28,3 +28,12 @@ pub(crate) fn mock_server_once(status: &'static str, body: &'static str) -> Stri
     });
     format!("http://{addr}")
 }
+
+#[cfg(test)]
+pub(crate) mod env {
+    use std::sync::Mutex;
+    pub(crate) static ENV_LOCK: Mutex<()> = Mutex::new(());
+}
+
+#[cfg(test)]
+pub(crate) use env::ENV_LOCK;

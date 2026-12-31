@@ -199,7 +199,7 @@ impl Executor {
 
                 // 推测预测会发起 LLM 调用，且发生在独立任务中：必须显式继承
                 // 执行作用域，否则这部分 token 用量无法归因到本次执行。
-                sisyphus_types::usage_scope::spawn_in_scope(async move {
+                sisyphus_llm_traits::usage_scope::spawn_in_scope(async move {
                     if let Ok(pred) = reflector_clone.predict(&name, &ctx_clone).await {
                         cache_clone.insert(name, pred);
                     }
@@ -270,8 +270,8 @@ impl Executor {
                 let exec_self = Arc::clone(&self);
                 let micro_ref = micro_reflector.clone();
 
-                let usage_scope = sisyphus_types::usage_scope::captured_scope();
-                join_set.spawn(sisyphus_types::usage_scope::attach_scope(
+                let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+                join_set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                     usage_scope,
                     async move {
                     let name = node_ref.name().to_string();
@@ -569,8 +569,8 @@ impl Executor {
                         let sem = Arc::clone(&self.concurrency_limit);
                         let exec_self = Arc::clone(&self);
                         let micro_ref = micro_reflector.clone();
-                        let usage_scope = sisyphus_types::usage_scope::captured_scope();
-                        join_set.spawn(sisyphus_types::usage_scope::attach_scope(
+                        let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+                        join_set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                             usage_scope,
                             async move {
                             let name = node_ref.name().to_string();
@@ -796,7 +796,7 @@ impl Executor {
                         correction: feedback.correction,
                     };
                     // 认知内化可能调用 LLM：同样需要继承执行作用域。
-                    sisyphus_types::usage_scope::spawn_in_scope(async move {
+                    sisyphus_llm_traits::usage_scope::spawn_in_scope(async move {
                         if let Err(e) = int_manager.internalize_feedback(int_req).await {
                             tracing::error!(error = %e, "Cognitive internalization failed for node {}", s);
                         }

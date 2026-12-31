@@ -10,12 +10,13 @@
 
 use serde_json::json;
 use sisyphus_config::Config;
+use sisyphus_llm_traits::LlmClient;
 use sisyphus_tools_agent::agent_registry::{AgentInfo, AgentRegistry};
 use sisyphus_tools_agent::team::{
     checkpoint::TeamCheckpoint, TaskNode, TeamContext, TeamOrchestrator, TeamPlan,
 };
-use sisyphus_tools_llm::DynamicLlmClient;
-use sisyphus_types::{LlmClient, ToolExecutor};
+use sisyphus_tools_llm_dynamic::DynamicLlmClient;
+use sisyphus_types::ToolExecutor;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};

@@ -1,6 +1,6 @@
 //! Sisyphus 的自主工具编码代理。
 
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::tools::ToolSpec;
 use std::sync::Arc;
 
@@ -123,7 +123,7 @@ mod tests {
     use super::*;
 
     fn coder() -> ToolCoder {
-        ToolCoder::new(Arc::new(sisyphus_tools_llm::metis::DummyLlmClient))
+        ToolCoder::new(Arc::new(sisyphus_tools_llm_contract::DummyLlmClient))
     }
 
     #[test]

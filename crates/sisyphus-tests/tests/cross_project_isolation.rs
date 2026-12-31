@@ -15,7 +15,7 @@ use sisyphus_intel::{
     StandardEvolver, StandardReflector,
 };
 use sisyphus_mem::{MfsStore, SisyphusStore};
-use sisyphus_tools_llm::{DummyEmbeddingClient, DummyLlmClient};
+use sisyphus_tools_llm_contract::{DummyEmbeddingClient, DummyLlmClient};
 use sisyphus_types::{
     experience::ExperienceBank, experience::ExperienceTuple, StateStore, ToolExecutor, TypesError,
 };
@@ -88,7 +88,7 @@ async fn setup_test_kernel() -> SisyphusKernel {
         sisyphus_mem::VectorMemoryStore::new(store.pool()).await.expect("Vector store failed"),
     );
 
-    let llm_client: Arc<dyn sisyphus_tools_llm::LlmClient> = Arc::new(DummyLlmClient);
+    let llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient> = Arc::new(DummyLlmClient);
     let embedding_client = Arc::new(DummyEmbeddingClient);
     let tool_executor: Arc<dyn ToolExecutor> = Arc::new(MockToolExecutor);
 

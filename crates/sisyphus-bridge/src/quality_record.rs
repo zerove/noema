@@ -277,8 +277,8 @@ fn write_record(dir: &Path, task_id: &str, record: &TaskRecord) -> std::io::Resu
 /// - `before == None` → 视作累计基线为 0（客户端在无记录时返回 `None`）
 /// - 正常情况返回饱和差值
 pub(crate) fn token_usage_delta(
-    before: Option<sisyphus_types::LlmTokenUsage>,
-    after: Option<sisyphus_types::LlmTokenUsage>,
+    before: Option<sisyphus_llm_traits::LlmTokenUsage>,
+    after: Option<sisyphus_llm_traits::LlmTokenUsage>,
 ) -> (Option<u64>, Option<u64>) {
     let Some(after) = after else {
         return (None, None);
@@ -297,7 +297,7 @@ pub(crate) fn token_usage_delta(
 /// stream_execution/call_jcode）共用此映射，避免「某一入口把 None 写成 0」
 /// 的口径漂移（历史曾出现把「未上报」当 0 拉低均值的错误）。
 pub(crate) fn scope_usage_token_pair(
-    usage: Option<sisyphus_types::LlmTokenUsage>,
+    usage: Option<sisyphus_llm_traits::LlmTokenUsage>,
 ) -> (Option<u64>, Option<u64>) {
     usage.map(|u| (Some(u.prompt_tokens), Some(u.completion_tokens))).unwrap_or((None, None))
 }
@@ -308,7 +308,7 @@ mod tests {
 
     #[test]
     fn scope_usage_token_pair_maps_some_and_none() {
-        let some = sisyphus_types::LlmTokenUsage {
+        let some = sisyphus_llm_traits::LlmTokenUsage {
             prompt_tokens: 11,
             completion_tokens: 7,
             calls: 1,
@@ -501,7 +501,7 @@ mod tests {
         assert_eq!(token_usage_delta(None, None), (None, None));
         assert_eq!(
             token_usage_delta(
-                Some(sisyphus_types::LlmTokenUsage {
+                Some(sisyphus_llm_traits::LlmTokenUsage {
                     prompt_tokens: 10,
                     completion_tokens: 5,
                     calls: 1,
@@ -514,12 +514,12 @@ mod tests {
 
     #[test]
     fn token_usage_delta_computes_saturating_difference() {
-        let before = Some(sisyphus_types::LlmTokenUsage {
+        let before = Some(sisyphus_llm_traits::LlmTokenUsage {
             prompt_tokens: 100,
             completion_tokens: 20,
             calls: 2,
         });
-        let after = Some(sisyphus_types::LlmTokenUsage {
+        let after = Some(sisyphus_llm_traits::LlmTokenUsage {
             prompt_tokens: 160,
             completion_tokens: 35,
             calls: 3,
@@ -528,7 +528,7 @@ mod tests {
         // 基线未知（首次观测前客户端未上报）时按 0 计
         assert_eq!(token_usage_delta(None, after), (Some(160), Some(35)));
         // 防御性饱和：after 小于 before 不应下溢
-        let weird_after = Some(sisyphus_types::LlmTokenUsage {
+        let weird_after = Some(sisyphus_llm_traits::LlmTokenUsage {
             prompt_tokens: 50,
             completion_tokens: 10,
             calls: 3,

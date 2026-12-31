@@ -162,13 +162,13 @@ async fn run_connectivity_test(
         match probe {
             Probe::Provider(p) => {
                 let registry =
-                    sisyphus_tools_llm::build_provider_registry(std::slice::from_ref(&p))
+                    sisyphus_tools_llm_provider::build_provider_registry(std::slice::from_ref(&p))
                         .map_err(|e| format!("构造 provider 失败：{e}"))?;
                 let provider = registry.get(&p.name).ok_or_else(|| {
                     format!("provider '{}' 未生效（enabled=false 或配置无效）", p.name)
                 })?;
-                let messages = vec![sisyphus_tools_llm::ChatMessage {
-                    role: sisyphus_tools_llm::ChatRole::User,
+                let messages = vec![sisyphus_tools_llm_provider::ChatMessage {
+                    role: sisyphus_tools_llm_provider::ChatRole::User,
                     content: prompt.to_string(),
                 }];
                 provider
@@ -182,8 +182,9 @@ async fn run_connectivity_test(
                 if let Some(t) = timeout_secs {
                     cfg.llm.request_timeout_secs = t.max(1);
                 }
-                let client = sisyphus_tools_llm::DynamicLlmClient::new(Arc::new(RwLock::new(cfg)));
-                sisyphus_tools_llm::LlmClient::chat(&client, "", prompt, false)
+                let client =
+                    sisyphus_tools_llm_dynamic::DynamicLlmClient::new(Arc::new(RwLock::new(cfg)));
+                sisyphus_tools_llm_contract::LlmClient::chat(&client, "", prompt, false)
                     .await
                     .map_err(|e| e.to_string())
             },

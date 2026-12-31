@@ -13,8 +13,8 @@ use sisyphus_config::{BudgetMode, Config};
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
-use sisyphus_tools_llm::metis::LlmClient;
-use sisyphus_tools_llm::DynamicLlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
+use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use sisyphus_types::ToolExecutor;
 
 // ── Schema Definitions ──────────────────────────────────────────
@@ -168,8 +168,8 @@ impl LlmClient for MockLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

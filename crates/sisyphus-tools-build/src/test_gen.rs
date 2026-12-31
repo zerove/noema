@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sisyphus_tools_core::ToolResult;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 #[cfg(not(windows))]
 use std::io::Write as _;
 #[cfg(not(windows))]

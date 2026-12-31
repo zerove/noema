@@ -344,7 +344,7 @@ struct SlowLlm {
 }
 
 #[async_trait::async_trait]
-impl sisyphus_tools_llm::metis::LlmClient for SlowLlm {
+impl sisyphus_tools_llm_contract::LlmClient for SlowLlm {
     async fn chat(&self, _: &str, _: &str, _: bool) -> Result<String, sisyphus_types::TypesError> {
         tokio::time::sleep(self.delay).await;
         Ok("{}".into())
@@ -356,8 +356,8 @@ impl sisyphus_tools_llm::metis::LlmClient for SlowLlm {
     fn get_params_for(&self, _: &str) -> (String, String, String) {
         ("m".into(), "http://localhost".into(), "k".into())
     }
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

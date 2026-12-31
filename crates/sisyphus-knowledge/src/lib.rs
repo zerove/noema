@@ -510,7 +510,7 @@ impl AssetManager {
     pub async fn find_best_asset(
         &self,
         goal: &str,
-        llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
     ) -> Result<Option<CognitiveAsset>, KnowledgeError> {
         let graph = self.graph.read().await;
         let candidates: Vec<&CognitiveAsset> = graph.assets.values().collect();

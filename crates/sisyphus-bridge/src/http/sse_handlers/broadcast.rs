@@ -18,7 +18,7 @@ use super::SseEvent;
 /// 用于内部广播事件的 REST 端点
 pub async fn broadcast_event_handler(
     State(state): State<RestApiState>,
-    maybe_trace_id: Option<Extension<sisyphus_types::trace::TraceId>>,
+    maybe_trace_id: Option<Extension<sisyphus_trace::TraceId>>,
     Json(payload): Json<BroadcastEventRequest>,
 ) -> impl IntoResponse {
     // T4.4：广播事件的 trace id 来自请求头（入口中间件注入），

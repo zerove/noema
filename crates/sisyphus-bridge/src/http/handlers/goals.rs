@@ -24,7 +24,7 @@ pub(crate) async fn execute_goal_handler(
     State(state): State<RestApiState>,
     workspace: WorkspaceContext,
     // 可选提取：缺少 trace 中间件时优雅降级（不注入 trace_id），而不是 500
-    maybe_trace_id: Option<Extension<sisyphus_types::trace::TraceId>>,
+    maybe_trace_id: Option<Extension<sisyphus_trace::TraceId>>,
     Json(req): Json<GoalExecuteRequest>,
 ) -> impl IntoResponse {
     let started_at = std::time::Instant::now();
@@ -152,7 +152,7 @@ pub(crate) async fn execute_goal_handler(
 pub(crate) async fn team_execute_handler(
     State(state): State<RestApiState>,
     workspace: WorkspaceContext,
-    maybe_trace_id: Option<Extension<sisyphus_types::trace::TraceId>>,
+    maybe_trace_id: Option<Extension<sisyphus_trace::TraceId>>,
     Json(req): Json<TeamExecuteRequest>,
 ) -> Response {
     let goal_id = req.plan.goal_id.trim().to_string();
@@ -480,7 +480,7 @@ pub(crate) async fn goal_stream_handler(
 pub(crate) async fn execute_composite_handler(
     State(state): State<RestApiState>,
     workspace: WorkspaceContext,
-    maybe_trace_id: Option<Extension<sisyphus_types::trace::TraceId>>,
+    maybe_trace_id: Option<Extension<sisyphus_trace::TraceId>>,
     Json(req): Json<CompositeExecuteRequest>,
 ) -> impl IntoResponse {
     let kernel = state.bridge.kernel();

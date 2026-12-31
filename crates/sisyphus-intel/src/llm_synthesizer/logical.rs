@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 /// Logical Synthesizer.
 pub struct LogicalSOPSynthesizer {
-    pub llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>,
+    pub llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
     pub tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
     pub test_executor: Arc<dyn sisyphus_types::TestExecutor>,
     pub simulator: Arc<dyn Simulator>,
@@ -22,7 +22,7 @@ pub struct LogicalSOPSynthesizer {
 impl LogicalSOPSynthesizer {
     /// New.
     pub fn new(
-        llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
         tool_executor: Arc<dyn sisyphus_types::ToolExecutor>,
         test_executor: Arc<dyn sisyphus_types::TestExecutor>,
         simulator: Arc<dyn Simulator>,

@@ -19,7 +19,7 @@ pub(crate) fn custom_with_goal(event_type: &str, goal_id: &str) -> SseEvent {
 
 /// 构造一个最小 RestApiState 供 SSE 测试使用
 pub(crate) async fn make_test_state(
-    http_stats: Option<Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>>,
+    http_stats: Option<Arc<dyn Fn() -> sisyphus_http_stats::HttpClientStats + Send + Sync>>,
 ) -> RestApiState {
     use crate::bridge_service::MySisyphusBridge;
     use sisyphus_config::Config;

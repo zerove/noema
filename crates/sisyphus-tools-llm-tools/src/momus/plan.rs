@@ -2,7 +2,7 @@
 //! consistency, and verifiability.
 
 use super::types::{LlmReviewResponse, MomusReview, ReviewComment, ReviewSeverity, ReviewType};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::metis::LlmClient;
 
 const PLAN_REVIEW_SYSTEM_PROMPT: &str = r#"You are Momus, a senior engineer and quality gatekeeper.
 Your goal is to review a project plan for completeness, consistency, and verifiability.

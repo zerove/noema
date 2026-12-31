@@ -271,14 +271,14 @@ pub(crate) struct KernelParts {
     pub(crate) tool_executor: Arc<dyn ToolExecutor>,
     pub(crate) test_executor: Arc<dyn sisyphus_types::TestExecutor>,
     pub(crate) intel: Arc<SisyphusIntel>,
-    pub(crate) llm_client: Arc<dyn sisyphus_types::LlmClient>,
-    pub(crate) fast_llm_client: Arc<dyn sisyphus_types::LlmClient>,
+    pub(crate) llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
+    pub(crate) fast_llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
     pub(crate) expert_reviewer: Arc<dyn sisyphus_types::ExpertReviewer>,
     pub(crate) synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer>,
     pub(crate) meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
     pub(crate) consensus: Arc<dyn Consensus>,
     pub(crate) sql_store: Arc<sisyphus_mem::RoadmapSqlStore>,
-    pub(crate) embedding_client: Arc<dyn sisyphus_types::EmbeddingClient>,
+    pub(crate) embedding_client: Arc<dyn sisyphus_llm_traits::EmbeddingClient>,
 }
 
 impl SisyphusKernel {
@@ -307,7 +307,7 @@ impl SisyphusKernel {
 /// #     meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
 /// #     consensus: Arc<dyn Consensus>,
 /// #     store: Arc<sisyphus_mem::MfsStore>,
-/// #     llm: Arc<dyn sisyphus_types::LlmClient>,
+/// #     llm: Arc<dyn sisyphus_llm_traits::LlmClient>,
 /// #     exec: Arc<dyn sisyphus_types::ToolExecutor>,
 /// # ) {
 /// let kernel = KernelBuilder::new(meta_learner, consensus)
@@ -327,14 +327,14 @@ pub struct KernelBuilder {
     tool_executor: Option<Arc<dyn ToolExecutor>>,
     test_executor: Option<Arc<dyn sisyphus_types::TestExecutor>>,
     intel: Option<Arc<SisyphusIntel>>,
-    llm_client: Option<Arc<dyn sisyphus_types::LlmClient>>,
-    fast_llm_client: Option<Arc<dyn sisyphus_types::LlmClient>>,
+    llm_client: Option<Arc<dyn sisyphus_llm_traits::LlmClient>>,
+    fast_llm_client: Option<Arc<dyn sisyphus_llm_traits::LlmClient>>,
     expert_reviewer: Option<Arc<dyn sisyphus_types::ExpertReviewer>>,
     synthesizer: Option<Arc<dyn sisyphus_intel::FlowSynthesizer>>,
     meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
     consensus: Arc<dyn Consensus>,
     sql_store: Option<Arc<sisyphus_mem::RoadmapSqlStore>>,
-    embedding_client: Option<Arc<dyn sisyphus_types::EmbeddingClient>>,
+    embedding_client: Option<Arc<dyn sisyphus_llm_traits::EmbeddingClient>>,
     visual_config: Option<sisyphus_config::VisualConfig>,
 }
 
@@ -384,11 +384,14 @@ impl KernelBuilder {
     builder_setter!(test_executor, Arc<dyn sisyphus_types::TestExecutor>);
     builder_setter!(expert_reviewer, Arc<dyn sisyphus_types::ExpertReviewer>);
     builder_setter!(intel, Arc<SisyphusIntel>);
-    builder_setter!(llm_client, Arc<dyn sisyphus_types::LlmClient>);
-    builder_setter!(fast_llm_client, Arc<dyn sisyphus_types::LlmClient>);
+    builder_setter!(llm_client, Arc<dyn sisyphus_llm_traits::LlmClient>);
+    builder_setter!(fast_llm_client, Arc<dyn sisyphus_llm_traits::LlmClient>);
     builder_setter!(synthesizer, Arc<dyn sisyphus_intel::FlowSynthesizer>);
     builder_setter!(sql_store, Arc<sisyphus_mem::RoadmapSqlStore>);
-    builder_setter!(embedding_client, Arc<dyn sisyphus_types::EmbeddingClient>);
+    builder_setter!(
+        embedding_client,
+        Arc<dyn sisyphus_llm_traits::EmbeddingClient>
+    );
     builder_setter!(visual_config, sisyphus_config::VisualConfig);
 
     /// 消费构建器并生成 `SisyphusKernel`。

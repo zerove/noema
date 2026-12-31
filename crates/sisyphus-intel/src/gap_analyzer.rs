@@ -21,12 +21,12 @@ pub struct ToolGap {
 
 /// Gap Analyzer.
 pub struct GapAnalyzer {
-    llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>,
+    llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
 }
 
 impl GapAnalyzer {
     /// New.
-    pub fn new(llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>) -> Self {
+    pub fn new(llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>) -> Self {
         Self { llm_client }
     }
 

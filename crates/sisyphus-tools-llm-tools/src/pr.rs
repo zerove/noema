@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sisyphus_tools_core::ToolResult;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::metis::LlmClient;
 use std::sync::Arc;
 
 /// Representation of a GitHub Pull Request.

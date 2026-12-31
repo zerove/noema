@@ -50,6 +50,7 @@ RUN rustup toolchain install \
 # workspace member`），`-p sisyphus-bridge` 也不例外。
 COPY Cargo.toml Cargo.lock ./
 COPY crates/sisyphus-benchmark/Cargo.toml crates/sisyphus-benchmark/
+COPY crates/sisyphus-circuit-breaker/Cargo.toml crates/sisyphus-circuit-breaker/
 COPY crates/sisyphus-bridge/Cargo.toml crates/sisyphus-bridge/
 COPY crates/sisyphus-bridge-api/Cargo.toml crates/sisyphus-bridge-api/
 COPY crates/sisyphus-cli/Cargo.toml crates/sisyphus-cli/
@@ -57,6 +58,7 @@ COPY crates/sisyphus-config/Cargo.toml crates/sisyphus-config/
 COPY crates/sisyphus-core/Cargo.toml crates/sisyphus-core/
 COPY crates/sisyphus-dag-renderer/Cargo.toml crates/sisyphus-dag-renderer/
 COPY crates/sisyphus-env-guard/Cargo.toml crates/sisyphus-env-guard/
+COPY crates/sisyphus-http-stats/Cargo.toml crates/sisyphus-http-stats/
 COPY crates/sisyphus-intel/Cargo.toml crates/sisyphus-intel/
 COPY crates/sisyphus-knowledge/Cargo.toml crates/sisyphus-knowledge/
 COPY crates/sisyphus-mem/Cargo.toml crates/sisyphus-mem/
@@ -72,6 +74,9 @@ COPY crates/sisyphus-tools-core/Cargo.toml crates/sisyphus-tools-core/
 COPY crates/sisyphus-tools-developer/Cargo.toml crates/sisyphus-tools-developer/
 COPY crates/sisyphus-tools-executor/Cargo.toml crates/sisyphus-tools-executor/
 COPY crates/sisyphus-tools-http/Cargo.toml crates/sisyphus-tools-http/
+COPY crates/sisyphus-tools-llm-contract/Cargo.toml crates/sisyphus-tools-llm-contract/
+COPY crates/sisyphus-tools-llm-provider/Cargo.toml crates/sisyphus-tools-llm-provider/
+COPY crates/sisyphus-tools-llm-dynamic/Cargo.toml crates/sisyphus-tools-llm-dynamic/
 COPY crates/sisyphus-tools-llm/Cargo.toml crates/sisyphus-tools-llm/
 COPY crates/sisyphus-tools-llm-tools/Cargo.toml crates/sisyphus-tools-llm-tools/
 COPY crates/sisyphus-tools-mcp/Cargo.toml crates/sisyphus-tools-mcp/
@@ -79,6 +84,9 @@ COPY crates/sisyphus-tools-openai/Cargo.toml crates/sisyphus-tools-openai/
 COPY crates/sisyphus-tools-scm/Cargo.toml crates/sisyphus-tools-scm/
 COPY crates/sisyphus-tools-session/Cargo.toml crates/sisyphus-tools-session/
 COPY crates/sisyphus-tools-system/Cargo.toml crates/sisyphus-tools-system/
+COPY crates/sisyphus-trace/Cargo.toml crates/sisyphus-trace/
+COPY crates/sisyphus-types-error/Cargo.toml crates/sisyphus-types-error/
+COPY crates/sisyphus-llm-traits/Cargo.toml crates/sisyphus-llm-traits/
 COPY crates/sisyphus-types/Cargo.toml crates/sisyphus-types/
 COPY crates/sisyphus-visual/Cargo.toml crates/sisyphus-visual/
 COPY crates/sisyphus-wasm-sdk/Cargo.toml crates/sisyphus-wasm-sdk/
@@ -90,6 +98,7 @@ COPY webui/Cargo.toml webui/
 # 依赖**编进本层缓存；下一层 `COPY . .` 会用真实代码覆盖。
 RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmark/src/lib.rs && \
     mkdir -p crates/sisyphus-bridge-api/src && echo "" > crates/sisyphus-bridge-api/src/lib.rs && \
+    mkdir -p crates/sisyphus-circuit-breaker/src && echo "" > crates/sisyphus-circuit-breaker/src/lib.rs && \
     mkdir -p crates/sisyphus-bridge/src && echo "" > crates/sisyphus-bridge/src/lib.rs && \
     mkdir -p crates/sisyphus-cli/src && echo "" > crates/sisyphus-cli/src/lib.rs && \
     mkdir -p crates/sisyphus-cli/src && echo "fn main() {}" > crates/sisyphus-cli/src/main.rs && \
@@ -100,6 +109,7 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
     mkdir -p crates/sisyphus-core/src && echo "" > crates/sisyphus-core/src/lib.rs && \
     mkdir -p crates/sisyphus-dag-renderer/src && echo "" > crates/sisyphus-dag-renderer/src/lib.rs && \
     mkdir -p crates/sisyphus-env-guard/src && echo "" > crates/sisyphus-env-guard/src/lib.rs && \
+    mkdir -p crates/sisyphus-http-stats/src && echo "" > crates/sisyphus-http-stats/src/lib.rs && \
     mkdir -p crates/sisyphus-intel/benches && echo "fn main() {}" > crates/sisyphus-intel/benches/cognitive_benches.rs && \
     mkdir -p crates/sisyphus-intel/src && echo "" > crates/sisyphus-intel/src/lib.rs && \
     mkdir -p crates/sisyphus-knowledge/src && echo "" > crates/sisyphus-knowledge/src/lib.rs && \
@@ -117,6 +127,9 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
     mkdir -p crates/sisyphus-tools-developer/src && echo "" > crates/sisyphus-tools-developer/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-executor/src && echo "" > crates/sisyphus-tools-executor/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-http/src && echo "" > crates/sisyphus-tools-http/src/lib.rs && \
+    mkdir -p crates/sisyphus-tools-llm-contract/src && echo "" > crates/sisyphus-tools-llm-contract/src/lib.rs && \
+    mkdir -p crates/sisyphus-tools-llm-provider/src && echo "" > crates/sisyphus-tools-llm-provider/src/lib.rs && \
+    mkdir -p crates/sisyphus-tools-llm-dynamic/src && echo "" > crates/sisyphus-tools-llm-dynamic/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-llm-tools/src && echo "" > crates/sisyphus-tools-llm-tools/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-llm/src && echo "" > crates/sisyphus-tools-llm/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-mcp/src && echo "" > crates/sisyphus-tools-mcp/src/lib.rs && \
@@ -124,6 +137,9 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
     mkdir -p crates/sisyphus-tools-scm/src && echo "" > crates/sisyphus-tools-scm/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-session/src && echo "" > crates/sisyphus-tools-session/src/lib.rs && \
     mkdir -p crates/sisyphus-tools-system/src && echo "" > crates/sisyphus-tools-system/src/lib.rs && \
+    mkdir -p crates/sisyphus-trace/src && echo "" > crates/sisyphus-trace/src/lib.rs && \
+    mkdir -p crates/sisyphus-types-error/src && echo "" > crates/sisyphus-types-error/src/lib.rs && \
+    mkdir -p crates/sisyphus-llm-traits/src && echo "" > crates/sisyphus-llm-traits/src/lib.rs && \
     mkdir -p crates/sisyphus-types/src && echo "" > crates/sisyphus-types/src/lib.rs && \
     mkdir -p crates/sisyphus-visual/src && echo "" > crates/sisyphus-visual/src/lib.rs && \
     mkdir -p crates/sisyphus-wasm-sdk/src && echo "" > crates/sisyphus-wasm-sdk/src/lib.rs && \

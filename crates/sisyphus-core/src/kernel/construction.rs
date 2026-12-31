@@ -18,14 +18,14 @@ impl SisyphusKernel {
         tool_executor: Arc<dyn ToolExecutor>,
         test_executor: Arc<dyn sisyphus_types::TestExecutor>,
         intel: Arc<SisyphusIntel>,
-        llm_client: Arc<dyn sisyphus_types::LlmClient>,
-        fast_llm_client: Arc<dyn sisyphus_types::LlmClient>,
+        llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
+        fast_llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
         expert_reviewer: Arc<dyn sisyphus_types::ExpertReviewer>,
         synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer>,
         meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
         consensus: Arc<dyn Consensus>,
         sql_store: Arc<sisyphus_mem::RoadmapSqlStore>,
-        embedding_client: Arc<dyn sisyphus_types::EmbeddingClient>,
+        embedding_client: Arc<dyn sisyphus_llm_traits::EmbeddingClient>,
     ) -> Self {
         Self::from_parts(
             KernelParts {
@@ -206,7 +206,10 @@ impl SisyphusKernel {
     }
 
     /// 附加 StrategicReflector 用于 LLM 增强的路线图分析。
-    pub fn with_strategic_reflector(mut self, llm: Arc<dyn sisyphus_types::LlmClient>) -> Self {
+    pub fn with_strategic_reflector(
+        mut self,
+        llm: Arc<dyn sisyphus_llm_traits::LlmClient>,
+    ) -> Self {
         self.strategic_reflector = Some(Arc::new(
             sisyphus_roadmap::strategic_reflection::StrategicReflector::new(llm),
         ));
@@ -215,7 +218,10 @@ impl SisyphusKernel {
     }
 
     /// 附加 MilestoneGenerator 用于 LLM 驱动的路线图创建。
-    pub fn with_milestone_generator(mut self, llm: Arc<dyn sisyphus_types::LlmClient>) -> Self {
+    pub fn with_milestone_generator(
+        mut self,
+        llm: Arc<dyn sisyphus_llm_traits::LlmClient>,
+    ) -> Self {
         self.milestone_generator = Some(Arc::new(
             sisyphus_roadmap::milestone_generator::MilestoneGenerator::new(llm),
         ));

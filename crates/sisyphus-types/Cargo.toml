@@ -9,6 +9,11 @@ description = "Core types and traits for Sisyphus cognitive engine"
 license = "MIT"
 
 [dependencies]
+sisyphus-http-stats = { version = "0.5.1", path = "../sisyphus-http-stats" }
+sisyphus-trace = { version = "0.5.1", path = "../sisyphus-trace" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
+sisyphus-types-error = { version = "0.5.1", path = "../sisyphus-types-error" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
 async-trait = { workspace = true }
 jiff = { workspace = true }
 petgraph = "0.6"
@@ -20,7 +25,6 @@ tracing = { workspace = true }
 # imbl: API 兼容 fork of im (maintained); 修复 RUSTSEC-2026-0247/0248/0251 + 2023-0126
 imbl = { version = "2", features = ["serde"] }
 dashmap = "6.1"
-uuid = { version = "1.0", features = ["v4"] }
 tokio = { version = "1.0", features = ["rt", "macros", "sync", "time"] }
 
 [dev-dependencies]

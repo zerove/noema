@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use sisyphus_tools_llm::EmbeddingClient;
+use sisyphus_llm_traits::EmbeddingClient;
 
 /// 本节点 ID。
 ///

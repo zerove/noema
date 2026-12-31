@@ -247,7 +247,7 @@ impl Drop for EventSenderBinding {
 impl SelfProgrammingManager {
     /// New.
     pub fn new(
-        llm_client: Arc<dyn sisyphus_types::LlmClient>,
+        llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
         execution_manager: Arc<ExecutionManager>,
         knowledge_manager: Arc<sisyphus_knowledge::AssetManager>,
         skill_store: Option<Arc<SkillStore>>,
@@ -1319,7 +1319,7 @@ mod tests {
             Arc::new(NoopTest),
             Arc::new(crate::intervention_manager::InterventionManager::new()),
             Arc::new(crate::internalization_manager::InternalizationManager::new(
-                Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+                Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
                 Arc::new(sisyphus_knowledge::AssetManager::new(
                     ".omo/test_self_programming_unit".into(),
                 )),
@@ -1328,7 +1328,7 @@ mod tests {
         ));
 
         SelfProgrammingManager::new(
-            Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+            Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
             exec_manager,
             Arc::new(sisyphus_knowledge::AssetManager::new(
                 ".omo/test_self_programming_unit".into(),

@@ -13,7 +13,7 @@
 use sisyphus_bridge::peer::anti_entropy;
 use sisyphus_mem::experience_bank::VectorExperienceBank;
 use sisyphus_mem::{SisyphusStore, VectorMemoryStore};
-use sisyphus_tools_llm::DummyEmbeddingClient;
+use sisyphus_tools_llm_contract::DummyEmbeddingClient;
 use sisyphus_types::experience::{digest_from_keys, ExperienceDigest, ExperienceTuple};
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;

@@ -10,12 +10,13 @@
 //! 不是代码缺陷。
 
 use async_trait::async_trait;
+use sisyphus_circuit_breaker::CircuitBreaker;
 use sisyphus_core::execution_manager::ExecutionManager;
 use sisyphus_core::SelfProgrammingManager;
 use sisyphus_intel::ToolGap;
 use sisyphus_knowledge::AssetManager;
 use sisyphus_mem::SisyphusStore;
-use sisyphus_tools_llm::{circuit_breaker::CircuitBreaker, LlmClient};
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::errors::TypesError;
 use sisyphus_types::TestResult;
 use sisyphus_types::{node::TestExecutor, tools::ToolSpec, CognitiveEvent};

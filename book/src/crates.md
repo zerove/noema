@@ -1,13 +1,18 @@
 # Crate 参考
 
-Sisyphus 以 Rust 工作区组织，包含 **35 个成员**：`crates/` 下的 **33 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
+Sisyphus 以 Rust 工作区组织，包含 **43 个成员**：`crates/` 下的 **41 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
 
 ## 基础层
 
 | Crate | 说明 | 依赖 |
 |-------|-------------|-------------|
 | [sisyphus-types](crates/types.md) | 核心数据结构：SOP 图、执行上下文、trait | 无（独立） |
+| sisyphus-types-error | 共享错误类型（`TypesError/ToolError/SandboxError/IntelError`） | thiserror, serde, toml |
+| sisyphus-llm-traits | LLM trait 契约与 usage scope（`LlmClient/EmbeddingClient/BudgetProvider/usage_scope`） | types-error, circuit-breaker, http-stats |
 | sisyphus-env-guard | 测试环境变量守卫（RAII，恢复原值） | 无 |
+| sisyphus-http-stats | 共享 HTTP 运行时统计类型（`HttpClientStats`） | 无 |
+| sisyphus-trace | trace id 生成/校验/请求上下文 | uuid |
+| sisyphus-circuit-breaker | 熔断器状态与实现（`CircuitState/BreakerConfig/CircuitBreaker`） | serde, tracing |
 | [sisyphus-config](crates/config.md) | 配置类型、加载/校验、环境变量覆盖 | types |
 | [sisyphus-benchmark](crates/benchmark.md) | 基准趋势跟踪（`ContinuousBenchmark`）与计时工具 | types |
 | [sisyphus-metrics](crates/metrics.md) | Prometheus/OpenTelemetry 可观测性埋点 | types |
@@ -30,13 +35,16 @@ Sisyphus 以 Rust 工作区组织，包含 **35 个成员**：`crates/` 下的 *
 | [sisyphus-knowledge](crates/knowledge.md) | 知识图谱与认知资产管理 | types, mem |
 | [sisyphus-visual](crates/visual.md) | 视觉感知与嵌入 | types, mem |
 
-## 工具层（14 个子 crate）
+## 工具层（17 个子 crate）
 
 | Crate | 说明 | 依赖 |
 |-------|-------------|-------------|
 | sisyphus-tools-core | 工具核心基础设施（错误、反馈、钩子） | types, metrics |
 | sisyphus-tools-http | 共享 HTTP 客户端（连接池、超时、统计、优雅关闭） | types |
-| sisyphus-tools-llm | LLM 客户端抽象（多提供商、预算、熔断） | types, config, http, openai, metrics |
+| sisyphus-tools-llm | LLM 门面/兼容再导出（dynamic/provider/contract/openai） | types, config, http, openai, llm-contract, llm-provider, llm-dynamic |
+| sisyphus-tools-llm-contract | LLM 契约与测试替身（`LlmClient`/Metis/Dummy/Fixed） | types |
+| sisyphus-tools-llm-dynamic | 动态 LLM 客户端（DynamicLlmClient/ModelRouter/RequestContext） | types, config, http, contract, provider, core |
+| sisyphus-tools-llm-provider | LLM provider 实现与 registry/fallback | config, http |
 | sisyphus-tools-openai | OpenAI 兼容 chat/embedding 客户端 | types, http |
 | sisyphus-tools-llm-tools | 高阶 LLM 工具（librarian、oracle、momus、metis、scribe） | types, llm, intel |
 | sisyphus-tools-agent | 代理注册、委托、团队编排 | types, llm, intel |

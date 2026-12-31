@@ -863,7 +863,7 @@ pub struct RestApiState {
     /// 共享 HTTP 客户端（来自 ProviderRegistry，暴露给 /api/metrics）。
     /// `None` = 桥接未启用 LLM（开发/CLI 模式）。
     /// Live counter reader for the shared outbound HTTP client, if any.
-    pub http_stats: Option<Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>>,
+    pub http_stats: Option<Arc<dyn Fn() -> sisyphus_http_stats::HttpClientStats + Send + Sync>>,
     /// 进程启动 unix 时间（秒），用于计算 uptime。首次构造时固化。
     pub metrics_started_at: Arc<tokio::sync::RwLock<u64>>,
 }
@@ -956,7 +956,7 @@ impl RestApiState {
     /// 通常在 main.rs 里 `bridge` 构造后、HTTP 服务器启动前调用。
     pub fn with_http_stats(
         mut self,
-        provider: Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>,
+        provider: Arc<dyn Fn() -> sisyphus_http_stats::HttpClientStats + Send + Sync>,
     ) -> Self {
         self.http_stats = Some(provider);
         self

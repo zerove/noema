@@ -1,0 +1,13 @@
+[package]
+name = "sisyphus-circuit-breaker"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Circuit breaker state and implementation for Sisyphus"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+tracing = { workspace = true }
+serde = { workspace = true, features = ["derive"] }

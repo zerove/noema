@@ -21,7 +21,7 @@ thiserror = "1.0"
 uuid = { version = "1.0", features = ["v4"] }
 petgraph = "0.6"
 metrics = "0.24"
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 tracing = "0.1"
 
 [dev-dependencies]

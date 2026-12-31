@@ -1390,12 +1390,15 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "sisyphus-circuit-breaker",
  "sisyphus-config",
  "sisyphus-intel",
+ "sisyphus-llm-traits",
  "sisyphus-mem",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
+ "sisyphus-tools-llm-dynamic",
  "sisyphus-types",
  "sqlx",
  "tokio",
@@ -4658,7 +4661,9 @@ dependencies = [
  "sisyphus-config",
  "sisyphus-core",
  "sisyphus-env-guard",
+ "sisyphus-http-stats",
  "sisyphus-intel",
+ "sisyphus-llm-traits",
  "sisyphus-mem",
  "sisyphus-metrics",
  "sisyphus-roadmap",
@@ -4666,11 +4671,15 @@ dependencies = [
  "sisyphus-tools-agent",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
- "sisyphus-tools-llm",
+ "sisyphus-tools-http",
+ "sisyphus-tools-llm-contract",
+ "sisyphus-tools-llm-dynamic",
  "sisyphus-tools-llm-tools",
  "sisyphus-tools-mcp",
+ "sisyphus-tools-openai",
  "sisyphus-tools-session",
  "sisyphus-tools-system",
+ "sisyphus-trace",
  "sisyphus-types",
  "sqlx",
  "tempfile",
@@ -4699,6 +4708,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-circuit-breaker"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "tracing",
+]
+
+[[package]]
 name = "sisyphus-cli"
 version = "0.5.1"
 dependencies = [
@@ -4719,21 +4736,27 @@ dependencies = [
  "serde_json",
  "sisyphus-benchmark",
  "sisyphus-bridge-api",
+ "sisyphus-circuit-breaker",
  "sisyphus-config",
  "sisyphus-env-guard",
  "sisyphus-knowledge",
+ "sisyphus-llm-traits",
  "sisyphus-metrics",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
  "sisyphus-tools-developer",
  "sisyphus-tools-executor",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
+ "sisyphus-tools-llm-dynamic",
+ "sisyphus-tools-llm-provider",
  "sisyphus-tools-llm-tools",
  "sisyphus-tools-mcp",
+ "sisyphus-tools-openai",
  "sisyphus-tools-scm",
  "sisyphus-tools-session",
  "sisyphus-tools-system",
+ "sisyphus-trace",
  "sisyphus-types",
  "tempfile",
  "tokio",
@@ -4777,16 +4800,18 @@ dependencies = [
  "serde",
  "serde_json",
  "sisyphus-benchmark",
+ "sisyphus-circuit-breaker",
  "sisyphus-config",
  "sisyphus-dag-renderer",
  "sisyphus-intel",
  "sisyphus-knowledge",
+ "sisyphus-llm-traits",
  "sisyphus-mem",
  "sisyphus-metrics",
  "sisyphus-roadmap",
  "sisyphus-sandbox",
  "sisyphus-tools-executor",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-tools-llm-tools",
  "sisyphus-tools-system",
  "sisyphus-types",
@@ -4809,6 +4834,10 @@ name = "sisyphus-env-guard"
 version = "0.5.1"
 
 [[package]]
+name = "sisyphus-http-stats"
+version = "0.5.1"
+
+[[package]]
 name = "sisyphus-intel"
 version = "0.5.1"
 dependencies = [
@@ -4821,8 +4850,10 @@ dependencies = [
  "rand 0.8.6",
  "serde",
  "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-llm-traits",
  "sisyphus-metrics",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-tools-llm-tools",
  "sisyphus-types",
  "tempfile",
@@ -4841,13 +4872,25 @@ dependencies = [
  "rand 0.10.4",
  "serde",
  "serde_json",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
  "uuid",
+]
+
+[[package]]
+name = "sisyphus-llm-traits"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "serde",
+ "sisyphus-circuit-breaker",
+ "sisyphus-http-stats",
+ "sisyphus-types-error",
+ "tokio",
 ]
 
 [[package]]
@@ -4866,8 +4909,9 @@ dependencies = [
  "serde",
  "serde_json",
  "sisyphus-config",
+ "sisyphus-llm-traits",
  "sisyphus-metrics",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "sqlx",
  "sqlx-sqlite",
@@ -4906,9 +4950,10 @@ dependencies = [
  "metrics",
  "serde",
  "serde_json",
+ "sisyphus-circuit-breaker",
  "sisyphus-config",
  "sisyphus-mem",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "tempfile",
  "thiserror 1.0.69",
@@ -4962,18 +5007,20 @@ dependencies = [
  "serde_json",
  "sisyphus-benchmark",
  "sisyphus-bridge",
+ "sisyphus-circuit-breaker",
  "sisyphus-cli",
  "sisyphus-config",
  "sisyphus-core",
  "sisyphus-intel",
  "sisyphus-knowledge",
+ "sisyphus-llm-traits",
  "sisyphus-mem",
  "sisyphus-sandbox",
  "sisyphus-tools-agent",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-tools-llm-tools",
  "sisyphus-types",
  "sisyphus_visual",
@@ -4993,11 +5040,14 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_norway",
+ "sisyphus-circuit-breaker",
  "sisyphus-config",
+ "sisyphus-llm-traits",
  "sisyphus-mem",
  "sisyphus-tools-core",
  "sisyphus-tools-executor",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
+ "sisyphus-tools-llm-dynamic",
  "sisyphus-types",
  "sqlx",
  "tempfile",
@@ -5037,7 +5087,7 @@ dependencies = [
  "serde_json",
  "sisyphus-benchmark",
  "sisyphus-tools-core",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
@@ -5062,8 +5112,10 @@ dependencies = [
  "async-trait",
  "serde",
  "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-llm-traits",
  "sisyphus-tools-core",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-tools-system",
  "sisyphus-types",
  "tempfile",
@@ -5080,8 +5132,9 @@ dependencies = [
  "jiff 0.1.29",
  "metrics",
  "serde_json",
+ "sisyphus-circuit-breaker",
  "sisyphus-tools-core",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-tools-llm-tools",
  "sisyphus-tools-mcp",
  "sisyphus-tools-session",
@@ -5100,7 +5153,7 @@ dependencies = [
  "reqwest 0.12.28",
  "serde_json",
  "sisyphus-env-guard",
- "sisyphus-types",
+ "sisyphus-http-stats",
  "tokio",
 ]
 
@@ -5109,16 +5162,67 @@ name = "sisyphus-tools-llm"
 version = "0.5.1"
 dependencies = [
  "async-trait",
- "metrics",
+ "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-config",
+ "sisyphus-env-guard",
+ "sisyphus-llm-traits",
+ "sisyphus-tools-http",
+ "sisyphus-tools-llm-contract",
+ "sisyphus-tools-llm-dynamic",
+ "sisyphus-tools-llm-provider",
+ "sisyphus-tools-openai",
+ "sisyphus-types",
+ "tokio",
+]
+
+[[package]]
+name = "sisyphus-tools-llm-contract"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "serde",
+ "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-llm-traits",
+ "sisyphus-types",
+ "thiserror 1.0.69",
+ "tokio",
+]
+
+[[package]]
+name = "sisyphus-tools-llm-dynamic"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
  "parking_lot",
+ "serde",
+ "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-config",
+ "sisyphus-env-guard",
+ "sisyphus-http-stats",
+ "sisyphus-llm-traits",
+ "sisyphus-tools-core",
+ "sisyphus-tools-http",
+ "sisyphus-tools-llm-contract",
+ "sisyphus-tools-llm-provider",
+ "sisyphus-types",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "sisyphus-tools-llm-provider"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "metrics",
  "serde",
  "serde_json",
  "sisyphus-config",
  "sisyphus-env-guard",
- "sisyphus-tools-core",
  "sisyphus-tools-http",
- "sisyphus-tools-openai",
- "sisyphus-types",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
@@ -5133,9 +5237,11 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-llm-traits",
  "sisyphus-tools-build",
  "sisyphus-tools-core",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-tools-system",
  "sisyphus-types",
  "tempfile",
@@ -5168,7 +5274,9 @@ dependencies = [
  "async-trait",
  "reqwest 0.12.28",
  "serde_json",
+ "sisyphus-circuit-breaker",
  "sisyphus-config",
+ "sisyphus-llm-traits",
  "sisyphus-tools-http",
  "sisyphus-types",
  "tokio",
@@ -5222,6 +5330,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-trace"
+version = "0.5.1"
+dependencies = [
+ "uuid",
+]
+
+[[package]]
 name = "sisyphus-types"
 version = "0.5.1"
 dependencies = [
@@ -5233,12 +5348,26 @@ dependencies = [
  "proptest",
  "serde",
  "serde_json",
+ "sisyphus-circuit-breaker",
+ "sisyphus-http-stats",
+ "sisyphus-llm-traits",
+ "sisyphus-trace",
+ "sisyphus-types-error",
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
  "toml",
  "tracing",
- "uuid",
+]
+
+[[package]]
+name = "sisyphus-types-error"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "toml",
 ]
 
 [[package]]
@@ -5278,7 +5407,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sisyphus-config",
- "sisyphus-tools-llm",
+ "sisyphus-tools-llm-contract",
  "sisyphus-types",
  "thiserror 1.0.69",
  "tokio",

@@ -140,13 +140,7 @@ pub enum ModelRouteStrategy {
     FallbackChain,
 }
 
-/// State of a circuit breaker protecting a resource.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
-pub enum CircuitState {
-    Closed,
-    Open,
-    HalfOpen,
-}
+pub use sisyphus_circuit_breaker::CircuitState;
 
 /// A single benchmark measurement.
 #[derive(Clone, Debug, Deserialize, Serialize)]

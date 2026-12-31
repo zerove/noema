@@ -6,11 +6,12 @@
 //! trivial `LlmClient` implementation.
 
 use sisyphus_tools_agent::agent_registry::{AgentInfo, AgentRegistry};
-use sisyphus_tools_llm::FixedResponseClient;
+use sisyphus_tools_llm_contract::FixedResponseClient;
 use std::sync::Arc;
 
 fn make_registry() -> AgentRegistry {
-    let client: Arc<dyn sisyphus_tools_llm::LlmClient> = Arc::new(FixedResponseClient("x".into()));
+    let client: Arc<dyn sisyphus_tools_llm_contract::LlmClient> =
+        Arc::new(FixedResponseClient("x".into()));
     AgentRegistry::new(client)
 }
 

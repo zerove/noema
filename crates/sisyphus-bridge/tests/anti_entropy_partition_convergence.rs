@@ -9,7 +9,7 @@ use sisyphus_bridge::peer::anti_entropy;
 use sisyphus_env_guard::EnvVarGuard;
 use sisyphus_mem::experience_bank::VectorExperienceBank;
 use sisyphus_mem::{SisyphusStore, VectorMemoryStore};
-use sisyphus_tools_llm::DummyEmbeddingClient;
+use sisyphus_tools_llm_contract::DummyEmbeddingClient;
 use sisyphus_types::experience::{digest_from_keys, ExperienceBank, ExperienceTuple};
 use std::sync::Arc;
 

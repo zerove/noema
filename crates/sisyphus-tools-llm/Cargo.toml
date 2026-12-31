@@ -9,19 +9,18 @@ authors.workspace = true
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
-thiserror = { workspace = true }
 async-trait = { workspace = true }
 tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "rt-multi-thread", "macros"] }
-tracing = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
-sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
 sisyphus-tools-http = { version = "0.5.1", path = "../sisyphus-tools-http" }
 sisyphus-tools-openai = { version = "0.5.1", path = "../sisyphus-tools-openai" }
-parking_lot = "0.12"
-metrics = "0.24"
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
+sisyphus-tools-llm-provider = { version = "0.5.1", path = "../sisyphus-tools-llm-provider" }
+sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../sisyphus-tools-llm-dynamic" }
 
 [dev-dependencies]
+serde_json = { workspace = true }
 sisyphus-env-guard = { version = "0.5.1", path = "../sisyphus-env-guard" }

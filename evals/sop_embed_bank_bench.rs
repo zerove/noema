@@ -35,11 +35,12 @@ use async_trait::async_trait;
 use p3_truth_gate::require_real_heldout_truth;
 use serde_json::Value;
 use sisyphus_config::CacheConfig;
+use sisyphus_llm_traits::EmbeddingClient;
 use sisyphus_mem::experience_bank::VectorExperienceBank;
 use sisyphus_mem::store::MfsStore;
 use sisyphus_mem::vector_memory::VectorMemoryStore;
 use sisyphus_types::experience::{ExperienceBank, ExperienceQuery, ExperienceTuple};
-use sisyphus_types::{EmbeddingClient, TypesError};
+use sisyphus_types::TypesError;
 
 struct MapEmbeddingClient {
     vectors: HashMap<String, Vec<f32>>,

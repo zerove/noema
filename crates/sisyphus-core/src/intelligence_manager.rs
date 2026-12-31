@@ -8,7 +8,7 @@ use std::time::Duration;
 pub struct IntelligenceManager {
     pub intel: Arc<SisyphusIntel>,
     pub synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer>,
-    pub llm_client: Arc<dyn sisyphus_types::LlmClient>,
+    pub llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
     /// Deep semantic review. Injected rather than called directly: core used to
     /// import `momus`/`oracle` here, which kept `sisyphus-tools-llm-tools` in
     /// core's production dependencies (ADR-014).
@@ -31,7 +31,7 @@ impl IntelligenceManager {
     pub fn new(
         intel: Arc<SisyphusIntel>,
         synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer>,
-        llm_client: Arc<dyn sisyphus_types::LlmClient>,
+        llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
         expert_reviewer: Arc<dyn sisyphus_types::ExpertReviewer>,
     ) -> Self {
         Self {

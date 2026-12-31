@@ -14,7 +14,7 @@ pub use types::{
     FinalVerification, StepResult, StepStatus, VerificationMethod,
 };
 
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -967,8 +967,8 @@ Goal (repeat): {goal}\n\n{PLAN_SCHEMA_REMINDER}\n\nPlan this goal."
                 let step = (*step).clone();
                 let llm = llm.clone();
                 let checkpoint_dir = checkpoint_dir.clone();
-                let usage_scope = sisyphus_types::usage_scope::captured_scope();
-                join_set.spawn(sisyphus_types::usage_scope::attach_scope(
+                let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+                join_set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                     usage_scope,
                     async move {
                         let dev = Developer::new(llm).with_checkpoint_path(checkpoint_dir);
@@ -1756,7 +1756,7 @@ mod tests;
 #[cfg(test)]
 mod checkpoint_atomic_tests {
     use super::*;
-    use sisyphus_tools_llm::metis::DummyLlmClient;
+    use sisyphus_tools_llm_contract::DummyLlmClient;
     use std::sync::Arc;
 
     fn assert_no_tmp_residue(dir: &Path) {
@@ -1917,7 +1917,7 @@ mod checkpoint_atomic_tests {
 #[cfg(test)]
 mod merge_read_warn_tests {
     use super::*;
-    use sisyphus_tools_llm::metis::DummyLlmClient;
+    use sisyphus_tools_llm_contract::DummyLlmClient;
     use std::sync::Arc;
 
     #[tokio::test]

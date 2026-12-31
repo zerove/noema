@@ -12,7 +12,7 @@ use sisyphus_bridge::bridge_service::MySisyphusBridge;
 use sisyphus_bridge::http::{build_router, RestApiState};
 use sisyphus_config::Config;
 use sisyphus_core::cognitive_loop_v2::{AnomalyLog, AnomalySeverity, NodeAnomaly};
-use sisyphus_tools_llm::metis::DummyLlmClient;
+use sisyphus_tools_llm_contract::DummyLlmClient;
 use std::sync::{Arc, RwLock};
 use tower::ServiceExt;
 

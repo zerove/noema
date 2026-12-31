@@ -52,7 +52,7 @@ mod adversarial_tests {
     }
 
     #[async_trait::async_trait]
-    impl sisyphus_tools_llm::LlmClient for MockLlm {
+    impl sisyphus_tools_llm_contract::LlmClient for MockLlm {
         async fn chat(
             &self,
             _system: &str,
@@ -88,8 +88,8 @@ mod adversarial_tests {
             )
         }
 
-        fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-            sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+        fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+            sisyphus_circuit_breaker::CircuitBreaker::default()
         }
     }
 

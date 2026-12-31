@@ -12,7 +12,7 @@ license = "MIT OR Apache-2.0"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 parking_lot = "0.12"
 tokio = { version = "1.0", features = ["rt", "time", "sync"] }
-sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-http-stats = { version = "0.5.1", path = "../sisyphus-http-stats" }
 
 [dev-dependencies]
 sisyphus-env-guard = { version = "0.5.1", path = "../sisyphus-env-guard" }

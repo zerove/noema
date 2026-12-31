@@ -5,8 +5,8 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use sisyphus_cli::dev_approval::CliDevApprover;
 use sisyphus_cli::tools::developer::DevelopmentReport;
+use sisyphus_llm_traits::{LlmClient, LlmTokenUsage};
 use sisyphus_metrics::quality::{TaskRecord, TaskStatus};
-use sisyphus_types::{LlmClient, LlmTokenUsage};
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn handle_dev(

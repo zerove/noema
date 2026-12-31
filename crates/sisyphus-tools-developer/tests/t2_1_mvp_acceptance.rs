@@ -9,7 +9,7 @@
 
 use async_trait::async_trait;
 use sisyphus_tools_developer::{DevApprover, DevOverallStatus, Developer};
-use sisyphus_tools_llm::metis::FixedResponseClient;
+use sisyphus_tools_llm_contract::FixedResponseClient;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 

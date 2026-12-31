@@ -24,7 +24,8 @@ use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::{hooks_from_skill, HookRegistry};
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
 use sisyphus_tools_executor::executor_mcp::MCPToolExecutor;
-use sisyphus_tools_llm::{DynamicLlmClient, LlmClient};
+use sisyphus_tools_llm_contract::LlmClient;
+use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use sisyphus_tools_mcp::custom_tool::CustomToolLoader;
 use sisyphus_tools_mcp::mcp::McpTool;
 use sisyphus_tools_mcp::tool_registry::{ToolInfo, ToolRegistry, ToolSource};
@@ -131,7 +132,7 @@ impl MySisyphusBridge {
 
         let sim_iterations = max_tasks.max(1) * 64;
         let allow_dummy_embeddings = config_snapshot.llm.embedding.allow_dummy_embeddings;
-        let embedding_client: Arc<dyn sisyphus_tools_llm::EmbeddingClient> = {
+        let embedding_client: Arc<dyn sisyphus_llm_traits::EmbeddingClient> = {
             if embedding_provider == "openai" {
                 let (api_key, shared_http) = {
                     let config = shared_config.read().map_err(|e| {
@@ -149,15 +150,17 @@ impl MySisyphusBridge {
                     .clone()
                     .unwrap_or_else(|| "https://api.openai.com/v1".into());
                 let client = match shared_http {
-                    Some(shared) => Ok(sisyphus_tools_llm::OpenAiEmbeddingClient::new_with_http(
-                        api_key,
-                        endpoint,
-                        embedding_model,
-                        shared,
-                    )),
+                    Some(shared) => {
+                        Ok(sisyphus_tools_openai::OpenAiEmbeddingClient::new_with_http(
+                            api_key,
+                            endpoint,
+                            embedding_model,
+                            shared,
+                        ))
+                    },
                     // 传入 llm_client_override 时无法取得其内部共享客户端：
                     // 仍走 SharedHttpClient（同一 SISYPHUS_HTTP_* 口径），但不与 override 共池。
-                    None => sisyphus_tools_llm::OpenAiEmbeddingClient::new(
+                    None => sisyphus_tools_openai::OpenAiEmbeddingClient::new(
                         api_key,
                         endpoint,
                         embedding_model,
@@ -180,7 +183,7 @@ impl MySisyphusBridge {
                      Set [llm.embedding] allow_dummy_embeddings = false and \
                      provider = \"openai\" for production use."
                 );
-                Arc::new(sisyphus_tools_llm::DummyEmbeddingClient)
+                Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient)
             } else {
                 // B1 修复：禁止静默降级。缺少有效嵌入provider时，必须在启动时失败，
                 // 而不是仅警告后继续使用伪嵌入。
@@ -802,7 +805,7 @@ mod planner_wiring_tests {
         let mut cfg = Config::default();
         cfg.llm.embedding.allow_dummy_embeddings = true;
         cfg.cache.database_url = "sqlite::memory:".to_string();
-        let llm = Arc::new(sisyphus_tools_llm::metis::FixedResponseClient(
+        let llm = Arc::new(sisyphus_tools_llm_contract::FixedResponseClient(
             r#"{"tasks":[{"id":"inspect","agent":"builtin","tool_id":"builtin:file_read","args":{"path":"/tmp/x"},"depends_on":[]}]}"#
                 .to_string(),
         ));

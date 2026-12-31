@@ -4,7 +4,7 @@ use sisyphus_tools_core::{
     hook::{hooks_from_skill, HookDef, HookPhase, HookRegistry},
 };
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_session::skill::SkillLoader;
 use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
@@ -38,8 +38,8 @@ impl LlmClient for DummyLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

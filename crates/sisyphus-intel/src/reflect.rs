@@ -4,7 +4,7 @@ use crate::simulation::SimulationResult;
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use sisyphus_metrics::{record_evolution, record_reflection};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::SOPGraph;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

@@ -253,7 +253,7 @@ pub fn build_provider_registry_with(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tests::ENV_LOCK;
+    use crate::test_support::ENV_LOCK;
     use sisyphus_config::{ProviderConfig, ProviderKind};
     use sisyphus_env_guard::EnvVarGuard;
 

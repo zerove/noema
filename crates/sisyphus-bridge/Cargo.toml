@@ -14,11 +14,17 @@ tonic = { version = "0.12", features = ["tls"] }
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0.1", features = ["sync"] }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-trace = { version = "0.5.1", path = "../sisyphus-trace" }
+sisyphus-http-stats = { version = "0.5.1", path = "../sisyphus-http-stats" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-core = { version = "0.5.1", path = "../sisyphus-core" }
 sisyphus-sandbox = { version = "0.5.1", path = "../sisyphus-sandbox", optional = true }
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-http = { version = "0.5.1", path = "../sisyphus-tools-http" }
+sisyphus-tools-openai = { version = "0.5.1", path = "../sisyphus-tools-openai" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
+sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../sisyphus-tools-llm-dynamic" }
 sisyphus-tools-system = { version = "0.5.1", path = "../sisyphus-tools-system" }
 sisyphus-tools-mcp = { version = "0.5.1", path = "../sisyphus-tools-mcp" }
 sisyphus-tools-session = { version = "0.5.1", path = "../sisyphus-tools-session" }

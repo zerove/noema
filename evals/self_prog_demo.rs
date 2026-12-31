@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use sisyphus_intel::tool_coder::{ToolCoder, REQUIRED_ENTRY_POINT};
 use sisyphus_intel::tool_verifier::ToolVerifier;
 use sisyphus_intel::wasm_compiler::WasmCompiler;
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::tools::ToolSpec;
 use sisyphus_types::TypesError;
 use std::fs;
@@ -80,8 +80,8 @@ impl LlmClient for OfflineClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

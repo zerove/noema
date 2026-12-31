@@ -23,8 +23,8 @@ impl WorkOrchestrator {
             let permit = semaphore.clone().acquire_owned().await.map_err(|e| {
                 sisyphus_tools_core::ToolError::TodoError(format!("semaphore: {e}"))
             })?;
-            let usage_scope = sisyphus_types::usage_scope::captured_scope();
-            set.spawn(sisyphus_types::usage_scope::attach_scope(
+            let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+            set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                 usage_scope,
                 async move {
                     let _permit = permit;
@@ -90,7 +90,7 @@ impl WorkOrchestrator {
             };
             let semaphore = std::sync::Arc::new(tokio::sync::Semaphore::new(semaphore_max));
 
-            sisyphus_types::usage_scope::spawn_in_scope(async move {
+            sisyphus_llm_traits::usage_scope::spawn_in_scope(async move {
                 let mut reports = Vec::with_capacity(count);
                 let mut set = JoinSet::new();
                 for unit in units {
@@ -118,8 +118,8 @@ impl WorkOrchestrator {
                         })
                         .await;
 
-                    let usage_scope = sisyphus_types::usage_scope::captured_scope();
-                    set.spawn(sisyphus_types::usage_scope::attach_scope(
+                    let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+                    set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                         usage_scope,
                         async move {
                             let _permit = permit;
@@ -401,15 +401,15 @@ mod tests {
         let orchestrator = WorkOrchestrator::new(4);
         let units = vec![
             work_unit("u1", "t1", || async {
-                sisyphus_types::usage_scope::record_current(Some(7), Some(11));
+                sisyphus_llm_traits::usage_scope::record_current(Some(7), Some(11));
                 ok_task("a").await
             }),
             work_unit("u2", "t2", || async {
-                sisyphus_types::usage_scope::record_current(Some(1), Some(2));
+                sisyphus_llm_traits::usage_scope::record_current(Some(1), Some(2));
                 ok_task("b").await
             }),
         ];
-        let (_, usage) = sisyphus_types::usage_scope::with_scope(async {
+        let (_, usage) = sisyphus_llm_traits::usage_scope::with_scope(async {
             orchestrator.run_all(units).await.expect("run_all ok")
         })
         .await;

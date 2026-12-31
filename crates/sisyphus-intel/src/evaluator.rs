@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{SOPGraphConfig, SopEvaluation, SopEvaluator, TypesError};
 use std::collections::HashMap;
 use std::sync::Arc;

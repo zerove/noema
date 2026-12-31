@@ -1,8 +1,8 @@
 use async_trait::async_trait;
+use sisyphus_circuit_breaker::{BreakerConfig, CircuitBreaker};
 use sisyphus_intel::simulation::SimulationResult;
 use sisyphus_intel::{reflect::ReflectionReport, LlmEvolver, SOPEvolver, TopologicalSOPEvolver};
-use sisyphus_tools_llm::circuit_breaker::{BreakerConfig, CircuitBreaker};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{EvolutionOp, SOPGraph, ToolExecutor, TypesError, WasmSOPNode};
 use std::sync::Arc;
 

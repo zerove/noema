@@ -1,4 +1,4 @@
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::metis::LlmClient;
 
 /// System prompt for the Scribe agent to ensure professional ADR and documentation output.
 pub const SCRIBE_SYSTEM_PROMPT: &str = r"
@@ -74,7 +74,7 @@ Suggested Updates:"
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_tools_llm::metis::DummyLlmClient;
+    use sisyphus_tools_llm_contract::metis::DummyLlmClient;
 
     #[tokio::test]
     async fn test_generate_adr_passes_context() {

@@ -10,7 +10,7 @@ use axum::Router;
 use sisyphus_bridge::bridge_service::MySisyphusBridge;
 use sisyphus_bridge::http::{build_router, RestApiState};
 use sisyphus_config::Config;
-use sisyphus_tools_llm::metis::DummyLlmClient;
+use sisyphus_tools_llm_contract::DummyLlmClient;
 use sisyphus_types::skill::{SkillBundle, SkillMetadata};
 use std::sync::{Arc, RwLock};
 use tower::ServiceExt;

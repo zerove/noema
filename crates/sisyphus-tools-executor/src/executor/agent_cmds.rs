@@ -2,7 +2,7 @@ use crate::executor::args::{
     flexible_str_arg, flexible_str_arg_multi, ok_json, parse_args, path_arg, str_arg,
 };
 use serde_json::json;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::ToolError;
 use std::path::Path;
 
@@ -87,7 +87,7 @@ pub async fn cmd_metis_analyse(
     let v = parse_args(&args)?;
     let request = flexible_str_arg(&v, "request", "content")?;
     let analysis =
-        sisyphus_tools_llm::metis::analyse(&request, client).await.map_err(|e| e.to_string())?;
+        sisyphus_tools_llm_contract::analyse(&request, client).await.map_err(|e| e.to_string())?;
     ok_json(serde_json::to_value(&analysis).map_err(|e| format!("serialize: {e}"))?)
 }
 

@@ -11,7 +11,7 @@ use common::{MockConsensus, MockExperienceBank, MockLogicalSimulator};
 // --- Mocks ---
 struct MockLlmClient;
 #[async_trait::async_trait]
-impl sisyphus_tools_llm::LlmClient for MockLlmClient {
+impl sisyphus_tools_llm_contract::LlmClient for MockLlmClient {
     async fn generate(&self, prompt: &str) -> Result<String, sisyphus_types::TypesError> {
         Ok(format!("Mock response to: {}", prompt))
     }
@@ -30,8 +30,8 @@ impl sisyphus_tools_llm::LlmClient for MockLlmClient {
             "test-model".into(),
         )
     }
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -99,14 +99,14 @@ async fn setup_kernel() -> SisyphusKernel {
         tool_executor as Arc<dyn ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
-        llm_client.clone() as Arc<dyn sisyphus_tools_llm::LlmClient>,
-        llm_client as Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm_client.clone() as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
+        llm_client as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
         Arc::new(sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer),
         synthesizer as Arc<dyn sisyphus_intel::FlowSynthesizer>,
         meta_learner,
         Arc::new(MockConsensus),
         Arc::new(sisyphus_mem::RoadmapSqlStore::new(pool).await.unwrap()),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
 }
 

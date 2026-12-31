@@ -818,8 +818,8 @@ impl SisyphusKernel {
 
                     let pid = project_id_owned.clone();
                     let gate = Arc::clone(&sop_gate);
-                    let usage_scope = sisyphus_types::usage_scope::captured_scope();
-                    join_set.spawn(sisyphus_types::usage_scope::attach_scope(
+                    let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+                    join_set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                         usage_scope,
                         async move {
                             let Ok(_sop_permit) = gate.acquire().await else {
@@ -922,8 +922,8 @@ impl SisyphusKernel {
 
                     let pid = project_id_owned.clone();
                     let gate = Arc::clone(&sop_gate);
-                    let usage_scope = sisyphus_types::usage_scope::captured_scope();
-                    join_set.spawn(sisyphus_types::usage_scope::attach_scope(
+                    let usage_scope = sisyphus_llm_traits::usage_scope::captured_scope();
+                    join_set.spawn(sisyphus_llm_traits::usage_scope::attach_scope(
                         usage_scope,
                         async move {
                             let Ok(_sop_permit) = gate.acquire().await else {

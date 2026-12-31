@@ -174,7 +174,7 @@ pub async fn cmd_dependency_graph(args: Value) -> Result<Vec<u8>, ToolError> {
 ///
 /// Args (JSON): { `crate_name` (default workspace) }
 pub async fn cmd_doc_sync_check(
-    client: &std::sync::Arc<dyn sisyphus_tools_llm::metis::LlmClient>,
+    client: &std::sync::Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
     args: Value,
 ) -> Result<Vec<u8>, ToolError> {
     let code_path = args.get("code_path").and_then(|p| p.as_str()).ok_or_else(|| {

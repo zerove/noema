@@ -16,12 +16,14 @@ async-trait = { workspace = true }
 parking_lot = "0.12"
 
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-benchmark = { version = "0.5.1", path = "../sisyphus-benchmark" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 tokio = { version = "1", features = ["full"] }
 petgraph = "0.6"
 tempfile = "3.8"
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
 sisyphus-tools-build = { version = "0.5.1", path = "../sisyphus-tools-build" }
 sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite"] }

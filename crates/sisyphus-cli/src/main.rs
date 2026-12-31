@@ -174,9 +174,10 @@ mod tests {
         let mut applied = false;
         let cfg = resolve_config_with(None, || {
             applied = true;
-            let mut config = sisyphus_config::Config::default();
-            config.tool_allow_dangerous = vec!["test-injected".to_string()];
-            config
+            sisyphus_config::Config {
+                tool_allow_dangerous: vec!["test-injected".to_string()],
+                ..Default::default()
+            }
         });
         assert!(applied);
         assert_eq!(cfg.tool_allow_dangerous, vec!["test-injected".to_string()]);

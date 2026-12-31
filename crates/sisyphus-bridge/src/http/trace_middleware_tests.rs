@@ -13,7 +13,7 @@ use tower::ServiceExt as _;
 async fn echo_trace_id(request: Request) -> String {
     request
         .extensions()
-        .get::<sisyphus_types::trace::TraceId>()
+        .get::<sisyphus_trace::TraceId>()
         .map(|id| id.as_str().to_string())
         .unwrap_or_default()
 }
@@ -27,7 +27,7 @@ fn probe_app() -> Router {
 fn response_trace_id(response: &Response) -> String {
     response
         .headers()
-        .get(sisyphus_types::trace::TRACE_ID_HEADER)
+        .get(sisyphus_trace::TRACE_ID_HEADER)
         .and_then(|value| value.to_str().ok())
         .unwrap_or_default()
         .to_string()
@@ -53,7 +53,7 @@ async fn trace_id_is_propagated_to_handler_and_response() {
         .oneshot(
             HttpRequest::builder()
                 .uri("/probe")
-                .header(sisyphus_types::trace::TRACE_ID_HEADER, "trace-fixed")
+                .header(sisyphus_trace::TRACE_ID_HEADER, "trace-fixed")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -71,7 +71,7 @@ async fn invalid_trace_id_is_replaced_by_generated_one() {
         .oneshot(
             HttpRequest::builder()
                 .uri("/probe")
-                .header(sisyphus_types::trace::TRACE_ID_HEADER, "bad id with space")
+                .header(sisyphus_trace::TRACE_ID_HEADER, "bad id with space")
                 .body(Body::empty())
                 .unwrap(),
         )

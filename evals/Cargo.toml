@@ -18,9 +18,12 @@ async-trait = "0.1"
 regex = "1.10"
 jsonschema = { version = "0.17", features = ["draft202012"] }
 sisyphus-tools-core = { version = "0.5.1", path = "../crates/sisyphus-tools-core" }
-sisyphus-tools-llm = { version = "0.5.1", path = "../crates/sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../crates/sisyphus-tools-llm-contract" }
+sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../crates/sisyphus-tools-llm-dynamic" }
 sisyphus-tools-executor = { version = "0.5.1", path = "../crates/sisyphus-tools-executor" }
 sisyphus-types = { version = "0.5.1", path = "../crates/sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../crates/sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../crates/sisyphus-circuit-breaker" }
 sisyphus-config = { version = "0.5.1", path = "../crates/sisyphus-config" }
 sisyphus-intel = { version = "0.5.1", path = "../crates/sisyphus-intel" }
 sisyphus-mem = { version = "0.5.1", path = "../crates/sisyphus-mem" }

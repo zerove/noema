@@ -4,7 +4,7 @@ use sisyphus_core::SisyphusKernel;
 use sisyphus_intel::StrategicSopSynthesizer;
 use sisyphus_intel::{simulation::LlmLogicalSimulator, MonteCarloSimulator, SisyphusIntel};
 use sisyphus_mem::SisyphusStore;
-use sisyphus_tools_llm::{DummyEmbeddingClient, DummyLlmClient};
+use sisyphus_tools_llm_contract::{DummyEmbeddingClient, DummyLlmClient};
 use sisyphus_types::{SOPGraph, ToolExecutor, TypesError};
 use std::sync::Arc;
 

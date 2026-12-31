@@ -11,8 +11,8 @@ use sisyphus_tools_agent::team::{TeamGoal, TeamOrchestrator, TeamWorkflow};
 use sisyphus_tools_core::feedback::FeedbackStore;
 use sisyphus_tools_core::hook::HookRegistry;
 use sisyphus_tools_executor::executor::BuiltinToolExecutor;
-use sisyphus_tools_llm::metis::LlmClient;
-use sisyphus_tools_llm::DynamicLlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
+use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use std::env;
 use std::sync::Arc;
 

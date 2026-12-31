@@ -2,7 +2,7 @@
 //! consistency, modularity, and extensibility.
 
 use super::types::{LlmReviewResponse, MomusReview, ReviewComment, ReviewSeverity, ReviewType};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::metis::LlmClient;
 
 const ARCH_REVIEW_SYSTEM_PROMPT: &str = r#"You are Momus, a senior architect and quality gatekeeper.
 Your goal is to review architecture documentation for consistency, modularity, and extensibility.

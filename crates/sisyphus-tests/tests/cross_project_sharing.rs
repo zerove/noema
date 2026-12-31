@@ -8,7 +8,7 @@
 
 use sisyphus_mem::experience_bank::VectorExperienceBank;
 use sisyphus_mem::{SisyphusStore, VectorMemoryStore};
-use sisyphus_tools_llm::DummyEmbeddingClient;
+use sisyphus_tools_llm_contract::DummyEmbeddingClient;
 use sisyphus_types::experience::{ExperienceBank, ExperienceQuery, ExperienceTuple};
 use sisyphus_types::TypesError;
 use std::sync::Arc;

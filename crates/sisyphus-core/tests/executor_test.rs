@@ -83,7 +83,7 @@ fn make_executor() -> Executor {
         Arc::new(sisyphus_core::intervention_manager::InterventionManager::new()),
         Arc::new(
             sisyphus_core::internalization_manager::InternalizationManager::new(
-                Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+                Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
                 Arc::new(sisyphus_knowledge::AssetManager::new(
                     ".sisyphus/knowledge".into(),
                 )),

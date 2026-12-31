@@ -14,7 +14,7 @@ pub use crate::helpers::{base64_encode, is_png, simulated_visual_state, PNG_MAGI
 use async_trait::async_trait;
 use metrics::counter;
 use serde::{Deserialize, Serialize};
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::graph::NodeKind;
 use std::sync::Arc;
 use thiserror::Error;
@@ -607,7 +607,7 @@ pub mod helpers {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_tools_llm::DummyLlmClient;
+    use sisyphus_tools_llm_contract::DummyLlmClient;
 
     #[test]
     fn test_visual_error_display() {

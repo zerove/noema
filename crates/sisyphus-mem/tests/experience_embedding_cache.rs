@@ -8,10 +8,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use async_trait::async_trait;
+use sisyphus_llm_traits::EmbeddingClient;
 use sisyphus_mem::experience_bank::VectorExperienceBank;
 use sisyphus_mem::store::MfsStore;
 use sisyphus_mem::vector_memory::VectorMemoryStore;
-use sisyphus_tools_llm::EmbeddingClient;
 use sisyphus_types::TypesError;
 use sisyphus_types::experience::{ExperienceBank, ExperienceQuery, ExperienceTuple};
 

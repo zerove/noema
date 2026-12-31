@@ -21,7 +21,7 @@ use sisyphus_bridge_api::{
     UnloadPluginRequest,
 };
 use sisyphus_config::Config;
-use sisyphus_tools_llm::metis::DummyLlmClient;
+use sisyphus_tools_llm_contract::DummyLlmClient;
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 use tokio_stream::StreamExt;

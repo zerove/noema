@@ -67,7 +67,7 @@ async fn build_manager() -> SelfProgrammingManager {
         Arc::new(sisyphus_core::intervention_manager::InterventionManager::new()),
         Arc::new(
             sisyphus_core::internalization_manager::InternalizationManager::new(
-                Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+                Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
                 Arc::new(sisyphus_knowledge::AssetManager::new(
                     ".omo/test_presets_knowledge".into(),
                 )),
@@ -76,7 +76,7 @@ async fn build_manager() -> SelfProgrammingManager {
         None,
     ));
     SelfProgrammingManager::new(
-        Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
         exec_manager,
         Arc::new(sisyphus_knowledge::AssetManager::new(
             ".omo/test_presets_knowledge".into(),

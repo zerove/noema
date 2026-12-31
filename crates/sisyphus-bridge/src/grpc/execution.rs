@@ -12,7 +12,7 @@ use sisyphus_bridge_api::{
 use sisyphus_core::{SOPGraph, WasmSOPNode};
 use sisyphus_metrics::record_bridge_request;
 use sisyphus_tools_agent::team::TeamGoal;
-use sisyphus_tools_llm::DynamicLlmClient;
+use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
 use tokio::sync::mpsc;
@@ -271,7 +271,7 @@ impl MySisyphusBridge {
 
             let body = async {
                 let usage_pair = |usage_lease: bool,
-                                  usage_before: Option<sisyphus_types::LlmTokenUsage>,
+                                  usage_before: Option<sisyphus_llm_traits::LlmTokenUsage>,
                                   bridge: &MySisyphusBridge|
                  -> (Option<u64>, Option<u64>) {
                     if let Some(u) = DynamicLlmClient::current_scope_usage_snapshot() {

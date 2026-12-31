@@ -41,7 +41,7 @@ pub(super) fn extract_fn_name(line: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_tools_llm::metis::DummyLlmClient;
+    use sisyphus_tools_llm_contract::metis::DummyLlmClient;
     use std::path::Path;
     use tempfile::TempDir;
 

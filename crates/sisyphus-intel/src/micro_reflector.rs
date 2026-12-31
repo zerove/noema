@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use serde_json::Value;
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{ExecutionContext, MicroReflectionDecision, MicroReflector, TypesError};
 use std::collections::HashMap;
 use std::sync::Arc;

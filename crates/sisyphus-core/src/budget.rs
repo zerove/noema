@@ -5,7 +5,7 @@
 
 use async_trait::async_trait;
 
-use sisyphus_types::BudgetProvider;
+use sisyphus_llm_traits::BudgetProvider;
 
 use crate::SisyphusKernel;
 

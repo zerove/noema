@@ -93,7 +93,7 @@ async fn manager() -> (SelfProgrammingManager, Arc<ScriptedTestExecutor>) {
         Arc::new(sisyphus_core::intervention_manager::InterventionManager::new()),
         Arc::new(
             sisyphus_core::internalization_manager::InternalizationManager::new(
-                Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+                Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
                 Arc::new(sisyphus_knowledge::AssetManager::new(
                     ".omo/test_regression_flags".into(),
                 )),
@@ -102,7 +102,7 @@ async fn manager() -> (SelfProgrammingManager, Arc<ScriptedTestExecutor>) {
         None,
     ));
     let manager = SelfProgrammingManager::new(
-        Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
         exec_manager,
         Arc::new(sisyphus_knowledge::AssetManager::new(
             ".omo/test_regression_flags".into(),

@@ -198,7 +198,7 @@ impl SharedHttpClientConfig {
     }
 }
 
-pub use sisyphus_types::HttpClientStats;
+pub use sisyphus_http_stats::HttpClientStats;
 /// 共享 HTTP 客户端，包装 `reqwest::Client` 并提供统计/关闭能力。
 ///
 /// 内部使用 `Arc` 共享给所有 provider；连接池与 TLS 会话只存在一份。

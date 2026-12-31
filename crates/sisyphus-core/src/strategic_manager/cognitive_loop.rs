@@ -714,7 +714,7 @@ impl StrategicManager {
                             stream_tx.as_ref().map(|tx| sp_manager.bind_event_sender(tx.clone()));
                         // 自编程循环会发起 LLM 调用（生成工具/技能），需继承执行作用域
                         // 才能从 token 用量上归因到本次执行。
-                        sisyphus_types::usage_scope::spawn_in_scope(async move {
+                        sisyphus_llm_traits::usage_scope::spawn_in_scope(async move {
                             let _event_binding = event_binding;
                             if let Err(e) = sp_manager.resolve_gap(gap).await {
                                 error!("Self-programming loop failed: {e}");

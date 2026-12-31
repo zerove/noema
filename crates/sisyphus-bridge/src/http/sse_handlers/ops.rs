@@ -317,13 +317,13 @@ mod tests {
     #[tokio::test]
     async fn test_metrics_handler_increments_after_request() {
         // shared_http 注入后，stats 仍为 0 (无实际请求); 主要验证"读到" 不是 panic
-        use sisyphus_tools_llm::http_client::{SharedHttpClient, SharedHttpClientConfig};
+        use sisyphus_tools_http::{SharedHttpClient, SharedHttpClientConfig};
         let cfg = SharedHttpClientConfig::default();
         let client = Arc::new(SharedHttpClient::new(cfg).expect("构造 client"));
         let reader = {
             let client = client.clone();
             Arc::new(move || client.stats())
-                as Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>
+                as Arc<dyn Fn() -> sisyphus_http_stats::HttpClientStats + Send + Sync>
         };
         let state = make_test_state(Some(reader)).await;
         let resp = metrics_handler(State(state)).await.into_response();
@@ -342,13 +342,13 @@ mod tests {
 
     #[tokio::test]
     async fn test_http_client_stats_handler_reports_shared_stats() {
-        use sisyphus_tools_llm::http_client::{SharedHttpClient, SharedHttpClientConfig};
+        use sisyphus_tools_http::{SharedHttpClient, SharedHttpClientConfig};
         let cfg = SharedHttpClientConfig::default();
         let client = Arc::new(SharedHttpClient::new(cfg).expect("构造 client"));
         let reader = {
             let client = client.clone();
             Arc::new(move || client.stats())
-                as Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>
+                as Arc<dyn Fn() -> sisyphus_http_stats::HttpClientStats + Send + Sync>
         };
         let state = make_test_state(Some(reader)).await;
         let resp = http_client_stats_handler(State(state)).await.into_response();

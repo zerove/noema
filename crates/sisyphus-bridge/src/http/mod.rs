@@ -43,19 +43,19 @@ use sse_handlers::*;
 async fn trace_id_middleware(mut request: Request, next: Next) -> Response {
     let trace_id = request
         .headers()
-        .get(sisyphus_types::trace::TRACE_ID_HEADER)
+        .get(sisyphus_trace::TRACE_ID_HEADER)
         .and_then(|value| value.to_str().ok())
-        .and_then(sisyphus_types::trace::sanitize_trace_id)
-        .unwrap_or_else(sisyphus_types::trace::generate_trace_id);
+        .and_then(sisyphus_trace::sanitize_trace_id)
+        .unwrap_or_else(sisyphus_trace::generate_trace_id);
 
-    request.extensions_mut().insert(sisyphus_types::trace::TraceId(trace_id.clone()));
+    request.extensions_mut().insert(sisyphus_trace::TraceId(trace_id.clone()));
 
     let span = tracing::info_span!("http_request", trace_id = %trace_id);
     let mut response = next.run(request).instrument(span).await;
 
     if let Ok(value) = axum::http::HeaderValue::from_str(&trace_id) {
         response.headers_mut().insert(
-            axum::http::HeaderName::from_static(sisyphus_types::trace::TRACE_ID_HEADER),
+            axum::http::HeaderName::from_static(sisyphus_trace::TRACE_ID_HEADER),
             value,
         );
     }

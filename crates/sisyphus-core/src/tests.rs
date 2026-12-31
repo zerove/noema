@@ -190,7 +190,8 @@ impl sisyphus_types::experience::ExperienceBank for MockExperienceBank {
 
 /// 使用 mock 依赖构建测试用 `Executor`。
 fn build_executor() -> Executor {
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let knowledge = Arc::new(sisyphus_knowledge::AssetManager::new(
         std::path::PathBuf::from(".omo/test_knowledge"),
     ));
@@ -617,7 +618,8 @@ async fn build_test_kernel() -> SisyphusKernel {
         sisyphus_intel::GoalDrivenSynthesizer::new(tool_executor.clone()),
     );
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
 
     SisyphusKernel::new(
         state_store,
@@ -641,7 +643,7 @@ async fn build_test_kernel() -> SisyphusKernel {
             store.init_schema().await.expect("init roadmap schema");
             store
         }),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
 }
 
@@ -838,7 +840,7 @@ struct SlowLlmClient {
 }
 
 #[async_trait::async_trait]
-impl sisyphus_types::LlmClient for SlowLlmClient {
+impl sisyphus_llm_traits::LlmClient for SlowLlmClient {
     async fn chat(
         &self,
         _system: &str,
@@ -860,8 +862,8 @@ impl sisyphus_types::LlmClient for SlowLlmClient {
         ("m".into(), "http://localhost".into(), "k".into())
     }
 
-    fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-        sisyphus_types::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -903,7 +905,7 @@ impl sisyphus_intel::Simulator for CritiqueStubSimulator {
     }
 }
 
-async fn critique_manager(llm: Arc<dyn sisyphus_types::LlmClient>) -> IntelligenceManager {
+async fn critique_manager(llm: Arc<dyn sisyphus_llm_traits::LlmClient>) -> IntelligenceManager {
     // 其余三个组件用空 trait 对象占位，仅满足类型约束。
     struct NopLogical;
     #[async_trait::async_trait]
@@ -1001,7 +1003,7 @@ async fn test_critique_zero_timeout_disables_stage() {
     let called = Arc::new(std::sync::atomic::AtomicBool::new(false));
     struct ProbeLlm(Arc<std::sync::atomic::AtomicBool>);
     #[async_trait::async_trait]
-    impl sisyphus_types::LlmClient for ProbeLlm {
+    impl sisyphus_llm_traits::LlmClient for ProbeLlm {
         async fn chat(
             &self,
             _: &str,
@@ -1017,12 +1019,12 @@ async fn test_critique_zero_timeout_disables_stage() {
         fn get_params_for(&self, _: &str) -> (String, String, String) {
             ("m".into(), "e".into(), "k".into())
         }
-        fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-            sisyphus_types::CircuitBreaker::default()
+        fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+            sisyphus_circuit_breaker::CircuitBreaker::default()
         }
     }
     let probe = Arc::new(ProbeLlm(called.clone()));
-    let mgr = critique_manager(probe as Arc<dyn sisyphus_types::LlmClient>).await;
+    let mgr = critique_manager(probe as Arc<dyn sisyphus_llm_traits::LlmClient>).await;
     let (report, prediction) = critique_fixture();
     let start = std::time::Instant::now();
     let result = mgr.critique_reflection(&report, &prediction, 0).await.unwrap();
@@ -1196,7 +1198,8 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
         sisyphus_intel::GoalDrivenSynthesizer::new(tool_executor.clone()),
     );
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
 
     let kernel = SisyphusKernel::new(
         state_store,
@@ -1220,7 +1223,7 @@ async fn test_cognitive_loop_receives_goal_text_not_project_id() {
             store.init_schema().await.expect("init roadmap schema");
             store
         }),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     );
 
     // 通过真实存储路径预置项目/里程碑/阶段/目标，goal_text 应来自 roadmap。
@@ -1440,7 +1443,7 @@ impl sisyphus_intel::simulation::LogicalSimulator for CriticalFlawSimulator {
 struct ScriptedLlmClient;
 
 #[async_trait::async_trait]
-impl sisyphus_types::LlmClient for ScriptedLlmClient {
+impl sisyphus_llm_traits::LlmClient for ScriptedLlmClient {
     async fn generate(&self, _prompt: &str) -> Result<String, sisyphus_types::TypesError> {
         Ok(r#"{"critical_findings": [], "risk_score": 0.1, "suggested_refinement": "none", "should_proceed": true}"#.into())
     }
@@ -1478,8 +1481,8 @@ impl sisyphus_types::LlmClient for ScriptedLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-        sisyphus_types::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -1509,7 +1512,7 @@ async fn build_critical_flaw_kernel() -> (
         sisyphus_intel::GoalDrivenSynthesizer::new(tool_executor.clone()),
     );
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(ScriptedLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> = Arc::new(ScriptedLlmClient);
 
     let kernel = SisyphusKernel::new(
         state_store,
@@ -1533,7 +1536,7 @@ async fn build_critical_flaw_kernel() -> (
             store.init_schema().await.expect("init roadmap schema");
             store
         }),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     );
 
     (kernel, simulator, tool_executor)
@@ -1626,7 +1629,7 @@ async fn build_recording_kernel_with_logical_simulator(
         sisyphus_intel::GoalDrivenSynthesizer::new(tool_executor.clone()),
     );
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(ScriptedLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> = Arc::new(ScriptedLlmClient);
 
     SisyphusKernel::new(
         state_store,
@@ -1650,7 +1653,7 @@ async fn build_recording_kernel_with_logical_simulator(
             store.init_schema().await.expect("init roadmap schema");
             store
         }),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
 }
 
@@ -2096,7 +2099,8 @@ async fn setup_manager(probs: Vec<f64>) -> StrategicManager {
         Arc::new(MockEvolver),
     ));
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer> = Arc::new(
         sisyphus_intel::GoalDrivenSynthesizer::new(Arc::new(MockToolExecutor)),
     );
@@ -2224,7 +2228,8 @@ async fn setup_manager_with_reflector(deviation: f64) -> StrategicManager {
         Arc::new(MockEvolver),
     ));
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer> = Arc::new(
         sisyphus_intel::GoalDrivenSynthesizer::new(Arc::new(MockToolExecutor)),
     );
@@ -2439,7 +2444,8 @@ async fn test_predict_failure_short_circuits_before_logical_sim() {
         Arc::new(MockEvolver),
     ));
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer> = Arc::new(
         sisyphus_intel::GoalDrivenSynthesizer::new(Arc::new(MockToolExecutor)),
     );
@@ -2570,7 +2576,8 @@ async fn setup_manager_with_real_reflector(knowledge_dir: &str) -> StrategicMana
         Arc::new(MockEvolver),
     ));
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer> = Arc::new(
         sisyphus_intel::GoalDrivenSynthesizer::new(Arc::new(MockToolExecutor)),
     );
@@ -2878,7 +2885,8 @@ async fn setup_manager_with_seq_threshold(
         Arc::new(MockEvolver),
     ));
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer> = Arc::new(
         sisyphus_intel::GoalDrivenSynthesizer::new(Arc::new(MockToolExecutor)),
     );
@@ -3210,7 +3218,8 @@ async fn setup_manager_with_critical_flaw_reflector(deviation: f64) -> Strategic
         Arc::new(MockEvolver),
     ));
 
-    let llm: Arc<dyn sisyphus_types::LlmClient> = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm: Arc<dyn sisyphus_llm_traits::LlmClient> =
+        Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let synthesizer: Arc<dyn sisyphus_intel::FlowSynthesizer> = Arc::new(
         sisyphus_intel::GoalDrivenSynthesizer::new(Arc::new(MockToolExecutor)),
     );

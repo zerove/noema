@@ -9,8 +9,8 @@ use serde_json::{json, Value};
 use std::sync::Arc;
 use std::time::Duration;
 
+use sisyphus_llm_traits::LlmClient;
 use sisyphus_tools_http::{RequestGuard, SharedHttpClient, SharedHttpClientConfig};
-use sisyphus_types::LlmClient;
 
 /// 旧版 `OpenAiLlmClient` 的默认单次请求超时；实际值再与共享 client 的传输上限取小。
 const OPENAI_LLM_TIMEOUT: Duration = Duration::from_secs(60);
@@ -196,8 +196,8 @@ impl LlmClient for OpenAiLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-        sisyphus_types::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -241,7 +241,7 @@ impl OpenAiEmbeddingClient {
 }
 
 #[async_trait]
-impl sisyphus_types::EmbeddingClient for OpenAiEmbeddingClient {
+impl sisyphus_llm_traits::EmbeddingClient for OpenAiEmbeddingClient {
     async fn embed(&self, text: &str) -> Result<Vec<f32>, sisyphus_types::TypesError> {
         let body = json!({
             "input": text,
@@ -296,7 +296,7 @@ impl sisyphus_types::EmbeddingClient for OpenAiEmbeddingClient {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sisyphus_types::EmbeddingClient;
+    use sisyphus_llm_traits::EmbeddingClient;
 
     fn mock_server_once(status: &'static str, body: &'static str) -> String {
         use std::io::{Read, Write};

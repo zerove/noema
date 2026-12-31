@@ -10,9 +10,11 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 sisyphus-tools-system = { version = "0.5.1", path = "../sisyphus-tools-system" }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 async-trait = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

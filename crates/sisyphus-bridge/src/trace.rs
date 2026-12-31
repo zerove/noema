@@ -7,7 +7,7 @@ use tonic::metadata::MetadataValue;
 use tonic::service::Interceptor;
 use tonic::{Request, Status};
 
-use sisyphus_types::trace::{generate_trace_id, sanitize_trace_id, TRACE_ID_HEADER};
+use sisyphus_trace::{generate_trace_id, sanitize_trace_id, TRACE_ID_HEADER};
 
 /// gRPC trace id 拦截器。
 #[derive(Clone, Default)]

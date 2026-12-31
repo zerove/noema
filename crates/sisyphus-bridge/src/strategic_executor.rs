@@ -4,7 +4,7 @@ use std::sync::{Arc, RwLock, Weak};
 use sisyphus_core::SisyphusKernel;
 use sisyphus_mem::MfsStore;
 use sisyphus_roadmap::proposal_manager::ProposalManager;
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{ToolExecutor, TypesError};
 
 pub(crate) struct StrategicExecutor {

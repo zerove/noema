@@ -11,13 +11,13 @@
 //! 「bridge 接 core、core 接 memory/intel/tools」在单机装配下的语义。
 
 use async_trait::async_trait;
+use sisyphus_circuit_breaker::CircuitBreaker;
 use sisyphus_core::{Consensus, SOPGraph, SisyphusKernel};
 use sisyphus_intel::{
     FlowSynthesizer, MonteCarloSimulator, SisyphusIntel, StandardEvolver, StandardReflector,
 };
 use sisyphus_mem::MfsStore;
-use sisyphus_tools_llm::circuit_breaker::CircuitBreaker;
-use sisyphus_tools_llm::{DummyEmbeddingClient, LlmClient};
+use sisyphus_tools_llm_contract::{DummyEmbeddingClient, LlmClient};
 use sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer;
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
 use sisyphus_types::experience::{
@@ -259,7 +259,9 @@ async fn setup_kernel() -> SisyphusKernel {
     setup_kernel_with_llm(Arc::new(MockLlmClient)).await
 }
 
-async fn setup_kernel_with_llm(llm_client: Arc<dyn sisyphus_types::LlmClient>) -> SisyphusKernel {
+async fn setup_kernel_with_llm(
+    llm_client: Arc<dyn sisyphus_llm_traits::LlmClient>,
+) -> SisyphusKernel {
     let state_store = Arc::new(
         MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap(),
     );
@@ -288,8 +290,8 @@ async fn setup_kernel_with_llm(llm_client: Arc<dyn sisyphus_types::LlmClient>) -
         tool_executor as Arc<dyn ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
-        llm_client.clone() as Arc<dyn sisyphus_types::LlmClient>,
-        llm_client as Arc<dyn sisyphus_types::LlmClient>,
+        llm_client.clone() as Arc<dyn sisyphus_llm_traits::LlmClient>,
+        llm_client as Arc<dyn sisyphus_llm_traits::LlmClient>,
         Arc::new(DefaultExpertReviewer),
         synthesizer as Arc<dyn sisyphus_intel::FlowSynthesizer>,
         meta_learner,

@@ -37,7 +37,7 @@ impl SmartMockLlm {
 }
 
 #[async_trait]
-impl sisyphus_tools_llm::LlmClient for SmartMockLlm {
+impl sisyphus_tools_llm_contract::LlmClient for SmartMockLlm {
     async fn generate(&self, prompt: &str) -> Result<String, sisyphus_types::TypesError> {
         if prompt.contains("critical_findings") || prompt.contains("Task: Identify") {
             return Ok(r#"{"critical_findings": [], "risk_score": 0.1, "suggested_refinement": "none", "should_proceed": true}"#.to_string());
@@ -68,8 +68,8 @@ impl sisyphus_tools_llm::LlmClient for SmartMockLlm {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -108,14 +108,14 @@ async fn test_logical_synthesis_branching_execution() {
         tool_executor.clone() as Arc<dyn sisyphus_types::ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
-        llm.clone() as Arc<dyn sisyphus_tools_llm::LlmClient>,
-        llm as Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm.clone() as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
+        llm as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
         Arc::new(sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer),
         synthesizer as Arc<dyn sisyphus_intel::FlowSynthesizer>,
         Arc::new(parking_lot::Mutex::new(MetaLearner::new(".omo/test_meta"))),
         Arc::new(MockConsensus),
         Arc::new(sisyphus_mem::RoadmapSqlStore::new(pool).await.unwrap()),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     );
 
     // 5. Execute Goal

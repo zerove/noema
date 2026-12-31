@@ -17,6 +17,6 @@ metrics = "0.24"
 tokio = { version = "1.0", features = ["full"] }
 async-trait = "0.1"
 thiserror = "1.0"
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 tracing.workspace = true
 reqwest = { version = "0.12", features = ["json"] }

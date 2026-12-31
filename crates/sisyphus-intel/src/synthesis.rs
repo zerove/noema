@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use petgraph::graph::NodeIndex;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{CompositeGraph, ExecutionContext, SOPGraph, SOPGraphConfig};
 use std::collections::HashMap;
 use std::sync::Arc;

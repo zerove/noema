@@ -6,7 +6,7 @@ use sisyphus_intel::{
     StandardEvolver, StandardReflector, StrategicSopSynthesizer,
 };
 use sisyphus_mem::MfsStore;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_tools_llm_tools::meta_learner::MetaLearner;
 use sisyphus_types::ToolExecutor;
 use std::sync::Arc;
@@ -50,8 +50,8 @@ impl LlmClient for MockLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -120,7 +120,7 @@ async fn setup_kernel(
         meta_learner,
         Arc::new(MockConsensus),
         Arc::new(sisyphus_mem::RoadmapSqlStore::new(pool).await.unwrap()),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
 }
 

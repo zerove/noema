@@ -45,7 +45,7 @@ async fn bank() -> Arc<VectorExperienceBank> {
         VectorExperienceBank::new(
             store,
             vectors,
-            Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+            Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
         )
         .await
         .expect("初始化经验库"),

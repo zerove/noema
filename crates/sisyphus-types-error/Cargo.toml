@@ -1,0 +1,15 @@
+[package]
+name = "sisyphus-types-error"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Shared error types for Sisyphus (TypesError/ToolError/SandboxError/IntelError)"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+thiserror = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+toml = "0.8"

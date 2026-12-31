@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use sisyphus_tools_llm::DummyLlmClient;
+use sisyphus_tools_llm_contract::DummyLlmClient;
 use sisyphus_visual::{
     helpers::{base64_encode, is_png, PNG_MAGIC},
     simulated_visual_state, DetectedElement, HttpVlmProvider, SisyphusVisualProvider,

@@ -5,7 +5,7 @@ use sisyphus_roadmap::{
     milestone_generator::MilestoneGenerator, resource_optimizer::ResourceOptimizer,
     strategic_reflection::StrategicReflector, ExecutionOutcome,
 };
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase, Roadmap};
 
 // ── Mocks ──────────────────────────────────────────────────
@@ -43,8 +43,8 @@ impl LlmClient for MockLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

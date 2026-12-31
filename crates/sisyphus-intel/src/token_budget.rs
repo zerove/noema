@@ -13,7 +13,7 @@
 //! Mandatory stages (reflection itself) are not gated — silently degrading
 //! them would change the loop's semantics rather than its cost.
 //!
-//! Token counts are estimates: [`sisyphus_types::LlmClient`] returns text
+//! Token counts are estimates: [`sisyphus_llm_traits::LlmClient`] returns text
 //! only and does not surface provider-reported `usage`, so callers pass the
 //! payload size (bytes / 4) or fall back to
 //! [`DEFAULT_ESTIMATED_TOKENS_PER_CALL`].

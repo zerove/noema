@@ -7,8 +7,8 @@ use sisyphus_tools_agent::{
     agent_registry::{AgentInfo, AgentRegistry},
     team::{TaskNode, TeamGoal, TeamOrchestrator},
 };
-use sisyphus_tools_llm::{llm::DynamicLlmClient, LlmClient};
 use sisyphus_types::ToolExecutor;
+use {sisyphus_tools_llm_contract::LlmClient, sisyphus_tools_llm_dynamic::DynamicLlmClient};
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 static ENV_LOCK: Mutex<()> = Mutex::new(());
@@ -38,8 +38,8 @@ impl LlmClient for JsonLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

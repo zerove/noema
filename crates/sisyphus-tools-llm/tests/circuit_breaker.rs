@@ -5,8 +5,8 @@
 //! `on_success` / `on_failure` and `check_state`. The breaker
 //! protects downstream calls from cascading failures.
 
+use sisyphus_circuit_breaker::CircuitState;
 use sisyphus_tools_llm::circuit_breaker::{BreakerConfig, BreakerMetrics, CircuitBreaker};
-use sisyphus_types::CircuitState;
 
 // ---------------------------------------------------------------------------
 // Construction

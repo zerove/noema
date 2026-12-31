@@ -246,7 +246,7 @@ fn project_agent_def_debug_is_implemented() {
 mod register {
     use super::*;
     use sisyphus_tools_agent::agent_registry::AgentRegistry;
-    use sisyphus_tools_llm::DummyLlmClient;
+    use sisyphus_tools_llm_contract::DummyLlmClient;
     use std::sync::Arc;
 
     fn make_registry() -> AgentRegistry {

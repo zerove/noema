@@ -806,8 +806,10 @@ mod tests {
 
     #[test]
     fn team_checker_config_allow_dangerous_overrides_default_deny() {
-        let mut cfg = Config::default();
-        cfg.tool_allow_dangerous = vec!["bash_exec".to_string()];
+        let cfg = Config {
+            tool_allow_dangerous: vec!["bash_exec".to_string()],
+            ..Default::default()
+        };
         let checker = build_team_permission_checker(&cfg, false);
         assert!(
             checker.require("bash_exec").is_ok(),
@@ -835,7 +837,7 @@ mod tests {
         std::fs::write(&skill_path, skill_content).expect("write skill");
         let loader = SkillLoader::new().with_dir(dir.path().to_path_buf());
         let registry = build_skill_hook_registry(&loader);
-        assert!(registry.len() > 0, "含 hook_phase 的技能应注册非空钩子表");
+        assert!(!registry.is_empty(), "含 hook_phase 的技能应注册非空钩子表");
         let before = registry.run_before("file_read");
         assert!(!before.allowed, "deny 钩子应可被触发");
         assert_eq!(before.deny_reason.as_deref(), Some("blocked-by-skill-hook"));

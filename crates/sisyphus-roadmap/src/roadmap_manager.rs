@@ -7,7 +7,7 @@ use crate::{
 };
 use anyhow::Result;
 use sisyphus_mem::{roadmap_store::RoadmapSqlStore, MfsStore};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project, Roadmap};
 use std::sync::Arc;
 use std::time::Duration;
@@ -499,7 +499,7 @@ impl Default for GovernanceLoopConfig {
             interval: Duration::from_secs(3600), // 1 hour default
             min_confidence: 0.6,
             auto_submit: false, // Require human approval by default
-            llm: Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+            llm: Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
         }
     }
 }

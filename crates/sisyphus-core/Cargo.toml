@@ -22,6 +22,8 @@ tracing = { workspace = true, features = ["attributes"] }
 sisyphus-metrics = { version = "0.5.1", path = "../sisyphus-metrics" }
 sisyphus-sandbox = { version = "0.5.1", path = "../sisyphus-sandbox", optional = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-dag-renderer = { version = "0.5.1", path = "../sisyphus-dag-renderer" }
 sisyphus-benchmark = { version = "0.5.1", path = "../sisyphus-benchmark" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
@@ -45,7 +47,7 @@ sisyphus-tools-executor = { version = "0.5.1", path = "../sisyphus-tools-executo
 # still construct real executors and clients.
 sisyphus-tools-system = { version = "0.5.1", path = "../sisyphus-tools-system" }
 # In-crate test doubles: DummyLlmClient, DummyEmbeddingClient.
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 
 proptest = "1.4"
 tracing-subscriber = "0.3"

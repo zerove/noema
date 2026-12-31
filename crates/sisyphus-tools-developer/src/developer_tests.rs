@@ -1,5 +1,5 @@
 use super::*;
-use sisyphus_tools_llm::metis::{DummyLlmClient, FixedResponseClient};
+use sisyphus_tools_llm_contract::{DummyLlmClient, FixedResponseClient};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use tempfile::tempdir;
@@ -702,7 +702,7 @@ impl SequenceClient {
 }
 
 #[async_trait::async_trait]
-impl sisyphus_tools_llm::metis::LlmClient for SequenceClient {
+impl sisyphus_tools_llm_contract::LlmClient for SequenceClient {
     async fn chat(
         &self,
         _system: &str,
@@ -728,8 +728,8 @@ impl sisyphus_tools_llm::metis::LlmClient for SequenceClient {
         ("test".into(), "http://test".into(), "test-model".into())
     }
 
-    fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-        sisyphus_types::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

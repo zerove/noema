@@ -73,7 +73,7 @@ fn executor(dir: &tempfile::TempDir) -> Executor {
         Arc::new(sisyphus_core::intervention_manager::InterventionManager::new()),
         Arc::new(
             sisyphus_core::internalization_manager::InternalizationManager::new(
-                Arc::new(sisyphus_tools_llm::DummyLlmClient),
+                Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
                 Arc::new(sisyphus_knowledge::AssetManager::new(
                     dir.path().join("knowledge"),
                 )),
@@ -404,7 +404,7 @@ fn fixture_config() -> sisyphus_types::SOPGraphConfig {
 struct ScriptedLlm;
 
 #[async_trait]
-impl sisyphus_tools_llm::LlmClient for ScriptedLlm {
+impl sisyphus_tools_llm_contract::LlmClient for ScriptedLlm {
     async fn generate(&self, _prompt: &str) -> Result<String, TypesError> {
         Ok(r#"{"critical_findings": [], "risk_score": 0.0, "suggested_refinement": "none", "should_proceed": true}"#.into())
     }
@@ -423,8 +423,8 @@ impl sisyphus_tools_llm::LlmClient for ScriptedLlm {
         (String::new(), String::new(), String::new())
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -495,7 +495,7 @@ async fn kernel_fixture(
         )),
         Arc::new(common::MockConsensus),
         Arc::new(roadmap),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
     .with_cognitive_loop_config(sisyphus_config::CognitiveLoopConfig {
         max_iterations: 1,

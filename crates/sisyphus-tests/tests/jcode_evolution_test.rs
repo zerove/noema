@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use sisyphus_core::SOPGraph;
 use sisyphus_intel::{simulation::SimulationResult, LlmEvolver, SOPEvolver};
-use sisyphus_tools_llm::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::{ToolExecutor, TypesError, WasmSOPNode};
 use std::sync::Arc;
 
@@ -31,8 +31,8 @@ impl LlmClient for MockLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-        sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::default()
     }
 }
 

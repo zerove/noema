@@ -37,7 +37,7 @@ async fn setup_kernel(tool_executor: Arc<MockExecutor>) -> SisyphusKernel {
         MfsStore::new("sqlite::memory:", &sisyphus_config::CacheConfig::default()).await.unwrap(),
     );
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
-    let llm_client = Arc::new(sisyphus_tools_llm::metis::DummyLlmClient);
+    let llm_client = Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
 
     let simulator = Arc::new(MonteCarloSimulator::with_state_store(
         1,
@@ -62,8 +62,8 @@ async fn setup_kernel(tool_executor: Arc<MockExecutor>) -> SisyphusKernel {
         tool_executor as Arc<dyn ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
-        llm_client.clone() as Arc<dyn sisyphus_tools_llm::LlmClient>,
-        llm_client as Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm_client.clone() as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
+        llm_client as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
         Arc::new(sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer),
         synthesizer as Arc<dyn sisyphus_intel::FlowSynthesizer>,
         Arc::new(parking_lot::Mutex::new(
@@ -71,7 +71,7 @@ async fn setup_kernel(tool_executor: Arc<MockExecutor>) -> SisyphusKernel {
         )),
         Arc::new(MockConsensus),
         Arc::new(sisyphus_mem::RoadmapSqlStore::new(pool).await.unwrap()),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
 }
 

@@ -10,8 +10,10 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-mem = { version = "0.5.1", path = "../sisyphus-mem" }
 tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "macros"] }
 serde = { workspace = true, features = ["derive"] }
@@ -30,6 +32,7 @@ thiserror = { workspace = true }
 uuid = { version = "1.23.4", features = ["v4"] }
 
 [dev-dependencies]
+sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../sisyphus-tools-llm-dynamic" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 tempfile = "3"
 sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite"] }

@@ -625,7 +625,7 @@ mod tests {
     async fn test_bank() -> std::sync::Arc<sisyphus_mem::experience_bank::VectorExperienceBank> {
         use sisyphus_mem::experience_bank::VectorExperienceBank;
         use sisyphus_mem::{SisyphusStore, VectorMemoryStore};
-        use sisyphus_tools_llm::DummyEmbeddingClient;
+        use sisyphus_tools_llm_contract::DummyEmbeddingClient;
 
         let mut config = sisyphus_config::Config::default();
         config.cluster.node_id = "catchup-test".to_string();

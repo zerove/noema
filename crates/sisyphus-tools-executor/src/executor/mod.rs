@@ -1,6 +1,6 @@
 use sisyphus_tools_core::mutation_paths::extract_shell_write_paths_from_value;
 use sisyphus_tools_core::ToolError;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use std::sync::Arc;
 
 pub mod agent_cmds;
@@ -374,8 +374,8 @@ impl sisyphus_types::ToolExecutor for BuiltinToolExecutor {
 mod tests {
     use super::*;
     use serde_json::{json, Value};
-    use sisyphus_tools_llm::circuit_breaker::CircuitBreaker;
-    use sisyphus_tools_llm::metis::LlmClient;
+    use sisyphus_circuit_breaker::CircuitBreaker;
+    use sisyphus_tools_llm_contract::LlmClient;
     use sisyphus_types::ToolExecutor;
 
     struct MockLlmClient;
@@ -827,7 +827,7 @@ mod permission_tests {
     fn perm_executor() -> BuiltinToolExecutor {
         BuiltinToolExecutor {
             registry: sisyphus_tools_core::hook::HookRegistry::new(),
-            llm_client: Arc::new(sisyphus_tools_llm::metis::DummyLlmClient),
+            llm_client: Arc::new(sisyphus_tools_llm_contract::DummyLlmClient),
             feedback_store: Arc::new(sisyphus_tools_core::feedback::FeedbackStore::default_dir()),
             file_mutation_sink: None,
             permission_checker: None,

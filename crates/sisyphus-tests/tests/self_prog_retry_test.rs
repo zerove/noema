@@ -16,12 +16,13 @@
 //! 不是代码缺陷（与 e2e 测试一致）。
 
 use async_trait::async_trait;
+use sisyphus_circuit_breaker::CircuitBreaker;
 use sisyphus_core::execution_manager::ExecutionManager;
 use sisyphus_core::SelfProgrammingManager;
 use sisyphus_intel::ToolGap;
 use sisyphus_knowledge::AssetManager;
 use sisyphus_mem::SisyphusStore;
-use sisyphus_tools_llm::{circuit_breaker::CircuitBreaker, LlmClient};
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::errors::TypesError;
 use sisyphus_types::node::TestExecutor;
 use sisyphus_types::tools::ToolSpec;

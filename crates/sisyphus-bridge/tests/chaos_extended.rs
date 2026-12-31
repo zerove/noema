@@ -14,7 +14,7 @@ use sisyphus_bridge_api::{
     ExecuteSopRequest, ExecuteToolRequest, HealthCheckRequest, ListSoPsRequest,
 };
 use sisyphus_config::Config;
-use sisyphus_tools_llm::metis::DummyLlmClient;
+use sisyphus_tools_llm_contract::DummyLlmClient;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::RwLock;

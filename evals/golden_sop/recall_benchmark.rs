@@ -9,8 +9,9 @@
 //! 分别走两条检索路径，计算 top-k 的 Recall@k 与 MRR（平均倒数排名）。
 //! 纯离线（sqlite::memory:），可进 CI。
 
+use sisyphus_llm_traits::EmbeddingClient;
 use sisyphus_mem::experience_bank::jaccard_similarity;
-use sisyphus_tools_llm::{DummyEmbeddingClient, EmbeddingClient};
+use sisyphus_tools_llm_contract::DummyEmbeddingClient;
 
 /// 一条查询及其已知相关的经验文本集合（按主题构造）。
 struct QueryCase {

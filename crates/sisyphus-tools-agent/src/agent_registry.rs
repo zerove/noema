@@ -1,5 +1,5 @@
 use metrics::counter;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use std::collections::HashMap;
 use std::sync::{Arc, RwLock};
 
@@ -194,7 +194,7 @@ mod tests {
 
     static ENV_LOCK: Mutex<()> = Mutex::new(());
     use sisyphus_config::Config;
-    use sisyphus_tools_llm::DynamicLlmClient;
+    use sisyphus_tools_llm_dynamic::DynamicLlmClient;
     use std::sync::Arc;
 
     fn make_registry() -> AgentRegistry {

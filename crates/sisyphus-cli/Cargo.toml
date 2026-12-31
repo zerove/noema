@@ -19,13 +19,19 @@ path = "src/main.rs"
 [dependencies]
 jiff = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-llm-traits = { version = "0.5.1", path = "../sisyphus-llm-traits" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
+sisyphus-trace = { version = "0.5.1", path = "../sisyphus-trace" }
 sisyphus-benchmark = { version = "0.5.1", path = "../sisyphus-benchmark" }
 sisyphus-config = { version = "0.5.1", path = "../sisyphus-config" }
 sisyphus-tools-agent = { version = "0.5.1", path = "../sisyphus-tools-agent" }
 sisyphus-tools-build = { version = "0.5.1", path = "../sisyphus-tools-build" }
 sisyphus-tools-developer = { version = "0.5.1", path = "../sisyphus-tools-developer" }
 sisyphus-tools-core = { version = "0.5.1", path = "../sisyphus-tools-core" }
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
+sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../sisyphus-tools-llm-dynamic" }
+sisyphus-tools-llm-provider = { version = "0.5.1", path = "../sisyphus-tools-llm-provider" }
+sisyphus-tools-openai = { version = "0.5.1", path = "../sisyphus-tools-openai" }
 sisyphus-tools-llm-tools = { version = "0.5.1", path = "../sisyphus-tools-llm-tools" }
 sisyphus-tools-system = { version = "0.5.1", path = "../sisyphus-tools-system" }
 sisyphus-tools-scm = { version = "0.5.1", path = "../sisyphus-tools-scm" }

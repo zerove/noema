@@ -19,7 +19,7 @@ use tokio::task::JoinSet;
 struct UnusedLlmClient;
 
 #[async_trait::async_trait]
-impl sisyphus_types::LlmClient for UnusedLlmClient {
+impl sisyphus_llm_traits::LlmClient for UnusedLlmClient {
     async fn chat(
         &self,
         _system: &str,
@@ -45,8 +45,10 @@ impl sisyphus_types::LlmClient for UnusedLlmClient {
         (String::new(), String::new(), String::new())
     }
 
-    fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-        sisyphus_types::CircuitBreaker::new(sisyphus_types::BreakerConfig::default())
+    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+        sisyphus_circuit_breaker::CircuitBreaker::new(
+            sisyphus_circuit_breaker::BreakerConfig::default(),
+        )
     }
 }
 

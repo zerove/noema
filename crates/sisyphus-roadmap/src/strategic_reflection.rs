@@ -10,7 +10,7 @@
 
 use crate::{ExecutionOutcome, RoadmapError, RoadmapManager};
 use serde::{Deserialize, Serialize};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use std::sync::Arc;
 
 // ---------------------------------------------------------------------------
@@ -321,7 +321,7 @@ Respond ONLY with valid JSON matching this structure:
 mod tests {
     use super::*;
     use crate::tests::setup_manager_with_store as setup_manager;
-    use sisyphus_tools_llm::metis::FixedResponseClient;
+    use sisyphus_tools_llm_contract::FixedResponseClient;
     use sisyphus_types::{GoalRef, Milestone, MilestoneStatus, Phase};
     use std::sync::Arc;
 
@@ -460,8 +460,8 @@ mod tests {
                 )
             }
 
-            fn breaker(&self) -> sisyphus_tools_llm::circuit_breaker::CircuitBreaker {
-                sisyphus_tools_llm::circuit_breaker::CircuitBreaker::default()
+            fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+                sisyphus_circuit_breaker::CircuitBreaker::default()
             }
         }
 

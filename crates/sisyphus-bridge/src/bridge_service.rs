@@ -14,7 +14,8 @@ use sisyphus_tools_agent::skill_registry::SkillRegistry;
 use sisyphus_tools_agent::team::TeamOrchestrator;
 use sisyphus_tools_agent::workspace_manager::WorkspaceManager;
 use sisyphus_tools_executor::executor_mcp::MCPToolExecutor;
-use sisyphus_tools_llm::{DynamicLlmClient, LlmClient};
+use sisyphus_tools_llm_contract::LlmClient;
+use sisyphus_tools_llm_dynamic::DynamicLlmClient;
 use sisyphus_tools_mcp::tool_registry::ToolRegistry;
 use sisyphus_tools_session::skill::SkillLoader;
 use sisyphus_types::tools::ToolSpec;
@@ -41,7 +42,7 @@ pub struct MySisyphusBridge {
     pub(crate) concrete_store: Arc<sisyphus_mem::store::MfsStore>,
     /// Semantic index backing `/api/vector/search`.
     pub(crate) vector_store: Arc<sisyphus_mem::VectorMemoryStore>,
-    pub(crate) embedding_client: Arc<dyn sisyphus_tools_llm::EmbeddingClient>,
+    pub(crate) embedding_client: Arc<dyn sisyphus_llm_traits::EmbeddingClient>,
     pub(crate) default_fuel: u64,
     pub(crate) agent_registry: Arc<AgentRegistry>,
     pub(crate) tool_registry: Arc<ToolRegistry>,
@@ -193,7 +194,7 @@ impl MySisyphusBridge {
     /// None 表示桥接未启用 LLM（开发/CLI 模式）。
     pub fn http_stats_provider(
         &self,
-    ) -> Option<Arc<dyn Fn() -> sisyphus_types::HttpClientStats + Send + Sync>> {
+    ) -> Option<Arc<dyn Fn() -> sisyphus_http_stats::HttpClientStats + Send + Sync>> {
         let llm = self.llm_client.clone();
         // No LLM configured means no client to read stats from.
         llm.http_stats()?;
@@ -241,7 +242,7 @@ impl MySisyphusBridge {
     }
 
     /// 读取当前累计 LLM token 用量快照（provider 未上报时为 `None`）。
-    pub(crate) fn llm_token_usage_snapshot(&self) -> Option<sisyphus_types::LlmTokenUsage> {
+    pub(crate) fn llm_token_usage_snapshot(&self) -> Option<sisyphus_llm_traits::LlmTokenUsage> {
         self.llm_client.token_usage()
     }
 
@@ -255,7 +256,7 @@ impl MySisyphusBridge {
     pub(crate) async fn run_with_usage_scope<Fut, T>(
         &self,
         fut: Fut,
-    ) -> (T, Option<sisyphus_types::LlmTokenUsage>)
+    ) -> (T, Option<sisyphus_llm_traits::LlmTokenUsage>)
     where
         Fut: std::future::Future<Output = T>,
     {
@@ -282,17 +283,17 @@ impl MySisyphusBridge {
         let (p, c) = usage;
         let usage = match (p, c) {
             (None, None) => None,
-            (Some(prompt), Some(completion)) => Some(sisyphus_types::LlmTokenUsage {
+            (Some(prompt), Some(completion)) => Some(sisyphus_llm_traits::LlmTokenUsage {
                 prompt_tokens: prompt,
                 completion_tokens: completion,
                 calls: 0,
             }),
-            (Some(prompt), None) => Some(sisyphus_types::LlmTokenUsage {
+            (Some(prompt), None) => Some(sisyphus_llm_traits::LlmTokenUsage {
                 prompt_tokens: prompt,
                 completion_tokens: 0,
                 calls: 0,
             }),
-            (None, Some(completion)) => Some(sisyphus_types::LlmTokenUsage {
+            (None, Some(completion)) => Some(sisyphus_llm_traits::LlmTokenUsage {
                 prompt_tokens: 0,
                 completion_tokens: completion,
                 calls: 0,

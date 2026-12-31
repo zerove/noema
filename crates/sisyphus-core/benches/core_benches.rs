@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 fn make_executor() -> Executor {
-    let llm_client = Arc::new(sisyphus_tools_llm::DummyLlmClient);
+    let llm_client = Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
     let intervention_manager = Arc::new(sisyphus_core::InterventionManager::new());
     let knowledge_manager = Arc::new(sisyphus_knowledge::AssetManager::new(
         std::path::PathBuf::from("/tmp/sisyphus_bench"),

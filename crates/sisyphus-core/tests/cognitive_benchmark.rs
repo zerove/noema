@@ -10,7 +10,7 @@ use sisyphus_intel::{
     StandardReflector,
 };
 use sisyphus_mem::MfsStore;
-use sisyphus_tools_llm::metis::DummyLlmClient;
+use sisyphus_tools_llm_contract::DummyLlmClient;
 use sisyphus_types::{ExecutionContext, TypesError};
 use std::sync::Arc;
 
@@ -102,8 +102,8 @@ async fn setup_test_kernel() -> SisyphusKernel {
         tool_executor as Arc<dyn sisyphus_types::ToolExecutor>,
         Arc::new(sisyphus_tools_executor::executor::test_cmds::TestExecutor::new()),
         intel,
-        llm_client.clone() as Arc<dyn sisyphus_tools_llm::LlmClient>,
-        llm_client as Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm_client.clone() as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
+        llm_client as Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
         Arc::new(sisyphus_tools_llm_tools::expert_reviewer::DefaultExpertReviewer),
         synthesizer as Arc<dyn sisyphus_intel::FlowSynthesizer>,
         Arc::new(parking_lot::Mutex::new(
@@ -111,7 +111,7 @@ async fn setup_test_kernel() -> SisyphusKernel {
         )),
         Arc::new(MockConsensus),
         Arc::new(sisyphus_mem::RoadmapSqlStore::new(pool).await.unwrap()),
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     )
 }
 

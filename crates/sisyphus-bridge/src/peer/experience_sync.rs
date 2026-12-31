@@ -483,7 +483,7 @@ mod tests {
             VectorExperienceBank::new(
                 state_store,
                 vector_store,
-                Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+                Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
             )
             .await
             .expect("exp bank init"),

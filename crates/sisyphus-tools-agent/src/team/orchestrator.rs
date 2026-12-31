@@ -5,7 +5,7 @@ use super::{
     TeamWorkflow,
 };
 use crate::agent_registry::AgentRegistry;
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 use sisyphus_types::ToolExecutor;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -154,7 +154,7 @@ impl TeamOrchestrator {
             })
             .await;
 
-        sisyphus_types::usage_scope::spawn_in_scope(async move {
+        sisyphus_llm_traits::usage_scope::spawn_in_scope(async move {
             let report = self
                 .execute_plan_internal(plan, Some(tx.clone()), Arc::new(TeamContext::new()))
                 .await;

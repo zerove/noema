@@ -87,7 +87,7 @@ pub trait Simulator: Send + Sync {
 #[derive(Clone)]
 /// Llm Logical Simulator.
 pub struct LlmLogicalSimulator {
-    pub llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>,
+    pub llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
     /// 逻辑审计阶段 LLM 调用的超时（评审 B3：原硬编码 2s）。
     pub timeout: std::time::Duration,
     pub confidence_threshold: f64,
@@ -95,13 +95,13 @@ pub struct LlmLogicalSimulator {
 
 impl LlmLogicalSimulator {
     /// 测试友好构造：使用默认的 2 秒超时。
-    pub fn new(llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>) -> Self {
+    pub fn new(llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>) -> Self {
         Self::with_timeout(llm_client, std::time::Duration::from_secs(2))
     }
 
     /// 生产构造：显式传入统一配置的阶段超时。
     pub fn with_timeout(
-        llm_client: Arc<dyn sisyphus_tools_llm::LlmClient>,
+        llm_client: Arc<dyn sisyphus_tools_llm_contract::LlmClient>,
         timeout: std::time::Duration,
     ) -> Self {
         Self {

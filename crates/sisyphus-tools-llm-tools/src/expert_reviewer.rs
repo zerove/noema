@@ -12,7 +12,8 @@
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
-use sisyphus_types::{ExpertReviewer, LlmClient};
+use sisyphus_llm_traits::LlmClient;
+use sisyphus_types::ExpertReviewer;
 
 use crate::{momus, oracle};
 
@@ -113,8 +114,10 @@ mod tests {
         fn get_params_for(&self, _id: &str) -> (String, String, String) {
             (String::new(), String::new(), String::new())
         }
-        fn breaker(&self) -> sisyphus_types::CircuitBreaker {
-            sisyphus_types::CircuitBreaker::new(sisyphus_types::BreakerConfig::default())
+        fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
+            sisyphus_circuit_breaker::CircuitBreaker::new(
+                sisyphus_circuit_breaker::BreakerConfig::default(),
+            )
         }
     }
 

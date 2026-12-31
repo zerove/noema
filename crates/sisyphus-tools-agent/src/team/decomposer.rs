@@ -8,7 +8,7 @@ use super::error::TeamError;
 use super::orchestrator::TeamOrchestrator;
 use super::parse::parse_decomposition_response;
 use super::{TaskResult, TeamGoal, TeamPlan};
-use sisyphus_tools_llm::metis::LlmClient;
+use sisyphus_tools_llm_contract::LlmClient;
 
 impl TeamOrchestrator {
     /// Use an LLM to synthesize task results into a coherent summary.

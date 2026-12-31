@@ -17,8 +17,9 @@ tracing = { workspace = true }
 metrics = "0.24"
 thiserror = { workspace = true }
 sisyphus-types = { version = "0.5.1", path = "../sisyphus-types" }
+sisyphus-circuit-breaker = { version = "0.5.1", path = "../sisyphus-circuit-breaker" }
 sisyphus-mem = { version = "0.5.1", path = "../sisyphus-mem" }
-sisyphus-tools-llm = { version = "0.5.1", path = "../sisyphus-tools-llm" }
+sisyphus-tools-llm-contract = { version = "0.5.1", path = "../sisyphus-tools-llm-contract" }
 anyhow.workspace = true
 
 [dev-dependencies]

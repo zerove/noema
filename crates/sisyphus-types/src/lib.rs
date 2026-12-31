@@ -27,8 +27,10 @@ pub mod tools;
 pub mod trace;
 
 pub mod circuit_breaker;
+pub mod cognitive_map;
 pub mod dirs;
 pub mod execution;
+pub mod golden;
 pub mod graph;
 pub mod graph_dsl;
 pub mod llm_traits;
@@ -54,41 +56,13 @@ pub(crate) mod test_support {
     }
 }
 
-use async_trait::async_trait;
-use serde::{Deserialize, Serialize};
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-/// Golden Sop.
-pub struct GoldenSop {
-    pub goal: String,
-    pub sop_config: SOPGraphConfig,
-    pub success_metric: f64,
-    pub timestamp: u64,
-}
-
-#[async_trait]
-/// Golden Dataset.
-pub trait GoldenDataset: Send + Sync {
-    async fn enroll(
-        &self,
-        goal: &str,
-        config: SOPGraphConfig,
-        metric: f64,
-    ) -> Result<(), TypesError>;
-    async fn get_golden_sop(&self, goal: &str) -> Result<Option<GoldenSop>, TypesError>;
-    async fn verify_no_regression(
-        &self,
-        goal: &str,
-        candidate: &SOPGraphConfig,
-        current_metric: f64,
-    ) -> Result<bool, TypesError>;
-}
-
 pub use agent_channel::*;
 pub use circuit_breaker::*;
+pub use cognitive_map::*;
 pub use errors::*;
 pub use execution::*;
 pub use expert::*;
+pub use golden::*;
 pub use graph::*;
 pub use graph_dsl::parse_sop_dsl;
 pub use http_stats::*;
@@ -99,37 +73,6 @@ pub use roadmap::*;
 pub use sandbox_error::*;
 pub use tool_error::*;
 pub use types::*;
-
-// ── Cognitive Map Types ────────────────────────────────────
-
-#[derive(Serialize, Deserialize, Clone, Debug)]
-/// Cog Node.
-pub struct CogNode {
-    pub id: String,
-    pub label: String,
-    pub status: String, // "pending", "running", "ok", "error"
-    pub deviation: f64,
-    pub position: (f32, f32), // For frontend rendering
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug)]
-/// Cog Edge.
-pub struct CogEdge {
-    pub source: String,
-    pub target: String,
-    pub label: Option<String>,
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug)]
-/// Cog Map.
-pub struct CogMap {
-    pub sop_id: String,
-    pub goal_text: String,
-    pub nodes: Vec<CogNode>,
-    pub edges: Vec<CogEdge>,
-    pub active_node: Option<String>,
-    pub iteration: usize,
-}
 
 #[cfg(test)]
 mod tests {

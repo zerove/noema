@@ -50,8 +50,8 @@ async fn make_kernel() -> (Arc<SisyphusKernel>, Arc<CompositeMockExecutor>) {
     let synthesizer = Arc::new(common::MockSynthesizer);
     let experience_bank = Arc::new(common::MockExperienceBank);
 
-    let llm_client = Arc::new(sisyphus_tools_llm::metis::DummyLlmClient);
-    let fast_llm_client = Arc::new(sisyphus_tools_llm::metis::DummyLlmClient);
+    let llm_client = Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
+    let fast_llm_client = Arc::new(sisyphus_tools_llm_contract::DummyLlmClient);
 
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     let sop_store = Arc::new(sisyphus_mem::SopSqlStore::new(pool.clone()).await.unwrap());
@@ -75,7 +75,7 @@ async fn make_kernel() -> (Arc<SisyphusKernel>, Arc<CompositeMockExecutor>) {
         )),
         Arc::new(common::MockConsensus),
         roadmap_store,
-        Arc::new(sisyphus_tools_llm::DummyEmbeddingClient),
+        Arc::new(sisyphus_tools_llm_contract::DummyEmbeddingClient),
     ));
 
     (kernel, tool_executor)

@@ -101,9 +101,9 @@ impl BridgeClient {
                 bearer.parse().context("Invalid auth token format")?,
             );
         }
-        let trace_id = sisyphus_types::trace::generate_trace_id();
+        let trace_id = sisyphus_trace::generate_trace_id();
         if let Ok(value) = tonic::metadata::MetadataValue::try_from(trace_id.as_str()) {
-            req.metadata_mut().insert(sisyphus_types::trace::TRACE_ID_HEADER, value);
+            req.metadata_mut().insert(sisyphus_trace::TRACE_ID_HEADER, value);
         }
         Ok(req)
     }
