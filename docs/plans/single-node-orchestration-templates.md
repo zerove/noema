@@ -1,6 +1,6 @@
 # 单机编排协作模板（SOP/DAG，P2-A）
 
-> 目标：以 Sisyphus 原生优势（认知循环 + SOP/DAG 编排 + 可观测）提供可复用的多步骤任务模板，而非复刻外部 Swarm 形态。
+> 目标：以 Noema 原生优势（认知循环 + SOP/DAG 编排 + 可观测）提供可复用的多步骤任务模板，而非复刻外部 Swarm 形态。
 
 ## 1. 设计原则
 
@@ -55,7 +55,7 @@
 - `docs/examples/sop-templates/parallel-triple-review.json`：三路并行审查 + 汇聚 DAG。
 - `docs/examples/sop-templates/scenario-code-review-gate.json`：并行代码评审门禁场景模板（检查+汇总）。
 - `docs/examples/sop-templates/scenario-diagnose-fix-verify.json`：诊断→修复→验证顺序场景模板（占位命令需按项目替换）。
-- `docs/examples/sop-templates/README.md`：保存、查询与使用说明（需 `X-Sisyphus-Workspace-Id`）。
+- `docs/examples/sop-templates/README.md`：保存、查询与使用说明（需 `X-Noema-Workspace-Id`）。
 
 **辅助脚本**：`scripts/single-node-apply-sop-template.sh <template.json> [--run]`（保存、查询详情，并可选通过 CLI 直接路径执行）。
 

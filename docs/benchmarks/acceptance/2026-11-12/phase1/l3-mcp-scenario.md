@@ -13,7 +13,7 @@ round-trip 测试，全部掩盖了它们）：
 |---|---|---|---|
 | 1 | 线上字段用 snake_case | 连不上任何**合规** MCP 服务器（规范要求 camelCase） | `#[serde(rename_all = "camelCase")]` |
 | 2 | 通知（notification）同步等响应 | `initialize` 握手的 `notifications/initialized` 卡满 120s 才报错 | `McpTransport::notify()` 只写不读 |
-| 3 | `sisyphus mcp call` 参数顺序非法 | clap 断言失败 → **启动即 panic** | `connect` 去掉 `required`（clap 要求必需位置参数排在可选之前） |
+| 3 | `noema mcp call` 参数顺序非法 | clap 断言失败 → **启动即 panic** | `connect` 去掉 `required`（clap 要求必需位置参数排在可选之前） |
 | 4 | 自家 MCP server 回复 notification | 响应滞留在管道 → 流错位，客户端读到的下一个响应没有 `result` | server 对无 id 的通知不回复 |
 
 ## 2. 场景与方法
@@ -22,8 +22,8 @@ round-trip 测试，全部掩盖了它们）：
 |---|---|
 | 服务器 | `scripts/l3-mcp-server.py`（stdio，newline-delimited JSON）+ `scripts/l3-mcp-http-server.py`（Streamable HTTP） |
 | 工具 | `sum(a,b)` / `word_count(text)` / `echo(text)` |
-| CLI | `sisyphus mcp info` / `sisyphus mcp call` |
-| 自家 server | `sisyphus mcp serve`（客户端 ↔ 自家 server，同一套协议两端） |
+| CLI | `noema mcp info` / `noema mcp call` |
+| 自家 server | `noema mcp serve`（客户端 ↔ 自家 server，同一套协议两端） |
 | 引擎 | bridge + `GET /api/tools`、`POST /api/tools/execute`（tool_id `l3:sum`） |
 | 复现 | `bash scripts/l3-mcp-check.sh`（`--cli-only` 只跑 CLI 级） |
 
@@ -103,7 +103,7 @@ thread 'main' panicked at clap_builder-4.6.0/src/builder/debug_asserts.rs:657:
 Found non-required positional argument with a lower index than a required positional argument: "args"
 ```
 
-即 `sisyphus mcp call` 在 debug 构建下**完全不可用**（release 构建关闭
+即 `noema mcp call` 在 debug 构建下**完全不可用**（release 构建关闭
 debug_assert，行为未定义）。
 
 修复：`connect` 不再标 `required`（缺失时由 `resolve_client` 给出明确报错
@@ -116,7 +116,7 @@ debug_assert，行为未定义）。
 流就此错位：
 
 ```
-Connected to MCP server: sisyphus-cli v0.1.0
+Connected to MCP server: noema-cli v0.1.0
 Error: ... Caused by: 1: Todo error: list_tools: missing result
 ```
 
@@ -132,7 +132,7 @@ server」检查守住这条。
 - 本场景验证的是 **MCP 协议互通性**（客户端 ↔ 独立实现的服务器），不涉及 LLM。
 - 传输覆盖 stdio 与 HTTP（Streamable HTTP）两种，均有 CLI 级与引擎级断言；
   HTTP fixture 的通知按规范返回 `202 Accepted` + 空体（若回响应体就会错位）。
-- 未覆盖：MCP 服务器的 OAuth 流程（`crates/sisyphus-tools-mcp/src/mcp/oauth.rs`
+- 未覆盖：MCP 服务器的 OAuth 流程（`crates/noema-tools-mcp/src/mcp/oauth.rs`
   未做端到端验证）、resources / prompts 等非 tools 能力。
 - 引擎级只验证了「注册 + 调用一次 MCP 工具」，未验证多服务器并存、
   工具名前缀路由与权限审批在 MCP 场景下的行为。

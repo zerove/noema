@@ -8,16 +8,16 @@
 - `./scripts/l3-mcp-check.sh --cli-only`：**PASS=41 FAIL=0**
 - `./scripts/l3-mcp-check.sh`（CLI + 引擎）：**PASS=65 FAIL=0**
 - 覆盖：stdio + HTTP 两种传输；tools 调用 + resources 列表/读取 + prompts 列表/获取；
-  含自家 `sisyphus mcp serve` 互通校验；**错误语义**（未知工具/资源/提示、缺少参数、
+  含自家 `noema mcp serve` 互通校验；**错误语义**（未知工具/资源/提示、缺少参数、
   未知 server）在 CLI/HTTP/引擎代理三层均有断言。
 
 ## 2. 范围与限制
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| MCP 客户端 `resources/list`/`resources/read` | DONE | `crates/sisyphus-tools-mcp`（`McpClient` + 协议类型，`serde(default)` 兼容缺省 capability） |
+| MCP 客户端 `resources/list`/`resources/read` | DONE | `crates/noema-tools-mcp`（`McpClient` + 协议类型，`serde(default)` 兼容缺省 capability） |
 | MCP 客户端 `prompts/list`/`prompts/get` | DONE | 同上 |
-| CLI 子命令 | DONE | `sisyphus mcp resources` / `read-resource` / `prompts` / `get-prompt`；`mcp info` best-effort 展示 resources/prompts |
+| CLI 子命令 | DONE | `noema mcp resources` / `read-resource` / `prompts` / `get-prompt`；`mcp info` best-effort 展示 resources/prompts |
 | 自家 MCP server | PARTIAL | `mcp serve` 声明 resources/prompts capability 并返回空列表（`read/get` 对不存在项报错）；不提供业务资源/提示 |
 | 独立 fixture | DONE | `scripts/l3-mcp-server.py`（stdio）+ `scripts/l3-mcp-http-server.py`（HTTP，共用协议实现） |
 | CLI 级验收 | DONE | `scripts/l3-mcp-check.sh --cli-only`，41/41 PASS（含分页自动合并/读取/获取、资源模板实例读取与错误语义） |
@@ -28,8 +28,8 @@
 ## 3. 复现与结果
 
 ```bash
-cargo build -p sisyphus-cli
-cargo build -p sisyphus-bridge
+cargo build -p noema-cli
+cargo build -p noema-bridge
 bash scripts/l3-mcp-check.sh --cli-only   # CLI 级
 bash scripts/l3-mcp-check.sh              # CLI + 引擎级
 ```
@@ -67,7 +67,7 @@ bash scripts/l3-mcp-check.sh              # CLI + 引擎级
 
 - 本文档是对历史 `l3-mcp-scenario.md`（2026-11-12，tools 17/17）的**增量补充**，
   不替代原始证据；覆盖范围已扩展到 bridge 引擎级目录快照与按需 `resources/read`/`prompts/get` 代理（stdio+HTTP）。
-- 结论基于本地独立 fixture 与 CLI/HTTP API 的外部可观察输出；`/api/mcp/resources`、`/api/mcp/prompts` 列表按需实时拉取并在失败时回退启动快照，`resources/read`、`prompts/get` 为按需代理调用。fixture 提供带 `nextCursor` 的分页响应与 `resourceTemplates`（`memo://note/{name}`），验收覆盖 CLI/HTTP/引擎目录自动合并、模板暴露、分页资源读取、模板实例 URI 读取、分页提示获取与错误语义（**65/65**）；客户端分页另有 `cargo test -p sisyphus-tools-mcp --lib` 单测佐证。
+- 结论基于本地独立 fixture 与 CLI/HTTP API 的外部可观察输出；`/api/mcp/resources`、`/api/mcp/prompts` 列表按需实时拉取并在失败时回退启动快照，`resources/read`、`prompts/get` 为按需代理调用。fixture 提供带 `nextCursor` 的分页响应与 `resourceTemplates`（`memo://note/{name}`），验收覆盖 CLI/HTTP/引擎目录自动合并、模板暴露、分页资源读取、模板实例 URI 读取、分页提示获取与错误语义（**65/65**）；客户端分页另有 `cargo test -p noema-tools-mcp --lib` 单测佐证。
 - 验收脚本的后台进程（HTTP fixture、bridge）统一由脚本早期安装的 `trap` 清理；
   此前的写法在 fixture 启动后、`trap` 安装前失败会泄漏进程，导致下一次运行
   因端口占用失败（本次已实际遇到并修复）。

@@ -8,7 +8,7 @@ Generated: 2026-09-05
 
 ## 5 节点 propose 延迟（TODO 8.3.3）
 
-测试：`bench_consensus_5_nodes`（`crates/sisyphus-bridge/src/consensus.rs`）
+测试：`bench_consensus_5_nodes`（`crates/noema-bridge/src/consensus.rs`）
 
 | 配置 | 节点数 | peers | propose 次数 | 总耗时 | 单次 | throughput |
 |------|------|-------|-------------|--------|------|-----------|
@@ -42,7 +42,7 @@ Generated: 2026-09-05
 
 ### 集成到 CI
 
-`cargo test -p sisyphus-bridge --lib consensus::tests::bench_consensus_5_nodes -- --nocapture` 跑出基线。
+`cargo test -p noema-bridge --lib consensus::tests::bench_consensus_5_nodes -- --nocapture` 跑出基线。
 对 future PR：单次 propose > 10ms 即 fail（当前 mock 远低于该阈值）。
 
 ### 算法复杂度
@@ -60,7 +60,7 @@ Generated: 2026-09-05
 ## 用法
 
 ```rust
-use sisyphus_bridge::consensus::{ClusterConsensus, PeerProposer};
+use noema_bridge::consensus::{ClusterConsensus, PeerProposer};
 
 // 自定义 proposer（生产用 gRPC client）
 struct GrpcProposer { client: tonic::Client }

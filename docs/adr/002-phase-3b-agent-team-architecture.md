@@ -2,7 +2,7 @@
 
 - **Status**: Implemented（2026-12-26 状态同步：AgentRegistry / TeamOrchestrator / gRPC ListAgents 已落地）
 - **Date**: 2026-06-25
-- **Driver**: Sisyphus Phase 3b (代理-模型映射 / 团队模式 / 结果聚合)
+- **Driver**: Noema Phase 3b (代理-模型映射 / 团队模式 / 结果聚合)
 
 ## Context
 
@@ -37,7 +37,7 @@ endpoint = "https://api.openai.com/v1"
 model = "gemma-4-31b-it"
 ```
 
-Rust types (in `sisyphus-types`):
+Rust types (in `noema-types`):
 
 ```rust
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -59,7 +59,7 @@ pub struct LlmConfig {
 
 `DynamicLlmClient::get_params_for(agent_id: &str)` returns the override if present, else falls back to the default.
 
-### 2. AgentRegistry (`sisyphus-tools`)
+### 2. AgentRegistry (`noema-tools`)
 
 A registry that maps agent IDs to their capabilities and model config:
 
@@ -184,12 +184,12 @@ TeamOrchestrator::run(goal)
 
 | Step | What | Files |
 |---|---|---|
-| 1 | Add `AgentLlmOverride`, extend `LlmConfig` | `sisyphus-types/src/lib.rs` |
-| 2 | Add `DynamicLlmClient::get_params_for()` | `sisyphus-tools/src/llm.rs` |
-| 3 | Create `AgentRegistry` module | `sisyphus-tools/src/agent_registry.rs` |
-| 4 | Create `TeamOrchestrator` module | `sisyphus-tools/src/team.rs` |
-| 5 | Register built-in agents at startup | `sisyphus-bridge/src/main.rs` |
-| 6 | Add gRPC endpoints for agent discovery | `sisyphus-bridge/src/main.rs` |
+| 1 | Add `AgentLlmOverride`, extend `LlmConfig` | `noema-types/src/lib.rs` |
+| 2 | Add `DynamicLlmClient::get_params_for()` | `noema-tools/src/llm.rs` |
+| 3 | Create `AgentRegistry` module | `noema-tools/src/agent_registry.rs` |
+| 4 | Create `TeamOrchestrator` module | `noema-tools/src/team.rs` |
+| 5 | Register built-in agents at startup | `noema-bridge/src/main.rs` |
+| 6 | Add gRPC endpoints for agent discovery | `noema-bridge/src/main.rs` |
 | 7 | Tests | Each module's `#[cfg(test)]` |
 
 ## Consequences

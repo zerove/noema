@@ -1,9 +1,9 @@
-# Sisyphus CLI 冷启动 Profile（2026-11-08，post-v0.4.0）
+# Noema CLI 冷启动 Profile（2026-11-08，post-v0.4.0）
 
 生成时间：2026-11-08
 
-**构建**：`cargo build --release -p sisyphus-cli`（`Finished release profile [optimized]`）
-**二进制**：`target/release/sisyphus`，ELF x86-64，16M（与 v0.2.0 基线同量级）
+**构建**：`cargo build --release -p noema-cli`（`Finished release profile [optimized]`）
+**二进制**：`target/release/noema`，ELF x86-64，16M（与 v0.2.0 基线同量级）
 
 ## 非交互启动（`--help` / `--version`）
 
@@ -28,7 +28,7 @@
 ## 证据
 
 ```bash
-env -u RUSTUP_TOOLCHAIN cargo build --release -p sisyphus-cli
-/usr/bin/time -v ./target/release/sisyphus --version
-/usr/bin/time -f "elapsed=%e maxrss=%M" ./target/release/sisyphus --help
+env -u RUSTUP_TOOLCHAIN cargo build --release -p noema-cli
+/usr/bin/time -v ./target/release/noema --version
+/usr/bin/time -f "elapsed=%e maxrss=%M" ./target/release/noema --help
 ```

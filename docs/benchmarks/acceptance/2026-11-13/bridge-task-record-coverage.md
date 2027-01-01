@@ -10,14 +10,14 @@
 
 ## 环境与步骤
 
-- 二进制：`target/debug/sisyphus-bridge`（`cargo build -p sisyphus-bridge`，含覆盖扩展改动）
+- 二进制：`target/debug/noema-bridge`（`cargo build -p noema-bridge`，含覆盖扩展改动）
 - 临时配置：`[llm.embedding].allow_dummy_embeddings = true`；LLM 指向本机不可用端点（`request_timeout_secs=5`）
 - 启动：
 
 ```bash
-SISYPHUS_CONFIG=<tmp>/config.toml \
-SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/records \
-./target/debug/sisyphus-bridge
+NOEMA_CONFIG=<tmp>/config.toml \
+NOEMA_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/records \
+./target/debug/noema-bridge
 ```
 
 - 请求：
@@ -107,7 +107,7 @@ curl -sS -N --max-time 20 http://127.0.0.1:15493/api/execute/goal/stream-e2e-goa
 
 ### 5) gRPC `execute_sop` —— live E2E（失败路径，LLM 能力边界）
 
-环境就绪后，通过 CLI 的 gRPC `execute_sop` 入口（`sisyphus --bridge <addr> sop run <sop>`）调起
+环境就绪后，通过 CLI 的 gRPC `execute_sop` 入口（`noema --bridge <addr> sop run <sop>`）调起
 真实 bridge，并先经 REST `POST /api/sops` 保存一个确定性的 `Test` 节点 SOP
 （`grpc_sop_e2e_smoke`，`echo grpc-sop-ok`），随后由 gRPC 执行：
 （执行过程走到 `LLM reflection failed: Failed to parse LLM reflection JSON`，
@@ -142,7 +142,7 @@ curl -sS -N --max-time 20 http://127.0.0.1:15493/api/execute/goal/stream-e2e-goa
 ## 聚合
 
 ```bash
-sisyphus metrics quality --records <tmp>/records --json
+noema metrics quality --records <tmp>/records --json
 ```
 
 （composite + streaming 两次请求）
@@ -167,7 +167,7 @@ sisyphus metrics quality --records <tmp>/records --json
 
 ## 结论与限制
 
-- **结论**：新接线入口在真实 bridge 运行中产出 schema 正确、可被 `sisyphus metrics quality`
+- **结论**：新接线入口在真实 bridge 运行中产出 schema 正确、可被 `noema metrics quality`
   聚合的记录；HTTP composite 成功与 HTTP streaming/unary 失败、gRPC `execute_sop` 失败、
   gRPC `stream_execution`(goal 分支与非 goal/SOP 分支) 失败、gRPC `call_jcode` 失败均有 live 样本，场景标签可区分。
 - **`Pass` 语义**：仅表示执行路径完成，**不是**外部客观验收。本次 composite 的合成计划

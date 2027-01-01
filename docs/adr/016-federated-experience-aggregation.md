@@ -29,7 +29,7 @@ v0.3.0 之后，跨节点经验同步已经是**全量**的：反熵按摘要补
 
 **引入纯函数质量评分 + 可配置的入站门槛，默认关闭。**
 
-1. **评分是纯函数，定义在 `sisyphus-types`。**
+1. **评分是纯函数，定义在 `noema-types`。**
    `evaluate_experience_quality(exp, cfg) -> f64` 只依赖 `ExperienceTuple`
    的三个字段（`outcome_success`、`deviation_score`）与配置，不依赖存储、
    不做 I/O：
@@ -94,11 +94,11 @@ v0.3.0 之后，跨节点经验同步已经是**全量**的：反熵按摘要补
 
 | 位置 | 内容 |
 |------|------|
-| `crates/sisyphus-types/src/experience.rs` | `FederatedAggregatorConfig`（`enabled` / `min_quality_score` / `success_weight` / `deviation_weight`）、`evaluate_experience_quality()`、`validate()` |
-| `crates/sisyphus-types/src/config/sub.rs` | `ClusterConfig.federated` 字段 + 启用时校验转发 |
-| `crates/sisyphus-types/src/config/mod.rs` | `SISYPHUS_CLUSTER_FEDERATED_*` 四个环境变量覆盖 |
-| `crates/sisyphus-bridge/src/peer/experience_sync.rs` | `with_federated_aggregation()`、`HandleRemoteSync` 前的门槛分支 |
-| `crates/sisyphus-bridge/src/main.rs` | `cfg.federated.enabled` 时装配，并 `info!` 打印生效参数 |
+| `crates/noema-types/src/experience.rs` | `FederatedAggregatorConfig`（`enabled` / `min_quality_score` / `success_weight` / `deviation_weight`）、`evaluate_experience_quality()`、`validate()` |
+| `crates/noema-types/src/config/sub.rs` | `ClusterConfig.federated` 字段 + 启用时校验转发 |
+| `crates/noema-types/src/config/mod.rs` | `NOEMA_CLUSTER_FEDERATED_*` 四个环境变量覆盖 |
+| `crates/noema-bridge/src/peer/experience_sync.rs` | `with_federated_aggregation()`、`HandleRemoteSync` 前的门槛分支 |
+| `crates/noema-bridge/src/main.rs` | `cfg.federated.enabled` 时装配，并 `info!` 打印生效参数 |
 | `config.example.toml` / `book/src/configuration.md` | `[cluster]` 与 `[cluster.federated]` 文档 |
 
 ## 验证
@@ -107,17 +107,17 @@ v0.3.0 之后，跨节点经验同步已经是**全量**的：反熵按摘要补
 
 | 项目 | 结果 |
 |------|------|
-| `cargo test -p sisyphus-types --lib` | ✅ 135 passed（新增 6：评分边界、默认关闭、参数校验、TOML 解析、默认值、env 覆盖） |
-| `cargo test -p sisyphus-bridge --lib` | ✅ 139 passed + 3 failed（`sandboxd_client::tests::*`，本机 sandboxd 无执行权限，与本次改动无关） |
-| `cargo test -p sisyphus-bridge --lib peer::experience_sync` | ✅ 6 passed（3 个为本次新增） |
-| `cargo test -p sisyphus-bridge --no-default-features --test cluster_integration` | ✅ 21 passed |
-| `cargo test -p sisyphus-bridge --no-default-features --test anti_entropy_integration` | ✅ 12 passed |
-| `cargo test -p sisyphus-bridge --no-default-features --test anti_entropy_partition_convergence` | ✅ 1 passed |
-| `cargo test -p sisyphus-bridge --no-default-features --test chaos_partition_convergence` | ✅ 1 passed |
-| `cargo test -p sisyphus-bridge --no-default-features --test chaos_one_sided_reverse_pull` | ✅ 1 passed |
+| `cargo test -p noema-types --lib` | ✅ 135 passed（新增 6：评分边界、默认关闭、参数校验、TOML 解析、默认值、env 覆盖） |
+| `cargo test -p noema-bridge --lib` | ✅ 139 passed + 3 failed（`sandboxd_client::tests::*`，本机 sandboxd 无执行权限，与本次改动无关） |
+| `cargo test -p noema-bridge --lib peer::experience_sync` | ✅ 6 passed（3 个为本次新增） |
+| `cargo test -p noema-bridge --no-default-features --test cluster_integration` | ✅ 21 passed |
+| `cargo test -p noema-bridge --no-default-features --test anti_entropy_integration` | ✅ 12 passed |
+| `cargo test -p noema-bridge --no-default-features --test anti_entropy_partition_convergence` | ✅ 1 passed |
+| `cargo test -p noema-bridge --no-default-features --test chaos_partition_convergence` | ✅ 1 passed |
+| `cargo test -p noema-bridge --no-default-features --test chaos_one_sided_reverse_pull` | ✅ 1 passed |
 | `cargo fmt --all --check` | ✅ 无 diff |
-| `cargo clippy -p sisyphus-bridge --no-default-features --all-targets -- -D warnings` | ✅ 0 warning |
-| `cargo clippy -p sisyphus-types --all-targets -- -D warnings` | ✅ 0 warning |
+| `cargo clippy -p noema-bridge --no-default-features --all-targets -- -D warnings` | ✅ 0 warning |
+| `cargo clippy -p noema-types --all-targets -- -D warnings` | ✅ 0 warning |
 
 新增的三个桥接用例走真实 `handle_remote_sync` + 真实 `VectorExperienceBank`
 （内存 sqlite），断言落在「库里到底有没有那一行」：

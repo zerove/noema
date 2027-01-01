@@ -1,11 +1,11 @@
 # 认知引擎性能基准：DAG 执行模块
 
 ## 概述
-本报告记录了 `sisyphus-core` 中 DAG 执行模块的性能基准数据，作为系统稳定性的量化证据。
+本报告记录了 `noema-core` 中 DAG 执行模块的性能基准数据，作为系统稳定性的量化证据。
 
 ## 测试环境
 - 工具：`criterion`
-- 测试模块：`sisyphus-core::dag_execution`
+- 测试模块：`noema-core::dag_execution`
 - 节点规模：20 节点任务图谱
 
 ## 性能数据 (2026-11-20)

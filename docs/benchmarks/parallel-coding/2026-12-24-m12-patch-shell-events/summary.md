@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc justrust\ test\ -j\ 1\ -p\ sisyphus-tools-core\ --lib\ mutation_paths\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ conflict\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ scoped_executor\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-tools-executor\ --lib\ file_mutation_sink 
+bash -lc justrust\ test\ -j\ 1\ -p\ noema-tools-core\ --lib\ mutation_paths\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ conflict\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ scoped_executor\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-tools-executor\ --lib\ file_mutation_sink 
 ```
 
 ### Result

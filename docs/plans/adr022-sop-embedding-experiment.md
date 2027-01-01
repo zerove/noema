@@ -4,7 +4,7 @@
 
 目标：为 `cognitive_loop.rs:predict_phase` 的「模拟路径选择」或未来「从 experience bank 检索相似 SOP/子图」预演代价；评估对象与 ADR-022.P3 一致：**检索命中率与任务成功率对比（A/B）**。
 
-关联：`docs/adr/022-cognitive-loop-v3-problem-statement.md`、`crates/sisyphus-types/src/sop_graph/mod.rs`、`crates/sisyphus-core/src/strategic_manager/cognitive_loop.rs`。
+关联：`docs/adr/022-cognitive-loop-v3-problem-statement.md`、`crates/noema-types/src/sop_graph/mod.rs`、`crates/noema-core/src/strategic_manager/cognitive_loop.rs`。
 
 ## 1. 实验目标
 
@@ -14,7 +14,7 @@
 ## 2. 实验设置
 
 ### 2.1 数据源
-- **导出源头**：`crates/sisyphus-roadmap` 的 `sop_graphs/export_to_json` 复用，统一 canonical JSON（不 fork）。
+- **导出源头**：`crates/noema-roadmap` 的 `sop_graphs/export_to_json` 复用，统一 canonical JSON（不 fork）。
 - **综合**：生成环 + 树/有界宽的 DAG（15-200 节点）；不引入网络/LLM，保证可重复、零网络。
 
 ### 2.2 候选编码器（待核对后加）
@@ -34,7 +34,7 @@ pub trait SopEmbedder {
 ```
 
 ### 2.3 检索（待核对）
-- 复用 `crates/sisyphus-mem::VectorExperienceStore::query_text / query_hash`，不引入新通道；top1-3 条摘要；缩容：`limit` 可评分。
+- 复用 `crates/noema-mem::VectorExperienceStore::query_text / query_hash`，不引入新通道；top1-3 条摘要；缩容：`limit` 可评分。
 
 ### 2.4 实验矩阵
 | 维度 | 取值 |

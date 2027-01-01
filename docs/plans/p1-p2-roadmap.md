@@ -1,7 +1,7 @@
 # P1/P2 路线细化（单机优先，引擎主线 + 选择性产品化）
 
 > 日期：2026-11-10  
-> 输入：`docs/comparison/opencode-jcode-sisyphus-comparison-2026-11.md`（对标分析）、S1–S4 单机交付基线。  
+> 输入：`docs/comparison/opencode-jcode-noema-comparison-2026-11.md`（对标分析）、S1–S4 单机交付基线。  
 > 原则：**引擎优先**；产品化能力必须复用 SOP/DAG/bridge/观测等既有底座；不阻塞于专用 runner（ADR-019 控制面生产准入为外部后置，`cluster.control_plane.enabled=false`）。
 >
 > **状态注记（2026-12-26）**：ADR-019/020 已于 2026-12-16 标 Superseded（减法删除分布式控制面，`LocalConsensus` 替代）；文中 P2-D 与边界条款提及的 ADR-019/020 仅作历史上下文，不再是活跃交付项。
@@ -9,7 +9,7 @@
 ## 1. 目标与边界
 
 - **P1（产品化切面）**：在单机场景下提升“可用、可理解、可集成”的编码/任务工作流体验，缩小与 OpenCode/JCode 在关键体验上的可感知差距。
-- **P2（差异化增强）**：强化 Sisyphus 独有优势（认知循环、SOP/DAG 编排、统一观测与集成面），形成可演示的差异化能力。
+- **P2（差异化增强）**：强化 Noema 独有优势（认知循环、SOP/DAG 编排、统一观测与集成面），形成可演示的差异化能力。
 - **不做**：不追求全量产品形态对标；不提前启用控制面生产能力；不引入与主线无关的并行体系。
 
 ## 2. 可借鉴点 → 任务映射
@@ -30,7 +30,7 @@
 | 性能/资源可感知与可回归 | 单机体验与工程质量 | **P2-B 单机性能与资源基线**：建立关键路径（启动、健康检查、典型执行/查询）的可复现测量与回归记录（口径自洽，不直接与 JCode 数值对标） | 基线文档化；后续变更可对比 |
 | 高密度工作流的可靠性 | 长任务/多步骤稳定性 | **P1-D 稳定性与错误态**：超时/重试/降级提示一致性；bridge 不可达与依赖缺失时的统一体验（CLI/WebUI/SDK） | 无静默失败；错误可解释且可恢复指引清晰 |
 
-### 2.3 Sisyphus 差异化强化（引擎主线）
+### 2.3 Noema 差异化强化（引擎主线）
 
 | 方向 | 映射任务（P1/P2） | 验收要点 |
 |---|---|---|
@@ -52,10 +52,10 @@
 | P1-D | 稳定性与错误态 | P1 | P1-A | 统一降级与可解释错误 |
 
 **进展（2026-11-10）**：
-- P1-C/P1-E：新增 `docs/runbooks/single-node-typical-workflow.md`、`docs/runbooks/single-node-sop-e2e-guide.md`、`docs/examples/single-node-sdk-examples.md`、`docs/runbooks/single-node-dev-scenarios.md`（场景化与端到端指引）；补充 `sop run`/`execute/goal` 路径差异实测；新增 `scripts/single-node-demo-flow.sh`、`scripts/single-node-apply-sop-template.sh` 与 `sisyphus sop show`。
+- P1-C/P1-E：新增 `docs/runbooks/single-node-typical-workflow.md`、`docs/runbooks/single-node-sop-e2e-guide.md`、`docs/examples/single-node-sdk-examples.md`、`docs/runbooks/single-node-dev-scenarios.md`（场景化与端到端指引）；补充 `sop run`/`execute/goal` 路径差异实测；新增 `scripts/single-node-demo-flow.sh`、`scripts/single-node-apply-sop-template.sh` 与 `noema sop show`。
 - P1-A：新增 `docs/runbooks/single-node-sessions-and-tasks.md`（本地 CLI 会话 vs bridge 服务端会话与任务流）。
 - P1-B：新增 `docs/runbooks/single-node-tools-mcp-guide.md`（工具/MCP 可发现性与使用路径）；CLI 增强 `sop list`/命令引导与 `quickstart` 指引；MCP/技能命令失败与空态提示增强（可操作上下文与文档指引）。
-- P1-D：`fix(cli): 优化 bridge 不可达时的错误提示` 已落地；新增 `sisyphus doctor`（本地+gRPC/HTTP 诊断，含关键脚本/文档与 `/health/live`、`/openapi.json` 检查）与 `sisyphus quickstart`（上手引导）；`docs/runbooks/single-node-tools-and-dependencies.md` 补充错误处理与反馈一致性指引。
+- P1-D：`fix(cli): 优化 bridge 不可达时的错误提示` 已落地；新增 `noema doctor`（本地+gRPC/HTTP 诊断，含关键脚本/文档与 `/health/live`、`/openapi.json` 检查）与 `noema quickstart`（上手引导）；`docs/runbooks/single-node-tools-and-dependencies.md` 补充错误处理与反馈一致性指引。
 - P1-F：新增 `docs/runbooks/single-node-contract-guard.md`，并落地 `scripts/single-node-contract-smoke.sh` 与 `make smoke-single-node`/`make demo-single-node`/`make readiness-check` 可执行入口；runbook/验收矩阵持续补充运行时实测证据。
 
 **P1 里程碑**：单机“按文档可完成典型任务流”的体验达标；契约与门禁持续全绿；差异化能力（SOP/观测）可被清晰感知。
@@ -87,5 +87,5 @@
 ## 5. 与现有计划的关系
 
 - 承接 `docs/plans/single-node-full-functionality-audit.md` 的 S1–S4 基线，作为 P1 启动输入。
-- 对标依据见 `docs/comparison/opencode-jcode-sisyphus-comparison-2026-11.md`；历史对比见 `docs/comparison/opencode-omo-comparison.md`（含 2026-11 更新说明）。
+- 对标依据见 `docs/comparison/opencode-jcode-noema-comparison-2026-11.md`；历史对比见 `docs/comparison/opencode-omo-comparison.md`（含 2026-11 更新说明）。
 - 后续执行计划（阶段 0–4、任务分解、指标与风险）见 `docs/plans/automation-development-plan-2026-11.md`。

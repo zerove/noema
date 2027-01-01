@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "cargo test -j 1 -p sisyphus-tools-agent --lib test_impact_retry_recovers_failed_pending_task && cargo test -j 1 -p sisyphus-tools-agent --lib test_impact_retry_disabled_with_zero_rounds && cargo test -j 1 -p sisyphus-tools-agent --lib test_impact_retry_skips_non_impact_failures"
+      "cargo test -j 1 -p noema-tools-agent --lib test_impact_retry_recovers_failed_pending_task && cargo test -j 1 -p noema-tools-agent --lib test_impact_retry_disabled_with_zero_rounds && cargo test -j 1 -p noema-tools-agent --lib test_impact_retry_skips_non_impact_failures"
     ],
     "exit_code": 0,
     "elapsed_ms": 4319,

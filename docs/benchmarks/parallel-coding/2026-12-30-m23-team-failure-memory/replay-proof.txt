@@ -1,5 +1,5 @@
 # M2.3 replay proof (2026-12-31)
-$ RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 justrust test -p sisyphus-tools-agent --lib failure_experience_is_recorded_and_reinjected_on_next_run
+$ RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 justrust test -p noema-tools-agent --lib failure_experience_is_recorded_and_reinjected_on_next_run
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 226 filtered out
 
 What it proves:

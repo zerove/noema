@@ -6,7 +6,7 @@
 ## 命令
 
 ```bash
-env -u RUSTUP_TOOLCHAIN cargo test -p sisyphus-bridge --no-default-features \
+env -u RUSTUP_TOOLCHAIN cargo test -p noema-bridge --no-default-features \
   --lib bench_consensus_5_nodes -- --nocapture
 ```
 

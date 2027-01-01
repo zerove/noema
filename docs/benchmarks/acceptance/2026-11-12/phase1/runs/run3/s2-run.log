@@ -1,4 +1,4 @@
-🧠 Sisyphus developer agent
+🧠 Noema developer agent
 Goal: 消除 src/lib.rs 的 clippy 告警，使 cargo clippy -- -D warnings 通过
 Context: 项目是单文件 Rust lib crate。src/lib.rs 当前内容：
 pub fn is_ready(flag: bool) -> bool {

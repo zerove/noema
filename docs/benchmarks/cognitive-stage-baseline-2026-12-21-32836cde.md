@@ -3,18 +3,18 @@
 - captured_at_utc: 2026-12-21T00:06:05Z
 - commit: 32836cde
 - branch: master
-- command: justrust test -p sisyphus-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_records_stage_cost_metrics
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture
+- command: justrust test -p noema-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_records_stage_cost_metrics
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture
 
-## Metrics smoke (sisyphus-metrics)
+## Metrics smoke (noema-metrics)
 ```text
-justrust: test process started: sisyphus_metrics-466d66380247ff30 (pid 1956975)
+justrust: test process started: noema_metrics-466d66380247ff30 (pid 1956975)
 
 justrust: ok: 1 test passed in 1.2s
   time    startup 1.13s | compile 0.00s | tests 0.01s | after 0.02s
@@ -27,11 +27,11 @@ justrust: ok: 1 test passed in 1.2s
   more    `justrust log 20261221-080605512-1956896` full output, `justrust show 20261221-080605512-1956896` full profile
 ```
 
-## Cognitive loop stage guard baseline (sisyphus-core)
+## Cognitive loop stage guard baseline (noema-core)
 ```text
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -51,18 +51,18 @@ justrust: ok: 1 test passed in 1.5s
   more    `justrust log 20261221-080606841-1956986` full output, `justrust show 20261221-080606841-1956986` full profile
 ```
 
-## Fixed-sample baseline report (sisyphus-core)
+## Fixed-sample baseline report (noema-core)
 ```text
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -85,28 +85,28 @@ justrust: ok: 1 test passed in 1.6s
   more    `justrust log 20261221-080608503-1957076` full output, `justrust show 20261221-080608503-1957076` full profile
 ```
 
-## Fixed-sample multi-baseline report (sisyphus-core)
+## Fixed-sample multi-baseline report (noema-core)
 ```text
 COGNITIVE_STAGE_BASELINE_MULTI_CAP {"converged_count":4,"sample_count":5,"samples":[{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_a_accept","sop_id":"test_stage_baseline_cap_sample_a_accept","token_cap":100,"token_exhausted":true,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_b_reject","sop_id":"test_stage_baseline_cap_sample_b_reject","token_cap":100,"token_exhausted":true,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_c_converge","sop_id":"test_stage_baseline_cap_sample_c_converge","token_cap":100,"token_exhausted":true,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":2,"sample":"sample_d_pivot_recovery","sop_id":"test_stage_baseline_pivot_recovery_cap","token_cap":100,"token_exhausted":true,"token_usage":4105},{"converged":false,"final_deviation":0.9,"iterations":2,"sample":"sample_e_non_converged","sop_id":"test_stage_baseline_non_converged_cap","token_cap":100,"token_exhausted":true,"token_usage":4105}],"stage_token_counter_series_by_stage":{"critique":5,"predict":5,"reflect":5},"stage_token_counter_series_total":15,"success_rate":0.8,"token_exhausted_count":5}
 COGNITIVE_STAGE_BASELINE_MULTI {"converged_count":4,"sample_count":5,"samples":[{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_a_accept","sop_id":"test_stage_baseline_sample_a_accept","token_cap":null,"token_exhausted":false,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_b_reject","sop_id":"test_stage_baseline_sample_b_reject","token_cap":null,"token_exhausted":false,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_c_converge","sop_id":"test_stage_baseline_sample_c_converge","token_cap":null,"token_exhausted":false,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":2,"sample":"sample_d_pivot_recovery","sop_id":"test_stage_baseline_pivot_recovery","token_cap":null,"token_exhausted":false,"token_usage":4104},{"converged":false,"final_deviation":0.9,"iterations":2,"sample":"sample_e_non_converged","sop_id":"test_stage_baseline_non_converged","token_cap":null,"token_exhausted":false,"token_usage":4104}],"stage_counter_series_total":20,"stage_token_counter_series_by_stage":{"critique":5,"predict":5,"reflect":5},"stage_token_counter_series_total":15,"success_rate":0.8}
 COGNITIVE_STAGE_BASELINE_CANDIDATE_CAPS {"comparisons":[{"cap":4096,"converged_count":4,"reserve_ratio":0.1,"sample_count":5,"samples":[{"converged":true,"iterations":1,"sample":"sample_a_accept","token_cap":4096,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":1,"sample":"sample_b_reject","token_cap":4096,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":1,"sample":"sample_c_converge","token_cap":4096,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":2,"sample":"sample_d_pivot_recovery","token_cap":4096,"token_exhausted":false,"token_usage":4070},{"converged":false,"iterations":2,"sample":"sample_e_non_converged","token_cap":4096,"token_exhausted":false,"token_usage":4069}],"success_rate":0.8,"token_exhausted_count":0},{"cap":8192,"converged_count":4,"reserve_ratio":0.1,"sample_count":5,"samples":[{"converged":true,"iterations":1,"sample":"sample_a_accept","token_cap":8192,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":1,"sample":"sample_b_reject","token_cap":8192,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":1,"sample":"sample_c_converge","token_cap":8192,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":2,"sample":"sample_d_pivot_recovery","token_cap":8192,"token_exhausted":false,"token_usage":4107},{"converged":false,"iterations":2,"sample":"sample_e_non_converged","token_cap":8192,"token_exhausted":false,"token_usage":4106}],"success_rate":0.8,"token_exhausted_count":0},{"cap":16384,"converged_count":4,"reserve_ratio":0.1,"sample_count":5,"samples":[{"converged":true,"iterations":1,"sample":"sample_a_accept","token_cap":16384,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":1,"sample":"sample_b_reject","token_cap":16384,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":1,"sample":"sample_c_converge","token_cap":16384,"token_exhausted":false,"token_usage":2037},{"converged":true,"iterations":2,"sample":"sample_d_pivot_recovery","token_cap":16384,"token_exhausted":false,"token_usage":4107},{"converged":false,"iterations":2,"sample":"sample_e_non_converged","token_cap":16384,"token_exhausted":false,"token_usage":4107}],"success_rate":0.8,"token_exhausted_count":0}]}
 
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -128,26 +128,26 @@ justrust: ok: 3 tests passed in 5.0s
   more    `justrust log 20261221-080610313-1957248` full output, `justrust show 20261221-080610313-1957248` full profile
 ```
 
-## Fixed-sample static-cap control group (sisyphus-core, experimental cap)
+## Fixed-sample static-cap control group (noema-core, experimental cap)
 ```text
 COGNITIVE_STAGE_BASELINE_MULTI_CAP {"converged_count":4,"sample_count":5,"samples":[{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_a_accept","sop_id":"test_stage_baseline_cap_sample_a_accept","token_cap":100,"token_exhausted":true,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_b_reject","sop_id":"test_stage_baseline_cap_sample_b_reject","token_cap":100,"token_exhausted":true,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":1,"sample":"sample_c_converge","sop_id":"test_stage_baseline_cap_sample_c_converge","token_cap":100,"token_exhausted":true,"token_usage":2037},{"converged":true,"final_deviation":0.0,"iterations":2,"sample":"sample_d_pivot_recovery","sop_id":"test_stage_baseline_pivot_recovery_cap","token_cap":100,"token_exhausted":true,"token_usage":4105},{"converged":false,"final_deviation":0.9,"iterations":2,"sample":"sample_e_non_converged","sop_id":"test_stage_baseline_non_converged_cap","token_cap":100,"token_exhausted":true,"token_usage":4105}],"stage_token_counter_series_by_stage":{"critique":5,"predict":5,"reflect":5},"stage_token_counter_series_total":15,"success_rate":0.8,"token_exhausted_count":5}
 
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -169,24 +169,24 @@ justrust: ok: 1 test passed in 3.5s
   more    `justrust log 20261221-080615934-1957447` full output, `justrust show 20261221-080615934-1957447` full profile
 ```
 
-## Fixed-sample candidate-cap comparison (sisyphus-core, experimental caps)
+## Fixed-sample candidate-cap comparison (noema-core, experimental caps)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -209,24 +209,24 @@ justrust: ok: 1 test passed in 1.7s
   more    `justrust log 20261221-080620109-1957643` full output, `justrust show 20261221-080620109-1957643` full profile
 ```
 
-## Fixed-sample graph-size baseline (sisyphus-core)
+## Fixed-sample graph-size baseline (noema-core)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -249,24 +249,24 @@ justrust: ok: 1 test passed in 1.2s
   more    `justrust log 20261221-080621929-1957780` full output, `justrust show 20261221-080621929-1957780` full profile
 ```
 
-## Fixed-sample failure-mode baseline (sisyphus-core)
+## Fixed-sample failure-mode baseline (noema-core)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`

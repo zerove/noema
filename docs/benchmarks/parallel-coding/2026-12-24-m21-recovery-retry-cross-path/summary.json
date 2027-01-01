@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "justrust test -p sisyphus-tools-agent --lib recovery_retry && justrust test -p sisyphus-bridge --lib -- team_execute_recovery_retry_rounds_retry_only_retryable team_execute_impact_retry_rounds_default_to_fail_affected_pending bridge_team_planner_decomposes_goal"
+      "justrust test -p noema-tools-agent --lib recovery_retry && justrust test -p noema-bridge --lib -- team_execute_recovery_retry_rounds_retry_only_retryable team_execute_impact_retry_rounds_default_to_fail_affected_pending bridge_team_planner_decomposes_goal"
     ],
     "exit_code": 0,
     "elapsed_ms": 11200,

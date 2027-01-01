@@ -2,7 +2,7 @@
 
 ## 1. 结论
 
-CLI 的 `sisyphus dev` 此前**完全绕过权限体系**：计划里的 `RunCommand`（任意
+CLI 的 `noema dev` 此前**完全绕过权限体系**：计划里的 `RunCommand`（任意
 shell）直接执行，既不匹配规则、也不写审计、更不会询问。TUI 的 dev 路径一直有
 审批闸（`DevAskApprover`），两条路径行为不一致 —— 而 CLI 恰恰是脚本 / CI /
 agent 调用的入口。
@@ -15,7 +15,7 @@ agent 调用的入口。
 缺的是**CLI 侧的接线**：
 
 ```rust
-// crates/sisyphus-tools-agent/src/developer.rs
+// crates/noema-tools-agent/src/developer.rs
 async fn approve_step(&self, step: &DevStep) -> Result<bool, String> {
     let Some(approver) = self.approver.as_ref() else {
         return Ok(true);          // ← CLI 没注入 approver → 全部放行
@@ -24,13 +24,13 @@ async fn approve_step(&self, step: &DevStep) -> Result<bool, String> {
 }
 ```
 
-`sisyphus dev`（CLI）构造 `Developer` 时没有 `with_approval_handler(...)`，
+`noema dev`（CLI）构造 `Developer` 时没有 `with_approval_handler(...)`，
 于是 `approve_step` 直接返回 `true`：`RunCommand` → `builtin:bash_exec`
 （在 `DANGEROUS_TOOLS` 里，权限判定本应 `ask`）被静默执行。
 
 ## 3. 修复
 
-新增 `crates/sisyphus-cli/src/dev_approval.rs`（`CliDevApprover`），与 TUI
+新增 `crates/noema-cli/src/dev_approval.rs`（`CliDevApprover`），与 TUI
 **同一套判定口径**：
 
 | 判定 | 行为 | 审计 |
@@ -56,7 +56,7 @@ CLI 侧新增 `--yes`（别名 `--auto-approve`）：`dev` / `exec` / `command r
 - `delegate inline` / `delegate run`：**每条**命令执行前过闸（deny → 一条都不执行）。
 - `require_tool` 与 `CliDevApprover`：stdin EOF（读到 0 字节）判为
   `asked-unanswered` → **拒绝**；真正回车（读到换行）仍是默认同意，显式
-  `echo y | sisyphus exec ...` 继续可用（向后兼容）。
+  `echo y | noema exec ...` 继续可用（向后兼容）。
   解析逻辑抽成可测的 `parse_approval(read_result, buf)`。
 
 ## 4. 验收方法

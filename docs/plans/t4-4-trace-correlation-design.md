@@ -16,12 +16,12 @@
 
 | 位置 | 现状 | 文件 |
 |---|---|---|
-| REST 入口 | axum `Router`，鉴权用 `route_layer(from_fn_with_state(jwt_auth_middleware))`；**无请求标识** | `crates/sisyphus-bridge/src/http/mod.rs:295-310` |
-| gRPC 入口 | `SisyphusBridgeServer::with_interceptor(auth_interceptor)`；**无请求标识** | `crates/sisyphus-bridge/src/main.rs:361-374` |
-| CLI → bridge | 所有 gRPC 调用统一经 `BridgeClient::with_auth` 注入 metadata —— **天然的注入点** | `crates/sisyphus-cli/src/bridge.rs:93` |
-| SSE 事件 | `SseEvent::from_execution_event` 已把 `sop_id` 作为**维度键**注入 payload —— `trace_id` 可同构注入 | `crates/sisyphus-bridge/src/http/sse_handlers.rs:231-260` |
-| 事件契约 | `ExecutionEvent` 变体不得改动（T1.3 兼容约束）→ trace id **不进枚举**，走 SSE 负载 | `crates/sisyphus-types/src/execution.rs` |
-| 既有 request_id | 仅存在于 cluster 共识/控制面（租约幂等），与请求链路无关 | `crates/sisyphus-bridge/src/peer/control_plane.rs` |
+| REST 入口 | axum `Router`，鉴权用 `route_layer(from_fn_with_state(jwt_auth_middleware))`；**无请求标识** | `crates/noema-bridge/src/http/mod.rs:295-310` |
+| gRPC 入口 | `NoemaBridgeServer::with_interceptor(auth_interceptor)`；**无请求标识** | `crates/noema-bridge/src/main.rs:361-374` |
+| CLI → bridge | 所有 gRPC 调用统一经 `BridgeClient::with_auth` 注入 metadata —— **天然的注入点** | `crates/noema-cli/src/bridge.rs:93` |
+| SSE 事件 | `SseEvent::from_execution_event` 已把 `sop_id` 作为**维度键**注入 payload —— `trace_id` 可同构注入 | `crates/noema-bridge/src/http/sse_handlers.rs:231-260` |
+| 事件契约 | `ExecutionEvent` 变体不得改动（T1.3 兼容约束）→ trace id **不进枚举**，走 SSE 负载 | `crates/noema-types/src/execution.rs` |
+| 既有 request_id | 仅存在于 cluster 共识/控制面（租约幂等），与请求链路无关 | `crates/noema-bridge/src/peer/control_plane.rs` |
 
 ## 3. 方案对比
 
@@ -49,7 +49,7 @@
 ## 5. 实施步骤（待执行）
 
 1. **trace id 工具函数**：新增 `generate_trace_id()` / `sanitize_trace_id(raw) -> Option<String>`
-   （建议放 `crates/sisyphus-types`，bridge 与 CLI 共用）。
+   （建议放 `crates/noema-types`，bridge 与 CLI 共用）。
 2. **bridge HTTP**：新增 `trace_id_middleware`——读取/生成 trace id → 写入 request extensions
    → `tracing::Span` 携带 `trace_id` → handler 返回后写入响应头 `x-trace-id`；
    以 `layer` 形式挂在 router 上（覆盖 public + protected 全部路由）。
@@ -69,9 +69,9 @@
 
 | 步骤 | 状态 | 说明 |
 |---|---|---|
-| 1 trace id 工具 | DONE | `crates/sisyphus-types/src/trace.rs`：`generate_trace_id` / `sanitize_trace_id` / `resolve_trace_id` / `TraceId`（含单测） |
-| 2 HTTP 入口 | DONE | `crates/sisyphus-bridge/src/http/mod.rs`：`trace_id_middleware`（extensions + tracing span + 响应头），含单测 |
-| 3 gRPC 入口 | DONE | `crates/sisyphus-bridge/src/trace.rs`：`TraceInterceptor` + `AuthTraceInterceptor`（组合），含单测 |
+| 1 trace id 工具 | DONE | `crates/noema-types/src/trace.rs`：`generate_trace_id` / `sanitize_trace_id` / `resolve_trace_id` / `TraceId`（含单测） |
+| 2 HTTP 入口 | DONE | `crates/noema-bridge/src/http/mod.rs`：`trace_id_middleware`（extensions + tracing span + 响应头），含单测 |
+| 3 gRPC 入口 | DONE | `crates/noema-bridge/src/trace.rs`：`TraceInterceptor` + `AuthTraceInterceptor`（组合），含单测 |
 | 4 SSE 负载 | DONE | `SseEvent::from_execution_event_with_trace` 注入 `trace_id` 维度键；`execute_goal_handler` / `execute_composite_handler` 从 request extensions 取 trace id，含单测 |
 | 5 CLI 注入 | DONE | `BridgeClient::with_auth` 为每次 gRPC 调用注入 `x-trace-id` metadata |
 | 6 工具/LLM 日志 | DONE | HTTP 入口 span（`http_request`）带 `trace_id`，子 span 继承；gRPC 侧 `grpc.execute_sop` / `grpc.execute_tool` 的 span 增加 `trace_id` 字段（从 metadata 读取并 record） |

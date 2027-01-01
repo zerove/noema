@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "justrust test -j 1 -p sisyphus-bridge --no-default-features --lib replay && justrust test -j 1 -p sisyphus-bridge --no-default-features --lib cursor"
+      "justrust test -j 1 -p noema-bridge --no-default-features --lib replay && justrust test -j 1 -p noema-bridge --no-default-features --lib cursor"
     ],
     "exit_code": 0,
     "elapsed_ms": 1792,

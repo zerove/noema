@@ -22,12 +22,12 @@
 ## 代码路径
 
 1. 每个 goal 的第一次 LLM 调用来自 `IntentGate::analyze`
-   （`crates/sisyphus-core/src/kernel/execution.rs:60` → `crates/sisyphus-core/src/intent_gate.rs:37`）。
+   （`crates/noema-core/src/kernel/execution.rs:60` → `crates/noema-core/src/intent_gate.rs:37`）。
    它调用 `llm.generate(&prompt)` 并静默降级：`match ... { Ok(ultrawork) => UltraWork, _ => Standard }`，
    因此这次失败不会出现在 WARN 日志里。
-2. `DynamicLlmClient::chat` 在实际发送前 `on_request_start()`（`crates/sisyphus-tools-llm/src/http_client.rs:373`），
+2. `DynamicLlmClient::chat` 在实际发送前 `on_request_start()`（`crates/noema-tools-llm/src/http_client.rs:373`），
    发送期间持有 `RequestGuard`；传输错误路径 `mark_errored()` 后返回
-   `HTTP request failed: {e}`（`crates/sisyphus-tools-llm/src/llm/dynamic.rs:593`），
+   `HTTP request failed: {e}`（`crates/noema-tools-llm/src/llm/dynamic.rs:593`），
    同时 `trip_fast_fail(&model)` 打开冷却窗口。
 3. `RequestGuard` drop 时 `on_request_end(true)`（`http_client.rs:383`）→ `errors_total +1`。
 4. 冷却期内（默认 30s）后续 LLM 调用在 `dynamic.rs:446-452` 直接返回
@@ -54,7 +54,7 @@ POST https://openrouter.ai/api/v1/chat/completions     => curl: (35) TLS connect
 说明两点：
 
 - 该环境到 `openrouter.ai` 存在间歇性 TLS 连接失败（`error sending request` 的真实来源）。
-- 矩阵证据运行时 `SISYPHUS_LLM_ENDPOINT` 填的是 base URL（`https://openrouter.ai/api/v1`），
+- 矩阵证据运行时 `NOEMA_LLM_ENDPOINT` 填的是 base URL（`https://openrouter.ai/api/v1`），
   而文档语义要求完整端点 URL（`.../chat/completions`，见 `config.example.toml` / `book/src/configuration.md`）。
   即使 TLS 成功，POST base URL 也会得到 404（同样计入 `errors_total`）。后续真实 workload 样本应使用完整
   `https://openrouter.ai/api/v1/chat/completions`。
@@ -62,7 +62,7 @@ POST https://openrouter.ai/api/v1/chat/completions     => curl: (35) TLS connect
 ## 修复/回归
 
 - 生产计数器无需修改（行为正确）。
-- 新增回归测试 `crates/sisyphus-tools-llm/src/llm/dynamic.rs`：
+- 新增回归测试 `crates/noema-tools-llm/src/llm/dynamic.rs`：
   `transport_failure_counts_one_request_one_error_and_trips_fast_fail`
   锁定三点：
   1. 传输失败恰好 `requests_total +1`、`errors_total +1`、`in_flight` 归零；

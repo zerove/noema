@@ -2,7 +2,7 @@
 
 > 目的：先明确边界与后续拆分顺序，再做代码迁移。本文不改变行为。
 
-## Bridge（`crates/sisyphus-bridge`，约 24.6k LOC src）
+## Bridge（`crates/noema-bridge`，约 24.6k LOC src）
 
 ### 当前子系统
 - `grpc/`：gRPC 服务实现（execution/manage/misc/composite/health），入口 `grpc_service.rs`/`grpc_exec.rs`。
@@ -18,13 +18,13 @@
 2. **HTTP handlers 按域拆目录**：`handlers/{workspace,goals,swarm,cluster,tools,...}` 已有雏形，继续把超长 handler 文件按资源拆分（不改路由）。
 3. **Peer 子系统内聚**：`peer/` 已相对独立，后续可评估抽 crate（需先确认与 bridge state 的依赖）。
 4. **SSE 事件模型收敛**：`sse_event.rs`/`sse_handlers/*` 统一事件类型映射与测试。
-5. **最后考虑 crate 拆分**：仅在模块边界稳定后再评估 `sisyphus-bridge-http`/`sisyphus-bridge-peer`。
+5. **最后考虑 crate 拆分**：仅在模块边界稳定后再评估 `noema-bridge-http`/`noema-bridge-peer`。
 
 ### 验证入口
-- `scripts/with-cargo-lock.sh cargo check -p sisyphus-bridge --no-default-features --all-targets`
-- 定向测试按子系统选择（见 `crates/sisyphus-bridge/tests/`）。
+- `scripts/with-cargo-lock.sh cargo check -p noema-bridge --no-default-features --all-targets`
+- 定向测试按子系统选择（见 `crates/noema-bridge/tests/`）。
 
-## CLI（`crates/sisyphus-cli`，约 26.0k LOC src）
+## CLI（`crates/noema-cli`，约 26.0k LOC src）
 
 ### 当前子系统
 - `main.rs` + `cmd_*.rs`：命令解析与子命令分发。
@@ -36,11 +36,11 @@
 1. **TUI 大文件机械拆分**：优先 `tui/background.rs`、`tui/app.rs`（按状态/事件/渲染/命令处理拆）。
 2. **命令层与执行层分离**：`cmd_*` 只做参数/输出，业务逻辑下沉到可测试函数。
 3. **TUI 纯函数测试扩面**：对状态转换/事件映射补单测，减少手工回归。
-4. **最后考虑 crate 拆分**：仅在 TUI 与命令边界清晰后评估 `sisyphus-cli-tui`。
+4. **最后考虑 crate 拆分**：仅在 TUI 与命令边界清晰后评估 `noema-cli-tui`。
 
 ### 验证入口
-- `scripts/with-cargo-lock.sh cargo test -p sisyphus-cli --lib`
-- 需要时补 `cargo check -p sisyphus-cli --all-targets`
+- `scripts/with-cargo-lock.sh cargo test -p noema-cli --lib`
+- 需要时补 `cargo check -p noema-cli --all-targets`
 
 ## 不做项（本阶段）
 - 不改 gRPC/HTTP 外部契约。

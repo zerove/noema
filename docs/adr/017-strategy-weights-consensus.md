@@ -96,7 +96,7 @@ let generation = current_generation_plus_one.max(now_ms);
 
 三处**刻意的保守设计**：
 
-- **key 带 `/v1`**（`sisyphus.strategy-weights/v1`）：载荷是 JSON 且字段名即
+- **key 带 `/v1`**（`noema.strategy-weights/v1`）：载荷是 JSON 且字段名即
   契约。将来改结构时旧节点必须能安全忽略新载荷，而不是把解析失败当成
   「对端没数据」。key 不匹配即忽略。
 - **解析失败只 `warn`，不清空本地视图**：远端载荷不可信，一条坏包不该让
@@ -108,7 +108,7 @@ let generation = current_generation_plus_one.max(now_ms);
 ### 5. 发布周期可配，`0` = 只收不发
 
 `ClusterConfig.strategy_sync_interval_secs`（默认 60，env
-`SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS`）。默认 60 秒是「统计变化率」与
+`NOEMA_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS`）。默认 60 秒是「统计变化率」与
 「广播开销」的折中：`MetaLearner` 只在执行结束后变化，秒级同步没有意义；
 而分钟级足以让 REST 视图与 Phase C 的收敛断言在几轮内看到对端数据。
 
@@ -117,7 +117,7 @@ let generation = current_generation_plus_one.max(now_ms);
 
 ### 6. 共享视图挂在桥接上，对外暴露 REST
 
-`MySisyphusBridge` 持有 `Arc<RwLock<FederatedStrategyWeights>>`，handler 与
+`MyNoemaBridge` 持有 `Arc<RwLock<FederatedStrategyWeights>>`，handler 与
 REST handler 共用。挂在这里而不是 `RestApiState`，是为了避免改
 `RestApiState` 的三处构造点（bridge 侧所有 REST 处理器都已持有 `state.bridge`）。
 
@@ -135,7 +135,7 @@ REST handler 共用。挂在这里而不是 `RestApiState`，是为了避免改
   单机看到的仍只有本地 `MetaLearner`。
 - 合并幂等、可交换、可乱序：重复投递与多流冗余都不需要额外处理。
 - 复用已打通的 `StateProposal` 通道，没有新增 proto 消息、没有新增连接管理。
-- 聚合与选择是纯函数（`sisyphus-types`），REST / TUI / Phase C 测试可直接复用。
+- 聚合与选择是纯函数（`noema-types`），REST / TUI / Phase C 测试可直接复用。
 
 ### 负面 / 待观察
 
@@ -257,16 +257,16 @@ Phase B/C 的视图只从 `StateProposal` 学习，因此**只增不减**：一�
 |------|--------------|------|
 | `PeerLeft` 分支不调用 `forget_node` | `peer::strategy_weights::tests::peer_left_drops_node_slot_and_keeps_others` | ✅ **稳定失败**（「必须触发槽位回收，实际仍剩 2 个节点」） |
 
-还原后：`peer::strategy_weights` 7 passed、`sisyphus-types` 该模块 10 passed。
+还原后：`peer::strategy_weights` 7 passed、`noema-types` 该模块 10 passed。
 
 ## Amendment 3（2026-11-06，Phase E）：执行路径消费集群权重
 
 ### 背景
 
 Phase B 落地「节点快照 + 集群聚合视图 + REST 暴露」，但**聚合结果从未进入
-执行路径**：`crates/sisyphus-core/src/strategic_manager/cognitive_loop.rs` 里
+执行路径**：`crates/noema-core/src/strategic_manager/cognitive_loop.rs` 里
 `best_strategy_params` 的结果被赋值进未使用变量（`_current_strategy` /
-`_current_params`），真正产生提示的入口是 `sisyphus-intel` 的
+`_current_params`），真正产生提示的入口是 `noema-intel` 的
 `MetaLearningSynthesizer::synthesize`，它只看本地 `MetaLearner`。
 
 结果是：即使三个节点已经通过 Phase C 收敛到一致视图，每次执行仍然只参考
@@ -275,7 +275,7 @@ Phase B 落地「节点快照 + 集群聚合视图 + REST 暴露」，但**聚�
 ### 决策
 
 通过配置 `[cluster.strategy_selection]`（默认 `enabled = false`）把消费接上。
-新增纯函数 `sisyphus_types::strategy_weights::select_strategy`，显式锁定优先级：
+新增纯函数 `noema_types::strategy_weights::select_strategy`，显式锁定优先级：
 
 1. 本地证据充分（`local.uses >= min_uses`）→ 用本地；
 2. 集群证据充分（`cluster.uses >= min_uses`）→ 用集群；
@@ -350,28 +350,28 @@ Phase F 留下的最后一项工作是「按对端定向转发」。在 broadcas
 
 | 位置 | 内容 |
 |------|------|
-| `crates/sisyphus-types/src/strategy_weights.rs` | `StrategyStat` / `NodeStrategySnapshot` / `FederatedStrategyWeights`（`merge` / `aggregate` / `best_strategy` / `to_json`）+ 9 个单测 |
-| `crates/sisyphus-types/src/config/sub.rs` | `ClusterConfig.strategy_sync_interval_secs`（默认 60）+ 校验 |
-| `crates/sisyphus-types/src/config/mod.rs` | `SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS` 覆盖 + 2 个测试 |
-| `crates/sisyphus-bridge/src/peer/manager.rs` | `deliver_inbound_state_proposal()`（入站投递，不转广播） |
-| `crates/sisyphus-bridge/src/peer/service.rs` | `proto_to_mgr_event` 保留 `StateProposal`；`apply_mgr_event` 投递入站总线 + 2 个测试 |
-| `crates/sisyphus-bridge/src/peer/strategy_weights.rs` | `StrategyWeightsHandler`（`new` / `with_interval` / `spawn` / `publish_once` / `apply_remote`）+ 5 个单测 |
-| `crates/sisyphus-bridge/src/bridge_service.rs` | 共享视图字段 + `strategy_weights()` getter |
-| `crates/sisyphus-bridge/src/main.rs` | 按 `strategy_sync_interval_secs` 装配 handler，独立 shutdown 通道，随 `sig_rx` 停止 |
-| `crates/sisyphus-bridge/src/http/{mod.rs,handlers.rs}` | `GET /api/strategy/weights` |
-| `crates/sisyphus-bridge/src/http_openapi.rs` | 对应 path + `operationId: getStrategyWeights` |
-| `crates/sisyphus-bridge/tests/cluster_integration.rs` | 2 节点收敛用例（gRPC 全链路） |
-| `crates/sisyphus-bridge/tests/strategy_weights_rest_test.rs` | REST 端点接线用例 2 个（空视图 200 / 合并视图 JSON 契约） |
-| `crates/sisyphus-bridge/src/peer/strategy_weights.rs`（Amendment） | `apply_remote` 接受后转发（多跳传播）+ 单测 `apply_remote_forwards_only_accepted_snapshots` |
-| `crates/sisyphus-bridge/tests/cluster_integration.rs`（Amendment） | 3 节点链式拓扑收敛用例 `test_three_node_strategy_weights_converge_across_chain_topology` |
-| `crates/sisyphus-types/src/strategy_weights.rs`（Amendment 2） | `remove_node` + 单测 `remove_node_drops_only_that_slot` |
-| `crates/sisyphus-bridge/src/peer/strategy_weights.rs`（Amendment 2） | `forget_node` + 订阅本地成员通道 + 单测 `peer_left_drops_node_slot_and_keeps_others` |
-| `crates/sisyphus-types/src/strategy_weights.rs`（Amendment 3） | `StrategySelectionConfig` + `StrategyDecision` + `select_strategy` + 10 个决策单测 |
-| `crates/sisyphus-intel/src/synthesis.rs`（Amendment 3） | `MetaLearningSynthesizer::with_federated_selection` + 3 个执行路径单测 |
-| `crates/sisyphus-bridge-api/proto/cluster.proto`（Amendment 4） | `StateProposal.source_node_id`（field 4） |
-| `crates/sisyphus-bridge/src/peer/manager.rs`（Amendment 4） | `ClusterEvent::StateProposal.source_node_id` / `broadcast_state_proposal(source, key, value)` / `deliver_inbound_state_proposal(source, key, value)` + source 断言 |
-| `crates/sisyphus-bridge/src/peer/service.rs`（Amendment 4） | `mgr_event_to_proto` / `proto_to_mgr_event` / `apply_mgr_event` source 透传 + 断言 |
-| `crates/sisyphus-bridge/src/peer/strategy_weights.rs`（Amendment 4） | `apply_remote(source_node_id, key, value)`：自回环早退 + 一致性校验 + 空来源兼容 |
+| `crates/noema-types/src/strategy_weights.rs` | `StrategyStat` / `NodeStrategySnapshot` / `FederatedStrategyWeights`（`merge` / `aggregate` / `best_strategy` / `to_json`）+ 9 个单测 |
+| `crates/noema-types/src/config/sub.rs` | `ClusterConfig.strategy_sync_interval_secs`（默认 60）+ 校验 |
+| `crates/noema-types/src/config/mod.rs` | `NOEMA_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS` 覆盖 + 2 个测试 |
+| `crates/noema-bridge/src/peer/manager.rs` | `deliver_inbound_state_proposal()`（入站投递，不转广播） |
+| `crates/noema-bridge/src/peer/service.rs` | `proto_to_mgr_event` 保留 `StateProposal`；`apply_mgr_event` 投递入站总线 + 2 个测试 |
+| `crates/noema-bridge/src/peer/strategy_weights.rs` | `StrategyWeightsHandler`（`new` / `with_interval` / `spawn` / `publish_once` / `apply_remote`）+ 5 个单测 |
+| `crates/noema-bridge/src/bridge_service.rs` | 共享视图字段 + `strategy_weights()` getter |
+| `crates/noema-bridge/src/main.rs` | 按 `strategy_sync_interval_secs` 装配 handler，独立 shutdown 通道，随 `sig_rx` 停止 |
+| `crates/noema-bridge/src/http/{mod.rs,handlers.rs}` | `GET /api/strategy/weights` |
+| `crates/noema-bridge/src/http_openapi.rs` | 对应 path + `operationId: getStrategyWeights` |
+| `crates/noema-bridge/tests/cluster_integration.rs` | 2 节点收敛用例（gRPC 全链路） |
+| `crates/noema-bridge/tests/strategy_weights_rest_test.rs` | REST 端点接线用例 2 个（空视图 200 / 合并视图 JSON 契约） |
+| `crates/noema-bridge/src/peer/strategy_weights.rs`（Amendment） | `apply_remote` 接受后转发（多跳传播）+ 单测 `apply_remote_forwards_only_accepted_snapshots` |
+| `crates/noema-bridge/tests/cluster_integration.rs`（Amendment） | 3 节点链式拓扑收敛用例 `test_three_node_strategy_weights_converge_across_chain_topology` |
+| `crates/noema-types/src/strategy_weights.rs`（Amendment 2） | `remove_node` + 单测 `remove_node_drops_only_that_slot` |
+| `crates/noema-bridge/src/peer/strategy_weights.rs`（Amendment 2） | `forget_node` + 订阅本地成员通道 + 单测 `peer_left_drops_node_slot_and_keeps_others` |
+| `crates/noema-types/src/strategy_weights.rs`（Amendment 3） | `StrategySelectionConfig` + `StrategyDecision` + `select_strategy` + 10 个决策单测 |
+| `crates/noema-intel/src/synthesis.rs`（Amendment 3） | `MetaLearningSynthesizer::with_federated_selection` + 3 个执行路径单测 |
+| `crates/noema-bridge-api/proto/cluster.proto`（Amendment 4） | `StateProposal.source_node_id`（field 4） |
+| `crates/noema-bridge/src/peer/manager.rs`（Amendment 4） | `ClusterEvent::StateProposal.source_node_id` / `broadcast_state_proposal(source, key, value)` / `deliver_inbound_state_proposal(source, key, value)` + source 断言 |
+| `crates/noema-bridge/src/peer/service.rs`（Amendment 4） | `mgr_event_to_proto` / `proto_to_mgr_event` / `apply_mgr_event` source 透传 + 断言 |
+| `crates/noema-bridge/src/peer/strategy_weights.rs`（Amendment 4） | `apply_remote(source_node_id, key, value)`：自回环早退 + 一致性校验 + 空来源兼容 |
 | `config.example.toml` / `book/src/configuration.md` | `strategy_sync_interval_secs` 文档 |
 | `book/src/rest-api.md` | `GET /api/strategy/weights` 响应示例与语义说明 |
 
@@ -381,10 +381,10 @@ Phase F 留下的最后一项工作是「按对端定向转发」。在 broadcas
 
 | 项目 | 结果 |
 |------|------|
-| `cargo test -p sisyphus-types --lib` | ✅ 146 passed（新增 11：模型 9 + 配置 2） |
-| `cargo test -p sisyphus-bridge --lib peer::` | ✅ 60 passed（其中 `peer::strategy_weights` 5、`peer::service` 新增 2） |
-| `cargo test -p sisyphus-bridge --no-default-features --test cluster_integration` | ✅ 22 passed（新增 1 个端到端用例） |
-| `cargo test -p sisyphus-bridge --no-default-features --test anti_entropy_integration` | ✅ 12 passed |
+| `cargo test -p noema-types --lib` | ✅ 146 passed（新增 11：模型 9 + 配置 2） |
+| `cargo test -p noema-bridge --lib peer::` | ✅ 60 passed（其中 `peer::strategy_weights` 5、`peer::service` 新增 2） |
+| `cargo test -p noema-bridge --no-default-features --test cluster_integration` | ✅ 22 passed（新增 1 个端到端用例） |
+| `cargo test -p noema-bridge --no-default-features --test anti_entropy_integration` | ✅ 12 passed |
 | `anti_entropy_partition_convergence` / `chaos_partition_convergence` / `chaos_one_sided_reverse_pull` | ✅ 各 1 passed |
 | `strategy_weights_rest_test` | ✅ 2 passed（空视图返回 200 而非 404；合并视图的 `node_count` / 聚合求和 / `best` 契约） |
 | `cluster_integration`（Phase C） | ✅ 23 passed（新增 3 节点链式收敛用例：含线上重放幂等断言） |
@@ -397,8 +397,8 @@ Phase F 留下的最后一项工作是「按对端定向转发」。在 broadcas
 | `webui_contract` | ✅ 2 passed |
 | `openapi_live_contract` | ✅ 3 passed（新路由必须进 OpenAPI，否则 `every_route_is_documented` 失败） |
 | `cargo fmt --all` | ✅ 无 diff |
-| `cargo clippy -p sisyphus-bridge --no-default-features --all-targets -- -D warnings` | ✅ 0 warning |
-| `cargo clippy -p sisyphus-types --all-targets -- -D warnings` | ✅ 0 warning |
+| `cargo clippy -p noema-bridge --no-default-features --all-targets -- -D warnings` | ✅ 0 warning |
+| `cargo clippy -p noema-types --all-targets -- -D warnings` | ✅ 0 warning |
 | `cargo check-all` | ✅ 通过 |
 | `make audit` | ✅ 全绿（含 TODO 勾选门禁、workflow 审计、Docker 契约） |
 

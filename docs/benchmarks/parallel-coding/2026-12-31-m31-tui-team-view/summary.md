@@ -5,18 +5,18 @@
 
 ## 实现
 
-- `crates/sisyphus-cli/src/tui/background.rs`
+- `crates/noema-cli/src/tui/background.rs`
   - `parse_team_sse_data` 扩展解析 `team_task_started` / `team_task_completed` 为 `BgOp::TeamTaskUpdated`，并将其他 `team_*` 事件记录为 `BgOp::TeamEventLogged`（冲突/影响原有语义保持）。
   - 新增 `TeamTaskRow` / `TeamEventRow`。
-- `crates/sisyphus-cli/src/tui/app.rs`
+- `crates/noema-cli/src/tui/app.rs`
   - 新增 `team_tasks` / `team_events` 状态；处理任务状态更新与事件日志（有界保留）。
-- `crates/sisyphus-cli/src/tui/dashboard.rs`
+- `crates/noema-cli/src/tui/dashboard.rs`
   - Dashboard 团队面板改为“Team Tasks（状态/agent/tool/耗时/错误）+ Team Event Log”；无任务时回退显示冲突/影响摘要。
 
 ## 验证
 
 见 `run.log`（`exit_code=0`）：
-- `justrust test -p sisyphus-cli --lib team_sse_parse_tests`：4 passed, 0 failed（含新增生命周期/通用事件解析测试）。
+- `justrust test -p noema-cli --lib team_sse_parse_tests`：4 passed, 0 failed（含新增生命周期/通用事件解析测试）。
 
 ## 边界
 

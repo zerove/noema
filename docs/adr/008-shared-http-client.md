@@ -6,7 +6,7 @@
 
 ## Context
 
-Sisyphus 在多 LLM provider 场景下，每个 provider 各自构造 `reqwest::Client`，导致：
+Noema 在多 LLM provider 场景下，每个 provider 各自构造 `reqwest::Client`，导致：
 
 1. **每个 provider 独立连接池** — N 个 provider = N 个 TCP/TLS 池，浪费 fd、握手延迟、内存。
 2. **API 不一致** — `new(config)` 失败时直接 panic（`expect("...")`），破坏生产可用性。
@@ -21,7 +21,7 @@ Sisyphus 在多 LLM provider 场景下，每个 provider 各自构造 `reqwest::
 
 ### 1. 引入 `SharedHttpClient`（生产级 HTTP 客户端工厂）
 
-位置：`crates/sisyphus-tools-llm/src/http_client.rs`
+位置：`crates/noema-tools-llm/src/http_client.rs`
 
 设计要点：
 
@@ -29,8 +29,8 @@ Sisyphus 在多 LLM provider 场景下，每个 provider 各自构造 `reqwest::
   （2026-12-21 更新：默认 `[llm]` 端点路径的 `DynamicLlmClient` 也已接入同一实例，
   与 `ProviderRegistry` 共用连接池、统计计数和 shutdown 生命周期；不再存在默认端点
   与 provider 两套池。默认端点每次调用仍按 `llm.request_timeout_secs` 下发请求超时，
-  并与共享传输上限 `SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS` 取较小值；connect 超时在
-  构造时固定，显式 `SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS` 优先，否则有启用 provider 时
+  并与共享传输上限 `NOEMA_HTTP_REQUEST_TIMEOUT_SECS` 取较小值；connect 超时在
+  构造时固定，显式 `NOEMA_HTTP_CONNECT_TIMEOUT_SECS` 优先，否则有启用 provider 时
   保留共享默认 10s，无 provider 时沿用 `llm.connect_timeout_secs`。同日将
   `OpenAiEmbeddingClient` 也接入共享实例：桥接默认构造复用同一 `SharedHttpClient`，
   单次请求超时 `min(30s, 共享传输上限)`；旧版 `OpenAiLlmClient` 同步改用共享客户端
@@ -42,8 +42,8 @@ Sisyphus 在多 LLM provider 场景下，每个 provider 各自构造 `reqwest::
   - `tcp_keepalive`（默认 60 秒，防 NAT 静默断开）
   - `pool_max_per_host`（默认 16，防单 host 过度并发）
   - `redirect_limit`（默认 3，防重定向循环）
-  - `user_agent`（默认 `Sisyphus/<version>`）
-- **环境变量覆盖**：`SISYPHUS_HTTP_*` 系列，`from_env()` 一行应用。
+  - `user_agent`（默认 `Noema/<version>`）
+- **环境变量覆盖**：`NOEMA_HTTP_*` 系列，`from_env()` 一行应用。
 - **构造期错误返回 `Result`**：绝不 `panic!`。
 - **可观测**：`stats()` 暴露 `requests_total / errors_total / in_flight / shutdowns_total`。
 - **优雅关闭**：`shutdown(wait)` 等 in-flight 归零，超时则 `Err` 返回剩余数；幂等。
@@ -108,7 +108,7 @@ pub trait LlmProvider: Any + Send + Sync { ... }
 
 - ❌ **API 破坏性**：3 个 provider 的 `new()` 签名变更，所有调用方需更新。
 - ❌ **测试 helper 成本**：现有 5+ 处测试需 `test_http()` 注入。
-- ❌ **Cargo.toml 变更**：`sisyphus-tools-llm` 需 `tokio` feature 加 `rt-multi-thread`（用于 `Runtime::new()`）。
+- ❌ **Cargo.toml 变更**：`noema-tools-llm` 需 `tokio` feature 加 `rt-multi-thread`（用于 `Runtime::new()`）。
 - ❌ **构建结果**：`build_provider_registry` 现返回 `Result`，调用方需 `.unwrap()` 或 `.ok()`。
 
 ### 风险
@@ -121,14 +121,14 @@ pub trait LlmProvider: Any + Send + Sync { ... }
 ### 编译
 
 ```bash
-cargo check -p sisyphus-tools-llm    # ✓
+cargo check -p noema-tools-llm    # ✓
 cargo check-all                       # ✓
 ```
 
 ### 测试
 
 ```bash
-cargo test -p sisyphus-tools-llm --lib
+cargo test -p noema-tools-llm --lib
 # test result: ok. 96 passed; 0 failed
 ```
 
@@ -161,22 +161,22 @@ cargo test -p sisyphus-tools-llm --lib
 
 ## Future Work
 
-- [x] **Step E: metrics 导出**：在 `sisyphus-bridge` 加 `/api/metrics` 端点暴露 `SharedHttpClient::stats()` ✅ (commit 7ec6bb4, 2026-08-28)
+- [x] **Step E: metrics 导出**：在 `noema-bridge` 加 `/api/metrics` 端点暴露 `SharedHttpClient::stats()` ✅ (commit 7ec6bb4, 2026-08-28)
   - Prometheus text format 0.0.4
   - 5 指标: requests/errors/in_flight/shutdowns/uptime
   - 2 新单测, 13/13 bridge lib 通过
 - [x] **graceful shutdown**：bridge SIGINT/SIGTERM 协调 LLM 共享池关闭 ✅ (commit 5b00c9b, 2026-08-28)
 - [x] **性能基准**：本地 axum echo 测试 5.11x → 60.51x 加速比 ✅ (commit ebb962b)
 - [x] **文档同步**：`book/configuration.md` HTTP 客户端调优章节 ✅
-- [ ] **Crate 拆分**：考虑将 `http_client` 抽到独立 `sisyphus-tools-llm-http` crate（高 ROI 候选）。
+- [ ] **Crate 拆分**：考虑将 `http_client` 抽到独立 `noema-tools-llm-http` crate（高 ROI 候选）。
 - [x] **TLS 调优**：reqwest 默认 + 生产切到 webpki-roots ✅ (commit b062bd7, 2026-08-28)
   - TlsRoots enum (Webpki | NativeCerts)
-  - SISYPHUS_HTTP_TLS_ROOTS env var 覆盖
+  - NOEMA_HTTP_TLS_ROOTS env var 覆盖
   - 跨平台一致 + 容器友好
 - [x] **retry 中间件**：SharedHttpClient::execute_with_retry 包装 ✅ (commit c087751, 2026-08-28)
   - RetryPolicy enum (Disabled | OneShot)
   - GET/HEAD only (POST 等跳过以避免副作用)
-  - SISYPHUS_HTTP_RETRY env var 覆盖
+  - NOEMA_HTTP_RETRY env var 覆盖
   - 与 ProviderRegistry fallback 正交 (transport vs provider)
 - [x] **nightly eval 集成**：把 `http_client_bench` 接入 CI nightly workflow ✅ (commit pending, 2026-08-28)
   - `.github/workflows/nightly.yml` 新增 `http-client-bench` job

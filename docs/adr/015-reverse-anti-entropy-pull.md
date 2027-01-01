@@ -78,9 +78,9 @@ ADR-010 定下的反熵协议是 **「dial 方发起 pull」**：拨号方建连
 
 | 位置 | 内容 |
 |------|------|
-| `crates/sisyphus-bridge/src/peer/service.rs` | 流建立后主动发初始 `SyncRequest`；`outbound_pull_cursor` 分页状态机；`sync_page_end_of` 单一判定点；`handle_sync_request` 改为 `pub(crate)` |
-| `crates/sisyphus-bridge/src/peer/fallback.rs` | dialer 侧 `run_stream` inbound 处理新增 `SyncRequest → handle_sync_request` 应答分支（此前只应答自己的拉取） |
-| `crates/sisyphus-bridge/src/peer/service.rs` | 新增 `outbound_sync_requests` 计数与 `JoinGateHandle::outbound_sync_requests_seen()` |
+| `crates/noema-bridge/src/peer/service.rs` | 流建立后主动发初始 `SyncRequest`；`outbound_pull_cursor` 分页状态机；`sync_page_end_of` 单一判定点；`handle_sync_request` 改为 `pub(crate)` |
+| `crates/noema-bridge/src/peer/fallback.rs` | dialer 侧 `run_stream` inbound 处理新增 `SyncRequest → handle_sync_request` 应答分支（此前只应答自己的拉取） |
+| `crates/noema-bridge/src/peer/service.rs` | 新增 `outbound_sync_requests` 计数与 `JoinGateHandle::outbound_sync_requests_seen()` |
 
 ### 实施中发现的问题
 
@@ -96,17 +96,17 @@ ADR-010 定下的反熵协议是 **「dial 方发起 pull」**：拨号方建连
 | 项目 | 结果 |
 |------|------|
 | `cargo fmt --all --check` | ✅ 无 diff |
-| `cargo clippy -p sisyphus-bridge --no-default-features --all-targets -- -D warnings` | ✅ 0 warning |
-| `cargo test -p sisyphus-bridge --no-default-features --test chaos_one_sided_reverse_pull` | ✅ 1 passed（新增） |
-| `cargo test -p sisyphus-bridge --no-default-features --test chaos_partition_convergence` | ✅ 1 passed（全连接回归） |
-| `cargo test -p sisyphus-bridge --no-default-features --test anti_entropy_integration` | ✅ 12 passed |
-| `cargo test -p sisyphus-bridge --no-default-features --test anti_entropy_partition_convergence` | ✅ 1 passed |
+| `cargo clippy -p noema-bridge --no-default-features --all-targets -- -D warnings` | ✅ 0 warning |
+| `cargo test -p noema-bridge --no-default-features --test chaos_one_sided_reverse_pull` | ✅ 1 passed（新增） |
+| `cargo test -p noema-bridge --no-default-features --test chaos_partition_convergence` | ✅ 1 passed（全连接回归） |
+| `cargo test -p noema-bridge --no-default-features --test anti_entropy_integration` | ✅ 12 passed |
+| `cargo test -p noema-bridge --no-default-features --test anti_entropy_partition_convergence` | ✅ 1 passed |
 
 ### 变异验证（反向拉取必须真被测到）
 
 1. 临时把服务端流建立后的初始 `SyncRequest` 发送逻辑置为不发送
    （`if false { … }` 包裹）；
-2. `cargo test -p sisyphus-bridge --no-default-features --test chaos_one_sided_reverse_pull`
+2. `cargo test -p noema-bridge --no-default-features --test chaos_one_sided_reverse_pull`
    → **稳定失败**：`首连未完成（B 主动拉了 0 次 …）`；
 3. 还原源码后该用例 **✅ 通过**（全绿）。
 

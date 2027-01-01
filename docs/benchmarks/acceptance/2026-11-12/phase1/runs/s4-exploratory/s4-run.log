@@ -1,4 +1,4 @@
-🧠 Sisyphus developer agent
+🧠 Noema developer agent
 Goal: 把 src/lib.rs 中的 add 拆分到新文件 src/math.rs，同时保持 cargo test 通过
 Context: 项目**已存在**（Cargo.toml / src/lib.rs / tests/api.rs 都已就绪），不要新建或修改 Cargo.toml。
 src/lib.rs 当前内容：

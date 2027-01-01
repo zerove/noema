@@ -1,5 +1,5 @@
 {
-  "task_id": "repo-sisyphus-metrics",
+  "task_id": "repo-noema-metrics",
   "scenario": "diagnose-fix",
   "status": "pass",
   "initial_verify_passed": true,

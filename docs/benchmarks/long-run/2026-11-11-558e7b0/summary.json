@@ -1,7 +1,7 @@
 {
   "collected_at": "2026-11-11",
   "commit": "558e7b0",
-  "binary": "/home/zeron/dev/opencodepro/target/debug/sisyphus-bridge",
+  "binary": "/home/zeron/dev/opencodepro/target/debug/noema-bridge",
   "elapsed_seconds": 3600,
   "sample_count": 715,
   "sample_interval_seconds": 5,

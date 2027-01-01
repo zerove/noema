@@ -61,7 +61,7 @@ peer 任务存活时永不触发，并建议删除；该判断后来被推翻（
 
 ## 覆盖情况
 
-两个用例，都在 `crates/sisyphus-bridge/tests/cluster_integration.rs`，
+两个用例，都在 `crates/noema-bridge/tests/cluster_integration.rs`，
 覆盖**两个不同**的窗口——这两者此前被混为一谈，必须分开看：
 
 | 用例 | 窗口 | 是否已有过成功流 |
@@ -121,11 +121,11 @@ peer 任务存活时永不触发，并建议删除；该判断后来被推翻（
 
 ### 注意：`make test-all` 不包含 bridge
 
-`.cargo/config.toml` 的 `test-all` 显式 `--exclude sisyphus-bridge`（因为 bridge
+`.cargo/config.toml` 的 `test-all` 显式 `--exclude noema-bridge`（因为 bridge
 测试在 CI 会 OOM）。因此本 ADR 涉及的用例必须单独跑：
 
 ```bash
-cargo test -p sisyphus-bridge --test cluster_integration
+cargo test -p noema-bridge --test cluster_integration
 ```
 
 声称「全量套件通过」时若只跑 `make test-all`，并不覆盖这里任何一行代码。
@@ -222,7 +222,7 @@ cargo test -p sisyphus-bridge --test cluster_integration
   这些是为了可验证性付出的固定开销。若将来确定不再需要这些用例，可整体
   移除（届时须同步删除本 ADR 的变异结论）。
 
-  **如何测的**：`crates/sisyphus-bridge/tests/hook_overhead.rs`（默认 `#[ignore]`，
+  **如何测的**：`crates/noema-bridge/tests/hook_overhead.rs`（默认 `#[ignore]`，
   按需显式运行）对照两种 outbound 流形态——(a) 裸
   `UnboundedReceiverStream`，(b) `async_stream::stream!` 包 `select!`（当前生产
   形态），各 10 万条、5 次取中位数。计时必须覆盖「消费端把 N 条取完」的全过程：
@@ -232,7 +232,7 @@ cargo test -p sisyphus-bridge --test cluster_integration
   差点据此断言钩子免费。
 
   ```bash
-  cargo test -p sisyphus-bridge --test hook_overhead -- --ignored --nocapture
+  cargo test -p noema-bridge --test hook_overhead -- --ignored --nocapture
   ```
 
   **这是上界，不是实际占比。** 基准载荷是 `u64` 而非真实 `ProtoEvent`：

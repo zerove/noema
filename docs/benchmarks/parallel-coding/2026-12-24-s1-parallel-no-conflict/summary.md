@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc justrust\ test\ -p\ sisyphus-tools-agent\ --lib\ test_execute_parallel_tasks 
+bash -lc justrust\ test\ -p\ noema-tools-agent\ --lib\ test_execute_parallel_tasks 
 ```
 
 ### Result

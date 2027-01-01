@@ -3,13 +3,13 @@
 - captured_at_utc: 2026-12-21T20:41:51Z（运行窗口约 20:41:23Z–20:41:51Z）
 - commit: c718a9bc（bridge 二进制在该提交后构建；mock 脚本随本次提交）
 - branch: master
-- binary: `./target/debug/sisyphus-bridge`
+- binary: `./target/debug/noema-bridge`
 - mock: `scripts/cognitive-smoke-mock-llm.py --port 11510`（本地 OpenAI 兼容服务）
 - runtime_config (env only, no repo config change, no real key):
-  - `SISYPHUS_LLM_ENDPOINT=http://127.0.0.1:11510/v1/chat/completions`
-  - `SISYPHUS_LLM_MODEL=mock-tailored`
-  - `SISYPHUS_LLM_API_KEY=mock`
-  - `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true`
+  - `NOEMA_LLM_ENDPOINT=http://127.0.0.1:11510/v1/chat/completions`
+  - `NOEMA_LLM_MODEL=mock-tailored`
+  - `NOEMA_LLM_API_KEY=mock`
+  - `NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true`
 - workload: 1x `POST /api/execute/goal`
   (`goal="Say hello in one short sentence."`, `sop_id="default"`, `event_tx=false`)
 
@@ -38,18 +38,18 @@
 - `/api/metrics` 导出的 Prometheus 文本（节选原始输出）：
 
 ```text
-sisyphus_cognitive_stage_executions_total{stage="predict"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="predict"} 0.046828
-sisyphus_cognitive_stage_tokens_total{stage="predict"} 0
-sisyphus_cognitive_stage_executions_total{stage="execute"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="execute"} 26.30862
-sisyphus_cognitive_stage_tokens_total{stage="execute"} 0
-sisyphus_cognitive_stage_executions_total{stage="reflect"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="reflect"} 0.14851
-sisyphus_cognitive_stage_tokens_total{stage="reflect"} 61
-sisyphus_cognitive_stage_executions_total{stage="evolve"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="evolve"} 0.004443
-sisyphus_cognitive_stage_tokens_total{stage="evolve"} 0
+noema_cognitive_stage_executions_total{stage="predict"} 1
+noema_cognitive_stage_duration_seconds_total{stage="predict"} 0.046828
+noema_cognitive_stage_tokens_total{stage="predict"} 0
+noema_cognitive_stage_executions_total{stage="execute"} 1
+noema_cognitive_stage_duration_seconds_total{stage="execute"} 26.30862
+noema_cognitive_stage_tokens_total{stage="execute"} 0
+noema_cognitive_stage_executions_total{stage="reflect"} 1
+noema_cognitive_stage_duration_seconds_total{stage="reflect"} 0.14851
+noema_cognitive_stage_tokens_total{stage="reflect"} 61
+noema_cognitive_stage_executions_total{stage="evolve"} 1
+noema_cognitive_stage_duration_seconds_total{stage="evolve"} 0.004443
+noema_cognitive_stage_tokens_total{stage="evolve"} 0
 ```
 
 - Bridge 日志中无 `HTTP request failed` / `fast-fail cooling`。
@@ -68,11 +68,11 @@ sisyphus_cognitive_stage_tokens_total{stage="evolve"} 0
 
 ```bash
 python3 scripts/cognitive-smoke-mock-llm.py --port 11510 &
-SISYPHUS_LLM_API_KEY=mock \
-SISYPHUS_LLM_ENDPOINT=http://127.0.0.1:11510/v1/chat/completions \
-SISYPHUS_LLM_MODEL=mock-tailored \
-SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
-  ./target/debug/sisyphus-bridge &
+NOEMA_LLM_API_KEY=mock \
+NOEMA_LLM_ENDPOINT=http://127.0.0.1:11510/v1/chat/completions \
+NOEMA_LLM_MODEL=mock-tailored \
+NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true \
+  ./target/debug/noema-bridge &
 
 curl -sS http://[::1]:8080/api/http-client/stats
 curl -sS -X POST http://[::1]:8080/api/execute/goal \

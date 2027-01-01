@@ -1,13 +1,13 @@
 # 单机运行时基线（2026-11-10）
 
-> 口径：本地开发环境单次采样（dev 构建、`./target/debug/sisyphus-bridge`），用于回归参考；不与 OpenCode/JCode 公开基准直接对标。
+> 口径：本地开发环境单次采样（dev 构建、`./target/debug/noema-bridge`），用于回归参考；不与 OpenCode/JCode 公开基准直接对标。
 
 ## 环境
 
 - 日期：2026-11-10
 - 提交：`a3014aa5c7460ae6ee72998c94d9158589e912e0`（采样时）
 - OS：Linux
-- Bridge：`SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true`，`cluster.enabled=false`
+- Bridge：`NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true`，`cluster.enabled=false`
 - 配置：`bridge_address=http://127.0.0.1:15061`，`http_address=http://127.0.0.1:15090`
 
 ## 结果
@@ -23,7 +23,7 @@
 ## 复现步骤（示例）
 
 1. 准备顶层配置（`bridge_address`/`http_address`，`[cluster].enabled=false`）。
-2. 启动：`SISYPHUS_CONFIG=... SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true ./target/debug/sisyphus-bridge`
+2. 启动：`NOEMA_CONFIG=... NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true ./target/debug/noema-bridge`
 3. 轮询 `GET /health` 记录就绪时间；用 `curl -w '%{time_total}'` 采样只读端点延迟。
 4. 结束后清理进程。
 
@@ -38,29 +38,29 @@
 
 | 命令 | real (s) | user (s) | sys (s) | 备注 |
 |---|---:|---:|---:|---|
-| `./target/debug/sisyphus --help` | 0.05 | 0.02 | 0.02 | 单次 |
-| `./target/debug/sisyphus exec 'echo ok'` | 0.08 | 0.01 | 0.04 | 本地工具执行路径 |
-| `./target/debug/sisyphus --data-dir /tmp/opencode/smoke-data session list` | 0.03 | 0.01 | 0.01 | 本地会话存储读取 |
+| `./target/debug/noema --help` | 0.05 | 0.02 | 0.02 | 单次 |
+| `./target/debug/noema exec 'echo ok'` | 0.08 | 0.01 | 0.04 | 本地工具执行路径 |
+| `./target/debug/noema --data-dir /tmp/opencode/smoke-data session list` | 0.03 | 0.01 | 0.01 | 本地会话存储读取 |
 
 ### 多次采样（`scripts/single-node-bench-sample.sh cli`，N=5，debug）
 
 | 命令 | n | min (s) | avg (s) | max (s) |
 |---|---:|---:|---:|---:|
-| `sisyphus --help` | 5 | 0.010000 | 0.020000 | 0.030000 |
-| `sisyphus exec 'echo ok'` | 5 | 0.010000 | 0.012000 | 0.020000 |
-| `sisyphus --data-dir /tmp/opencode/bench-sn session list` | 5 | 0.010000 | 0.012000 | 0.020000 |
+| `noema --help` | 5 | 0.010000 | 0.020000 | 0.030000 |
+| `noema exec 'echo ok'` | 5 | 0.010000 | 0.012000 | 0.020000 |
+| `noema --data-dir /tmp/opencode/bench-sn session list` | 5 | 0.010000 | 0.012000 | 0.020000 |
 
 > 采样结果受机器状态/缓存/构建类型影响；回归对比需固定口径多次复测。
 
 ## 补充：Release 构建运行时采样（2026-11-10，同环境参考）
 
-> 二进制：`target/release/sisyphus`、`target/release/sisyphus-bridge`（本地现有 release 产物）。
+> 二进制：`target/release/noema`、`target/release/noema-bridge`（本地现有 release 产物）。
 
 | 指标 | 结果 | 备注 |
 |---|---:|---|
-| `./target/release/sisyphus --help` | 首次单次 2.34s；复测 ~0.01s（多次） | 存在环境/冷启动波动，需固定条件多次复测 |
-| `./target/release/sisyphus exec 'echo ok'` | ~0.01s | 单次参考 |
-| `./target/release/sisyphus --data-dir ... session list` | ~0.00s | 单次参考（空/小数据集） |
+| `./target/release/noema --help` | 首次单次 2.34s；复测 ~0.01s（多次） | 存在环境/冷启动波动，需固定条件多次复测 |
+| `./target/release/noema exec 'echo ok'` | ~0.01s | 单次参考 |
+| `./target/release/noema --data-dir ... session list` | ~0.00s | 单次参考（空/小数据集） |
 | Bridge 启动 → `/health` 就绪 | ~3287 ms | 轮询间隔 200ms，`cluster.enabled=false` |
 | `GET /health` 延迟（5 次） | 0.002275–0.002751 s | 本地回环 |
 | `GET /api/sops` 延迟（5 次） | 0.002968–0.003407 s | 本地回环 |
@@ -99,15 +99,15 @@
 
 ## 补充：Release 多次采样（2026-11-10，同环境参考）
 
-> 二进制：`target/release/sisyphus`、`target/release/sisyphus-bridge`（本地现有产物）；采样过程受环境中断影响时采用分步/手工循环采集。
+> 二进制：`target/release/noema`、`target/release/noema-bridge`（本地现有产物）；采样过程受环境中断影响时采用分步/手工循环采集。
 
 ### Release CLI（`scripts/single-node-bench-sample.sh cli`，N=5）
 
 | 命令 | n | min (s) | avg (s) | max (s) | 备注 |
 |---|---:|---:|---:|---:|---|
-| `sisyphus --help` | 5 | 0.000000 | 0.174000 | 0.870000 | `/usr/bin/time -p` 粒度较粗，存在单次高值 |
-| `sisyphus exec 'echo ok'` | 5 | 0.000000 | 0.000000 | 0.000000 | 低于计时粒度 |
-| `sisyphus --data-dir /tmp/opencode/bench-sn session list` | 5 | 0.000000 | 0.000000 | 0.000000 | 低于计时粒度 |
+| `noema --help` | 5 | 0.000000 | 0.174000 | 0.870000 | `/usr/bin/time -p` 粒度较粗，存在单次高值 |
+| `noema exec 'echo ok'` | 5 | 0.000000 | 0.000000 | 0.000000 | 低于计时粒度 |
+| `noema --data-dir /tmp/opencode/bench-sn session list` | 5 | 0.000000 | 0.000000 | 0.000000 | 低于计时粒度 |
 
 ### Release Bridge（手工循环采样，N=5，dummy embedding，`cluster.enabled=false`）
 

@@ -91,7 +91,7 @@ pub fn new(config: Config) -> Result<Self, String> {
 ### 5. 必带可配置性（Required Configurability）
 
 - **代码内**：可调参数放 `Config` struct, 不用 magic number
-- **环境变量**：`SISYPHUS_<MODULE>_<KEY>` 命名空间, 允许 ops 覆盖
+- **环境变量**：`NOEMA_<MODULE>_<KEY>` 命名空间, 允许 ops 覆盖
 - **文档**：env var 在 `book/configuration.md` 列出
 - **默认值合理**：生产可用（不是开发"最小可行"）
 
@@ -142,7 +142,7 @@ pub fn new(config: Config) -> Result<Self, String> {
 - ✅ 零 panic: `bridge.shutdown(5s) -> Result<(), String>`
 - ✅ 测试: `test_llm_client_shutdown_default_is_noop`
 - ✅ 文档: 修改 `main.rs` 注释 + ADR-008 §I
-- ✅ 度量: `/api/metrics` 暴露 `sisyphus_http_shutdowns_total`
+- ✅ 度量: `/api/metrics` 暴露 `noema_http_shutdowns_total`
 - ✅ 可配置: 关闭超时 = 参数 (默认 5s)
 
 **结果**: 不再丢 in-flight LLM 请求

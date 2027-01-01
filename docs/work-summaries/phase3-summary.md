@@ -16,7 +16,7 @@ Implement Phase 3 推荐建议剩余缺口 + 修复现有问题。
 - 15+ 单元测试
 
 **Phase 3b — 团队架构**
-- `AgentLlmOverride` + `LlmConfig.agents` (sisyphus-types)
+- `AgentLlmOverride` + `LlmConfig.agents` (noema-types)
 - `DynamicLlmClient::get_params_for()` + 8 个测试
 - `AgentRegistry` + `register_builtin()` (6 agents: librarian/metis/momus/scribe/security/delegate)
 - gRPC: `ListAgents`, `DecomposeGoal` endpoints
@@ -37,13 +37,13 @@ Implement Phase 3 推荐建议剩余缺口 + 修复现有问题。
 
 **技能 gRPC API**
 - proto: `ListSkills`/`ShowSkill`/`InstallSkill`/`RemoveSkill` RPCs + 5 个消息类型
-- `MySisyphusBridge`: 4 个 handler 完整实现 + SkillLoader 初始化
-- `sisyphus-tools::skill`: 新增 `install_skill()`/`remove_skill()` 公共函数
+- `MyNoemaBridge`: 4 个 handler 完整实现 + SkillLoader 初始化
+- `noema-tools::skill`: 新增 `install_skill()`/`remove_skill()` 公共函数
 - `TestBridge`: 4 个 mock skill handlers
 
 **🔔 本次修复 — eval-runner 编译 + delegate run total 未初始化**
 - `evals/runner.rs`: `OpenAiLlmClient` → `DynamicLlmClient`，移除死代码 `ProductionLlmClient`
-- `crates/sisyphus-cli/src/delegate.rs`: select! 循环中 `rx.recv() → None` 分支未设 `total`，导致 `Done: 2/0 tasks completed` 错误
+- `crates/noema-cli/src/delegate.rs`: select! 循环中 `rx.recv() → None` 分支未设 `total`，导致 `Done: 2/0 tasks completed` 错误
 
 **Phase 2 — 动态调整**
 - `ExecutionOutcome` 数据模型 + `record_outcome`/`get_outcomes` (dedup 索引, FIFO 100)
@@ -71,13 +71,13 @@ Implement Phase 3 推荐建议剩余缺口 + 修复现有问题。
 - `apply_blocking` 使用两阶段模式（immutable 收集索引 → mutable 应用）避免借用冲突
 
 ## 相关文件
-- `/home/zeron/dev/opencodepro/crates/sisyphus-tools/src/team/orchestrator.rs` — 事件流核心
-- `/home/zeron/dev/opencodepro/crates/sisyphus-tools/src/team/mod.rs` — TeamEvent 定义
-- `/home/zeron/dev/opencodepro/crates/sisyphus-bridge/src/main.rs` — 桥接 handler
-- `/home/zeron/dev/opencodepro/crates/sisyphus-tools/src/skill.rs` — 技能系统 + install/remove 函数
-- `/home/zeron/dev/opencodepro/crates/sisyphus-tools/src/hook.rs` — 钩子系统 + hooks_from_skill
-- `/home/zeron/dev/opencodepro/crates/sisyphus-cli/src/delegate.rs` — 委托执行（已修复 bug）
-- `/home/zeron/dev/opencodepro/crates/sisyphus-tools/src/agent_registry.rs` — Agent 注册表 + 6 内置 agents
+- `/home/zeron/dev/opencodepro/crates/noema-tools/src/team/orchestrator.rs` — 事件流核心
+- `/home/zeron/dev/opencodepro/crates/noema-tools/src/team/mod.rs` — TeamEvent 定义
+- `/home/zeron/dev/opencodepro/crates/noema-bridge/src/main.rs` — 桥接 handler
+- `/home/zeron/dev/opencodepro/crates/noema-tools/src/skill.rs` — 技能系统 + install/remove 函数
+- `/home/zeron/dev/opencodepro/crates/noema-tools/src/hook.rs` — 钩子系统 + hooks_from_skill
+- `/home/zeron/dev/opencodepro/crates/noema-cli/src/delegate.rs` — 委托执行（已修复 bug）
+- `/home/zeron/dev/opencodepro/crates/noema-tools/src/agent_registry.rs` — Agent 注册表 + 6 内置 agents
 - `/home/zeron/dev/opencodepro/evals/runner.rs` — 评估框架（已修复编译）
-- `/home/zeron/dev/opencodepro/crates/sisyphus-roadmap/src/lib.rs` — 路线图管理 + Phase 2 动态调整
-- `/home/zeron/dev/opencodepro/crates/sisyphus-core/src/lib.rs` — Kernel `execute_and_record()` 集成
+- `/home/zeron/dev/opencodepro/crates/noema-roadmap/src/lib.rs` — 路线图管理 + Phase 2 动态调整
+- `/home/zeron/dev/opencodepro/crates/noema-core/src/lib.rs` — Kernel `execute_and_record()` 集成

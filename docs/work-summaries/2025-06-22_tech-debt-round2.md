@@ -1,20 +1,20 @@
-# Work Summary: Sisyphus Tech Debt — Round 2
+# Work Summary: Noema Tech Debt — Round 2
 
 ## Goal
-修复 Sisyphus 认知引擎的技术债并完善基础设施（指标、测试、CI、文档、配置）
+修复 Noema 认知引擎的技术债并完善基础设施（指标、测试、CI、文档、配置）
 
 ## Completed (6/6)
 
-### 1. sisyphus-metrics: Stub → Real Prometheus ✅
+### 1. noema-metrics: Stub → Real Prometheus ✅
 - `increment_counter!`/`histogram!`/`gauge!` via `metrics` 0.21 + `metrics-exporter-prometheus` 0.13
 - 10 metric record functions: SOP execution, WASM execution, cognitive iteration, reflection, simulation, evolution, bridge request, mem operations
 - `init_metrics()` with tracing subscriber + EnvFilter
 - 11 unit tests
 
 ### 2. Tests: 23 new tests across sandbox + metrics ✅
-- sisyphus-sandbox: 9 tests (engine creation, fuel/memory exhaustion, caching, error handling)
-- sisyphus-metrics: 11 smoke tests (all record functions)
-- sisyphus-types: 6 existing → 11 (added 5 proptest)
+- noema-sandbox: 9 tests (engine creation, fuel/memory exhaustion, caching, error handling)
+- noema-metrics: 11 smoke tests (all record functions)
+- noema-types: 6 existing → 11 (added 5 proptest)
 - **Total: 76+ tests across workspace**
 
 ### 3. Production code: All unwrap/expect removed ✅
@@ -51,11 +51,11 @@
 - .dockerignore
 
 ### 9. Externalized Configuration ✅
-- `sisyphus_types::Config` with serde Deserialize + Default
+- `noema_types::Config` with serde Deserialize + Default
 - 5 sub-config structs: CognitiveLoop, Executor, Cache, Metrics, Sandbox
 - `Config::from_file(path)` for TOML loading
-- `Config::apply_env_overrides()` with `SISYPHUS_*` env vars
-- `toml` 0.8 dependency added to sisyphus-types
+- `Config::apply_env_overrides()` with `NOEMA_*` env vars
+- `toml` 0.8 dependency added to noema-types
 - All hardcoded `1_000_000` fuel constants now have configurable defaults
 
 ## Remaining (deferred)

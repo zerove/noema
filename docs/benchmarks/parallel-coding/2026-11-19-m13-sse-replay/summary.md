@@ -26,7 +26,7 @@ cargo=cargo 1.100.0 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc cargo\ test\ -j\ 1\ -p\ sisyphus-bridge\ --lib\ sse_replay\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-bridge\ --lib\ replay\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-bridge\ --lib\ stale_cursor\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-bridge\ --lib\ router_replays\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-bridge\ --lib\ http_openapi 
+bash -lc cargo\ test\ -j\ 1\ -p\ noema-bridge\ --lib\ sse_replay\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-bridge\ --lib\ replay\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-bridge\ --lib\ stale_cursor\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-bridge\ --lib\ router_replays\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-bridge\ --lib\ http_openapi 
 ```
 
 ### Result

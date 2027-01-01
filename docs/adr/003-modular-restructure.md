@@ -10,11 +10,11 @@ Several crates had grown monolithic `lib.rs` or `main.rs` files exceeding 1000+ 
 
 | File | Before | After | Split Into |
 |------|--------|-------|------------|
-| `sisyphus-cli/src/main.rs` | 2540 | 1478 | commands.rs (1070) |
-| `sisyphus-core/src/lib.rs` | ~3000+ | ~200 | cognitive_loop, executor, budget, intent_gate, dag/ |
-| `sisyphus-intel/src/lib.rs` | ~2000+ | ~50 | synthesis, fuel, reflect, simulation, error |
-| `sisyphus-mem/src/lib.rs` | 538 | 9 | types, store, tests |
-| `sisyphus-tools/src/delegate.rs` | monolithic | modular | delegate/types.rs, etc. |
+| `noema-cli/src/main.rs` | 2540 | 1478 | commands.rs (1070) |
+| `noema-core/src/lib.rs` | ~3000+ | ~200 | cognitive_loop, executor, budget, intent_gate, dag/ |
+| `noema-intel/src/lib.rs` | ~2000+ | ~50 | synthesis, fuel, reflect, simulation, error |
+| `noema-mem/src/lib.rs` | 538 | 9 | types, store, tests |
+| `noema-tools/src/delegate.rs` | monolithic | modular | delegate/types.rs, etc. |
 
 These large files make code hard to navigate (for humans and AI), slow to compile incrementally, and create merge conflicts.
 
@@ -60,9 +60,9 @@ pub struct MfsStore {
 
 Files under 250 lines of cohesive code are left intact:
 
-- `sisyphus-sandbox/src/plugin_manager.rs` (211 lines) — kept monolithic
-- `sisyphus-core/src/budget.rs` (117 lines) — kept monolithic
-- `sisyphus-core/src/intent_gate.rs` (42 lines) — kept monolithic
+- `noema-sandbox/src/plugin_manager.rs` (211 lines) — kept monolithic
+- `noema-core/src/budget.rs` (117 lines) — kept monolithic
+- `noema-core/src/intent_gate.rs` (42 lines) — kept monolithic
 
 ### 5. Test Placement
 

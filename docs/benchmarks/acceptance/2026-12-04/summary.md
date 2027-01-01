@@ -33,9 +33,9 @@ make test-ci
 make provider-acceptance
 
 # 3. 真实 provider（需要有效凭据）
-SISYPHUS_LLM_ENDPOINT=https://.../v1/chat/completions \
-SISYPHUS_LLM_MODEL=<model> \
-SISYPHUS_LLM_API_KEY=<key> \
+NOEMA_LLM_ENDPOINT=https://.../v1/chat/completions \
+NOEMA_LLM_MODEL=<model> \
+NOEMA_LLM_API_KEY=<key> \
 make provider-acceptance
 ```
 
@@ -48,7 +48,7 @@ make provider-acceptance
 
 ```
 ━━━ 14/14 CLI Build ━━━
-cargo build --release -p sisyphus-cli
+cargo build --release -p noema-cli
     Finished `release` profile [optimized] target(s) in 3.28s
 ━━━ CI simulation complete ━━━
 TEST_CI_EXIT=0
@@ -112,7 +112,7 @@ PASS=12 FAIL=0 SKIP=0
 | commit | 修复 |
 |---|---|
 | `69af70b4` | C1 仅在 `e2e-local` 已写入配置时执行，未注册时记 SKIP |
-| `daee1e7e` | A0 探测带 `Authorization: Bearer`；`SISYPHUS_LLM_*` 优先、兼容 `LLM_*`；Makefile 先构建 CLI；CLI 缺失时明确报错退出 2 |
+| `daee1e7e` | A0 探测带 `Authorization: Bearer`；`NOEMA_LLM_*` 优先、兼容 `LLM_*`；Makefile 先构建 CLI；CLI 缺失时明确报错退出 2 |
 
 ## 3. sandboxd fuel 时序 flaky
 
@@ -159,7 +159,7 @@ run `47351164728`（SHA `1ae93919`）在
 
 ```
 test test_two_node_strategy_weights_propagate_and_merge ... FAILED <20.601s>
-thread '...' panicked at crates/sisyphus-bridge/tests/cluster_integration.rs:1597:6:
+thread '...' panicked at crates/noema-bridge/tests/cluster_integration.rs:1597:6:
 B 收策略快照超时: Elapsed(())
 ```
 
@@ -186,7 +186,7 @@ run `47181309981`（SHA `df20fc17`）最终 `success`：
   注解原文：`The job was not acquired by Runner of type hosted even after
   multiple attempts`；零步骤执行即 cancelled，不是代码失败
 - attempt 3 获得 runner，`Build (macOS)` 10m19s 成功
-  （`cargo build --release -p sisyphus-cli --target aarch64-apple-darwin`）
+  （`cargo build --release -p noema-cli --target aarch64-apple-darwin`）
 - Linux、Windows、macOS 三平台构建、Bridge/Sandbox/Sandboxd/CLI/WebUI 测试、
   Audit sources、Supply-chain audit、Bench Core 全部 success；Release 因非 tag
   push 跳过
@@ -270,7 +270,7 @@ RUSTUP_TOOLCHAIN=1.100.1 cargo fmt --all --check   # exit 0
 根因：
 
 - `bridge_integration_test.rs` 的 `setup_bridge_with_kernel()` 使用
-  `Config::default()`，registry URL 是 `https://registry.sisyphus.ai`；
+  `Config::default()`，registry URL 是 `https://registry.noema.ai`；
 - `RemoteSkillRegistry::install_skill` 用 `reqwest::Client::new()`（无超时）
   请求该 URL。本机有 HTTP 代理时每个请求挂 30s，4 个非法名字 = 120s，
   两个实例并发时超过 180s；
@@ -318,14 +318,14 @@ registry）。未放宽断言、未跳过测试。
 
 门禁抓出并修复 3 处真实违规：
 
-- `crates/sisyphus-core/tests/router_test.rs`：`"test_router_verify.txt"`
+- `crates/noema-core/tests/router_test.rs`：`"test_router_verify.txt"`
   相对路径写入 crate 根——并发实例互踩，断言 panic 时 cleanup 被跳过、
   文件残留在源码树。改为 `tempfile::tempdir()`。
-- `crates/sisyphus-cli/src/handle_metrics.rs`：两个用例使用固定
-  `temp_dir().join("sisyphus_metrics_records_test")` /
-  `"sisyphus_metrics_rotated_test"`，先 `remove_dir_all` 再建——同一二进制
+- `crates/noema-cli/src/handle_metrics.rs`：两个用例使用固定
+  `temp_dir().join("noema_metrics_records_test")` /
+  `"noema_metrics_rotated_test"`，先 `remove_dir_all` 再建——同一二进制
   两个实例并发时互删目录。改为 `tempfile::tempdir()`。
-- `crates/sisyphus-tools-executor/src/executor/util_cmds.rs`：git blame 注入
+- `crates/noema-tools-executor/src/executor/util_cmds.rs`：git blame 注入
   marker 用固定名；改为追加 `process::id()` 后缀。
 
 接入 `make audit`（`audit-test-paths`）与 CI `Audit sources` job。脚本内置
@@ -337,7 +337,7 @@ registry）。未放宽断言、未跳过测试。
 - `make audit-test-paths`：扫描 0 违规 + 自检通过；
 - `make audit`：全部审计通过；
 - `cargo fmt --all --check`：通过；
-- 定向测试：`router_test` 1/1、`sisyphus-cli` bins 54/54（含
+- 定向测试：`router_test` 1/1、`noema-cli` bins 54/54（含
   `handle_metrics` 两条聚合用例）、`util_cmds::security_tests` 1/1；
 - 远程 CI run `47401708212`：`Audit sources` job 成功（新门禁在 CI 生效）。
 

@@ -1,14 +1,14 @@
-//! Sisyphus Rust SDK
+//! Noema Rust SDK
 //!
-//! Client library for interacting with the Sisyphus cognitive engine REST API.
+//! Client library for interacting with the Noema cognitive engine REST API.
 //!
 //! # Example
 //! ```rust,no_run
-//! use sisyphus_sdk::SisyphusClient;
+//! use noema_sdk::NoemaClient;
 //!
 //! #[tokio::main]
 //! async fn main() {
-//!     let client = SisyphusClient::new("http://localhost:3000");
+//!     let client = NoemaClient::new("http://localhost:3000");
 //!     
 //!     // Health check
 //!     let health = client.health().await.unwrap();
@@ -27,6 +27,6 @@ pub mod client;
 pub mod error;
 pub mod models;
 
-pub use client::SisyphusClient;
+pub use client::NoemaClient;
 pub use error::SdkError;
 pub use models::*;

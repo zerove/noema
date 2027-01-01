@@ -8,7 +8,7 @@
 ## 复现
 
 ```bash
-env -u RUSTUP_TOOLCHAIN cargo build -p sisyphus-cli
+env -u RUSTUP_TOOLCHAIN cargo build -p noema-cli
 bash scripts/t3-2-provider-onboarding.sh
 ```
 
@@ -30,7 +30,7 @@ bash scripts/t3-2-provider-onboarding.sh
 # T3.2 provider onboarding acceptance
 
 run_at: 2026-11-12T07:59:57+08:00
-cli: ./target/debug/sisyphus
+cli: ./target/debug/noema
 endpoint: http://127.0.0.1:11434/v1/chat/completions
 model: qwen2.5-coder:3b
 
@@ -62,7 +62,7 @@ PASS=12 FAIL=0 SKIP=0
 Backup: /tmp/opencode/t3-2-whOQ6s/config.toml.bak
 Permissions: 0600（配置内含明文密钥）
 Registered provider 'e2e-local' -> /tmp/opencode/t3-2-whOQ6s/config.toml
-Next: `sisyphus provider test e2e-local`
+Next: `noema provider test e2e-local`
 ```
 
 ### A5 provider test（真实 completion）
@@ -114,7 +114,7 @@ Error: 连通性测试失败，未写入配置。修好后重试，或确认可�
 
 ## 顺带修复的真实缺陷
 
-1. **`request_timeout_secs` 被 client 级 5s 硬编码钳制**（`crates/sisyphus-tools-llm/src/llm/dynamic.rs`）：
+1. **`request_timeout_secs` 被 client 级 5s 硬编码钳制**（`crates/noema-tools-llm/src/llm/dynamic.rs`）：
    旧实现把 `.timeout(5s)` 钉在 reqwest client 上，外层再套 `tokio::time::timeout(config)`，
    两者取小 → 配置调到 60s 也仍然 5s 失败。本地模型生成 100 token 约 9s，**必然超时且无法自救**。
    现改为按配置在每次请求下发 `.timeout()`；回归测试 `request_timeout_secs_is_not_clamped`

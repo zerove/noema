@@ -1,19 +1,19 @@
 # OpencodePro vs Opencode + OhMyOpenAgent 全量比对
 
 > 评估日期: 2026-06-27（历史基线）  
-> 目标: 判断 opencodepro (Sisyphus) 能否完全替代 opencode + OhMyOpenAgent
+> 目标: 判断 opencodepro (Noema) 能否完全替代 opencode + OhMyOpenAgent
 
 ## 2026-11 更新（当前状态）
 
 > 更新日期：2026-11-10。以下为对历史结论的**当前状态修正**与补充；更完整的单机场景对标（含 JCode）见  
-> **[`docs/comparison/opencode-jcode-sisyphus-comparison-2026-11.md`](./opencode-jcode-sisyphus-comparison-2026-11.md)**，后续路线见  
+> **[`docs/comparison/opencode-jcode-noema-comparison-2026-11.md`](./opencode-jcode-noema-comparison-2026-11.md)**，后续路线见  
 > **[`docs/plans/p1-p2-roadmap.md`](../plans/p1-p2-roadmap.md)**。
 
 ### 关键修正（相对 2026-06-27）
 
 | 历史表述 | 当前状态（2026-11） | 证据/说明 |
 |---|---|---|
-| “Headless HTTP API（REST/OpenAPI vs 纯 gRPC）缺口” | ✅ 已具备 REST/OpenAPI 能力 | bridge HTTP 路由与 OpenAPI（`crates/sisyphus-bridge/src/http*`）、`/openapi.json`、文档/SDK 对齐 |
+| “Headless HTTP API（REST/OpenAPI vs 纯 gRPC）缺口” | ✅ 已具备 REST/OpenAPI 能力 | bridge HTTP 路由与 OpenAPI（`crates/noema-bridge/src/http*`）、`/openapi.json`、文档/SDK 对齐 |
 | “Web 界面（`opencode web`）缺口” | ✅ 已具备 Web 仪表盘 | `webui/`（axum + HTMX + SSE/WebSocket），含会话/DAG/SOP/技能/集群观测等页面与 HTMX 端点 |
 | “无 TypeScript SDK / 第三方集成受限” | ✅ 已提供多端 SDK | `ide/typescript-sdk`、`ide/python-sdk`、`ide/go-sdk`；契约与只读观测能力已对齐并有测试 |
 | Session 导出/导入/分享仍缺失 | ⚠️ 仍需按当前实现核验与补齐 | 建议纳入 P1 产品化切面按实际状态验收（不沿用历史结论） |
@@ -21,7 +21,7 @@
 
 ### 当前定位补充
 
-- Sisyphus 现阶段更偏**认知引擎/执行平台**（SOP/DAG 认知循环、bridge/SDK/WebUI、可观测与契约治理），在单机主流程上已形成可验证基线（见 `docs/plans/single-node-acceptance-matrix.md`）。
+- Noema 现阶段更偏**认知引擎/执行平台**（SOP/DAG 认知循环、bridge/SDK/WebUI、可观测与契约治理），在单机主流程上已形成可验证基线（见 `docs/plans/single-node-acceptance-matrix.md`）。
 - 对标策略：**引擎优先 + 选择性产品化**；借鉴 OpenCode 的产品体验与 JCode 的协作/性能思路，但不追求全量形态复刻。
 
 ---
@@ -51,7 +51,7 @@
 |------|----------|-------------|------|
 | **TUI** | bubble tea TUI | ratatui TUI | ✅ 等价 |
 | **CLI 命令框架** | clap-like | clap 4.5 | ✅ 等价 |
-| **非交互模式** | `opencode run [msg]` | `sisyphus run [msg]` — shell.rs | ✅ |
+| **非交互模式** | `opencode run [msg]` | `noema run [msg]` — shell.rs | ✅ |
 | **slash 命令** | `/undo /redo /sessions /help` | 通过 CLI args 实现 | ⚠️ TUI 内 slash 命令较少 |
 | **主题系统** | `/themes` 换肤 | ❌ 无 | ❌ |
 | **@ 文件引用** | TUI 内 `@file` 自动补全 | ❌ 无 | ❌ |
@@ -124,7 +124,7 @@
 | 功能 | opencode | opencodepro | 说明 |
 |------|----------|-------------|------|
 | **自定义工具** | `.opencode/tools/*.ts` — TS+Zod | ❌ 需要 Rust 编译 | ❌ **显著缺口** |
-| **插件系统** | `.opencode/plugins/` — npm/本地模块 | WASM 插件 (`sisyphus-sandbox`) | ⚠️ 不同方式 |
+| **插件系统** | `.opencode/plugins/` — npm/本地模块 | WASM 插件 (`noema-sandbox`) | ⚠️ 不同方式 |
 | **生命周期钩子** | `tool.execute.before/after`、`session.idle`、`file.edited` | `hook.rs` — 54+ 钩子 | ✅ 等价 |
 | **SDK** | TypeScript SDK | ❌ 无 | ❌ |
 
@@ -150,10 +150,10 @@
 
 | 功能 | opencode | opencodepro | 说明 |
 |------|----------|-------------|------|
-| **TUI** | 终端 | `sisyphus-cli` TUI | ✅ |
+| **TUI** | 终端 | `noema-cli` TUI | ✅ |
 | **Web 界面** | `opencode web` — 浏览器 | ❌ 无 | ❌ |
 | **桌面应用** | macOS/Windows/Linux | ❌ 无 | ❌ |
-| **Headless Server** | `opencode serve` — HTTP OpenAPI | `sisyphus-bridge` — gRPC | ⚠️ 协议不同 |
+| **Headless Server** | `opencode serve` — HTTP OpenAPI | `noema-bridge` — gRPC | ⚠️ 协议不同 |
 | **IDE 扩展** | 通过 server API | ❌ 无 | ❌ |
 
 ---
@@ -164,7 +164,7 @@
 
 | Agent | OMO | opencodepro | 说明 |
 |-------|-----|-------------|------|
-| **Sisyphus (编排器)** | 主编排器 | ✅ 主编排器 | ✅ 等价 |
+| **Noema (编排器)** | 主编排器 | ✅ 主编排器 | ✅ 等价 |
 | **Prometheus (规划)** | 采访式需求收集、计划生成 | 未直接命名，但策略规划由 `plan.rs` + `metis.rs` 覆盖 | ⚠️ 无独立 Prometheus Agent，功能已覆盖 |
 | **Atlas (执行)** | Todo 编排、任务分发、智慧积累 | 未直接命名，`delegate.rs` + `todo.rs` 覆盖执行功能 | ⚠️ 无独立 Atlas Agent |
 | **Hephaestus (深度工作)** | 自主端到端执行 | `deep` category 等效 | ✅ |
@@ -173,7 +173,7 @@
 | **Explore (代码搜索)** | 高速 grep | `explore.rs` — 代码库上下文物探 | ✅ |
 | **Metis (缺口分析)** | 预规划歧义检测 | `metis.rs` — 隐藏意图/风险检测 | ✅ |
 | **Momus (评审)** | 计划/代码严格审核 | `momus.rs` — 计划+架构+代码 | ✅ |
-| **Sisyphus-Junior (执行者)** | 不可再委派的执行者 | `quick`/`unspecified-high` categories | ⚠️ 等效但未命名 |
+| **Noema-Junior (执行者)** | 不可再委派的执行者 | `quick`/`unspecified-high` categories | ⚠️ 等效但未命名 |
 | **Multimodal-Looker (视觉)** | 图片/PDF/截图分析 | `look_at` 系统 tool | ⚠️ 非独立 Agent |
 | **Scribe (文档)** | 文档生成 | `scribe.rs` — ADR/文档更新 | ✅ |
 
@@ -308,7 +308,7 @@
 | **生命周期钩子** | ✅ plugins | ✅ 54+ hooks | ✅ hook.rs | ✅ |
 | **自我迭代** | — | ✅ ulw-loop | ✅ 递归认知循环 | ✅ **超越** |
 
-### 6.3 独有场景（Sisyphus 仅有的）
+### 6.3 独有场景（Noema 仅有的）
 
 | 场景 | 说明 |
 |------|------|
@@ -330,7 +330,7 @@
 |------|--------|------|
 | **Opencode 基础平台** | ~90% | 6 项边缘功能未实现（导出/分享/Web UI/自定义工具/PR/GitHub Action） |
 | **OMO Agent编排** | ~95% | 2 项未实现（智慧积累/boulder.json），部分 Agent 命名不同但功能覆盖 |
-| **Sisyphus 独有优势** | +30% | opencode + OMO 完全不具备的差异化能力 |
+| **Noema 独有优势** | +30% | opencode + OMO 完全不具备的差异化能力 |
 | **综合** | **~92%** | 核心开发流程完全可替代，边缘功能不影响日常使用 |
 
 ### 关键结论

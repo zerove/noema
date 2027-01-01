@@ -8,9 +8,9 @@
 
 ## 1. 环境
 
-- 二进制：`target/debug/sisyphus-bridge`（`cargo build -p sisyphus-bridge`，
+- 二进制：`target/debug/noema-bridge`（`cargo build -p noema-bridge`，
   工作区干净；记录里的 `engine_commit`/`engine_dirty` 由
-  `sisyphus-metrics::engine_revision` 在写入时探测）
+  `noema-metrics::engine_revision` 在写入时探测）
 - 本地模型：ollama `qwen2.5-coder:3b`
   （`http://127.0.0.1:11434/v1/chat/completions`）
 - 配置：见 `runs/goal-success-path-clean/config.toml`
@@ -20,9 +20,9 @@
 启动方式：
 
 ```bash
-SISYPHUS_CONFIG=<tmp>/config.toml \
-SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/records \
-setsid nohup ./target/debug/sisyphus-bridge > <tmp>/bridge.log 2>&1 &
+NOEMA_CONFIG=<tmp>/config.toml \
+NOEMA_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/records \
+setsid nohup ./target/debug/noema-bridge > <tmp>/bridge.log 2>&1 &
 ```
 
 ## 2. 请求与响应
@@ -56,7 +56,7 @@ curl -sS -m 420 -X POST http://127.0.0.1:18090/api/execute/goal \
 | `fix_attempts` / `regressed` | 0 / false | bridge goal 无 dev 式客观闸门，语义见 `docs/plans/bridge-task-record-metrics.md` §3 |
 
 聚合（`runs/goal-success-path-clean/aggregate.json`，命令
-`sisyphus metrics quality --records <dir> --json`）：
+`noema metrics quality --records <dir> --json`）：
 `success_rate=1.0`、`mean_total_tokens=3300.0`、
 `scenario_breakdown.bridge-goal-execute.success_rate=1.0`。
 

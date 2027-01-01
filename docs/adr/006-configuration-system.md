@@ -2,19 +2,19 @@
 
 **Status:** Accepted
 **Date:** 2026-07-30
-**Author:** Sisyphus Team
+**Author:** Noema Team
 
 ## Context
 
-Sisyphus has many components (LLM, cache, sandbox, metrics, chaos, MCP, registry) each with their own configuration parameters. We need a consistent configuration system.
+Noema has many components (LLM, cache, sandbox, metrics, chaos, MCP, registry) each with their own configuration parameters. We need a consistent configuration system.
 
 ## Decision
 
 ### Configuration Sources (ordered by priority)
 
 1. **Default values** — hardcoded in each sub-config's `Default` impl
-2. **Config file** — TOML file deserialized into `sisyphus_types::Config`
-3. **Environment variables** — `SISYPHUS_*` prefix, highest priority
+2. **Config file** — TOML file deserialized into `noema_types::Config`
+3. **Environment variables** — `NOEMA_*` prefix, highest priority
 
 ### Design
 
@@ -39,19 +39,19 @@ pub struct Config {
 }
 ```
 
-Each sub-config lives under `config/` in `sisyphus-types` (`sub.rs` for most; `llm.rs` for LLM).
+Each sub-config lives under `config/` in `noema-types` (`sub.rs` for most; `llm.rs` for LLM).
 Environment variables are applied in `Config::apply_env_overrides()`.
 
 ### Env Var Convention
 
-- Prefix: `SISYPHUS_`
-- Path: `SISYPHUS_<SECTION>_<FIELD>` (e.g. `SISYPHUS_CACHE_L1_CAPACITY`)
-- Nested: `SISYPHUS_<SECTION>_<SUB>_<FIELD>` (e.g. `SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_DECAY`)
+- Prefix: `NOEMA_`
+- Path: `NOEMA_<SECTION>_<FIELD>` (e.g. `NOEMA_CACHE_L1_CAPACITY`)
+- Nested: `NOEMA_<SECTION>_<SUB>_<FIELD>` (e.g. `NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_DECAY`)
 
 ### Config File Loading
 
 ```rust
-let path = std::env::var("SISYPHUS_CONFIG").unwrap_or_else(|_| "config.toml".into());
+let path = std::env::var("NOEMA_CONFIG").unwrap_or_else(|_| "config.toml".into());
 let mut config = Config::from_file(&path)?;
 config.apply_env_overrides();
 ```

@@ -3,12 +3,12 @@
 - captured_at_utc: 2026-12-21T09:43:00Z (approx capture window)
 - commit: 784b89fb
 - branch: master
-- binary: ./target/debug/sisyphus-bridge (prebuilt local debug binary)
+- binary: ./target/debug/noema-bridge (prebuilt local debug binary)
 - runtime_config (env only, no repo config change, no key recorded):
-  - `SISYPHUS_LLM_ENDPOINT=https://openrouter.ai/api/v1`
-  - `SISYPHUS_LLM_MODEL=google/gemma-4-31b-it:free`
-  - `SISYPHUS_LLM_API_KEY=<redacted>`
-  - `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true`
+  - `NOEMA_LLM_ENDPOINT=https://openrouter.ai/api/v1`
+  - `NOEMA_LLM_MODEL=google/gemma-4-31b-it:free`
+  - `NOEMA_LLM_API_KEY=<redacted>`
+  - `NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true`
 - cognitive_workload_executed: true (single API-triggered goal execution)
 
 ## Workload
@@ -41,10 +41,10 @@ Observed: HTTP 200; response report indicated `1 iterations, converged=false` an
 
 ### Prometheus cognitive stage lines (`/api/metrics`)
 ```text
-(not captured by name in this run; manual grep used wrong prefix `sisyphus_cognitive_stage_*`)
+(not captured by name in this run; manual grep used wrong prefix `noema_cognitive_stage_*`)
 ```
 
-Expected Prometheus metric names (from `sisyphus-metrics`):
+Expected Prometheus metric names (from `noema-metrics`):
 - `cognitive_loop_stages_total{...}`
 - `cognitive_loop_stage_duration_seconds{...}`
 - `cognitive_loop_stage_tokens_total{...}`
@@ -53,5 +53,5 @@ Expected Prometheus metric names (from `sisyphus-metrics`):
 ## Notes
 - This is real runtime evidence (running bridge + real HTTP request + real cognitive stage metrics).
 - It is **not** a stable performance baseline: single sample, free model, dummy embeddings, and goal quality/convergence were poor.
-- The missing Prometheus `sisyphus_cognitive_stage_*` lines despite non-zero `/api/cognitive/stage-metrics` JSON should be treated as an observation to verify (possible naming/registry exposure mismatch), not as a confirmed product claim.
+- The missing Prometheus `noema_cognitive_stage_*` lines despite non-zero `/api/cognitive/stage-metrics` JSON should be treated as an observation to verify (possible naming/registry exposure mismatch), not as a confirmed product claim.
 - P3 semantic A/B remains blocked: no confirmed usable embedding endpoint/model (OpenRouter key probed returned 402 on paid models; no free embedding model confirmed).

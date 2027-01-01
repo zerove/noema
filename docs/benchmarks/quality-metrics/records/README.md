@@ -1,6 +1,6 @@
 # 任务级质量记录目录
 
-本目录存放**任务级质量记录**（每个文件一条 JSON），供 `sisyphus metrics quality` 聚合：
+本目录存放**任务级质量记录**（每个文件一条 JSON），供 `noema metrics quality` 聚合：
 
 - 任务成功率 = pass / (pass + fail)（blocked 单独计数）
 - 任务修复率 = 初次验证失败且最终通过 / 初次验证失败
@@ -45,10 +45,10 @@
 
 ```bash
 # 1) 验证-修复循环（不涉及 LLM 规划）
-sisyphus verify --record docs/benchmarks/quality-metrics/records/<task>.json
+noema verify --record docs/benchmarks/quality-metrics/records/<task>.json
 
 # 2) dev 闭环（LLM 规划 + 客观闸门）；--record 必须配 --verify-cmd
-sisyphus dev "<目标>" \
+noema dev "<目标>" \
   --verify-cmd "cargo test" \
   --record docs/benchmarks/quality-metrics/records/<task>.json \
   --scenario feature
@@ -68,7 +68,7 @@ sisyphus dev "<目标>" \
 聚合与采集：
 
 ```bash
-sisyphus metrics quality --records docs/benchmarks/quality-metrics/records --json
+noema metrics quality --records docs/benchmarks/quality-metrics/records --json
 ./scripts/quality-metrics-collect.sh
 ```
 
@@ -78,10 +78,10 @@ sisyphus metrics quality --records docs/benchmarks/quality-metrics/records --jso
 
 | 文件 | 来源 | 说明 |
 |---|---|---|
-| `repo-sisyphus-tools-build.json` | 真实仓库任务 | `sisyphus verify -p sisyphus-tools-build --max-warnings 0`（PASS，0 错 0 警，78.977s） |
-| `repo-sisyphus-types.json` | 真实仓库任务 | 同上（`sisyphus-types`，PASS，19.782s） |
-| `repo-sisyphus-metrics.json` | 真实仓库任务 | 同上（`sisyphus-metrics`，PASS，46.028s） |
-| `repo-sisyphus-tools-agent.json` | 真实仓库任务 | 同上（`sisyphus-tools-agent`，PASS，90.770s） |
+| `repo-noema-tools-build.json` | 真实仓库任务 | `noema verify -p noema-tools-build --max-warnings 0`（PASS，0 错 0 警，78.977s） |
+| `repo-noema-types.json` | 真实仓库任务 | 同上（`noema-types`，PASS，19.782s） |
+| `repo-noema-metrics.json` | 真实仓库任务 | 同上（`noema-metrics`，PASS，46.028s） |
+| `repo-noema-tools-agent.json` | 真实仓库任务 | 同上（`noema-tools-agent`，PASS，90.770s） |
 | `l3-s1-diagnose-fix.json` | L3 闭环（本地 ollama `qwen2.5-coder:3b`） | `dev` 诊断修复场景（闸门 `cargo check`）：首轮 FAIL → 修复 1 次 → PASS，48.0s，1392 token |
 | `l3-s2-quality-gate.json` | L3 闭环（本地 ollama `qwen2.5-coder:3b`） | `dev` 质量门场景（闸门 `cargo clippy -- -D warnings`）：首轮 FAIL → 修复 1 次 → PASS，35.9s，1632 token |
 | `l3-s3-feature.json` | L3 闭环（本地 ollama `qwen2.5-coder:3b`） | `dev` TDD 跨文件场景（闸门 `cargo test`）：首轮 FAIL → 修复 2 次仍 FAIL，**失败样本**（3B 模型把函数当模块写），140.0s，2657 token |

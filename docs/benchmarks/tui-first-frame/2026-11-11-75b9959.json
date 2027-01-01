@@ -1,7 +1,7 @@
 {
   "collected_at": "2026-11-11T06:12:40.154138+00:00",
   "commit": "75b9959",
-  "binary": "./target/debug/sisyphus",
+  "binary": "./target/debug/noema",
   "metric": "tui_first_frame_ms",
   "first_frame_ms": {
     "samples": [

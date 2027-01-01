@@ -2,7 +2,7 @@
 
 > 日期：2026-11-15
 > 引擎：clean 树（`02835d956735`，`engine_dirty=false`），二进制由
-> `cargo build -p sisyphus-bridge` 产出（HEAD `02835d9`）。
+> `cargo build -p noema-bridge` 产出（HEAD `02835d9`）。
 > 目标：把 `docs/benchmarks/acceptance/2026-11-15/goal-success-path-clean.md`
 > 的 **1/1** 样本扩展为 **3/3** clean 样本，给出「成功路径在 clean 树上」的粗略
 > success_rate 区间（**不冒烟稳定性结论**）。
@@ -20,7 +20,7 @@
 > 样本 2–4 来自本节多样本实跑（`runs/goal-success-clean-multi/`）。
 
 ## 2. 聚合（`runs/goal-success-clean-multi/aggregate.json`，命令
-`sisyphus metrics quality --records <dir> --json`，共 **3** 条样本）
+`noema metrics quality --records <dir> --json`，共 **3** 条样本）
 
 ```json
 {

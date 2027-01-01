@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "justrust test -p sisyphus-tools-agent --lib test_execute_parallel_tasks"
+      "justrust test -p noema-tools-agent --lib test_execute_parallel_tasks"
     ],
     "exit_code": 0,
     "elapsed_ms": 14779,

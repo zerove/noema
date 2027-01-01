@@ -42,5 +42,5 @@ No previous baseline exists for the v2 components. This document serves as the i
 ## Run Command
 
 ```
-cargo bench -p sisyphus-core --bench core_benches --features sandbox -- "v2_"
+cargo bench -p noema-core --bench core_benches --features sandbox -- "v2_"
 ```

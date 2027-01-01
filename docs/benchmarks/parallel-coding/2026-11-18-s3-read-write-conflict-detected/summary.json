@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "cargo test -j 1 -p sisyphus-tools-agent --lib test_parallel_read_write_conflict_is_detected"
+      "cargo test -j 1 -p noema-tools-agent --lib test_parallel_read_write_conflict_is_detected"
     ],
     "exit_code": 0,
     "elapsed_ms": 2571,

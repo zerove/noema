@@ -1,9 +1,9 @@
 [package]
-name = "sisyphus-sdk"
+name = "noema-sdk"
 version = "0.1.0"
 edition = "2024"
-authors = ["Sisyphus Team"]
-description = "ARCHIVED 2026-08-26: Rust SDK for the removed standalone REST API. The active API surface is sisyphus-bridge (see ide/python-sdk, ide/go-sdk). Not a workspace member."
+authors = ["Noema Team"]
+description = "ARCHIVED 2026-08-26: Rust SDK for the removed standalone REST API. The active API surface is noema-bridge (see ide/python-sdk, ide/go-sdk). Not a workspace member."
 license = "MIT"
 
 [dependencies]

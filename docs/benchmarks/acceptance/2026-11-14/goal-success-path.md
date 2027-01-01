@@ -8,17 +8,17 @@
 
 ## 环境与步骤
 
-- 二进制：`target/debug/sisyphus-bridge`（含 `sisyphus_types::usage_scope` 跨 spawn
-  传播 + Swarm 审计循环降级 + `sisyphus_intel::json_extract` 栅栏提取）
+- 二进制：`target/debug/noema-bridge`（含 `noema_types::usage_scope` 跨 spawn
+  传播 + Swarm 审计循环降级 + `noema_intel::json_extract` 栅栏提取）
 - 本地模型：ollama `qwen2.5-coder:3b`（`http://127.0.0.1:11434/v1/chat/completions`，
   `request_timeout_secs=120`，`fast_fail_cooling_secs=10`），嵌入为 dummy（opt-in 配置）
 - 启动：
 
 ```bash
-SISYPHUS_CONFIG=<tmp>/goal-success/config.toml \
-SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/goal-success/records \
-SISYPHUS_HTTP_ADDRESS=http://127.0.0.1:8090 \
-setsid nohup ./target/debug/sisyphus-bridge &
+NOEMA_CONFIG=<tmp>/goal-success/config.toml \
+NOEMA_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/goal-success/records \
+NOEMA_HTTP_ADDRESS=http://127.0.0.1:8090 \
+setsid nohup ./target/debug/noema-bridge &
 ```
 
 - 请求（goal 用英文动词触发 `GoalDrivenSynthesizer` 的 `Process` 动作，
@@ -58,7 +58,7 @@ HTTP 200（耗时 138.6s），`output` 为 bash_exec 真实执行结果：
 }
 ```
 
-聚合（`sisyphus metrics quality --records <dir> --json`，含本轮此前 8 条失败样本）：
+聚合（`noema metrics quality --records <dir> --json`，含本轮此前 8 条失败样本）：
 
 ```json
 {
@@ -80,14 +80,14 @@ HTTP 200（耗时 138.6s），`output` 为 bash_exec 真实执行结果：
 
 ## 过程中修复的两个真实缺陷
 
-1. **Swarm 审计循环对弱模型输出零容忍**（`sisyphus-core/src/swarm_coordinator.rs`）：
+1. **Swarm 审计循环对弱模型输出零容忍**（`noema-core/src/swarm_coordinator.rs`）：
    架构师提案/审计员意见/refine 输出任一 JSON 损坏即中止整次 goal 执行。
    本地 3B 模型高频产生 `args` 字符串数组（应为 u8 字节数组）、未知节点 variant
    （`Bash_exec`）等损坏。改为三处降级：提案不可解析→维持当前配置继续审计；
    意见不可解析→记为「不批准」+说明性 feedback（绝不静默批准）；refine 失败→
    维持上一版提案（迭代上限强制收尾）。
 2. **LLM JSON 响应带 markdown 栅栏时解析失败**（````json ... ``` ` 包裹）：
-   统一 `sisyphus_intel::json_extract::extract_json`，接线批判/反思/演进 ops/合成/
+   统一 `noema_intel::json_extract::extract_json`，接线批判/反思/演进 ops/合成/
    审计提案共 5 处解析点（此前 `intelligence_manager` 的 critique 解析裸
    `from_str(&response)`，带栅栏即失败）。
 
@@ -95,7 +95,7 @@ HTTP 200（耗时 138.6s），`output` 为 bash_exec 真实执行结果：
 
 - **验收达成**：`execute_goal` 成功路径产出 `status=pass`、字段完整、token 非 null
   （`prompt=2378` / `completion=720`，执行作用域归因）的 `TaskRecord`，且可被
-  `sisyphus metrics quality` 正确聚合；失败样本（8 条）保留为成功率分母，未丢弃。
+  `noema metrics quality` 正确聚合；失败样本（8 条）保留为成功率分母，未丢弃。
 - token 用量显著高于此前失败路径样本（515/479）：本轮执行经过完整
   合成→审计→仿真→认知循环，且跨 spawn 传播后推测预测/内化等子任务调用亦被归因。
 - **口径**：`Pass` 仅表示执行路径完成（bash_exec 退出码 0），不等于外部客观验收；

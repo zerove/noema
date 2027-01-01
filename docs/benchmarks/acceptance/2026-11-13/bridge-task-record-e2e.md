@@ -2,13 +2,13 @@
 
 > 日期：2026-11-13  
 > 引擎提交（记录内）：`75055e2b3bf8`（clean）  
-> 范围：验证 `POST /api/execute/goal` 在启用 `SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR` 时可产出可聚合的 `TaskRecord`（best-effort 落盘）。本次为**失败路径**样本（环境无可用 LLM，非记录功能缺陷）。
+> 范围：验证 `POST /api/execute/goal` 在启用 `NOEMA_BRIDGE_QUALITY_RECORDS_DIR` 时可产出可聚合的 `TaskRecord`（best-effort 落盘）。本次为**失败路径**样本（环境无可用 LLM，非记录功能缺陷）。
 
 ## 环境与步骤
 
-- 二进制：`target/debug/sisyphus-bridge`（含 `feat(bridge): execute_goal 最小接线 TaskRecord 落盘（opt-in）`，已 `cargo build -p sisyphus-bridge`）
+- 二进制：`target/debug/noema-bridge`（含 `feat(bridge): execute_goal 最小接线 TaskRecord 落盘（opt-in）`，已 `cargo build -p noema-bridge`）
 - 临时配置：`allow_dummy_embeddings = true`，LLM 指向本地不可用端点（`request_timeout_secs=5`）
-- 启动：`SISYPHUS_CONFIG=<tmp>/config.toml SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/records ./target/debug/sisyphus-bridge`
+- 启动：`NOEMA_CONFIG=<tmp>/config.toml NOEMA_BRIDGE_QUALITY_RECORDS_DIR=<tmp>/records ./target/debug/noema-bridge`
 - 请求：
 
 ```bash
@@ -45,7 +45,7 @@ HTTP 响应（预期失败，LLM 不可用）：
 }
 ```
 
-聚合（`sisyphus metrics quality --records <tmp>/records --json`）：
+聚合（`noema metrics quality --records <tmp>/records --json`）：
 
 ```json
 {
@@ -67,7 +67,7 @@ HTTP 响应（预期失败，LLM 不可用）：
 
 ## 结论与限制
 
-- **结论**：bridge `execute_goal` 路径在失败分支可产出 schema 正确、可被 `sisyphus metrics quality` 聚合的 `TaskRecord`，且包含引擎版本归因与耗时。
+- **结论**：bridge `execute_goal` 路径在失败分支可产出 schema 正确、可被 `noema metrics quality` 聚合的 `TaskRecord`，且包含引擎版本归因与耗时。
 - **限制**：本次未获得成功路径（`Pass`）的 live 记录（需可执行的 goal/LLM 环境）；token usage 为 `null`；未覆盖 composite/gRPC/streaming 路径。`fix_rate=0.0` 源于无闸门语义下 `initial/final` 同为失败且计入初次失败样本的聚合表现，需结合 `scenario=bridge-goal-execute` 解读（见设计文档口径约束）。
 - **后续**：gRPC `execute_sop` live E2E（fail 路径）已于 `bridge-task-record-coverage.md` 归档；`execute_goal` 成功路径、gRPC `stream_execution`/`call_jcode` 与 token usage 提取仍待后续。
   > 后续（2026-11-14）：上述项均已补齐（成功路径 live 见 `../2026-11-14/goal-success-path.md`；gRPC 与 token 样本见 `bridge-task-record-coverage.md`）。

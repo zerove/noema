@@ -1,4 +1,4 @@
-🧠 Sisyphus developer agent
+🧠 Noema developer agent
 Goal: 实现 src/lib.rs 中缺失的 multiply，使 cargo test 通过
 Context: 项目是 Rust lib crate。src/lib.rs 当前内容：
 pub fn add(a: i32, b: i32) -> i32 {

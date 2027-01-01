@@ -1,15 +1,15 @@
-# Sisyphus 轻量级 Bench 基线刷新（2026-11-08，post-v0.4.0）
+# Noema 轻量级 Bench 基线刷新（2026-11-08，post-v0.4.0）
 
 生成时间：2026-11-08（Asia/Shanghai 上下文）
 
 **目的**：对照 TODO 7.3「基准基线刷新」与 `docs/benchmarks/v2-lightweight-baseline-2026-09-02.md`，
-在 v0.4.0 联邦学习与经验聚合（Phase A–G + 槽位对账）落地后，对 `sisyphus-core` 的轻量基准做一次
+在 v0.4.0 联邦学习与经验聚合（Phase A–G + 槽位对账）落地后，对 `noema-core` 的轻量基准做一次
 可复现快照。
 
 **命令**（与 2026-09-02 快速档一致的 Criterion 参数）：
 
 ```bash
-env -u RUSTUP_TOOLCHAIN cargo bench -p sisyphus-core --bench lightweight_benches -- \
+env -u RUSTUP_TOOLCHAIN cargo bench -p noema-core --bench lightweight_benches -- \
   --warm-up-time 1 --measurement-time 2 --sample-size 10
 ```
 
@@ -53,5 +53,5 @@ env -u RUSTUP_TOOLCHAIN cargo bench -p sisyphus-core --bench lightweight_benches
 
 ## 证据
 
-- 本次运行输出由 `cargo bench -p sisyphus-core --bench lightweight_benches` 产生（见上文命令）；
+- 本次运行输出由 `cargo bench -p noema-core --bench lightweight_benches` 产生（见上文命令）；
   关键行已摘录入本文。

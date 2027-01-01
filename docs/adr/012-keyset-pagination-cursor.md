@@ -129,7 +129,7 @@ B 每收到一页就多持有一批行，于是下一页的差量随之**缩短*
 
 机制是 `broadcast::Receiver::resubscribe`：`run_stream` 每次（重）连接都用
 它拿一个新的接收器，而它**只从订阅那一刻开始计数**，看不到订阅之前已发出的信号。
-实测对照（`sisyphus-bridge` 内临时探针，事后删除）：
+实测对照（`noema-bridge` 内临时探针，事后删除）：
 
 | 时序 | `send()` | `try_recv()` |
 |------|----------|--------------|
@@ -160,7 +160,7 @@ B 每收到一页就多持有一批行，于是下一页的差量随之**缩短*
 
 ## 验证
 
-`anti_entropy_integration` 8/8、`cluster_integration` 18/18、`sisyphus-types` 75/75、`make test-all` 全通过。
+`anti_entropy_integration` 8/8、`cluster_integration` 18/18、`noema-types` 75/75、`make test-all` 全通过。
 
 新增 `paging_survives_delta_shrinking_between_requests`：每收到一页就真正写入 dial 方，下一轮用**更新后的**摘要，复现差量缩短的真实形态。
 
@@ -201,7 +201,7 @@ B 每收到一页就多持有一批行，于是下一页的差量随之**缩短*
 
 - ADR-010 § 反熵补偿（分页游标设计与「无状态分页」的原始论证）
 - ADR-011 § 遗留
-- `crates/sisyphus-bridge/src/peer/anti_entropy.rs` — `serve_sync_request`、`SyncPage`
-- `crates/sisyphus-bridge/src/peer/fallback.rs` — `PagingCursor`
-- `crates/sisyphus-bridge-api/proto/cluster.proto` — `SyncRequest.cursor`、`SyncPageEnd.next_cursor`
-- `crates/sisyphus-bridge/tests/anti_entropy_integration.rs` — `paging_survives_delta_shrinking_between_requests`
+- `crates/noema-bridge/src/peer/anti_entropy.rs` — `serve_sync_request`、`SyncPage`
+- `crates/noema-bridge/src/peer/fallback.rs` — `PagingCursor`
+- `crates/noema-bridge-api/proto/cluster.proto` — `SyncRequest.cursor`、`SyncPageEnd.next_cursor`
+- `crates/noema-bridge/tests/anti_entropy_integration.rs` — `paging_survives_delta_shrinking_between_requests`

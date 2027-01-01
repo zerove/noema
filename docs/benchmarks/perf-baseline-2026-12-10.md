@@ -1,4 +1,4 @@
-# Sisyphus 性能监测基准线（2026-12-10，提交 a7f89773）
+# Noema 性能监测基准线（2026-12-10，提交 a7f89773）
 
 生成时间：2026-12-10（Asia/Shanghai 上下文）
 
@@ -30,7 +30,7 @@
 ### 轻量微基准（Criterion，快速档参数）
 
 ```bash
-env -u RUSTUP_TOOLCHAIN cargo bench -p sisyphus-core --bench lightweight_benches -- \
+env -u RUSTUP_TOOLCHAIN cargo bench -p noema-core --bench lightweight_benches -- \
   --warm-up-time 1 --measurement-time 2 --sample-size 10
 ```
 
@@ -60,9 +60,9 @@ Criterion 相对上次本地保存结果报出的百分比同理受负载污染�
 
 | 命令 | p50 | p95 | 阈值（p50） |
 |------|-----|-----|-------------|
-| `sisyphus --help` | 0.0137 s | 0.671 s（首样本冷启动离群） | 0.05 s |
-| `sisyphus exec echo ok` | 0.0122 s | 0.0130 s | 0.05 s |
-| `sisyphus session list` | 0.0198 s | 0.0244 s | 0.05 s |
+| `noema --help` | 0.0137 s | 0.671 s（首样本冷启动离群） | 0.05 s |
+| `noema exec echo ok` | 0.0122 s | 0.0130 s | 0.05 s |
+| `noema session list` | 0.0198 s | 0.0244 s | 0.05 s |
 
 三命令 p50 均在阈值内，与 2026-11-10 阈值口径一致（`--help` 的 p95 离群为
 单次冷启动，p50 判定不受其影响）。注：`make perf-regression` 在本次高负载下

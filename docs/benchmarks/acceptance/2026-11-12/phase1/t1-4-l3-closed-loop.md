@@ -23,7 +23,7 @@
 |---|---|
 | 模型 | `qwen2.5-coder:3b`（本机 ollama，OpenAI 兼容端点） |
 | 推理硬件 | 本机 CPU（无 GPU 加速；`OLLAMA_VULKAN=0`） |
-| 客户端 | `target/debug/sisyphus --config <l3 配置> dev <goal> --verify-cmd <cmd>` |
+| 客户端 | `target/debug/noema --config <l3 配置> dev <goal> --verify-cmd <cmd>` |
 | 请求归档 | `scripts/l3-llm-proxy.py` 插在 CLI 与 ollama 之间，逐次写 JSONL |
 | 运行脚本 | `scripts/l3-run-scenarios.sh s1 s2 s3` |
 | 超时 | 每场景 900s（整体另有 +60s 兜底） |
@@ -301,7 +301,7 @@ s2 曾 2/4 失败，加之后 3 轮 3/3 通过（样本小，见 §6）。
 实测（真实模型 + 必然失败的闸门）：
 
 ```bash
-sisyphus --config /tmp/opencode/l3-ollama.toml dev "创建一个文件 note.txt，内容为 ok" \
+noema --config /tmp/opencode/l3-ollama.toml dev "创建一个文件 note.txt，内容为 ok" \
   --verify-cmd false --verify-fix-attempts 0 --timeout-secs 300
 # ... ❌ Objective verification failed after 0 fix attempt(s): `false`
 # rc=1
@@ -336,7 +336,7 @@ Hello World 项目」，并且该计划被真正执行 —— 用户仓库的 `C
 
 ```bash
 # 指向不存在的模型
-sisyphus --config <bad-model> dev "do nothing" --timeout-secs 60
+noema --config <bad-model> dev "do nothing" --timeout-secs 60
 # ❌ Development failed: ... LLM connect failed ...
 # rc=1
 ```
@@ -439,7 +439,7 @@ sisyphus --config <bad-model> dev "do nothing" --timeout-secs 60
   PASS，s3 偶发把函数当模块写）；补上「测试文件进修复上下文」后，s3 单独复跑
   **4/4** + 完整轮次 **2 × 3/3**（见 §4.4c）。本地 3B 模型的稳定性有限，
   样本量也小，该数字不构成通过率保证。
-- 场景工作区是最小 Rust crate，不是 sisyphus 仓库自身的任务；多文件重构已由
+- 场景工作区是最小 Rust crate，不是 noema 仓库自身的任务；多文件重构已由
   s4 探索场景覆盖（3B FAIL，见 §4.5）；**MCP 已由独立实现的标准服务器覆盖**
   （CLI + 引擎两级 17/17 PASS，见 `l3-mcp-scenario.md`）；长上下文已由 s5 探索
   场景覆盖（opt-in，FAIL 为主，见 §4.6 —— 闸门 PASS 与结构断言 FAIL 并存，正是

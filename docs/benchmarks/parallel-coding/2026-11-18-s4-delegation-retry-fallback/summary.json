@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "cargo test -j 1 -p sisyphus-tools-agent --lib test_delegation_retry_succeeds_on_second_attempt && cargo test -j 1 -p sisyphus-tools-agent --lib test_delegation_fallback_agent_takes_over"
+      "cargo test -j 1 -p noema-tools-agent --lib test_delegation_retry_succeeds_on_second_attempt && cargo test -j 1 -p noema-tools-agent --lib test_delegation_fallback_agent_takes_over"
     ],
     "exit_code": 0,
     "elapsed_ms": 3298,

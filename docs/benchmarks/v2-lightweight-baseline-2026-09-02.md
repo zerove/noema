@@ -1,4 +1,4 @@
-# Sisyphus 轻量级 Bench 基线（2026-09-02）
+# Noema 轻量级 Bench 基线（2026-09-02）
 
 生成时间：2026-09-02T05:04+08:00
 
@@ -9,7 +9,7 @@
 
 ## Lightweight benches（不依赖 sandbox）
 
-新增的 `crates/sisyphus-core/benches/lightweight_benches.rs`：
+新增的 `crates/noema-core/benches/lightweight_benches.rs`：
 - 默认 feature 下即可运行（`cargo bench --bench lightweight_benches`）
 - 覆盖 AnomalyDetector 检测吞吐 + DagRenderer 大型 SOP 渲染
 - 目标：每次 release PR 跑 < 30s，提供性能回归快速检查
@@ -48,7 +48,7 @@
 
 ## TUI 冷启动 profile（2026-09-02）
 
-release build（`cargo build --release -p sisyphus-cli`）：
+release build（`cargo build --release -p noema-cli`）：
 
 | 启动 | 耗时 | 内存 |
 |------|------|------|
@@ -81,7 +81,7 @@ cargo bench --bench lightweight_benches -- \
   --sample-size 10 --warm-up-time 1 --measurement-time 2
 
 # 完整 bench（需 sandbox feature）
-cargo bench -p sisyphus-core --features sandbox
+cargo bench -p noema-core --features sandbox
 ```
 
 ## CI 集成建议

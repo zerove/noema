@@ -34,7 +34,7 @@ struct ExecutionResult {
 
 fn get_base_url() -> String {
     dirs::home_dir()
-        .and_then(|h| std::fs::read_to_string(h.join(".sisyphus/config.json")).ok())
+        .and_then(|h| std::fs::read_to_string(h.join(".noema/config.json")).ok())
         .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
         .and_then(|v| v["bridge_address"].as_str().map(String::from))
         .unwrap_or_else(|| DEFAULT_BASE_URL.to_string())

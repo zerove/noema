@@ -1,4 +1,4 @@
-# Sisyphus CLI 冷启动基线（v0.2.0，2026-09-05）
+# Noema CLI 冷启动基线（v0.2.0，2026-09-05）
 
 生成时间：2026-09-05T17:55+08:00
 
@@ -8,7 +8,7 @@
 
 ## 测试方法
 
-通过 `date +%s%N`（纳秒级）测量 `sisyphus --help` 进程退出总耗时。
+通过 `date +%s%N`（纳秒级）测量 `noema --help` 进程退出总耗时。
 包含：进程 fork + 动态链接 + clap 解析 + Config 加载（默认）+ tracing_subscriber init + tokio runtime 创建。
 
 5 次连续测量：
@@ -36,8 +36,8 @@
 
 ### CI 持续追踪（criterion bench）
 
-新增 `cli_startup/config_default` bench（`crates/sisyphus-core/benches/lightweight_benches.rs`），
-隔离测量 `sisyphus_types::Config::default()` 的纯构造耗时（CI 可在每次 PR 跑 <1s）：
+新增 `cli_startup/config_default` bench（`crates/noema-core/benches/lightweight_benches.rs`），
+隔离测量 `noema_types::Config::default()` 的纯构造耗时（CI 可在每次 PR 跑 <1s）：
 
 | 阶段 | 实测（criterion） |
 |------|-------------------|
@@ -62,12 +62,12 @@
 
 ```bash
 # Release 构建
-cargo build --release -p sisyphus-cli
+cargo build --release -p noema-cli
 
 # 测量
 for i in 1 2 3 4 5; do
   start_ns=$(date +%s%N)
-  ./target/release/sisyphus --help >/dev/null 2>&1
+  ./target/release/noema --help >/dev/null 2>&1
   end_ns=$(date +%s%N)
   echo "Run $i: $(( (end_ns - start_ns) / 1000000 )) ms"
 done
@@ -75,9 +75,9 @@ done
 
 ## 验证场景
 
-- `sisyphus --help`：仅 clap 解析（最快路径）
-- `sisyphus --version`：比 --help 更轻量（已验证 < 5ms release）
-- TUI 启动（`sisyphus -i`）：需要 ratatui::init + BridgeClient::connect（异步网络），不在本基线范围
+- `noema --help`：仅 clap 解析（最快路径）
+- `noema --version`：比 --help 更轻量（已验证 < 5ms release）
+- TUI 启动（`noema -i`）：需要 ratatui::init + BridgeClient::connect（异步网络），不在本基线范围
 - bridge gRPC 调用：服务端启动独立 profile
 
 ## 后续观察项

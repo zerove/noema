@@ -7,7 +7,7 @@
 
 ## Fixed-sample summary (uncapped, default)
 Command:
-- `justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture`
+- `justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture`
 
 Result:
 ```json
@@ -16,7 +16,7 @@ Result:
 
 ## Static-cap control group (experimental, default off)
 Command:
-- `justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture`
+- `justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture`
 
 Config (test-only): `token_budget.cap=100`, `reserve_ratio=0.0`
 

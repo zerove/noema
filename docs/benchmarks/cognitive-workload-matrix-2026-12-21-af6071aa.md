@@ -3,12 +3,12 @@
 - captured_at_utc: 2026-12-21T17:58:00Z (approx)
 - commit: af6071aa (running build contained fix)
 - branch: master
-- binary: ./target/debug/sisyphus-bridge
+- binary: ./target/debug/noema-bridge
 - runtime_config (env only, no repo config change, no key recorded):
-  - `SISYPHUS_LLM_ENDPOINT=https://openrouter.ai/api/v1`
-  - `SISYPHUS_LLM_MODEL=google/gemma-4-31b-it:free`
-  - `SISYPHUS_LLM_API_KEY=<redacted>`
-  - `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true`
+  - `NOEMA_LLM_ENDPOINT=https://openrouter.ai/api/v1`
+  - `NOEMA_LLM_MODEL=google/gemma-4-31b-it:free`
+  - `NOEMA_LLM_API_KEY=<redacted>`
+  - `NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true`
 - workload: 3x `POST /api/execute/goal` same request (`goal="Say hello in one short sentence."`, `sop_id="default"`, `event_tx=false`)
 
 ## Samples (per-run deltas)

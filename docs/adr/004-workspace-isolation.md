@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-The original architecture of Sisyphus assumed a global "current workspace" context. In a multi-tenant or multi-project environment, this model is vulnerable to state collisions and data leaks between different projects running concurrently.
+The original architecture of Noema assumed a global "current workspace" context. In a multi-tenant or multi-project environment, this model is vulnerable to state collisions and data leaks between different projects running concurrently.
 
 Specifically:
 - `MfsStore` used global keys, allowing Project B to overwrite Project A's state if they used the same key.
@@ -14,8 +14,8 @@ Specifically:
 We migrate from a global context model to an explicit `project_id` propagation model across the entire stack:
 
 ### 1. API Surface
-- All gRPC and REST endpoints must now include a `project_id` (extracted from `X-Sisyphus-Workspace-Id` metadata in gRPC).
-- The `SisyphusKernel` core methods (`execute_goal`, etc.) now explicitly accept `project_id`.
+- All gRPC and REST endpoints must now include a `project_id` (extracted from `X-Noema-Workspace-Id` metadata in gRPC).
+- The `NoemaKernel` core methods (`execute_goal`, etc.) now explicitly accept `project_id`.
 
 ### 2. Storage Isolation
 - **MfsStore (State Store)**: Implement key-prefixing. Every key is transformed to `project_id:original_key`.
@@ -38,8 +38,8 @@ We migrate from a global context model to an explicit `project_id` propagation m
 - **Slight Overhead**: Minor performance cost due to key prefixing and composite index lookups.
 
 ## Validation
-- A reproduction test `test_cross_project_isolation_vulnerability` was created in `sisyphus-mem` to prove that Project B can no longer overwrite Project A's state.
-- Full integration test suite for `sisyphus-roadmap` and `sisyphus-mem` passed.
+- A reproduction test `test_cross_project_isolation_vulnerability` was created in `noema-mem` to prove that Project B can no longer overwrite Project A's state.
+- Full integration test suite for `noema-roadmap` and `noema-mem` passed.
 
 ## Addendum (2026-12-28)
 
@@ -49,4 +49,4 @@ We migrate from a global context model to an explicit `project_id` propagation m
 - **LIKE 字面量匹配**：`list_keys_with_prefix` 对 `project_id` / `prefix` 中的 `\` / `%` / `_` 转义并使用 `ESCAPE '\'`，`proj_a` 不再命中 `projXa`。
 - **Trace 统计作用域**：新增 `MfsStore::get_most_failed_nodes_for_project`，避免一个工作区的失败计数进入另一个工作区的反思/演化输入；原全局方法保留历史语义。
 - **工作区注册表约束**：`WorkspaceManager::create_workspace` 拒绝空 `project_id` 与重复绑定（两个工作区共享同一 `project_id` 等于共享状态命名空间）。
-- **回归证据**：`crates/sisyphus-mem/tests/workspace_isolation.rs`（撞键 / 通配符 / trace 作用域 / 重启持久化）与 `crates/sisyphus-tools-agent/tests/workspace_persistence.rs`（注册表重启恢复、重复 `project_id` 拒绝）。
+- **回归证据**：`crates/noema-mem/tests/workspace_isolation.rs`（撞键 / 通配符 / trace 作用域 / 重启持久化）与 `crates/noema-tools-agent/tests/workspace_persistence.rs`（注册表重启恢复、重复 `project_id` 拒绝）。

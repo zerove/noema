@@ -5,7 +5,7 @@
 - git_head: `426222617457c684fa78bcd06d3aff0eb5b451ea`
 - git_dirty_files: `48`
 - output_dir: `docs/benchmarks/parallel-coding/2026-12-24-m32-team-config`
-- note: M3.2 SISYPHUS_TEAM_* convergence into Config.team (TeamRunConfig, apply_env_overrides, validate, CLI config file + env precedence).
+- note: M3.2 NOEMA_TEAM_* convergence into Config.team (TeamRunConfig, apply_env_overrides, validate, CLI config file + env precedence).
 
 ## 环境
 
@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc justrust\ test\ -j\ 1\ -p\ sisyphus-types\ --lib\ team\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-cli\ --bin\ sisyphus\ resolver_with_valid_file 
+bash -lc justrust\ test\ -j\ 1\ -p\ noema-types\ --lib\ team\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-cli\ --bin\ noema\ resolver_with_valid_file 
 ```
 
 ### Result

@@ -16,7 +16,7 @@ Replaces the fixed `max_iterations` with a confidence-based adaptive depth contr
 
 **How it works:**
 - Tracks confidence per iteration and computes convergence velocity over a sliding window (default 3 iterations).
-- Uses `ComplexityAnalyzer` from `sisyphus-intel` to compute an initial iteration budget based on graph topology, goal complexity, and experience bank.
+- Uses `ComplexityAnalyzer` from `noema-intel` to compute an initial iteration budget based on graph topology, goal complexity, and experience bank.
 - Stops early when any of these conditions are met:
   1. Target confidence (default 0.95) is reached.
   2. Convergence stalls — improvement over the sliding window drops below `min_improvement` (default 0.01).
@@ -38,7 +38,7 @@ Simulates multiple variant SOP graphs concurrently and selects the best branch.
 **How it works:**
 - Accepts a list of variant graphs (e.g., evolved variants, the original graph, heuristic alternatives).
 - Runs two types of simulation in parallel for each variant:
-  1. **Execution simulation** (`sisyphus_intel::Simulator`): predicts success probability, estimated cost, stability, and effort.
+  1. **Execution simulation** (`noema_intel::Simulator`): predicts success probability, estimated cost, stability, and effort.
   2. **Logical simulation** (`LogicalSimulator`): validates logical soundness and detects flaws.
 - Computes a **composite score** for each branch:
   ```
@@ -83,9 +83,9 @@ Monitors per-node execution metrics at runtime and flags anomalies.
 
 ## Integration Points
 - `StrategicManager::run_cognitive_loop()` wires two components: `AdaptiveDepthController` for loop termination and `AnomalyDetector` for inline monitoring. (The third, `ParallelBranchPredictor`, was documented here originally but never actually wired into the loop; removed 2026-08-26.)
-- Source: `crates/sisyphus-core/src/cognitive_loop_v2.rs`
-- Re-exported via `crates/sisyphus-core/src/lib.rs` (`pub use cognitive_loop_v2::*`).
-- `CognitiveLoopConfig` in `crates/sisyphus-types/src/config/sub.rs` includes `adaptive_depth: AdaptiveDepthConfig`.
+- Source: `crates/noema-core/src/cognitive_loop_v2.rs`
+- Re-exported via `crates/noema-core/src/lib.rs` (`pub use cognitive_loop_v2::*`).
+- `CognitiveLoopConfig` in `crates/noema-types/src/config/sub.rs` includes `adaptive_depth: AdaptiveDepthConfig`.
 - Bridge gRPC exposes `StreamAnomalyReport` RPC for streaming anomaly data to clients.
 
 ## Amendment 2026-08-26 (P1-4 v1/v2 decision)

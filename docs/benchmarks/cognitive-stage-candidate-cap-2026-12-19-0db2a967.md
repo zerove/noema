@@ -2,7 +2,7 @@
 
 - captured_at_utc: 2026-12-19
 - commit: 0db2a967 (code state; test rerun on later working tree with same logic)
-- command: `justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture`
+- command: `justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture`
 - matrix: same 5-sample structure as `test_cognitive_loop_baseline_multi_sample_report` (accept/reject/converge/pivot-recovery/non-converged), mock predictor/reflector.
 
 ## Result

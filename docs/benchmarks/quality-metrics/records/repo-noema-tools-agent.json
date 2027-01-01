@@ -1,5 +1,5 @@
 {
-  "task_id": "repo-sisyphus-tools-agent",
+  "task_id": "repo-noema-tools-agent",
   "scenario": "diagnose-fix",
   "status": "pass",
   "initial_verify_passed": true,

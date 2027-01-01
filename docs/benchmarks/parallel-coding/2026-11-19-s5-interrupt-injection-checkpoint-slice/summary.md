@@ -26,7 +26,7 @@ cargo=cargo 1.100.0 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ team::checkpoint::tests::checkpoint_round_trip_preserves_state\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_resume_plan_from_checkpoint_continues_remaining_tasks\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_interrupt_recovery_via_persisted_checkpoint_file\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_periodic_checkpoint_saved_during_execution\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_interrupt_after_batches_returns_partial_report_and_resumable_checkpoint 
+bash -lc cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ team::checkpoint::tests::checkpoint_round_trip_preserves_state\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_resume_plan_from_checkpoint_continues_remaining_tasks\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_interrupt_recovery_via_persisted_checkpoint_file\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_periodic_checkpoint_saved_during_execution\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_interrupt_after_batches_returns_partial_report_and_resumable_checkpoint 
 ```
 
 ### Result

@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "justrust test -j 1 -p sisyphus-tools-agent --lib llm_remediation && justrust test -j 1 -p sisyphus-bridge --no-default-features --lib llm_remediation_event"
+      "justrust test -j 1 -p noema-tools-agent --lib llm_remediation && justrust test -j 1 -p noema-bridge --no-default-features --lib llm_remediation_event"
     ],
     "exit_code": 0,
     "elapsed_ms": 22849,

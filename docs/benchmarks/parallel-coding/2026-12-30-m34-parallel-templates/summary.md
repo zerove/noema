@@ -5,7 +5,7 @@
 
 ## 交付
 
-- 新增项目级命令模板（`.sisyphus/commands/`）：
+- 新增项目级命令模板（`.noema/commands/`）：
   - `parallel-split-module.md`
   - `parallel-fix-test.md`
   - `parallel-doc-code-sync.md`
@@ -14,5 +14,5 @@
 ## 验证
 
 见 `run.log`（`exit_code=0`）：
-- `sisyphus command list` 可发现 3 个模板；
-- `sisyphus command show parallel-split-module` 可渲染模板元信息。
+- `noema command list` 可发现 3 个模板；
+- `noema command show parallel-split-module` 可渲染模板元信息。

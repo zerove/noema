@@ -1,4 +1,4 @@
-🧠 Sisyphus developer agent
+🧠 Noema developer agent
 Goal: 修复 src/main.rs 的编译错误，使 cargo check 通过
 Context: 项目是单文件 Rust bin crate。src/main.rs 当前内容（注意 let total 这一行缺少分号）：
 fn main() {

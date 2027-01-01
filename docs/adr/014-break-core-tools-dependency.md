@@ -1,4 +1,4 @@
-# ADR-014: 解除 sisyphus-core 对 sisyphus-tools-* 的反向依赖
+# ADR-014: 解除 noema-core 对 noema-tools-* 的反向依赖
 
 **Status**: Accepted（四个阶段全部完成）
 **Deciders**: core team
@@ -6,16 +6,16 @@
 
 ## Context
 
-`sisyphus-core` 的 `Cargo.toml` 直接依赖 6 个 `sisyphus-tools-*` 实现 crate：
+`noema-core` 的 `Cargo.toml` 直接依赖 6 个 `noema-tools-*` 实现 crate：
 
 | crate | core 中非测试引用点 |
 |---|---|
-| `sisyphus-tools-llm` | 55（`LlmClient` / `EmbeddingClient` / `BudgetProvider` 三个 trait + 具名类型） |
-| `sisyphus-tools-llm-tools` | 12（`MetaLearner`） |
-| `sisyphus-tools-executor` | 5（`TestExecutor`） |
-| `sisyphus-tools-build` | 6（`ContinuousBenchmark`） |
-| `sisyphus-tools-system` | 2（`AgentChannel`） |
-| `sisyphus-tools-agent` | 0（仅 benches 使用） |
+| `noema-tools-llm` | 55（`LlmClient` / `EmbeddingClient` / `BudgetProvider` 三个 trait + 具名类型） |
+| `noema-tools-llm-tools` | 12（`MetaLearner`） |
+| `noema-tools-executor` | 5（`TestExecutor`） |
+| `noema-tools-build` | 6（`ContinuousBenchmark`） |
+| `noema-tools-system` | 2（`AgentChannel`） |
+| `noema-tools-agent` | 0（仅 benches 使用） |
 
 核心引擎因此在编译期绑定了工具层实现：工具层任何签名调整都要动 core，
 而 core 的单元测试基座（`setup_manager`）直接实例化
@@ -26,21 +26,21 @@
 审计发现的关键约束——**这不是一次机械改路径就能完成的搬迁**，因为存在
 两处真实的层次倒置：
 
-1. **`ToolError` / `ToolResult` 定义在 `tools-core`，却被 `sisyphus-types`
+1. **`ToolError` / `ToolResult` 定义在 `tools-core`，却被 `noema-types`
    邻接的代码使用。** `AgentChannel`、`ContinuousBenchmark`、`MetaLearner`
-   三者都依赖 `sisyphus_tools_core::{ToolError, ToolResult}`。由于
-   `tools-core` 依赖 `sisyphus-types`，`sisyphus-types` 不能反过来依赖它们。
+   三者都依赖 `noema_tools_core::{ToolError, ToolResult}`。由于
+   `tools-core` 依赖 `noema-types`，`noema-types` 不能反过来依赖它们。
    **必须先把错误类型上移。**
 
 2. **`LlmClient::shared_http()` 的返回类型是 `Arc<SharedHttpClient>`，
    而后者内部包装 `reqwest::Client`。** 若把该 trait 移入
-   `sisyphus-types`，等于把 `reqwest` 引入基础 crate，而后者被全部 27 个
+   `noema-types`，等于把 `reqwest` 引入基础 crate，而后者被全部 27 个
    成员依赖。
 
    桥接侧确实以 `dyn LlmClient` 多态调用该方法
    （`bridge_service.rs:788` 的 `self.llm_client.shared_http()`，
    喂给 `RestApiState::with_shared_http` 供 `/api/metrics` 读取）。
-   正确做法是让 trait 返回 `sisyphus_types` 中的**纯数据快照**
+   正确做法是让 trait 返回 `noema_types` 中的**纯数据快照**
    （如 `HttpStatsSnapshot { requests, errors, … }`）而非客户端句柄——
    这本身也是更好的抽象：trait 不该泄漏 HTTP 客户端类型。
 
@@ -51,24 +51,24 @@
 
 ### 阶段 1：错误类型上移
 
-`ToolError` / `ToolResult` 移入 `sisyphus-types`，`tools-core` 改为
-`pub use sisyphus_types::{ToolError, ToolResult};`。零调用点变更。
+`ToolError` / `ToolResult` 移入 `noema-types`，`tools-core` 改为
+`pub use noema_types::{ToolError, ToolResult};`。零调用点变更。
 
 ### 阶段 2：叶子实体上移
 
-`AgentChannel`、`ContinuousBenchmark`、`MetaLearner` 移入 `sisyphus-types`
+`AgentChannel`、`ContinuousBenchmark`、`MetaLearner` 移入 `noema-types`
 （阶段 1 后它们已无 `tools-core` 依赖）。`tools-*` 侧同样 `pub use` 再导出。
 
-完成后 `sisyphus-core` 移除 `tools-system` / `tools-build` /
+完成后 `noema-core` 移除 `tools-system` / `tools-build` /
 `tools-llm-tools` / `tools-agent` 四个依赖。
 
 ### 阶段 3：LLM trait 上移 + 解耦 shared_http
 
-`LlmClient` / `EmbeddingClient` / `BudgetProvider` 移入 `sisyphus-types`；
+`LlmClient` / `EmbeddingClient` / `BudgetProvider` 移入 `noema-types`；
 同时把 `shared_http()` 改为返回 `HttpStatsSnapshot`（阶段 1 中
-`CircuitBreaker` 一并上移——它只依赖 `sisyphus_types::CircuitState`）。
+`CircuitBreaker` 一并上移——它只依赖 `noema_types::CircuitState`）。
 
-完成后 `sisyphus-core` 移除 `tools-llm`，**core 与 tools 之间的依赖归零**。
+完成后 `noema-core` 移除 `tools-llm`，**core 与 tools 之间的依赖归零**。
 
 ## Consequences
 
@@ -90,30 +90,30 @@
 
 ## Alternatives Considered
 
-**一次性搬迁**：把三个 trait + 三个实体一次性移入 `sisyphus-types`。
+**一次性搬迁**：把三个 trait + 三个实体一次性移入 `noema-types`。
 拒绝——单次 diff 过大，出问题难以二分定位，且无法在中途交付可用状态。
 
 **保持现状，仅在文档记录**：拒绝——`core` 与 `tools` 的编译期耦合是持续的
 维护成本，不是可以搁置的技术债。
 
 **让 core 反向依赖 tools 不变，改由 tools 依赖 core**：拒绝——这会把认知引擎
-的实现细节（`SisyphusKernel`）泄漏给工具层，方向错误。
+的实现细节（`NoemaKernel`）泄漏给工具层，方向错误。
 
 ## Migration Status
 
 - [x] **阶段 1：错误类型上移** — `ToolError` / `ToolResult` 已移入
-  `sisyphus-types::tool_error`，`sisyphus-tools-core` 改为 `pub use` 再导出。
+  `noema-types::tool_error`，`noema-tools-core` 改为 `pub use` 再导出。
   全 workspace 零调用点变更通过编译。
 - [x] **阶段 2：叶子实体上移** — `AgentChannel`、`ContinuousBenchmark`
   （含 `Timer` / `BaselineComparison`）、`MetaLearner`（含 `types` 子模块）
-  已移入 `sisyphus-types`，原 crate 改为 glob 再导出。
-  `sisyphus-core` 的生产依赖因此移除 `tools-system` 与 `tools-build`；
+  已移入 `noema-types`，原 crate 改为 glob 再导出。
+  `noema-core` 的生产依赖因此移除 `tools-system` 与 `tools-build`；
   `tools-agent` 本就无生产引用，一并移除。
   `tools-system` 仅保留为 core 的 `dev-dependencies`（集成测试仍构造真实
   `SystemExecutor`）。
 - [x] **阶段 3：LLM trait 上移 + shared_http 解耦** — `LlmClient` /
   `EmbeddingClient` / `BudgetProvider`、`CircuitBreaker` + `BreakerConfig`、
-  `HttpClientStats` 全部移入 `sisyphus-types`（新增 `llm_traits.rs`、
+  `HttpClientStats` 全部移入 `noema-types`（新增 `llm_traits.rs`、
   `circuit_breaker.rs`、`http_stats.rs`），`tools-llm` 改为再导出。
   关键解耦：trait 的 `shared_http() -> Option<Arc<SharedHttpClient>>`
   改为 `http_stats() -> Option<HttpClientStats>`（纯计数快照）。
@@ -132,21 +132,21 @@
 | `tools-llm-tools` | 已移除（阶段 4；仅 dev-dependency 供测试构造真实 reviewer） |
 | `tools-executor` | 已移除（阶段 4；仅 dev-dependency 供测试构造真实 executor） |
 
-- [x] **阶段 4：最后两个实现依赖走注入** — `sisyphus-core` 的生产依赖图
-  中已 **零** `sisyphus-tools-*`。
+- [x] **阶段 4：最后两个实现依赖走注入** — `noema-core` 的生产依赖图
+  中已 **零** `noema-tools-*`。
 
   - **测试执行器**：`Kernel::new` / `KernelBuilder` 新增
-    `test_executor: Arc<dyn sisyphus_types::TestExecutor>`，
+    `test_executor: Arc<dyn noema_types::TestExecutor>`，
     `StrategicManager` 新增同名字段（原先 `run_cognitive_loop` 在运行时
     现场 `new()` 一个具体实现）。此处**不可**用空实现顶替：该执行器被
     `self_programming_manager` 真正调用（`run_test` 会 shell 出去跑测试），
     换成 no-op 会让自编程特性静默地认为测试通过。
-  - **MCP 接线**：新增 `sisyphus_types::McpExecutorFactory`
+  - **MCP 接线**：新增 `noema_types::McpExecutorFactory`
     （`connect_stdio` / `connect_url`），实现在 `tools-executor` 侧；
     `init_mcp_executors` 改为接收该 trait 而非构造具体
     `MCPToolExecutor`。
   - **专家评审**：采纳「单一 `ExpertReviewer` 接缝」方案。新增
-    `sisyphus_types::ExpertReviewer`，把 `intelligence_manager` 里
+    `noema_types::ExpertReviewer`，把 `intelligence_manager` 里
     oracle/momus 的启发式判断与格式化整块移入
     `tools-llm-tools::expert_reviewer`。core 只负责收集输入（改动文件 +
     各节点输出）并接收 `Vec<String>` 建议，**不再知道 momus/oracle 存在**，
@@ -157,7 +157,7 @@
     图只含 `WasmSOPNode`，从不调用 `run_test`，且本地桩**返回错误而非伪造
     成功**，以免将来真的跑测试时静默虚报通过。
 
-  > 该 bin 在此之前即已无法编译（`sisyphus_tools_llm` 不可用、
+  > 该 bin 在此之前即已无法编译（`noema_tools_llm` 不可用、
   > `WasmSOPNode` 缺 `args` 字段），且位于 `sandbox` feature 之后，
   > 默认构建不覆盖。属于既有问题，本次未修。
 
@@ -167,12 +167,12 @@
 
 ## 后续变更（2026-12-31）
 
-`ContinuousBenchmark`（含 `Timer` / `BaselineComparison`）已从 `sisyphus-types::benchmark`
-进一步拆出为独立 crate `sisyphus-benchmark`（仅依赖 `sisyphus-types`，
-`sisyphus-tools-build` 不再再导出）。目标是把基准跟踪模块的编辑重编译
-级联从 `sisyphus-types` 的全体依赖方收缩到 `sisyphus-benchmark` 的直接依赖方；
-`sisyphus-core` 改为依赖 `sisyphus-benchmark`，仍保持对 `sisyphus-tools-*` 的零生产依赖。
+`ContinuousBenchmark`（含 `Timer` / `BaselineComparison`）已从 `noema-types::benchmark`
+进一步拆出为独立 crate `noema-benchmark`（仅依赖 `noema-types`，
+`noema-tools-build` 不再再导出）。目标是把基准跟踪模块的编辑重编译
+级联从 `noema-types` 的全体依赖方收缩到 `noema-benchmark` 的直接依赖方；
+`noema-core` 改为依赖 `noema-benchmark`，仍保持对 `noema-tools-*` 的零生产依赖。
 
-同批将 `sisyphus-tools-agent::developer`（`Developer`、类型、计划解析、检查点/审批）拆出为
-独立 crate `sisyphus-tools-developer`，缩短开发者模块编辑时的重编译级联；
-`sisyphus-cli::tools::developer` 保留门面再导出。
+同批将 `noema-tools-agent::developer`（`Developer`、类型、计划解析、检查点/审批）拆出为
+独立 crate `noema-tools-developer`，缩短开发者模块编辑时的重编译级联；
+`noema-cli::tools::developer` 保留门面再导出。

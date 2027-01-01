@@ -37,10 +37,10 @@
   ③ `list()` → 返回包含 "conventions"
   ④ `inject()` → 返回字符串包含 `<wisdom>` 标签
   ⑤ `get("conventions")` → 返回完整内容含时间戳
-- CLI 测试: ① `sisyphus wisdom record conventions "msg"` → 写入成功
-  ② `sisyphus wisdom list` → 显示 conventions
-  ③ `sisyphus wisdom show conventions` → 显示内容
-  ④ `sisyphus wisdom inject` → 输出含 `<wisdom>` 块
+- CLI 测试: ① `noema wisdom record conventions "msg"` → 写入成功
+  ② `noema wisdom list` → 显示 conventions
+  ③ `noema wisdom show conventions` → 显示内容
+  ④ `noema wisdom inject` → 输出含 `<wisdom>` 块
 - 预期: 所有操作在单元测试 + CLI 中覆盖
 
 ### 0.2 Session 自动上下文压缩
@@ -76,7 +76,7 @@
 
 - `SessionCheckpoint` 结构体：session_id, last_message_idx, timestamp, metadata
 - `session_save_checkpoint()` + `session_load_checkpoint()` + `session_clear_checkpoint()`
-- checkpoints 存储在 `.sisyphus/checkpoints/{session_id}.json`
+- checkpoints 存储在 `.noema/checkpoints/{session_id}.json`
 - `session_add_message()` 自动清理 checkpoint（标记恢复完成）
 - `session_continue()` 检测残留 checkpoint 并告警
 
@@ -127,9 +127,9 @@
 
 **为什么是 P1**: Code Review 是开发核心环节。当前无 `opencode pr <number>` 等效命令。
 
-- `sisyphus pr checkout <number>` — 检出 PR 到本地
-- `sisyphus pr review <number>` — 启动 Momus/Oracle review 管线
-- `sisyphus pr list` — 列出开放 PR
+- `noema pr checkout <number>` — 检出 PR 到本地
+- `noema pr review <number>` — 启动 Momus/Oracle review 管线
+- `noema pr list` — 列出开放 PR
 - 基于 `gh` CLI 封装（非从头实现 GitHub API）
 
 **交付物**:
@@ -161,12 +161,12 @@
 
 **为什么是 P2**: 当前仅 gRPC，IDE 插件、CI/CD、Webhook 集成需要 HTTP。
 
-- 在 sisyphus-bridge 上叠加 REST 层
+- 在 noema-bridge 上叠加 REST 层
 - 可选方案：axum 添加 HTTP listener（保留现有 gRPC）
 - Endpoint: `POST /api/execute`, `GET /api/sessions`, `POST /api/chat`
 
 **交付物**:
-- sisyphus-bridge HTTP listener（axum）
+- noema-bridge HTTP listener（axum）
 - OpenAPI schema（utoipa）
 - CI 集成示例（GitHub Action workflow）
 
@@ -204,7 +204,7 @@
 
 **为什么是 P2**: CI/CD 自动化是团队协作的基础设施。
 
-- `sisyphus github action` — 生成 GitHub Action workflow 模板
+- `noema github action` — 生成 GitHub Action workflow 模板
 - CI 模式：非交互式执行，结果直接输出到 Action log
 - PR 自动 review action
 

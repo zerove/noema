@@ -3,8 +3,8 @@
 状态：BLOCKED（无真实 VLM 凭据/样本/可访问端点）。
 
 ## 已具备（可直接执行）
-- 配置入口：`[visual] provider=http` + `SISYPHUS_VISUAL_*`（见 `config.example.toml` / `book/src/configuration.md`）。
-- 最小离线验证：`justrust test -p sisyphus-types --lib test_apply_env_overrides_visual_config`、`justrust test -p sisyphus_visual --lib provider_from_config`（exit_code=0，见 `run.log`）。
+- 配置入口：`[visual] provider=http` + `NOEMA_VISUAL_*`（见 `config.example.toml` / `book/src/configuration.md`）。
+- 最小离线验证：`justrust test -p noema-types --lib test_apply_env_overrides_visual_config`、`justrust test -p noema_visual --lib provider_from_config`（exit_code=0，见 `run.log`）。
 
 ## 解除阻塞所需输入
 - 可访问的 OpenAI-compatible vision endpoint（或兼容网关）与 API key。

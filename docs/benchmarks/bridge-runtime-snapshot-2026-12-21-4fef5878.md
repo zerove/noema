@@ -3,8 +3,8 @@
 - captured_at_utc: 2026-12-21T01:31:31Z (approx, local capture window)
 - commit: 4fef5878
 - branch: master
-- binary: ./target/debug/sisyphus-bridge (prebuilt local debug binary)
-- start_env: `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true` (runtime-only; no repo config change)
+- binary: ./target/debug/noema-bridge (prebuilt local debug binary)
+- start_env: `NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true` (runtime-only; no repo config change)
 - bind: http `[::1]:8080`, grpc `[::1]:50051` (from startup logs)
 - cognitive_workload_executed: false
 

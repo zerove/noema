@@ -6,7 +6,7 @@
 
 | 路径 | 指标示例 | 口径说明 |
 |---|---|---|
-| CLI 启动/帮助 | `time sisyphus --help`（冷/热） | 固定机器、工具链与构建配置；记录环境 |
+| CLI 启动/帮助 | `time noema --help`（冷/热） | 固定机器、工具链与构建配置；记录环境 |
 | Bridge 启动就绪 | 进程启动 → `/health` 可达耗时 | 本地配置、端口、依赖就绪状态需一致 |
 | WebUI 启动就绪 | 进程启动 → 首页/健康代理可达 | 同上 |
 | 典型只读请求 | `/health`、`/api/sops`、`/api/cluster/status` p50/p95 | 本地回环、固定负载与采样次数 |
@@ -32,7 +32,7 @@
 http_listening / grpc_listening），端到端就绪时间由 `scripts/measure-bridge-startup.sh`
 与 `scripts/single-node-bench-sample.sh bridge` 同口径测量。
 
-- 实跑（`./scripts/measure-bridge-startup.sh ./target/debug/sisyphus-bridge`）：
+- 实跑（`./scripts/measure-bridge-startup.sh ./target/debug/noema-bridge`）：
   - end_to_end_ready_ms ≈ 1530 ms（debug，dummy embedding，`cluster.enabled=false`）
   - phases：bridge_init ≈ 59 ms，`grpc_listening` ≈ 67 ms，`http_listening` ≈ 68 ms
   - `config_ms` 因 tracing 初始化先于阶段日志生效而未捕获（启动早期日志），属已知口径限制。

@@ -2,7 +2,7 @@
 
 - 采集时间（UTC）：2026-11-11
 - commit：`5b10b04`
-- 二进制：`/home/zeron/dev/opencodepro/target/debug/sisyphus-bridge`
+- 二进制：`/home/zeron/dev/opencodepro/target/debug/noema-bridge`
 - **实际监测窗口：601 秒（约 10.0 分钟）**，采样间隔 5 秒，共 119 个样本
 - 负载：每轮对 `/health` 与 `/api/metrics` 各发起一次只读请求
 

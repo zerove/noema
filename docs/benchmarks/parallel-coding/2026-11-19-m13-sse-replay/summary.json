@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "cargo test -j 1 -p sisyphus-bridge --lib sse_replay && cargo test -j 1 -p sisyphus-bridge --lib replay && cargo test -j 1 -p sisyphus-bridge --lib stale_cursor && cargo test -j 1 -p sisyphus-bridge --lib router_replays && cargo test -j 1 -p sisyphus-bridge --lib http_openapi"
+      "cargo test -j 1 -p noema-bridge --lib sse_replay && cargo test -j 1 -p noema-bridge --lib replay && cargo test -j 1 -p noema-bridge --lib stale_cursor && cargo test -j 1 -p noema-bridge --lib router_replays && cargo test -j 1 -p noema-bridge --lib http_openapi"
     ],
     "exit_code": 0,
     "elapsed_ms": 8235,

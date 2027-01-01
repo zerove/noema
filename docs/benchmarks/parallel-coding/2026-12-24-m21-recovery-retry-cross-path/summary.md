@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc justrust\ test\ -p\ sisyphus-tools-agent\ --lib\ recovery_retry\ \&\&\ justrust\ test\ -p\ sisyphus-bridge\ --lib\ --\ team_execute_recovery_retry_rounds_retry_only_retryable\ team_execute_impact_retry_rounds_default_to_fail_affected_pending\ bridge_team_planner_decomposes_goal 
+bash -lc justrust\ test\ -p\ noema-tools-agent\ --lib\ recovery_retry\ \&\&\ justrust\ test\ -p\ noema-bridge\ --lib\ --\ team_execute_recovery_retry_rounds_retry_only_retryable\ team_execute_impact_retry_rounds_default_to_fail_affected_pending\ bridge_team_planner_decomposes_goal 
 ```
 
 ### Result

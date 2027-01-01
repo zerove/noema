@@ -1,7 +1,7 @@
-# Sisyphus Project Dashboard
+# Noema Project Dashboard
 
 > **归档快照（2026-07-31）**：本文件是历史状态快照，其中 crate 数量、测试数、
-> RPC/端点计数与 `sisyphus-api`/`sisyphus-sdk` 的 Production 标记均已过时
+> RPC/端点计数与 `noema-api`/`noema-sdk` 的 Production 标记均已过时
 > （两个 crate 已归档至 `ide/`）。当前状态以 CI 实跑输出与 `book/` 为准；
 > 不要更新本快照，也不要把它当作活文档引用。
 
@@ -14,19 +14,19 @@
 
 | Crate | Status | Tests | Key Metrics |
 |-------|--------|-------|-------------|
-| **sisyphus-core** | ✅ Production | 87 | Cognitive loop v1+v2, DAG executor |
-| **sisyphus-bridge** | ✅ Production | 37 integration | gRPC (17 RPCs) + REST (34 endpoints) |
-| **sisyphus-cli** | ✅ Production | 52 | clap CLI + ratatui TUI (lib + bin) |
-| **sisyphus-types** | ✅ Production | 29 | Config, traits, shared types |
-| **sisyphus-webui** | ✅ Production | - | axum + HTMX + SSE dashboard |
-| **sisyphus-sandbox** | ✅ Production | - | wasmtime + fuel + memory limits |
-| **sisyphus-sandboxd** | ✅ Production | 6 | stdio + gRPC dual-mode daemon |
-| **sisyphus-mem** | ✅ Production | - | L1 (DashMap) + L2 (SQLite) + Vector |
-| **sisyphus-intel** | ✅ Production | 121 | Simulation, synthesis, planners |
-| **sisyphus-api** | ✅ Production | 6 | REST API models (roundtrip) |
-| **sisyphus-sdk** | ✅ Production | 10 | Rust SDK client + models |
-| **sisyphus-tools-*** (10) | ✅ Production | - | 40+ tool modules |
-| **sisyphus-tests** | ✅ Production | - | E2E cross-project integration |
+| **noema-core** | ✅ Production | 87 | Cognitive loop v1+v2, DAG executor |
+| **noema-bridge** | ✅ Production | 37 integration | gRPC (17 RPCs) + REST (34 endpoints) |
+| **noema-cli** | ✅ Production | 52 | clap CLI + ratatui TUI (lib + bin) |
+| **noema-types** | ✅ Production | 29 | Config, traits, shared types |
+| **noema-webui** | ✅ Production | - | axum + HTMX + SSE dashboard |
+| **noema-sandbox** | ✅ Production | - | wasmtime + fuel + memory limits |
+| **noema-sandboxd** | ✅ Production | 6 | stdio + gRPC dual-mode daemon |
+| **noema-mem** | ✅ Production | - | L1 (DashMap) + L2 (SQLite) + Vector |
+| **noema-intel** | ✅ Production | 121 | Simulation, synthesis, planners |
+| **noema-api** | ✅ Production | 6 | REST API models (roundtrip) |
+| **noema-sdk** | ✅ Production | 10 | Rust SDK client + models |
+| **noema-tools-*** (10) | ✅ Production | - | 40+ tool modules |
+| **noema-tests** | ✅ Production | - | E2E cross-project integration |
 
 ## CI Pipeline (Full Coverage)
 
@@ -90,8 +90,8 @@ v2: + AdaptiveDepthController              [INTEGRATED]
 ```bash
 # Build and run
 make check-all
-cargo run -p sisyphus-bridge    # gRPC + REST
-cargo run -p sisyphus-cli -i    # TUI
+cargo run -p noema-bridge    # gRPC + REST
+cargo run -p noema-cli -i    # TUI
 
 # Test (full workspace, ~3 min)
 cargo test --workspace

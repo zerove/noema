@@ -17,9 +17,9 @@ OUT=docs/benchmarks/cognitive-stage-baseline.local.md ./scripts/cognitive-stage-
 - 纳入仓库的记录：`docs/benchmarks/cognitive-stage-baseline-<YYYY-MM-DD>-<commit>.md`（与默认输出同名，可直接 `cp` 归档并在下方索引追加一行）
 
 覆盖内容（由脚本固定口径执行）：
-- `sisyphus-metrics` 阶段指标 smoke
-- `sisyphus-core` 固定样本基线 / 多样本矩阵 / 静态 cap 对照 / 候选 cap 对照 / 图规模 / 失败模式
-- `sisyphus-tools-llm` mock retry/timeout 基线（`--ignored`）
+- `noema-metrics` 阶段指标 smoke
+- `noema-core` 固定样本基线 / 多样本矩阵 / 静态 cap 对照 / 候选 cap 对照 / 图规模 / 失败模式
+- `noema-tools-llm` mock retry/timeout 基线（`--ignored`）
 
 说明：该基线用于 P1 准入证据（成功率、收敛迭代数、阶段成本/偏差/token 快照）。在未满足 ADR-022 门槛前，不实现 predict/reflect/evolve 自适应配额。
 

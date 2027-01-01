@@ -67,7 +67,7 @@ WASM 执行不是主要耗时——真实成本在 LLM 调用与工具 I/O 上�
 ## 仍未测量的部分
 
 - 真实生产负载下的分布（`tools/` 下目前只有测试 fixture）
-- `sisyphus-core` 认知循环整体基准（`cargo bench -p sisyphus-core`）未做跨版本对照
+- `noema-core` 认知循环整体基准（`cargo bench -p noema-core`）未做跨版本对照
 - 多工具并发场景（pooling allocator 在竞争下的表现）
 
 以上都会影响"是否值得优化"的判断，目前不足以支撑行动。

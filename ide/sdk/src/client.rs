@@ -1,17 +1,17 @@
-//! Sisyphus API client.
+//! Noema API client.
 
 use crate::error::SdkError;
 use crate::models::*;
 use serde_json::Value;
 
-/// Client for the Sisyphus REST API
-pub struct SisyphusClient {
+/// Client for the Noema REST API
+pub struct NoemaClient {
     base_url: String,
     http: reqwest::Client,
 }
 
-impl SisyphusClient {
-    /// Create a new client pointing to the Sisyphus API server
+impl NoemaClient {
+    /// Create a new client pointing to the Noema API server
     pub fn new(base_url: &str) -> Self {
         Self {
             base_url: base_url.trim_end_matches('/').to_string(),
@@ -132,19 +132,19 @@ mod tests {
 
     #[test]
     fn test_client_creation() {
-        let client = SisyphusClient::new("http://localhost:3000");
+        let client = NoemaClient::new("http://localhost:3000");
         assert_eq!(client.base_url, "http://localhost:3000");
     }
 
     #[test]
     fn test_url_construction() {
-        let client = SisyphusClient::new("http://localhost:3000");
+        let client = NoemaClient::new("http://localhost:3000");
         assert_eq!(
             client.url("/api/state"),
             "http://localhost:3000/api/state"
         );
         // Trailing slash should be normalized
-        let client2 = SisyphusClient::new("http://localhost:3000/");
+        let client2 = NoemaClient::new("http://localhost:3000/");
         assert_eq!(client2.url("/health"), "http://localhost:3000/health");
     }
 }

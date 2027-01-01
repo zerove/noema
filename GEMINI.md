@@ -1,11 +1,11 @@
-# Sisyphus 26.0 — Cognitive Execution Engine
+# Noema 26.0 — Cognitive Execution Engine
 
 > **归档快照（历史文档，未维护）**：本文是早期生成的竞争性项目说明，**不是权威
 > 来源**，且与当前实现有实质差异——例如它把核心循环写成
 > `Synthesize → Predict → Execute → Reflect → Evolve`（5 阶段），而权威描述是
 > 4 阶段的 `预测 → 执行 → 反思 → 演进`（`Synthesize` 是目标到 SOP 的合成阶段，
 > 不属于每轮认知循环）；文中的 crate 列表、版本号与测试计数同样已过时。
-> 以 `AGENTS.md`、`book/src/architecture.md` 与 `crates/sisyphus-core/src/` 为准。
+> 以 `AGENTS.md`、`book/src/architecture.md` 与 `crates/noema-core/src/` 为准。
 > 保留本文仅为历史参考，不要据此实现或对账。
 
 Asynchronous, memory-first cognitive engine for predictive SOP (Standard Operating Procedure) execution.
@@ -20,13 +20,13 @@ Built in Rust with async-reactive architecture.
 ## Architecture
 
 ```
-SisyphusBridge (gRPC)
+NoemaBridge (gRPC)
        ↓
-SisyphusKernel — orchestrator
+NoemaKernel — orchestrator
   ├── Executor — DAG-based async SOP execution with JoinSet
   ├── MfsStore — Memory-First State (DashMap L1 + SQLite L2)
   ├── ToolExecutor — Wasmtime sandbox (fuel-limited, module cached)
-  └── SisyphusIntel — cognitive loop
+  └── NoemaIntel — cognitive loop
        ├── Synthesizer — GoalDrivenSynthesizer (verb parsing → DAG)
        ├── Simulator — MonteCarloSimulator (experience-weighted random walk)
        ├── Reflector — StandardReflector (trace analysis + ErrorCategory)
@@ -188,13 +188,13 @@ Mutates SOP nodes based on reflection feedback:
 *   Check (fast): `cargo check`
 
 ### Run & Dev
-*   Bridge server: `cargo run -p sisyphus-bridge`
-*   Integration stress: `cargo run -p sisyphus-core --bin integration_stress`
-*   Bridge client: `cargo run -p sisyphus-bridge --bin client`
+*   Bridge server: `cargo run -p noema-bridge`
+*   Integration stress: `cargo run -p noema-core --bin integration_stress`
+*   Bridge client: `cargo run -p noema-bridge --bin client`
 
 ### Testing
 *   All tests: `cargo test`
-*   Specific crate tests: `cargo test -p sisyphus-mem`
+*   Specific crate tests: `cargo test -p noema-mem`
 *   Specific test: `cargo test -- -t test_name`
 
 ### Formatting & Linting
@@ -240,18 +240,18 @@ When staging and committing changes, use Conventional Commits format for clarity
 ├── Cargo.toml                          # Workspace root
 ├── GEMINI.md                           # This instruction context file
 ├── crates/
-│   ├── sisyphus-types/                 # Shared types: SOPGraph, SOPNode traits, ToolExecutor
-│   ├── sisyphus-mem/                   # Memory-First State: MfsStore (DashMap L1 + SQLite L2)
-│   ├── sisyphus-intel/                 # Cognitive loop: flow synthesis, MC simulation, reflection, evolution
+│   ├── noema-types/                 # Shared types: SOPGraph, SOPNode traits, ToolExecutor
+│   ├── noema-mem/                   # Memory-First State: MfsStore (DashMap L1 + SQLite L2)
+│   ├── noema-intel/                 # Cognitive loop: flow synthesis, MC simulation, reflection, evolution
 │   │   ├── src/lib.rs                  # GoalDrivenSynthesizer, MonteCarloSimulator, StandardReflector,
 │   │   │                               #   FuelPricer (Simple/Adaptive), StandardEvolver, ErrorCategory
 │   │   └── tests/                      # Unit tests inline in lib.rs
-│   ├── sisyphus-core/                  # Kernel orchestrator: DAG executor, recursive cognitive loop
-│   │   ├── src/lib.rs                  # Executor, SisyphusKernel, execute_with_cognition, CognitiveReport
+│   ├── noema-core/                  # Kernel orchestrator: DAG executor, recursive cognitive loop
+│   │   ├── src/lib.rs                  # Executor, NoemaKernel, execute_with_cognition, CognitiveReport
 │   │   └── tests/
 │   │       └── cognitive_loop_test.rs  # 4 integration tests for recursive cognitive loop
-│   ├── sisyphus-sandbox/               # Wasmtime sandbox for tool execution (fuel-limited)
-│   └── sisyphus-bridge/                # gRPC bridge server
+│   ├── noema-sandbox/               # Wasmtime sandbox for tool execution (fuel-limited)
+│   └── noema-bridge/                # gRPC bridge server
 │       ├── src/main.rs                 # Server entry point
 │       └── src/client.rs               # Client example
 ```

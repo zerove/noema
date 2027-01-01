@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "cargo test -j 1 -p sisyphus-bridge --lib team_execute_handler_broadcasts_scoped_events && cargo test -j 1 -p sisyphus-bridge --lib forward_team_events_injects_scope_dimensions && cargo test -j 1 -p sisyphus-bridge --lib goal_filter && cargo test -j 1 -p sisyphus-bridge --lib every_route_is_documented"
+      "cargo test -j 1 -p noema-bridge --lib team_execute_handler_broadcasts_scoped_events && cargo test -j 1 -p noema-bridge --lib forward_team_events_injects_scope_dimensions && cargo test -j 1 -p noema-bridge --lib goal_filter && cargo test -j 1 -p noema-bridge --lib every_route_is_documented"
     ],
     "exit_code": 0,
     "elapsed_ms": 3514,

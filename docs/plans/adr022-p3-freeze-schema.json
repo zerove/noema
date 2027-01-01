@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sisyphus:adr022-p3-freeze:v1",
+  "$id": "urn:noema:adr022-p3-freeze:v1",
   "title": "ADR-022 P3 pre-registration freeze file (design draft)",
   "description": "Design draft for the Phase 0/1/2 freeze record required by protocol section 5. Validated as a Draft 2020-12 JSON Schema by evals/p3_freeze_check.rs (smoke only); completing this file does not approve data collection, shadow writes, or A/B launch.",
   "type": "object",

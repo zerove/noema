@@ -1,4 +1,4 @@
-# Sisyphus 架构评审（2026-08-26）
+# Noema 架构评审（2026-08-26）
 
 > 范围：全工作区约 9.5 万行 Rust，30 个成员 crate。方法：文档比对（README / book / ADR / ROADMAP / EVOLUTION_PLAN）+ 源码逐层审查（core 认知循环、bridge 链路、mem 存储层、tools 层、CI 与测试）。所有论断附文件级证据。
 
@@ -22,8 +22,8 @@
 
 - **A1. v2 组件半接线（✅ 已决断实施）**：`ParallelBranchPredictor::evaluate_branches` 仅被 benches 引用、主循环从未调用 → 已删除（含 BranchEvaluation、benches、相关测试，约 350 行），ADR 005 已修订；深度预算双重计算已去重（`budget_from_depth` 复用单次 ComplexityAnalyzer 分析）。AdaptiveDepthController 与 AnomalyDetector 确认真实接线，保留。
 - **A2. 共享状态跨执行污染（已证实的并发路径）**：gRPC `ExecuteSop` → `run_execution` → `kernel.execute_goal` → `execute_with_cognition` → `run_cognitive_loop`，tonic 天然并发且无互斥；更强的是 `kernel/execution.rs:527,583` 的 `execute_composite` 用 `JoinSet.spawn` **主动并行**多个循环实例，每个都写共享 `self.config`（cognitive_loop.rs:88 写回 max_iterations/convergence_threshold）。`depth_controller.reset()` 全局 0 个调用点，置信度历史跨执行累积导致误判收敛。`active_executions` 以 sop_id 为键互写。
-- **A3. sisyphus-api 孤儿化（✅ 已归档实施）**：无下游依赖者，4 个端点与 bridge 内置 71 个 HTTP 端点重叠 → `sisyphus-api` 与其唯一"消费者" `sisyphus-sdk`（Rust SDK，自身亦零使用者；ide/ 下 go/python/ts SDK 均面向 bridge:8080）一并移至 `ide/api`、`ide/sdk` 归档（git mv 保留历史），移出 workspace members 与 CI（test-api-sdk job 删除）。models.rs 中 Vector/Memory 模型本就是无 handler 的死定义，随归档一并处理。
-- **A4. 认知循环配置全链路断层（三次复核确认）**：`config.example.toml` 与 `book/src/configuration.md` 详细记载了 `[cognitive_loop]` 及 `[cognitive_loop.adaptive_depth]` 共 6 个可调参数与环境变量，但生产装配路径 `SisyphusKernel::new` 硬编码 `CognitiveLoopConfig::default()`（kernel/construction.rs:88），bridge 从不传递已解析的 `Config.cognitive_loop`；唯一的接线入口 `with_cognitive_loop_config` 在全仓库（含 ide/、evals/、webui/）零调用。且循环内动态深度计算会覆盖基线的 max_iterations/convergence_threshold（P0-1b 已局部化），因此**用户在配置文件或环境变量中设置的认知循环参数实际从不生效**。AdaptiveDepthController 同样以硬编码默认值构造（StrategicManager::new 中 `AdaptiveDepthController::default()`），未读取 `adaptive_depth` 配置段。
+- **A3. noema-api 孤儿化（✅ 已归档实施）**：无下游依赖者，4 个端点与 bridge 内置 71 个 HTTP 端点重叠 → `noema-api` 与其唯一"消费者" `noema-sdk`（Rust SDK，自身亦零使用者；ide/ 下 go/python/ts SDK 均面向 bridge:8080）一并移至 `ide/api`、`ide/sdk` 归档（git mv 保留历史），移出 workspace members 与 CI（test-api-sdk job 删除）。models.rs 中 Vector/Memory 模型本就是无 handler 的死定义，随归档一并处理。
+- **A4. 认知循环配置全链路断层（三次复核确认）**：`config.example.toml` 与 `book/src/configuration.md` 详细记载了 `[cognitive_loop]` 及 `[cognitive_loop.adaptive_depth]` 共 6 个可调参数与环境变量，但生产装配路径 `NoemaKernel::new` 硬编码 `CognitiveLoopConfig::default()`（kernel/construction.rs:88），bridge 从不传递已解析的 `Config.cognitive_loop`；唯一的接线入口 `with_cognitive_loop_config` 在全仓库（含 ide/、evals/、webui/）零调用。且循环内动态深度计算会覆盖基线的 max_iterations/convergence_threshold（P0-1b 已局部化），因此**用户在配置文件或环境变量中设置的认知循环参数实际从不生效**。AdaptiveDepthController 同样以硬编码默认值构造（StrategicManager::new 中 `AdaptiveDepthController::default()`），未读取 `adaptive_depth` 配置段。
 
 ### B. 认知质量层（高）
 
@@ -34,7 +34,7 @@
 
 ### C. 工程质量层（中）
 
-> 勘误（2026-08-26 二次复核）：初版按文件名过滤统计得"约 886 处"，该数字将文件尾部内联 `#[cfg(test)]` 模块误计入生产代码。精确截断内联测试模块后，**真实生产代码仅约 39 处**，其中 16 处在 benches、7 处在 build.rs、6 处在 sisyphus-tests crate；核心运行时路径合计约 10 处（sdk 3、config_store 2、momus 2、observability 2、tauri 1）。项目自身的错误处理纪律实际执行良好，此问题降级为低优先级清理项。
+> 勘误（2026-08-26 二次复核）：初版按文件名过滤统计得"约 886 处"，该数字将文件尾部内联 `#[cfg(test)]` 模块误计入生产代码。精确截断内联测试模块后，**真实生产代码仅约 39 处**，其中 16 处在 benches、7 处在 build.rs、6 处在 noema-tests crate；核心运行时路径合计约 10 处（sdk 3、config_store 2、momus 2、observability 2、tauri 1）。项目自身的错误处理纪律实际执行良好，此问题降级为低优先级清理项。
 
 - 错误类型三风格并存：`IntelError` 枚举、裸 `String`（simulation.rs 多处）、`anyhow::Result`（MfsStore），跨层语义丢失。
 - ~~`UserMemoryStore.recall` 先取全局 top_k×10 再按会话前缀过滤，多会话下目标记录可能不在截断窗口内~~ ✅ 已修复（commit 83d64b9）：改为 `search_similar_filtered` SQL 层 `WHERE id LIKE` 前缀先过滤再打分截断，消除截断窗口；回归测试覆盖跨会话饿死/隔离/top_k 语义。
@@ -55,7 +55,7 @@
 ### P1 架构收敛（2-4 周）
 4. 决断 v1/v2 关系：接入 ParallelBranchPredictor 或删除并修订 ADR 005；自适应深度保留 ComplexityAnalyzer 初始预算 + AdaptiveDepthController 运行时终止，去掉双重计算
 5. 演进信号枚举化（✅ 已实施，8ceaf33）：落地为 `ReflectionReport` 新增 `improvement_signals: Vec<ImprovementKind>` 双轨字段而非替换 suggestions——保留人类可读文本供展示/经验沉淀，机器决策只读结构化信号；与提案的差异：未带 NodeId（当前演化器按轨迹 records 定位节点，signals 为图级信号），后续如需节点级定向演化再扩展
-6. sisyphus-api 合并入 bridge 或转为纯 OpenAPI 类型定义 crate
+6. noema-api 合并入 bridge 或转为纯 OpenAPI 类型定义 crate
 
 ### P2 认知能力提升（1-2 月）
 7. 真实嵌入接入：配置缺失时显式降级并告警（✅ 第一步已实施：非 openai provider 时启动日志显式 warn 说明伪嵌入无语义质量与检索退化，DummyEmbeddingClient 补充警示文档。✅ 第二步已实施（1b51f58）：`query_similar` 嵌入调用失败时词法回退——`jaccard_similarity` 对最近 500 条经验按词元重合度打分排序，过滤语义与主路径一致，warn 明示结果为词法而非语义；5 个 Jaccard 边界测试。召回率基准已实施：`recall-benchmark` binary 在主题化语料上对比两路径——Jaccard 词法回退 Recall@5=0.800 / MRR=1.000，显著优于伪向量检索的 0.333 / 0.476，为"嵌入不可用即走词法回退"提供数据支撑并带防回归断言）

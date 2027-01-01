@@ -45,7 +45,7 @@ ADR-010 的摘要把「我有什么」压缩成「每个 origin 我持有到第�
 
 ### 协议层：摘要携带空洞
 
-`sisyphus-types`：
+`noema-types`：
 
 ```rust
 pub struct OriginDigest { pub max: u64, pub holes: Vec<u64> }
@@ -88,7 +88,7 @@ proto 侧新增 `OriginDigest` 消息，`SyncRequest.origins` 为 `repeated`。�
 
 ## 验证
 
-`sisyphus-types` 单元测试 75/75；`sisyphus-bridge` 集群集成 17/17（含真实 gRPC 端到端）；`anti_entropy_integration` 7/7 通过。
+`noema-types` 单元测试 75/75；`noema-bridge` 集群集成 17/17（含真实 gRPC 端到端）；`anti_entropy_integration` 7/7 通过。
 
 注意 `anti_entropy_integration` 用的是内存存储（`VectorMemoryStore` + `DummyEmbeddingClient`），不是 SQLite。它覆盖反熵的请求/应答/分页/幂等合并路径，但**不**覆盖 SQLite 的持久化与崩溃恢复。持久化恢复路径的验证不在本 ADR 范围内——本次改动只触及摘要的计算与传输，不触及落盘。
 
@@ -121,9 +121,9 @@ proto 侧新增 `OriginDigest` 消息，`SyncRequest.origins` 为 `repeated`。�
 ## References
 
 - ADR-010 § 遗留（第三窗口）与 § 缺陷 6
-- `crates/sisyphus-types/src/experience.rs` — `OriginDigest` / `missing_keys` / `digest_from_keys`
-- `crates/sisyphus-bridge/src/peer/anti_entropy.rs` — 协议层差量计算与 wire 转换
-- `crates/sisyphus-bridge/src/peer/experience_sync.rs` — `Lagged` → 补齐信号
-- `crates/sisyphus-bridge/src/peer/fallback.rs` — `run_stream`、`recv_catchup`、`catchup_pending`
-- `crates/sisyphus-mem/src/experience_bank.rs` — `record_with_id` 的 counter 分配（连续性前提）
-- `crates/sisyphus-bridge-api/proto/cluster.proto` — `OriginDigest`
+- `crates/noema-types/src/experience.rs` — `OriginDigest` / `missing_keys` / `digest_from_keys`
+- `crates/noema-bridge/src/peer/anti_entropy.rs` — 协议层差量计算与 wire 转换
+- `crates/noema-bridge/src/peer/experience_sync.rs` — `Lagged` → 补齐信号
+- `crates/noema-bridge/src/peer/fallback.rs` — `run_stream`、`recv_catchup`、`catchup_pending`
+- `crates/noema-mem/src/experience_bank.rs` — `record_with_id` 的 counter 分配（连续性前提）
+- `crates/noema-bridge-api/proto/cluster.proto` — `OriginDigest`

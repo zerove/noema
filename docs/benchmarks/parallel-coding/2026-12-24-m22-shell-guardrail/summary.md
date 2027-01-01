@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc justrust\ test\ -j\ 1\ -p\ sisyphus-tools-system\ --lib\ permissions\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-tools-executor\ --lib\ dangerous_shell\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-cli\ --lib\ require_command\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-cli\ --lib\ shell_command 
+bash -lc justrust\ test\ -j\ 1\ -p\ noema-tools-system\ --lib\ permissions\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-tools-executor\ --lib\ dangerous_shell\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-cli\ --lib\ require_command\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-cli\ --lib\ shell_command 
 ```
 
 ### Result

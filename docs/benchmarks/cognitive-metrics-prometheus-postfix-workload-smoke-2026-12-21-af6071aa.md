@@ -3,12 +3,12 @@
 - captured_at_utc: 2026-12-21T15:20:00Z (approx)
 - commit: af6071aa (fix commit; this smoke run used freshly built debug binary containing the fix)
 - branch: master
-- binary: ./target/debug/sisyphus-bridge (freshly built)
+- binary: ./target/debug/noema-bridge (freshly built)
 - runtime_config (env only, no repo config change, no key recorded):
-  - `SISYPHUS_LLM_ENDPOINT=https://openrouter.ai/api/v1`
-  - `SISYPHUS_LLM_MODEL=google/gemma-4-31b-it:free`
-  - `SISYPHUS_LLM_API_KEY=<redacted>`
-  - `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true`
+  - `NOEMA_LLM_ENDPOINT=https://openrouter.ai/api/v1`
+  - `NOEMA_LLM_MODEL=google/gemma-4-31b-it:free`
+  - `NOEMA_LLM_API_KEY=<redacted>`
+  - `NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true`
 
 ## Workload (real)
 - `POST /api/execute/goal` with `{"goal":"Say hello in one short sentence.","sop_id":"default","event_tx":false}`
@@ -19,24 +19,24 @@
 
 ## /api/metrics (Prometheus, filtered)
 ```text
-# HELP sisyphus_cognitive_stage_executions_total Cognitive loop stage executions (global snapshot)
-# TYPE sisyphus_cognitive_stage_executions_total counter
-# HELP sisyphus_cognitive_stage_duration_seconds_total Cognitive loop stage duration seconds (global snapshot)
-# TYPE sisyphus_cognitive_stage_duration_seconds_total counter
-# HELP sisyphus_cognitive_stage_tokens_total Cognitive loop stage token usage (global snapshot)
-# TYPE sisyphus_cognitive_stage_tokens_total counter
-sisyphus_cognitive_stage_executions_total{stage="predict"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="predict"} 0.00883
-sisyphus_cognitive_stage_tokens_total{stage="predict"} 0
-sisyphus_cognitive_stage_executions_total{stage="execute"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="execute"} 26.60288
-sisyphus_cognitive_stage_tokens_total{stage="execute"} 0
-sisyphus_cognitive_stage_executions_total{stage="reflect"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="reflect"} 1.638559
-sisyphus_cognitive_stage_tokens_total{stage="reflect"} 61
-sisyphus_cognitive_stage_executions_total{stage="evolve"} 1
-sisyphus_cognitive_stage_duration_seconds_total{stage="evolve"} 0.010475
-sisyphus_cognitive_stage_tokens_total{stage="evolve"} 0
+# HELP noema_cognitive_stage_executions_total Cognitive loop stage executions (global snapshot)
+# TYPE noema_cognitive_stage_executions_total counter
+# HELP noema_cognitive_stage_duration_seconds_total Cognitive loop stage duration seconds (global snapshot)
+# TYPE noema_cognitive_stage_duration_seconds_total counter
+# HELP noema_cognitive_stage_tokens_total Cognitive loop stage token usage (global snapshot)
+# TYPE noema_cognitive_stage_tokens_total counter
+noema_cognitive_stage_executions_total{stage="predict"} 1
+noema_cognitive_stage_duration_seconds_total{stage="predict"} 0.00883
+noema_cognitive_stage_tokens_total{stage="predict"} 0
+noema_cognitive_stage_executions_total{stage="execute"} 1
+noema_cognitive_stage_duration_seconds_total{stage="execute"} 26.60288
+noema_cognitive_stage_tokens_total{stage="execute"} 0
+noema_cognitive_stage_executions_total{stage="reflect"} 1
+noema_cognitive_stage_duration_seconds_total{stage="reflect"} 1.638559
+noema_cognitive_stage_tokens_total{stage="reflect"} 61
+noema_cognitive_stage_executions_total{stage="evolve"} 1
+noema_cognitive_stage_duration_seconds_total{stage="evolve"} 0.010475
+noema_cognitive_stage_tokens_total{stage="evolve"} 0
 ```
 
 ## /api/cognitive/stage-metrics (JSON)

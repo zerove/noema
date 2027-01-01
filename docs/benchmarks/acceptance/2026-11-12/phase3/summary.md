@@ -5,10 +5,10 @@
 
 | 任务 | 状态 | 证据 | 复现命令 |
 |---|---|---|---|
-| T3.1 自定义开发命令 | DONE | `custom_command` 模块 + `sisyphus command list/show/run` + TUI `/commands`；11 loader + 4 输出 + 2 审批单测 | ``cargo test -p sisyphus-tools-session --lib custom_command`` |
+| T3.1 自定义开发命令 | DONE | `custom_command` 模块 + `noema command list/show/run` + TUI `/commands`；11 loader + 4 输出 + 2 审批单测 | ``cargo test -p noema-tools-session --lib custom_command`` |
 | T3.2 Provider 交互式引导 | DONE（本地真实 provider） | `provider login/test/remove` 真实调用；12/12 断言 PASS（ollama 真实 completion + mock 401/404/HTML/不可达，失败均不写配置）；附带修复 `request_timeout_secs` 被 5s 硬编码钳制 —— 详见 `t3-2-provider-onboarding.md` | ``bash scripts/t3-2-provider-onboarding.sh`` |
-| T3.3 启动分段归因与优化 | DONE | bridge `startup_phase_*_ms`（end_to_end_ready_ms≈1530ms）+ TUI 首帧 PTY 测量（p50≈14.3ms）；`scripts/measure-bridge-startup.sh`、`scripts/measure-tui-first-frame.sh` | ``./scripts/measure-tui-first-frame.sh ./target/debug/sisyphus 3`` |
-| T3.4 并行冲突感知 | DONE | `team/conflict.rs`：`detect_conflicts` + `partition_by_write_conflicts`；冲突告警 + 波次串行化；6 个新单测 | ``cargo test -p sisyphus-tools-agent --lib conflict`` |
+| T3.3 启动分段归因与优化 | DONE | bridge `startup_phase_*_ms`（end_to_end_ready_ms≈1530ms）+ TUI 首帧 PTY 测量（p50≈14.3ms）；`scripts/measure-bridge-startup.sh`、`scripts/measure-tui-first-frame.sh` | ``./scripts/measure-tui-first-frame.sh ./target/debug/noema 3`` |
+| T3.4 并行冲突感知 | DONE | `team/conflict.rs`：`detect_conflicts` + `partition_by_write_conflicts`；冲突告警 + 波次串行化；6 个新单测 | ``cargo test -p noema-tools-agent --lib conflict`` |
 
 ## 复现方式
 

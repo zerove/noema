@@ -26,7 +26,7 @@ cargo=cargo 1.100.0 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_impact_retry_recovers_failed_pending_task\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_impact_retry_disabled_with_zero_rounds\ \&\&\ cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_impact_retry_skips_non_impact_failures 
+bash -lc cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_impact_retry_recovers_failed_pending_task\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_impact_retry_disabled_with_zero_rounds\ \&\&\ cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_impact_retry_skips_non_impact_failures 
 ```
 
 ### Result

@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）索引
 
-本目录记录 Sisyphus 的重要架构决策。每份 ADR 保留**当时的推理与取舍**，
+本目录记录 Noema 的重要架构决策。每份 ADR 保留**当时的推理与取舍**，
 后续变更以「Amended / Superseded」形式追加，不重写历史。
 
 | # | 标题 | 状态 | 日期 |
@@ -18,7 +18,7 @@
 | [011](./011-lagged-catchup-and-digest-holes.md) | 广播 Lagged 的闭合与摘要空洞表达 | Implemented | 2026-10-02 |
 | [012](./012-keyset-pagination-cursor.md) | 反熵分页改用主键游标 | Accepted | 2026-10-02 |
 | [013](./013-reuse-catchup-receiver-across-reconnect.md) | 补齐信号跨重连复用接收器 | Implemented（修正记录） | 2026-10-02 |
-| [014](./014-break-core-tools-dependency.md) | 解除 sisyphus-core 对 sisyphus-tools-* 的反向依赖 | Accepted（四阶段完成） | — |
+| [014](./014-break-core-tools-dependency.md) | 解除 noema-core 对 noema-tools-* 的反向依赖 | Accepted（四阶段完成） | — |
 | [015](./015-reverse-anti-entropy-pull.md) | 反向反熵拉取（服务端流建立后主动拉 dialer） | Implemented（2026-11-05） | 2026-11-05 |
 | [016](./016-federated-experience-aggregation.md) | 联邦经验聚合（入站经验质量门槛） | Implemented（2026-11-05） | 2026-11-05 |
 | [017](./017-strategy-weights-consensus.md) | 集群策略权重同步（每节点快照 + generation 取新） | Implemented（2026-11-06） | 2026-11-06 |
@@ -47,10 +47,10 @@
 
 对应实现与测试：
 
-- 协议/差量：`crates/sisyphus-bridge/src/peer/anti_entropy.rs`
-- 接收与应用：`crates/sisyphus-bridge/src/peer/experience_sync.rs`
-- 摘要与空洞：`crates/sisyphus-types/src/experience.rs`
-- 端到端：`crates/sisyphus-bridge/tests/anti_entropy_integration.rs`、
+- 协议/差量：`crates/noema-bridge/src/peer/anti_entropy.rs`
+- 接收与应用：`crates/noema-bridge/src/peer/experience_sync.rs`
+- 摘要与空洞：`crates/noema-types/src/experience.rs`
+- 端到端：`crates/noema-bridge/tests/anti_entropy_integration.rs`、
   `anti_entropy_partition_convergence.rs`、`cluster_integration.rs`、
   `chaos_partition_convergence.rs`、`chaos_one_sided_reverse_pull.rs`
 
@@ -62,9 +62,9 @@
    反向拉取）。
 2. **ADR-016** — 再决定「哪些不该收」（质量门槛，默认关闭）。
 
-实现：`crates/sisyphus-types/src/experience.rs`（评分纯函数）、
-`crates/sisyphus-bridge/src/peer/experience_sync.rs`（门槛接入）、
-`crates/sisyphus-types/src/config/sub.rs`（`[cluster.federated]`）。
+实现：`crates/noema-types/src/experience.rs`（评分纯函数）、
+`crates/noema-bridge/src/peer/experience_sync.rs`（门槛接入）、
+`crates/noema-types/src/config/sub.rs`（`[cluster.federated]`）。
 
 ## 集群策略权重阅读顺序
 
@@ -75,9 +75,9 @@
 3. **ADR-017** — 每节点一份快照 + `generation` 取新；为什么不用
    `Consensus::propose`（生产无 proposer，只写日志）。
 
-实现：`crates/sisyphus-types/src/strategy_weights.rs`（合并/聚合纯函数）、
-`crates/sisyphus-bridge/src/peer/strategy_weights.rs`（周期发布 + 入站合并）、
-`crates/sisyphus-bridge/src/peer/service.rs`（入站 `StateProposal` 投递）、
-`GET /api/strategy/weights`（`crates/sisyphus-bridge/src/http/handlers.rs`）。
-端到端：`crates/sisyphus-bridge/tests/cluster_integration.rs`
+实现：`crates/noema-types/src/strategy_weights.rs`（合并/聚合纯函数）、
+`crates/noema-bridge/src/peer/strategy_weights.rs`（周期发布 + 入站合并）、
+`crates/noema-bridge/src/peer/service.rs`（入站 `StateProposal` 投递）、
+`GET /api/strategy/weights`（`crates/noema-bridge/src/http/handlers.rs`）。
+端到端：`crates/noema-bridge/tests/cluster_integration.rs`
 （`test_two_node_strategy_weights_propagate_and_merge`）。

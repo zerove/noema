@@ -3,19 +3,19 @@
 - captured_at_utc: 2026-12-21T00:37:30Z
 - commit: 90af622b
 - branch: master
-- command: justrust test -p sisyphus-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_records_stage_cost_metrics
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture
-- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture
-- command: justrust test -p sisyphus-tools-llm --lib http_client::tests::test_http_client_retry_timeout_baseline_report -- --ignored --nocapture
+- command: justrust test -p noema-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_records_stage_cost_metrics
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture
+- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture
+- command: justrust test -p noema-tools-llm --lib http_client::tests::test_http_client_retry_timeout_baseline_report -- --ignored --nocapture
 
-## Metrics smoke (sisyphus-metrics)
+## Metrics smoke (noema-metrics)
 ```text
-justrust: test process started: sisyphus_metrics-466d66380247ff30 (pid 1978733)
+justrust: test process started: noema_metrics-466d66380247ff30 (pid 1978733)
 
 justrust: ok: 1 test passed in 0.6s
   time    startup 0.57s | compile 0.00s | after 0.01s
@@ -28,45 +28,45 @@ justrust: ok: 1 test passed in 0.6s
   more    `justrust log 20261221-083730430-1978643` full output, `justrust show 20261221-083730430-1978643` full profile
 ```
 
-## Cognitive loop stage guard baseline (sisyphus-core)
+## Cognitive loop stage guard baseline (noema-core)
 ```text
 justrust: ok: 1 test passed in 45.9s
   time    startup 2.19s | compile 43.63s | gaps 0.02s | tests 0.03s | after 0.05s
   idle    startup: cargo 2.2s
   target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
-  units   10 compiled (10 local, 0 deps, 0 build scripts), 303 fresh. Rebuilt because: sisyphus-tools-llm changed (9 crates); edited crates/sisyphus-tools-llm/src/http_client.rs (sisyphus-tools-llm)
+  units   10 compiled (10 local, 0 deps, 0 build scripts), 303 fresh. Rebuilt because: noema-tools-llm changed (9 crates); edited crates/noema-tools-llm/src/http_client.rs (noema-tools-llm)
   phases  compiler timings for 0/10 compiled units; missing phase data is not zero compiler work. `justrust show 20261221-083731103-1978742` explains coverage
-          sisyphus_core (test)              22.26s  cpu  23.6s    936 MB
-          sisyphus_tools_llm                 8.82s  cpu   3.8s    315 MB
-          sisyphus_mem                       3.48s  cpu   7.9s    430 MB
-          sisyphus_intel                     3.11s  cpu   9.2s    453 MB
+          noema_core (test)              22.26s  cpu  23.6s    936 MB
+          noema_tools_llm                 8.82s  cpu   3.8s    315 MB
+          noema_mem                       3.48s  cpu   7.9s    430 MB
+          noema_intel                     3.11s  cpu   9.2s    453 MB
   tests   1 passed, 0 failed, 0 ignored, 128 filtered out, 1 binary in 0.03s
   cpu     66.0s total (sampled process lower bound), avg 1.4/peak 8.6 of 12 cores; others used 0.9 cores
   memory  peak 1207 MB build, 936 MB largest rustc, 14.8 GB free; stalls cpu 1.30s mem 7.01s io 12.29s
   output  3 warnings shown, 0 hidden; 338 progress and 1 passing-test lines hidden
   waste   3 issues (estimated cost each; they can overlap):
-          ~ 34.8s  sisyphus-tools-build, sisyphus-mem, sisyphus_visual, sisyphus-knowledge, sisyphus-tools-llm-tools, sisyphus-tools-executor, sisyphus-intel, sisyphus-roadmap, sisyphus-core rebuilt only because sisyphus-tools-llm changed (edited crates/sisyphus-tools-llm/src/http_client.rs) (34.8s). Edits to shared upstream crates force downstream recompiles; `justrust split` shows which code to move out to stop this
+          ~ 34.8s  noema-tools-build, noema-mem, noema_visual, noema-knowledge, noema-tools-llm-tools, noema-tools-executor, noema-intel, noema-roadmap, noema-core rebuilt only because noema-tools-llm changed (edited crates/noema-tools-llm/src/http_client.rs) (34.8s). Edits to shared upstream crates force downstream recompiles; `justrust split` shows which code to move out to stop this
           ~  7.0s  tasks stalled 7.0s on memory (lowest available 14.8 GB, build peak 1.2 GB)
           ~  1.7s  cargo took 2.2s before compiling anything (resolving, fingerprinting, lock file, registry)
   more    `justrust log 20261221-083731103-1978742` full output, `justrust show 20261221-083731103-1978742` full profile
-  habit   `sisyphus_core (test)` test harness build has cost 235s over 7 runs this week (~34s each). Every edit recompiles the whole crate: `justrust split` shows where to cut it so edits rebuild a smaller piece; prefer `check` until tests are needed
+  habit   `noema_core (test)` test harness build has cost 235s over 7 runs this week (~34s each). Every edit recompiles the whole crate: `justrust split` shows where to cut it so edits rebuild a smaller piece; prefer `check` until tests are needed
 ```
 
-## Fixed-sample baseline report (sisyphus-core)
+## Fixed-sample baseline report (noema-core)
 ```text
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -86,24 +86,24 @@ justrust: ok: 1 test passed in 0.6s
   more    `justrust log 20261221-083817116-1979347` full output, `justrust show 20261221-083817116-1979347` full profile
 ```
 
-## Fixed-sample multi-baseline report (sisyphus-core)
+## Fixed-sample multi-baseline report (noema-core)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -127,24 +127,24 @@ justrust: ok: 3 tests passed in 0.8s
   more    `justrust log 20261221-083817766-1979424` full output, `justrust show 20261221-083817766-1979424` full profile
 ```
 
-## Fixed-sample static-cap control group (sisyphus-core, experimental cap)
+## Fixed-sample static-cap control group (noema-core, experimental cap)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -166,24 +166,24 @@ justrust: ok: 1 test passed in 0.6s
   more    `justrust log 20261221-083818643-1979599` full output, `justrust show 20261221-083818643-1979599` full profile
 ```
 
-## Fixed-sample candidate-cap comparison (sisyphus-core, experimental caps)
+## Fixed-sample candidate-cap comparison (noema-core, experimental caps)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -205,24 +205,24 @@ justrust: ok: 1 test passed in 0.7s
   more    `justrust log 20261221-083819280-1979687` full output, `justrust show 20261221-083819280-1979687` full profile
 ```
 
-## Fixed-sample graph-size baseline (sisyphus-core)
+## Fixed-sample graph-size baseline (noema-core)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -244,24 +244,24 @@ justrust: ok: 1 test passed in 0.8s
   more    `justrust log 20261221-083820076-1979826` full output, `justrust show 20261221-083820076-1979826` full profile
 ```
 
-## Fixed-sample failure-mode baseline (sisyphus-core)
+## Fixed-sample failure-mode baseline (noema-core)
 ```text
 warning: unused import: `super::*`
-  --> crates/sisyphus-core/src/internalization_manager.rs:97:9
+  --> crates/noema-core/src/internalization_manager.rs:97:9
    |
 97 |     use super::*;
    |         ^^^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused import: `sisyphus_types::asset::AssetKind`
-  --> crates/sisyphus-core/src/internalization_manager.rs:99:9
+warning: unused import: `noema_types::asset::AssetKind`
+  --> crates/noema-core/src/internalization_manager.rs:99:9
    |
-99 |     use sisyphus_types::asset::AssetKind;
+99 |     use noema_types::asset::AssetKind;
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 warning: unused variable: `initial_version`
-   --> crates/sisyphus-core/src/internalization_manager.rs:121:13
+   --> crates/noema-core/src/internalization_manager.rs:121:13
     |
 121 |         let initial_version = knowledge_manager.version();
     |             ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_initial_version`
@@ -283,7 +283,7 @@ justrust: ok: 1 test passed in 0.7s
   more    `justrust log 20261221-083820962-1979907` full output, `justrust show 20261221-083820962-1979907` full profile
 ```
 
-## HTTP retry/timeout failure-path baseline (sisyphus-tools-llm, mock)
+## HTTP retry/timeout failure-path baseline (noema-tools-llm, mock)
 ```text
 COGNITIVE_STAGE_BASELINE_RETRY_PATHS {"sample_count":3,"samples":[{"attempts_observed":2,"client_errors_total":0,"client_requests_total":2,"elapsed_ms":3,"outcome":"ok","sample":"get_500_then_200_oneshot_retry","status":200},{"attempts_observed":2,"client_errors_total":1,"client_requests_total":2,"elapsed_ms":204,"error":null,"outcome":"ok","sample":"get_timeout_then_200_oneshot_retry","status":200},{"attempts_observed":1,"client_errors_total":0,"client_requests_total":1,"outcome":"ok","sample":"post_500_no_retry_non_idempotent","status":500}]}
 

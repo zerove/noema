@@ -7,7 +7,7 @@
 
 ## Context
 
-Sisyphus 当前 `ClusterConsensus` 是 no-op（仅 logging），`share_experience` 是单节点发布到 registry REST API，**多节点同步缺失**。阶段 8.3 计划三项目标：
+Noema 当前 `ClusterConsensus` 是 no-op（仅 logging），`share_experience` 是单节点发布到 registry REST API，**多节点同步缺失**。阶段 8.3 计划三项目标：
 
 1. **peer 协议真实环境测试**（3 节点 bridge cluster 互连）
 2. **experience bank 跨实例同步**（CRDT 或 last-writer-wins）
@@ -19,13 +19,13 @@ Sisyphus 当前 `ClusterConsensus` 是 no-op（仅 logging），`share_experienc
 
 ### 1. Peer 协议（8.3.1）
 
-**位置**: `crates/sisyphus-bridge/src/peer/`
+**位置**: `crates/noema-bridge/src/peer/`
 
 **目标**: 3+ 节点 bridge 实例互相发现 + 状态同步（不依赖外部 registry）
 
 **协议**:
 - **gRPC bidirectional streaming**: `ClusterStream(stream ClusterEvent)` bidirectional RPC
-- **mDNS / DNS-SD 服务发现**: 多播 `224.0.0.251:5353` UDP，节点加入即广播 `_sisyphus-bridge._tcp.local`
+- **mDNS / DNS-SD 服务发现**: 多播 `224.0.0.251:5353` UDP，节点加入即广播 `_noema-bridge._tcp.local`
 - **事件类型**:
   - `PeerJoined { node_id, addr }`
   - `PeerLeft { node_id }`
@@ -37,7 +37,7 @@ Sisyphus 当前 `ClusterConsensus` 是 no-op（仅 logging），`share_experienc
 - 不依赖外部服务
 - TTL-based 故障检测（节点下线自动移除）
 
-**Proto 草案** (crates/sisyphus-bridge-api/proto/cluster.proto):
+**Proto 草案** (crates/noema-bridge-api/proto/cluster.proto):
 
 ```proto
 service Cluster {
@@ -74,7 +74,7 @@ message StateProposal {
 - LWW 比 OR-Set 简单（无需 tombstones）
 - Vector clock 提供因果序（a→b 不被颠倒）
 
-**数据结构** (`crates/sisyphus-types/src/experience.rs`):
+**数据结构** (`crates/noema-types/src/experience.rs`):
 
 ```rust
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -113,13 +113,13 @@ pub struct ExperienceTuple {
 
 ### Phase A (1 周): peer 协议骨架
 1. 新增 `cluster.proto` + 生成代码
-2. `sisyphus-bridge/src/peer/discovery.rs` (mDNS via `mdns-sd` crate)
-3. `sisyphus-bridge/src/peer/cluster_service.rs` (gRPC service impl)
+2. `noema-bridge/src/peer/discovery.rs` (mDNS via `mdns-sd` crate)
+3. `noema-bridge/src/peer/cluster_service.rs` (gRPC service impl)
 4. 集成到 `bridge_service.rs`：start 启动 discovery + cluster stream
 
 ### Phase B (1 周): Experience CRDT
 1. `ExperienceTuple` 加 `vector_clock` + `version` 字段
-2. `sisyphus-bridge/src/peer/experience_sync.rs` 合并逻辑
+2. `noema-bridge/src/peer/experience_sync.rs` 合并逻辑
 3. 集成到 `share_experience_impl`：本地 store + 广播 peer
 4. 测试：模拟 2 节点 + 100 个 exp 双向 sync，验证最终一致
 
@@ -156,7 +156,7 @@ pub struct ExperienceTuple {
 
 ## References
 
-- ClusterConsensus 当前实现: `crates/sisyphus-bridge/src/consensus.rs`
+- ClusterConsensus 当前实现: `crates/noema-bridge/src/consensus.rs`
 - 5 节点 bench baseline: `docs/benchmarks/consensus-v0.2.0-baseline.md`
 - TODO 阶段 8.3: `TODO.md` line 224-237
 - LWW-Element-Set CRDT: https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type

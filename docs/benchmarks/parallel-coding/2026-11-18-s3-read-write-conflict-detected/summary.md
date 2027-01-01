@@ -26,7 +26,7 @@ cargo=cargo 1.100.0 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc cargo\ test\ -j\ 1\ -p\ sisyphus-tools-agent\ --lib\ test_parallel_read_write_conflict_is_detected 
+bash -lc cargo\ test\ -j\ 1\ -p\ noema-tools-agent\ --lib\ test_parallel_read_write_conflict_is_detected 
 ```
 
 ### Result

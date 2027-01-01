@@ -74,7 +74,7 @@ version。
 **存量行**：`data/*.db` 中已写入的行保留旧格式主键，不会被新格式的检索命中，也不参与
 未来的反熵摘要。项目处于 0.x，清库重建即可，未写迁移脚本。
 
-回归保护：`crates/sisyphus-mem/tests/experience_id_collision.rs` 锁定同秒写入不丢与本地计数单调两项。
+回归保护：`crates/noema-mem/tests/experience_id_collision.rs` 锁定同秒写入不丢与本地计数单调两项。
 
 ### P1 修复方案的取舍（已决策）
 
@@ -207,13 +207,13 @@ message SyncPageEnd {
 | 位置 | 内容 |
 |------|------|
 | `proto/cluster.proto` | `SyncRequest`、`SyncPageEnd`，挂进 `ClusterEvent` oneof（字段 5、6） |
-| `sisyphus-types/src/experience.rs` | `ExperienceDigest`、`digest_from_keys`、`missing_keys`、`sorted_missing_keys` —— 纯函数，无 I/O |
-| `sisyphus-mem/src/store.rs` | `experience_digest()`、`experience_keys()`、`load_experiences_by_keys()`（500 条分批，避开 SQLite 变量数上限） |
-| `sisyphus-mem/src/experience_bank.rs` | `digest()` / `keys()` / `load_by_keys()` 访问接口 |
-| `sisyphus-bridge/src/peer/anti_entropy.rs` | `build_sync_page`、`serve_sync_request`、`request_sync` 及摘要载荷序列化 |
-| `sisyphus-bridge/src/peer/service.rs` | 收到 `SyncRequest` → 回送差量页 + `SyncPageEnd` |
-| `sisyphus-bridge/src/peer/fallback.rs` | `PagingCursor` 翻页游标，只由 `SyncPageEnd` 推进 |
-| `sisyphus-bridge/src/main.rs` | 装配：service 与拨号器都挂上真实经验库 |
+| `noema-types/src/experience.rs` | `ExperienceDigest`、`digest_from_keys`、`missing_keys`、`sorted_missing_keys` —— 纯函数，无 I/O |
+| `noema-mem/src/store.rs` | `experience_digest()`、`experience_keys()`、`load_experiences_by_keys()`（500 条分批，避开 SQLite 变量数上限） |
+| `noema-mem/src/experience_bank.rs` | `digest()` / `keys()` / `load_by_keys()` 访问接口 |
+| `noema-bridge/src/peer/anti_entropy.rs` | `build_sync_page`、`serve_sync_request`、`request_sync` 及摘要载荷序列化 |
+| `noema-bridge/src/peer/service.rs` | 收到 `SyncRequest` → 回送差量页 + `SyncPageEnd` |
+| `noema-bridge/src/peer/fallback.rs` | `PagingCursor` 翻页游标，只由 `SyncPageEnd` 推进 |
+| `noema-bridge/src/main.rs` | 装配：service 与拨号器都挂上真实经验库 |
 
 ### 实施中发现并修正的缺陷
 
@@ -231,13 +231,13 @@ message SyncPageEnd {
 | 项目 | 结果 |
 |------|------|
 | `cargo check-all` | 通过 |
-| `cargo check -p sisyphus-bridge --bins` | 通过（含 `main.rs` 装配） |
+| `cargo check -p noema-bridge --bins` | 通过（含 `main.rs` 装配） |
 | `cargo clippy`（改动 crate） | 无新增警告 |
 | `make ci-clippy`（全 workspace `-D warnings`） | 通过（修复了阻塞提交的工具链漂移，见下） |
-| `make test-all` | **4715 通过 / 0 失败** / 12 忽略（基线 4705）。⚠️ `cargo test-all` 按项目约定**排除 `sisyphus-bridge`**，故此数字不含本 ADR 新增用例 |
+| `make test-all` | **4715 通过 / 0 失败** / 12 忽略（基线 4705）。⚠️ `cargo test-all` 按项目约定**排除 `noema-bridge`**，故此数字不含本 ADR 新增用例 |
 | 反熵集成测试（`anti_entropy_integration`） | 7/7 通过（需单独运行） |
 | 集群集成测试（`cluster_integration`） | 14/14 通过（需单独运行） |
-| `sisyphus-types` 摘要纯函数用例 | 9/9 通过（已计入 `make test-all`） |
+| `noema-types` 摘要纯函数用例 | 9/9 通过（已计入 `make test-all`） |
 
 变异测试（手动注入缺陷，验证用例不是空断言）：
 
@@ -252,7 +252,7 @@ message SyncPageEnd {
 
 新增的 11 个用例覆盖：空摘要全量拉取、重连差量、幂等、多 origin 隔离、**翻页循环覆盖全部差量**、**差量为单页整数倍时 `more` 必须为 false**、载荷可解码且重复应用被 CRDT 判为 `Equal`。
 
-`crates/sisyphus-bridge/tests/anti_entropy_integration.rs` 走**真实 SQLite + 真实经验库**，专门覆盖纯函数测试看不到的部分：差量能否真的从库里按主键取回载荷、游标能否真的推进到下一页。其中「翻页循环覆盖全部差量」是 ADR-010 最关键的不变式——页边界丢失或游标不推进时该用例会失败。
+`crates/noema-bridge/tests/anti_entropy_integration.rs` 走**真实 SQLite + 真实经验库**，专门覆盖纯函数测试看不到的部分：差量能否真的从库里按主键取回载荷、游标能否真的推进到下一页。其中「翻页循环覆盖全部差量」是 ADR-010 最关键的不变式——页边界丢失或游标不推进时该用例会失败。
 
 注意该用例断言的是**覆盖完整**（不漏）而非**恰好一次**（不重）。在摘要不变的前提下分页恰好覆盖每条一次；摘要随本地落库推进后区间可能重叠（见上文缺陷 6）。用 `ExperienceDigest::new()` 构造固定摘要的纯函数用例走的正是前一种情形。
 
@@ -262,7 +262,7 @@ message SyncPageEnd {
 
 试过在 `build.rs` 里用 `server_attribute` / `client_attribute` / `type_attribute` 压制，均无效——前两者只作用于生成的 client/server 结构体，`type_attribute` 对 service 无效。prost 的 `ServiceGenerator` 倒是可包装，但 `tonic_build` 的默认生成器是 `pub(crate)`，无法从外部替换。
 
-最终采用 crate 级 `#![allow(clippy::double_must_use)]`，与仓库内既有的 `#![allow(clippy::result_large_err)]` 同一手法（`sisyphus-bridge-api`、`sisyphus-tools-llm`、`sisyphus-tools-mcp`、`sisyphus-bridge`、`sisyphus-core`、`sisyphus-intel`、`sisyphus-tools-agent`、`sisyphus-visual`）。放行范围限于本 crate，且只针对这一个 lint，不影响手写代码的其他约束。
+最终采用 crate 级 `#![allow(clippy::double_must_use)]`，与仓库内既有的 `#![allow(clippy::result_large_err)]` 同一手法（`noema-bridge-api`、`noema-tools-llm`、`noema-tools-mcp`、`noema-bridge`、`noema-core`、`noema-intel`、`noema-tools-agent`、`noema-visual`）。放行范围限于本 crate，且只针对这一个 lint，不影响手写代码的其他约束。
 
 ### 遗留
 
@@ -282,11 +282,11 @@ message SyncPageEnd {
 - ADR-011（第三窗口的闭合，以及本 ADR 摘要语义被升级的原因）
 
 - ADR-009 § Risk 2（本 ADR 补充其未实施的缓解措施）与 § 2（CRDT 合并语义）
-- `crates/sisyphus-bridge/src/peer/anti_entropy.rs` — 反熵核心
-- `crates/sisyphus-bridge/src/peer/fallback.rs` — `run_stream`（触发点与翻页游标）
-- `crates/sisyphus-bridge/src/peer/service.rs` — proto 转换与事件投递
-- `crates/sisyphus-bridge/tests/anti_entropy_integration.rs` — 协议层集成测试
-- `crates/sisyphus-bridge/tests/cluster_integration.rs` — 双节点 gRPC 全链路用例（真实拨号器翻页）
-- `crates/sisyphus-mem/src/experience_bank.rs` — `apply_remote`
-- `crates/sisyphus-types/src/experience.rs` — `merge_crdt` 与摘要纯函数
+- `crates/noema-bridge/src/peer/anti_entropy.rs` — 反熵核心
+- `crates/noema-bridge/src/peer/fallback.rs` — `run_stream`（触发点与翻页游标）
+- `crates/noema-bridge/src/peer/service.rs` — proto 转换与事件投递
+- `crates/noema-bridge/tests/anti_entropy_integration.rs` — 协议层集成测试
+- `crates/noema-bridge/tests/cluster_integration.rs` — 双节点 gRPC 全链路用例（真实拨号器翻页）
+- `crates/noema-mem/src/experience_bank.rs` — `apply_remote`
+- `crates/noema-types/src/experience.rs` — `merge_crdt` 与摘要纯函数
 - TODO 阶段 10.2

@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-07-30
-**Author:** Sisyphus Team
+**Author:** Noema Team
 
 ## Context
 
@@ -10,7 +10,7 @@ The WASM sandbox (wasmtime) pulls in heavy LLVM/cranelift dependencies. When emb
 
 ## Decision
 
-Introduce `sisyphus-sandboxd` — a standalone daemon process that:
+Introduce `noema-sandboxd` — a standalone daemon process that:
 
 1. Runs `WasmToolExecutor` in an isolated process
 2. Communicates with the bridge via a stdio JSON-line protocol (v1) or gRPC (v2)
@@ -46,5 +46,5 @@ Introduce `sisyphus-sandboxd` — a standalone daemon process that:
 ```toml
 [sandbox]
 use_sandboxd = false  # set true to enable daemon mode
-sandboxd_path = "sisyphus-sandboxd"  # search PATH by default
+sandboxd_path = "noema-sandboxd"  # search PATH by default
 ```

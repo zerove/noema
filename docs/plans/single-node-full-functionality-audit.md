@@ -21,17 +21,17 @@
 
 | 检查项 | 命令/依据 | 结果 |
 |---|---|---|
-| WebUI 测试 | `cargo test -p sisyphus-webui` | ✅ 通过（含 cluster REST/HTMX/页面路由） |
-| Core lib 测试 | `cargo test -p sisyphus-core --lib` | ✅ 通过 |
-| CLI 编译与入口 | `cargo check -p sisyphus-cli`；`sisyphus --help` | ✅ 可编译，子命令丰富（文件/会话/SOP/MCP/工具等） |
-| Bridge lib（no-default-features） | `cargo test -p sisyphus-bridge --lib --no-default-features` | ⚠️ 除 `sandboxd_client::tests::*` 外通过；该组用例在本环境 `Failed to spawn sandboxd: Permission denied (os error 13)`（环境限制，非本批次回归） |
+| WebUI 测试 | `cargo test -p noema-webui` | ✅ 通过（含 cluster REST/HTMX/页面路由） |
+| Core lib 测试 | `cargo test -p noema-core --lib` | ✅ 通过 |
+| CLI 编译与入口 | `cargo check -p noema-cli`；`noema --help` | ✅ 可编译，子命令丰富（文件/会话/SOP/MCP/工具等） |
+| Bridge lib（no-default-features） | `cargo test -p noema-bridge --lib --no-default-features` | ⚠️ 除 `sandboxd_client::tests::*` 外通过；该组用例在本环境 `Failed to spawn sandboxd: Permission denied (os error 13)`（环境限制，非本批次回归） |
 | SDK 契约与测试（本批次已完成） | `go test ./...`、`python -m pytest tests/`、`npm run build && npm test` | ✅ 三端通过（以各自实跑输出为准；建议二批次收口） |
 | 门禁 | `cargo check-all`、`cargo fmt --all --check`、`make audit`、`cargo clippy`（相关 crate） | ✅ 批次内持续全绿（以最近提交为准） |
-| 单机可执行产物 | `sisyphus`(cli)、`sisyphus-bridge`、`sisyphus-webui`、`sisyphus-sandboxd` 等 | ✅ workspace 定义存在（`cargo metadata`） |
+| 单机可执行产物 | `noema`(cli)、`noema-bridge`、`noema-webui`、`noema-sandboxd` 等 | ✅ workspace 定义存在（`cargo metadata`） |
 
 ## 3. 能力矩阵（单机视角）
 
-### 3.1 核心引擎（sisyphus-core / sop / dag）
+### 3.1 核心引擎（noema-core / sop / dag）
 - **现状**：认知循环、执行管理、SOP/DAG 与目标执行路径存在（`execute_goal`/`execute_goals*`、cognitive trace、SOP 存储等）；core lib 测试通过。
 - **单机就绪度**：**高**（核心能力已实现并有测试覆盖）。
 - **缺口**：需在 S2 做“端到端 SOP 执行”单机验收脚本/步骤文档化（从 bridge/CLI 触发到结果可观测）。
@@ -43,7 +43,7 @@
   - `sandboxd_client` 相关单测在本环境受限（需在具备 sandboxd 执行条件的环境验证或保持 ignore/环境说明）；不影响非 sandboxd 的单机 REST 主流程。
   - 需补一份“单机最小启动与验证”步骤（bridge + 可选 webui）并纳入文档。
 
-### 3.3 CLI / TUI（sisyphus-cli）
+### 3.3 CLI / TUI（noema-cli）
 - **现状**：子命令覆盖文件操作、会话/计划、SOP、MCP、工具、构建/git/诊断等；`--help` 可用，可编译。
 - **单机就绪度**：**中高**（功能面广，但“单机全功能”需按关键路径逐项验收）。
 - **缺口（S2）**：
@@ -51,7 +51,7 @@
   - TUI/交互模式在无外部依赖时的可用性说明与冒烟步骤。
 
 ### 3.4 WebUI（axum + HTMX）
-- **现状**：页面（仪表盘/会话/DAG/SOP/技能/集群/混沌/认知地图等）、HTMX 端点、REST 代理与只读观测已实现并有测试（`cargo test -p sisyphus-webui`，计数以实跑输出为准）；契约已与 bridge 对齐。
+- **现状**：页面（仪表盘/会话/DAG/SOP/技能/集群/混沌/认知地图等）、HTMX 端点、REST 代理与只读观测已实现并有测试（`cargo test -p noema-webui`，计数以实跑输出为准）；契约已与 bridge 对齐。
 - **单机就绪度**：**高**。
 - **缺口**：补充“单机启动 WebUI 对接本地 bridge”的操作文档与已知前置（`WEBUI_BRIDGE_URL` 等）的一致性检查。
 
@@ -66,7 +66,7 @@
 - **缺口（S2/S3）**：区分“纯本地可用”（文件/bash/git 等）与“需外部依赖”（LLM provider、远程 MCP）的清单，并给出单机验收步骤与前置条件。
 
 ### 3.7 状态与存储（mem / knowledge / sessions）
-- **现状**：`sisyphus-mem`（SQLite/经验/向量/技能/SOP 存储等）、`sisyphus-knowledge`、会话相关能力存在；bridge 提供会话与认知追踪接口。
+- **现状**：`noema-mem`（SQLite/经验/向量/技能/SOP 存储等）、`noema-knowledge`、会话相关能力存在；bridge 提供会话与认知追踪接口。
 - **单机就绪度**：**中高**。
 - **缺口**：单机会话生命周期（创建→消息→查询→持久化）端到端验收与文档化。
 

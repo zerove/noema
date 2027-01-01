@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "justrust test -p sisyphus-tools-agent --lib test_parallel_write_conflict_is_detected_and_serialized"
+      "justrust test -p noema-tools-agent --lib test_parallel_write_conflict_is_detected_and_serialized"
     ],
     "exit_code": 0,
     "elapsed_ms": 259453,

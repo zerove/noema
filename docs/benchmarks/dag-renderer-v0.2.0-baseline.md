@@ -8,7 +8,7 @@ Generated: 2026-09-05
 
 ## 优化摘要
 
-**变更**: `crates/sisyphus-core/src/dag_renderer.rs::compute_layout`
+**变更**: `crates/noema-core/src/dag_renderer.rs::compute_layout`
 - 原: `queue.sort()` 在 BFS 每轮（O(N² log N)）
 - 优: `queue.sort_unstable()` 替代 `sort`（更快、不保证等值元素相对顺序；节点 ID 唯一性保证输出确定性）
 - 性能改进：8-32%（统计显著）
@@ -41,13 +41,13 @@ Generated: 2026-09-05
 
 ```bash
 # 跑全部 bench
-cargo bench -p sisyphus-core --bench lightweight_benches -- dag_renderer
+cargo bench -p noema-core --bench lightweight_benches -- dag_renderer
 
 # 仅特定规模
-cargo bench -p sisyphus-core --bench lightweight_benches -- dag_renderer/1000
+cargo bench -p noema-core --bench lightweight_benches -- dag_renderer/1000
 
 # 与 baseline 对比
-cargo bench -p sisyphus-core --bench lightweight_benches -- dag_renderer --baseline v0_2_0_dag_renderer
+cargo bench -p noema-core --bench lightweight_benches -- dag_renderer --baseline v0_2_0_dag_renderer
 ```
 
 baseline 已保存：`target/criterion/dag_renderer/v0_2_0_dag_renderer/`

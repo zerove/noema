@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc justrust\ test\ -j\ 1\ -p\ sisyphus-bridge\ --no-default-features\ --lib\ replay\ \&\&\ justrust\ test\ -j\ 1\ -p\ sisyphus-bridge\ --no-default-features\ --lib\ cursor 
+bash -lc justrust\ test\ -j\ 1\ -p\ noema-bridge\ --no-default-features\ --lib\ replay\ \&\&\ justrust\ test\ -j\ 1\ -p\ noema-bridge\ --no-default-features\ --lib\ cursor 
 ```
 
 ### Result

@@ -1,8 +1,8 @@
 [package]
-name = "sisyphus-tauri"
+name = "noema-tauri"
 version = "0.1.0"
-description = "Sisyphus desktop application"
-authors = ["Sisyphus Team"]
+description = "Noema desktop application"
+authors = ["Noema Team"]
 license = "MIT"
 edition = "2021"
 
@@ -18,5 +18,5 @@ dirs = "6"
 tauri-build = { version = "2", features = [] }
 
 [lib]
-name = "sisyphus_tauri_lib"
+name = "noema_tauri_lib"
 crate-type = ["lib", "cdylib", "staticlib"]

@@ -1,4 +1,4 @@
-cli:     /home/zeron/dev/opencodepro/target/debug/sisyphus
+cli:     /home/zeron/dev/opencodepro/target/debug/noema
 server:  /home/zeron/dev/opencodepro/scripts/l3-mcp-server.py
 
 PASS  mcp info 握手并列出 3 个工具

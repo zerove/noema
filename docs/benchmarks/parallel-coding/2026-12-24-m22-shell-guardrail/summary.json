@@ -21,7 +21,7 @@
     "command": [
       "bash",
       "-lc",
-      "justrust test -j 1 -p sisyphus-tools-system --lib permissions && justrust test -j 1 -p sisyphus-tools-executor --lib dangerous_shell && justrust test -j 1 -p sisyphus-cli --lib require_command && justrust test -j 1 -p sisyphus-cli --lib shell_command"
+      "justrust test -j 1 -p noema-tools-system --lib permissions && justrust test -j 1 -p noema-tools-executor --lib dangerous_shell && justrust test -j 1 -p noema-cli --lib require_command && justrust test -j 1 -p noema-cli --lib shell_command"
     ],
     "exit_code": 0,
     "elapsed_ms": 348164,

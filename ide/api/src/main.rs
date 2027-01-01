@@ -1,4 +1,4 @@
-//! Sisyphus API — 认知引擎 REST API 服务器。
+//! Noema API — 认知引擎 REST API 服务器。
 //!
 //! 基于 axum + utoipa 提供 OpenAPI 3.1 规范与 Swagger UI，
 //! 支持状态管理、向量检索、记忆操作等 HTTP 端点。
@@ -72,7 +72,7 @@ pub async fn start_server(bind_addr: &str, db_url: &str) -> anyhow::Result<()> {
     let app = create_router(state);
 
     let listener = tokio::net::TcpListener::bind(bind_addr).await?;
-    tracing::info!("Sisyphus API server listening on {}", bind_addr);
+    tracing::info!("Noema API server listening on {}", bind_addr);
 
     axum::serve(listener, app).await?;
     Ok(())
@@ -84,12 +84,12 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "sisyphus_api=info,tower_http=info".into()),
+                .unwrap_or_else(|_| "noema_api=info,tower_http=info".into()),
         )
         .init();
 
     let bind_addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".to_string());
-    let db_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite:sisyphus.db".to_string());
+    let db_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite:noema.db".to_string());
 
     start_server(&bind_addr, &db_url).await
 }

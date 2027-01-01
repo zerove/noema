@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://sisyphus.local/schemas/visual-e2e-manifest.schema.json",
-  "title": "Sisyphus VLM E2E Sample Manifest",
+  "$id": "https://noema.local/schemas/visual-e2e-manifest.schema.json",
+  "title": "Noema VLM E2E Sample Manifest",
   "description": "Local-only manifest for real VLM end-to-end acceptance samples. Do not commit real images or secrets; commit only sanitized evidence summaries.",
   "type": "object",
   "required": ["schema_version", "samples"],
