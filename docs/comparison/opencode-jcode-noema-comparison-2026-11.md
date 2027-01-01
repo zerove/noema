@@ -1,4 +1,4 @@
-# Noema (opencodepro) vs OpenCode vs JCode 对标分析（单机场景，2026-11）
+# Noema (noema) vs OpenCode vs JCode 对标分析（单机场景，2026-11）
 
 > 日期：2026-11-10  
 > 范围：聚焦**单机全功能**与产品化切面（引擎优先、选择性产品化）；不将 ADR-019 专用 runner 真实网络证据与控制面生产启用纳入本轮对标结论。  

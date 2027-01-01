@@ -16,7 +16,7 @@ host=zeron
 kernel=Linux zeron 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux
 git_head=426222617457c684fa78bcd06d3aff0eb5b451ea
 git_dirty_files=46
-pwd=/home/zeron/dev/opencodepro
+pwd=/home/zeron/dev/noema
 rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
 cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ```
@@ -26,7 +26,7 @@ cargo=cargo 1.100.1 (3acc79c0c 2026-11-05)
 ### Command
 
 ```bash
-bash -lc CARGO_TARGET_DIR=/home/zeron/dev/opencodepro/target/justrust-slots/0\ ./evals/parallel_coding_scenarios_eval.sh\ --json-out\ docs/benchmarks/parallel-coding/2026-12-24-m24-evals-aggregate/aggregate.json\ all 
+bash -lc CARGO_TARGET_DIR=/home/zeron/dev/noema/target/justrust-slots/0\ ./evals/parallel_coding_scenarios_eval.sh\ --json-out\ docs/benchmarks/parallel-coding/2026-12-24-m24-evals-aggregate/aggregate.json\ all 
 ```
 
 ### Result

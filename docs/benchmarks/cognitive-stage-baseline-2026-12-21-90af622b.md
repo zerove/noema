@@ -19,7 +19,7 @@ justrust: test process started: noema_metrics-466d66380247ff30 (pid 1978733)
 
 justrust: ok: 1 test passed in 0.6s
   time    startup 0.57s | compile 0.00s | after 0.01s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 109 fresh
   tests   1 passed, 0 failed, 0 ignored, 48 filtered out, 1 binary in 0.01s
   cpu     0.4s total, avg 0.7/peak 1.1 of 12 cores; others used 2.5 cores
@@ -33,7 +33,7 @@ justrust: ok: 1 test passed in 0.6s
 justrust: ok: 1 test passed in 45.9s
   time    startup 2.19s | compile 43.63s | gaps 0.02s | tests 0.03s | after 0.05s
   idle    startup: cargo 2.2s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   10 compiled (10 local, 0 deps, 0 build scripts), 303 fresh. Rebuilt because: noema-tools-llm changed (9 crates); edited crates/noema-tools-llm/src/http_client.rs (noema-tools-llm)
   phases  compiler timings for 0/10 compiled units; missing phase data is not zero compiler work. `justrust show 20261221-083731103-1978742` explains coverage
           noema_core (test)              22.26s  cpu  23.6s    936 MB
@@ -76,7 +76,7 @@ warning: unused variable: `initial_version`
 
 justrust: ok: 1 test passed in 0.6s
   time    startup 0.57s | compile 0.00s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 128 filtered out, binary timing unavailable
   cpu     0.6s total, avg 1.0/peak 1.1 of 12 cores; others used 1.6 cores
@@ -117,7 +117,7 @@ COGNITIVE_STAGE_BASELINE_CANDIDATE_CAPS {"comparisons":[{"cap":4096,"converged_c
 
 justrust: ok: 3 tests passed in 0.8s
   time    startup 0.47s | compile 0.00s | tests 0.33s | after 0.02s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   3 passed, 0 failed, 0 ignored, 126 filtered out, 1 binary in 0.33s
   cpu     1.1s total, avg 1.4/peak 2.1 of 12 cores; others used 1.6 cores
@@ -156,7 +156,7 @@ COGNITIVE_STAGE_BASELINE_MULTI_CAP {"converged_count":4,"sample_count":5,"sample
 
 justrust: ok: 1 test passed in 0.6s
   time    startup 0.47s | compile 0.00s | tests 0.09s | after 0.01s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 128 filtered out, 1 binary in 0.09s
   cpu     0.6s total, avg 1.0/peak 1.3 of 12 cores; others used 1.1 cores
@@ -195,7 +195,7 @@ COGNITIVE_STAGE_BASELINE_CANDIDATE_CAPS {"comparisons":[{"cap":4096,"converged_c
 
 justrust: ok: 1 test passed in 0.7s
   time    startup 0.44s | compile 0.00s | tests 0.27s | after 0.02s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 128 filtered out, 1 binary in 0.27s
   cpu     0.8s total, avg 1.1/peak 1.1 of 12 cores; others used 1.3 cores
@@ -234,7 +234,7 @@ COGNITIVE_STAGE_BASELINE_GRAPH_SIZES {"sample_count":3,"samples":[{"converged":t
 
 justrust: ok: 1 test passed in 0.8s
   time    startup 0.71s | compile 0.00s | tests 0.08s | after 0.02s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 128 filtered out, 1 binary in 0.08s
   cpu     0.8s total, avg 1.0/peak 1.3 of 12 cores; others used 1.7 cores
@@ -273,7 +273,7 @@ COGNITIVE_STAGE_BASELINE_FAILURE_MODES {"sample_count":2,"samples":[{"error":"Al
 
 justrust: ok: 1 test passed in 0.7s
   time    startup 0.62s | compile 0.00s | tests 0.06s | after 0.02s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 128 filtered out, 1 binary in 0.06s
   cpu     0.7s total, avg 1.0/peak 1.1 of 12 cores; others used 1.1 cores
@@ -290,7 +290,7 @@ COGNITIVE_STAGE_BASELINE_RETRY_PATHS {"sample_count":3,"samples":[{"attempts_obs
 
 justrust: ok: 1 test passed in 0.8s
   time    startup 0.38s | compile 0.00s | tests 0.41s | after 0.02s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 137 fresh
   tests   1 passed, 0 failed, 0 ignored, 119 filtered out, 1 binary in 0.41s
   cpu     0.4s total, avg 0.5/peak 1.1 of 12 cores; others used 1.2 cores

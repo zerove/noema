@@ -1,7 +1,7 @@
 # OpencodePro vs Opencode + OhMyOpenAgent 全量比对
 
 > 评估日期: 2026-06-27（历史基线）  
-> 目标: 判断 opencodepro (Noema) 能否完全替代 opencode + OhMyOpenAgent
+> 目标: 判断 noema (Noema) 能否完全替代 opencode + OhMyOpenAgent
 
 ## 2026-11 更新（当前状态）
 
@@ -32,14 +32,14 @@
 
 ## 1. 执行摘要
 
-| 维度 | opencode | OMO | opencodepro | 替代性 |
+| 维度 | opencode | OMO | noema | 替代性 |
 |------|----------|-----|-------------|--------|
 | **基础平台** | ✅ 完整 | — | ✅ 完整（部分超越） | **~95% 替代** |
 | **Agent 编排** | — | ✅ 完整 | ✅ 完整 | **~90% 替代** |
 | **独有优势** | — | — | 🚀 WASM、DAG、认知循环、战略规划 | **不可替代的增量** |
 | **功能缺口** | — | — | ⚠️ 6 项 | **需评估优先级** |
 
-**结论**: opencodepro 在核心能力上已具备替代 opencode + OMO 的条件，**替代度约 92%**，剩余的功能缺口主要为边缘功能，不影响日常开发使用。
+**结论**: noema 在核心能力上已具备替代 opencode + OMO 的条件，**替代度约 92%**，剩余的功能缺口主要为边缘功能，不影响日常开发使用。
 
 ---
 
@@ -47,7 +47,7 @@
 
 ### 2.1 CLI & TUI
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **TUI** | bubble tea TUI | ratatui TUI | ✅ 等价 |
 | **CLI 命令框架** | clap-like | clap 4.5 | ✅ 等价 |
@@ -59,7 +59,7 @@
 
 ### 2.2 核心工具
 
-| 工具 | opencode | opencodepro | 说明 |
+| 工具 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **read** | 支持 line ranges | `file.rs` — offset/limit | ✅ 等价 |
 | **write** | 覆盖写入 | `file.rs` 覆盖写入 | ✅ 等价 |
@@ -79,7 +79,7 @@
 
 ### 2.3 MCP 集成
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **stdio MCP** | 本地进程 | `mcp/` — stdio client | ✅ |
 | **SSE MCP** | 远程服务器 | `mcp/` — SSE client | ✅ |
@@ -89,7 +89,7 @@
 
 ### 2.4 配置系统
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **JSON 配置** | `opencode.json[c]` | TOML 配置 | ⚠️ 格式不同 |
 | **配置层级** | Remote→Global→Project→.opencode→Env→Managed | TOML + 环境变量覆盖 | ✅ 等价 |
@@ -99,7 +99,7 @@
 
 ### 2.5 会话系统
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **创建/继续** | `session` 命令 | `session.rs` — create/continue | ✅ |
 | **分叉 (fork)** | 支持 | `session.rs` — fork | ✅ |
@@ -111,7 +111,7 @@
 
 ### 2.6 权限系统
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **allow/ask/deny** | 三级权限 | `permissions.rs` — 三级 | ✅ |
 | **按工具分类** | read/edit/bash/grep/glob/lsp 等 | `Permission` enum | ✅ |
@@ -121,7 +121,7 @@
 
 ### 2.7 插件/扩展
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **自定义工具** | `.opencode/tools/*.ts` — TS+Zod | ❌ 需要 Rust 编译 | ❌ **显著缺口** |
 | **插件系统** | `.opencode/plugins/` — npm/本地模块 | WASM 插件 (`noema-sandbox`) | ⚠️ 不同方式 |
@@ -130,7 +130,7 @@
 
 ### 2.8 模型与提供商
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **75+ 提供商** | AI SDK + Models.dev | 主要 OpenAI/Anthropic/本地 | ⚠️ 提供商较少 |
 | **本地模型** | Ollama/LM Studio/llama.cpp | 类似支持 | ✅ |
@@ -139,7 +139,7 @@
 
 ### 2.9 版本控制
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **Git 基础** | `bash git` 实现 | `git.rs` — 原生 Git 工具 | ✅ |
 | **PR 操作** | `opencode pr <number>` | ❌ 无 | ❌ |
@@ -148,7 +148,7 @@
 
 ### 2.10 部署形态
 
-| 功能 | opencode | opencodepro | 说明 |
+| 功能 | opencode | noema | 说明 |
 |------|----------|-------------|------|
 | **TUI** | 终端 | `noema-cli` TUI | ✅ |
 | **Web 界面** | `opencode web` — 浏览器 | ❌ 无 | ❌ |
@@ -162,7 +162,7 @@
 
 ### 3.1 专业 Agent
 
-| Agent | OMO | opencodepro | 说明 |
+| Agent | OMO | noema | 说明 |
 |-------|-----|-------------|------|
 | **Noema (编排器)** | 主编排器 | ✅ 主编排器 | ✅ 等价 |
 | **Prometheus (规划)** | 采访式需求收集、计划生成 | 未直接命名，但策略规划由 `plan.rs` + `metis.rs` 覆盖 | ⚠️ 无独立 Prometheus Agent，功能已覆盖 |
@@ -179,7 +179,7 @@
 
 ### 3.2 编排机制
 
-| 功能 | OMO | opencodepro | 说明 |
+| 功能 | OMO | noema | 说明 |
 |------|-----|-------------|------|
 | **分类路由** | visual-engineering→Gemini, ultrabrain→GPT-5.5 | `task(category="...")` 系统 | ✅ 等价 |
 | **并行委派** | 同步 wait + background 并行 | `run_in_background=true/false` | ✅ |
@@ -192,7 +192,7 @@
 
 ### 3.3 认知循环
 
-| 功能 | OMO | opencodepro | 说明 |
+| 功能 | OMO | noema | 说明 |
 |------|-----|-------------|------|
 | **Ralph Loop** | 自我迭代循环 | `/ralph-loop` 命令 | ✅ |
 | **Ultrawork Loop** | 高密度并行循环 | `/ulw-loop` 命令 | ✅ |
@@ -202,7 +202,7 @@
 
 ### 3.4 技能系统
 
-| 功能 | OMO | opencodepro | 说明 |
+| 功能 | OMO | noema | 说明 |
 |------|-----|-------------|------|
 | **SKILL.md 加载** | 技能指令 | `skill.rs` — SKILL.md 加载 | ✅ |
 | **优先级** | project > opencode > user > builtin | build-in + user-installed | ✅ |
@@ -211,7 +211,7 @@
 
 ### 3.5 钩子系统
 
-| 功能 | OMO | opencodepro | 说明 |
+| 功能 | OMO | noema | 说明 |
 |------|-----|-------------|------|
 | **54+ 基础钩子** | PreToolUse/PostToolUse/Message/Event/Transform/Params | `hook.rs` — 多阶段钩子 | ✅ |
 | **关键钩子** | todo-continuation, comment-checker, rules-injector | 系统内置 | ✅ |
@@ -279,7 +279,7 @@
 
 ### 6.1 日常开发场景
 
-| 场景 | opencode | OMO | opencodepro | 可替代？ |
+| 场景 | opencode | OMO | noema | 可替代？ |
 |------|----------|-----|-------------|----------|
 | **编码辅助** | ✅ 完整 | — | ✅ 完整 | ✅ |
 | **代码搜索** | ✅ grep/glob | ✅ Explore | ✅ Explore | ✅ |
@@ -296,7 +296,7 @@
 
 ### 6.2 高级编排场景
 
-| 场景 | opencode | OMO | opencodepro | 可替代？ |
+| 场景 | opencode | OMO | noema | 可替代？ |
 |------|----------|-----|-------------|----------|
 | **规划-执行管线** | — | ✅ Prometheus→Momus→Atlas | ✅ metis→plan→momus→delegate | ✅ |
 | **多 Agent 团队** | — | ✅ Team Mode | ✅ `team/` | ✅ |
@@ -339,14 +339,14 @@
 
 2. **Agent 编排全面等效**: OMO 的 11 个专业 Agent 中 9 个有直接实现，剩余 2 个（Prometheus/Atlas）的功能已分散覆盖在 `plan.rs` + `metis.rs` + `delegate.rs` + `todo.rs` 中。
 
-3. **独有优势显著**: WASM 沙箱、DAG 引擎、递归认知循环、策略路线图等是 opencode + OMO 完全不具备的能力，构成了 opencodepro 的核心差异化。
+3. **独有优势显著**: WASM 沙箱、DAG 引擎、递归认知循环、策略路线图等是 opencode + OMO 完全不具备的能力，构成了 noema 的核心差异化。
 
 4. **真实缺口仅 6 项**: 认真审视后，真正影响使用的缺口只有：
    - **自定义工具扩展** — 无法像 opencode 那样写 TS 文件注册新工具
    - **HTTP API** — 仅 gRPC，无 REST/OpenAPI
    - **Session 导出/分享** — 无法跨机器/跨用户共享上下文
 
-5. **✅ 可以替代**: 对于日常开发使用、团队协作、CI/CD 场景，opencodepro 已具备完全替代 opencode + OMO 的能力。剩余缺口是"nice-to-have"而非"must-have"。
+5. **✅ 可以替代**: 对于日常开发使用、团队协作、CI/CD 场景，noema 已具备完全替代 opencode + OMO 的能力。剩余缺口是"nice-to-have"而非"must-have"。
 
 ### 建议的补齐路线
 

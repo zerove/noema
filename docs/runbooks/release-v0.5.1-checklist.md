@@ -49,8 +49,8 @@
    - 向用户确认；确认后：
    ```bash
    git tag -a v0.5.1 -m "Release v0.5.1"
-   TOKEN=$(gh auth token) && git push "https://x-access-token:${TOKEN}@github.com/zerove/opencodepro.git" master
-   TOKEN=$(gh auth token) && git push "https://x-access-token:${TOKEN}@github.com/zerove/opencodepro.git" v0.5.1
+   TOKEN=$(gh auth token) && git push "https://x-access-token:${TOKEN}@github.com/zerove/noema.git" master
+   TOKEN=$(gh auth token) && git push "https://x-access-token:${TOKEN}@github.com/zerove/noema.git" v0.5.1
    ```
    （HTTPS 偶发 TLS 失败时使用上述 `gh auth token` 形式；`git push origin` 成功时也可直接用。）
 7. **观察发布与验证**

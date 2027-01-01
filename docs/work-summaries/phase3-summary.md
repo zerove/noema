@@ -71,13 +71,13 @@ Implement Phase 3 推荐建议剩余缺口 + 修复现有问题。
 - `apply_blocking` 使用两阶段模式（immutable 收集索引 → mutable 应用）避免借用冲突
 
 ## 相关文件
-- `/home/zeron/dev/opencodepro/crates/noema-tools/src/team/orchestrator.rs` — 事件流核心
-- `/home/zeron/dev/opencodepro/crates/noema-tools/src/team/mod.rs` — TeamEvent 定义
-- `/home/zeron/dev/opencodepro/crates/noema-bridge/src/main.rs` — 桥接 handler
-- `/home/zeron/dev/opencodepro/crates/noema-tools/src/skill.rs` — 技能系统 + install/remove 函数
-- `/home/zeron/dev/opencodepro/crates/noema-tools/src/hook.rs` — 钩子系统 + hooks_from_skill
-- `/home/zeron/dev/opencodepro/crates/noema-cli/src/delegate.rs` — 委托执行（已修复 bug）
-- `/home/zeron/dev/opencodepro/crates/noema-tools/src/agent_registry.rs` — Agent 注册表 + 6 内置 agents
-- `/home/zeron/dev/opencodepro/evals/runner.rs` — 评估框架（已修复编译）
-- `/home/zeron/dev/opencodepro/crates/noema-roadmap/src/lib.rs` — 路线图管理 + Phase 2 动态调整
-- `/home/zeron/dev/opencodepro/crates/noema-core/src/lib.rs` — Kernel `execute_and_record()` 集成
+- `/home/zeron/dev/noema/crates/noema-tools/src/team/orchestrator.rs` — 事件流核心
+- `/home/zeron/dev/noema/crates/noema-tools/src/team/mod.rs` — TeamEvent 定义
+- `/home/zeron/dev/noema/crates/noema-bridge/src/main.rs` — 桥接 handler
+- `/home/zeron/dev/noema/crates/noema-tools/src/skill.rs` — 技能系统 + install/remove 函数
+- `/home/zeron/dev/noema/crates/noema-tools/src/hook.rs` — 钩子系统 + hooks_from_skill
+- `/home/zeron/dev/noema/crates/noema-cli/src/delegate.rs` — 委托执行（已修复 bug）
+- `/home/zeron/dev/noema/crates/noema-tools/src/agent_registry.rs` — Agent 注册表 + 6 内置 agents
+- `/home/zeron/dev/noema/evals/runner.rs` — 评估框架（已修复编译）
+- `/home/zeron/dev/noema/crates/noema-roadmap/src/lib.rs` — 路线图管理 + Phase 2 动态调整
+- `/home/zeron/dev/noema/crates/noema-core/src/lib.rs` — Kernel `execute_and_record()` 集成

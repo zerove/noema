@@ -621,13 +621,13 @@
 
 ### Fixed
 - **Docker 发布的镜像名与 tag 与文档不一致**（照着 README 拉不到镜像）：
-  - `IMAGE_NAME` 原为 `${{ github.repository }}`，在 `zerove/opencodepro` 下展开成
-    `ghcr.io/zerove/opencodepro`；而 README / `book/src/deployment.md` /
+  - `IMAGE_NAME` 原为 `${{ github.repository }}`，在 `zerove/noema` 下展开成
+    `ghcr.io/zerove/noema`；而 README / `book/src/deployment.md` /
     `docker-compose.yml` 里每一处 `docker pull` 写的都是
     `ghcr.io/zerove/noema-bridge`。推上去和拉下来的不是同一个包。现改为
     `${{ github.repository_owner }}/noema-bridge`（owner 用表达式以便 fork，
     产品名必须是字面量；裸产品名会拼出不合法的 `ghcr.io/noema-bridge`），
-    compose 的默认 owner 也从 `opencodepro` 改为 `zerove`。
+    compose 的默认 owner 也从 `noema` 改为 `zerove`。
   - 文档承诺 `:v0.3.0` 与 `:latest`，实际产出的是去前缀的 `0.3.0` 且
     `flavor: latest=false` 让 `:latest` 永不出现。补 `type=raw,value={{tag}}`
     （`:v0.3.0`）并改 `latest=auto`（预发布不打 `:latest`）。
@@ -1088,7 +1088,7 @@
   tools-system/sandboxd/mem/roadmap/evals 等 13 个 crate。
 - `cargo fmt --all` 风格一致
 
-[Unreleased]: https://github.com/zerove/opencodepro/compare/master...HEAD
+[Unreleased]: https://github.com/zerove/noema/compare/master...HEAD
 
 - **2026-09-02 wasm 沙箱 proptest + Otel 端点配置化扫尾 (TODO 7.1 + 7.2)**：
   - **noema-sandbox 新增 proptest 属性测试**（9 个属性 × 100 cases = 900+ 输入组合）：

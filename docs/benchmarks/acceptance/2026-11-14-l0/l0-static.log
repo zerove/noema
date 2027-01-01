@@ -10,17 +10,17 @@ cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
 cmd: ./scripts/validate-sop-templates.sh
 exit: 0
 ```text
--- /home/zeron/dev/opencodepro/docs/examples/sop-templates/parallel-explore-aggregate.json
+-- /home/zeron/dev/noema/docs/examples/sop-templates/parallel-explore-aggregate.json
   ok: id=parallel_explore_aggregate_template nodes=4 edges=4
--- /home/zeron/dev/opencodepro/docs/examples/sop-templates/parallel-triple-review.json
+-- /home/zeron/dev/noema/docs/examples/sop-templates/parallel-triple-review.json
   ok: id=parallel_triple_review_template nodes=5 edges=6
--- /home/zeron/dev/opencodepro/docs/examples/sop-templates/quality-gate-sequence.json
+-- /home/zeron/dev/noema/docs/examples/sop-templates/quality-gate-sequence.json
   ok: id=quality_gate_sequence_template nodes=4 edges=3
--- /home/zeron/dev/opencodepro/docs/examples/sop-templates/scenario-code-review-gate.json
+-- /home/zeron/dev/noema/docs/examples/sop-templates/scenario-code-review-gate.json
   ok: id=scenario_code_review_gate_template nodes=5 edges=6
--- /home/zeron/dev/opencodepro/docs/examples/sop-templates/scenario-diagnose-fix-verify.json
+-- /home/zeron/dev/noema/docs/examples/sop-templates/scenario-diagnose-fix-verify.json
   ok: id=scenario_diagnose_fix_verify_template nodes=4 edges=3
--- /home/zeron/dev/opencodepro/docs/examples/sop-templates/verify-sequence.json
+-- /home/zeron/dev/noema/docs/examples/sop-templates/verify-sequence.json
   ok: id=verify_sequence_template nodes=2 edges=1
 == all template validations passed ==
 ```

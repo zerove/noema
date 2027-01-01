@@ -1,7 +1,7 @@
 {
   "collected_at": "2026-11-11",
   "commit": "5b10b04",
-  "binary": "/home/zeron/dev/opencodepro/target/debug/noema-bridge",
+  "binary": "/home/zeron/dev/noema/target/debug/noema-bridge",
   "elapsed_seconds": 601,
   "sample_count": 119,
   "sample_interval_seconds": 5,

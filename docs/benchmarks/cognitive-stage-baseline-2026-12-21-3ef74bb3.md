@@ -19,7 +19,7 @@ justrust: test process started: noema_metrics-466d66380247ff30 (pid 1935726)
 
 justrust: ok: 1 test passed in 0.8s
   time    startup 0.77s | compile 0.00s | after 0.02s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 109 fresh
   tests   1 passed, 0 failed, 0 ignored, 48 filtered out, 1 binary in 0.01s
   cpu     0.8s total, avg 1.1/peak 1.1 of 12 cores; others used 1.9 cores
@@ -39,7 +39,7 @@ justrust: test process started: noema_core-87949cabd5f1ca4f (pid 1935965)
 justrust: ok: 1 test passed in 32.6s
   time    startup 1.15s | compile 31.32s | gaps 0.01s | tests 0.06s | after 0.11s
   idle    startup: cargo 1.1s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   1 compiled (1 local, 0 deps, 0 build scripts), 312 fresh. Rebuilt because: edited crates/noema-core/src/tests.rs (noema-core)
   phases  compiler timings for 0/1 compiled units; missing phase data is not zero compiler work. `justrust show 20261221-070628546-1935735` explains coverage
           noema_core (test)              31.32s  cpu  54.5s    925 MB
@@ -76,7 +76,7 @@ COGNITIVE_STAGE_BASELINE {"converged":true,"final_deviation":0.0,"iterations":1,
 
 justrust: ok: 1 test passed in 1.6s
   time    startup 1.49s | compile 0.00s | tests 0.06s | after 0.04s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 127 filtered out, 1 binary in 0.06s
   cpu     1.7s total, avg 1.1/peak 1.4 of 12 cores; others used 3.5 cores
@@ -117,7 +117,7 @@ COGNITIVE_STAGE_BASELINE_CANDIDATE_CAPS {"comparisons":[{"cap":4096,"converged_c
 
 justrust: ok: 3 tests passed in 2.1s
   time    startup 1.36s | compile 0.00s | tests 0.67s | after 0.04s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   3 passed, 0 failed, 0 ignored, 125 filtered out, 1 binary in 0.67s
   cpu     2.8s total, avg 1.4/peak 2.9 of 12 cores; others used 3.4 cores
@@ -156,7 +156,7 @@ COGNITIVE_STAGE_BASELINE_MULTI_CAP {"converged_count":4,"sample_count":5,"sample
 
 justrust: ok: 1 test passed in 1.5s
   time    startup 1.23s | compile 0.00s | tests 0.20s | after 0.03s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 127 filtered out, 1 binary in 0.20s
   cpu     1.6s total, avg 1.1/peak 1.1 of 12 cores; others used 1.5 cores
@@ -195,7 +195,7 @@ COGNITIVE_STAGE_BASELINE_CANDIDATE_CAPS {"comparisons":[{"cap":4096,"converged_c
 
 justrust: ok: 1 test passed in 1.8s
   time    startup 1.20s | compile 0.00s | tests 0.56s | after 0.03s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 127 filtered out, 1 binary in 0.56s
   cpu     2.0s total, avg 1.1/peak 1.2 of 12 cores; others used 1.4 cores
@@ -234,7 +234,7 @@ COGNITIVE_STAGE_BASELINE_GRAPH_SIZES {"sample_count":3,"samples":[{"converged":t
 
 justrust: ok: 1 test passed in 1.4s
   time    startup 1.27s | compile 0.00s | tests 0.14s | after 0.03s
-  target  slot 0 (sticky) /home/zeron/dev/opencodepro/target/justrust-slots/0
+  target  slot 0 (sticky) /home/zeron/dev/noema/target/justrust-slots/0
   units   0 compiled (0 local, 0 deps, 0 build scripts), 313 fresh
   tests   1 passed, 0 failed, 0 ignored, 127 filtered out, 1 binary in 0.14s
   cpu     1.5s total, avg 1.1/peak 1.1 of 12 cores; others used 1.5 cores

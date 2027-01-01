@@ -236,7 +236,7 @@ When staging and committing changes, use Conventional Commits format for clarity
 ## Workspace Directory Structure
 
 ```
-/home/zeron/dev/opencodepro/
+/home/zeron/dev/noema/
 ├── Cargo.toml                          # Workspace root
 ├── GEMINI.md                           # This instruction context file
 ├── crates/
