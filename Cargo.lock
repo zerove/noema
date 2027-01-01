@@ -4923,6 +4923,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sisyphus-learning-types"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sisyphus-llm-traits"
 version = "0.5.1"
 dependencies = [
@@ -4961,6 +4969,19 @@ dependencies = [
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "sisyphus-meta-learner"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sisyphus-atomic-write",
+ "sisyphus-learning-types",
+ "sisyphus-types-error",
+ "tempfile",
  "tracing",
 ]
 
@@ -5065,6 +5086,16 @@ dependencies = [
  "sisyphus-types-error",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "sisyphus-strategy-weights"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sisyphus-learning-types",
+ "toml",
 ]
 
 [[package]]
@@ -5448,9 +5479,12 @@ dependencies = [
  "sisyphus-dirs",
  "sisyphus-experience",
  "sisyphus-http-stats",
+ "sisyphus-learning-types",
  "sisyphus-llm-traits",
+ "sisyphus-meta-learner",
  "sisyphus-roadmap-types",
  "sisyphus-sop-model",
+ "sisyphus-strategy-weights",
  "sisyphus-time",
  "sisyphus-tool-spec",
  "sisyphus-trace",

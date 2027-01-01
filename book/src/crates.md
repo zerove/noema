@@ -1,6 +1,6 @@
 # Crate 参考
 
-Sisyphus 以 Rust 工作区组织，包含 **50 个成员**：`crates/` 下的 **48 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
+Sisyphus 以 Rust 工作区组织，包含 **53 个成员**：`crates/` 下的 **51 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
 
 ## 基础层
 
@@ -16,6 +16,9 @@ Sisyphus 以 Rust 工作区组织，包含 **50 个成员**：`crates/` 下的 *
 | sisyphus-tool-spec | ToolSpec 与预置工具模板 | serde, serde_json |
 | sisyphus-sop-model | SOP 运行时模型（graph/node/execution/Notepad/CognitiveEvent） | types-error, serde, petgraph, tokio |
 | sisyphus-experience | 经验类型与 trait（ExperienceTuple/Bank/Retriever/Store） | types-error, async-trait, serde, serde_json |
+| sisyphus-learning-types | 学习/元学习共享类型（MetaLearningSample/LearningInsight/StrategyStats） | serde, serde_json |
+| sisyphus-meta-learner | MetaLearner（策略学习/洞察）与样本持久化 | learning-types, types-error, atomic-write, serde, tracing |
+| sisyphus-strategy-weights | 联邦策略权重聚合与选择配置 | learning-types, serde, serde_json |
 | sisyphus-env-guard | 测试环境变量守卫（RAII，恢复原值） | 无 |
 | sisyphus-http-stats | 共享 HTTP 运行时统计类型（`HttpClientStats`） | 无 |
 | sisyphus-trace | trace id 生成/校验/请求上下文 | uuid |

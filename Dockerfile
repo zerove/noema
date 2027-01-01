@@ -94,6 +94,9 @@ COPY crates/sisyphus-roadmap-types/Cargo.toml crates/sisyphus-roadmap-types/
 COPY crates/sisyphus-tool-spec/Cargo.toml crates/sisyphus-tool-spec/
 COPY crates/sisyphus-sop-model/Cargo.toml crates/sisyphus-sop-model/
 COPY crates/sisyphus-experience/Cargo.toml crates/sisyphus-experience/
+COPY crates/sisyphus-learning-types/Cargo.toml crates/sisyphus-learning-types/
+COPY crates/sisyphus-meta-learner/Cargo.toml crates/sisyphus-meta-learner/
+COPY crates/sisyphus-strategy-weights/Cargo.toml crates/sisyphus-strategy-weights/
 COPY crates/sisyphus-types/Cargo.toml crates/sisyphus-types/
 COPY crates/sisyphus-visual/Cargo.toml crates/sisyphus-visual/
 COPY crates/sisyphus-wasm-sdk/Cargo.toml crates/sisyphus-wasm-sdk/
@@ -154,6 +157,9 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
     mkdir -p crates/sisyphus-tool-spec/src && echo "" > crates/sisyphus-tool-spec/src/lib.rs && \
     mkdir -p crates/sisyphus-sop-model/src && echo "" > crates/sisyphus-sop-model/src/lib.rs && \
     mkdir -p crates/sisyphus-experience/src && echo "" > crates/sisyphus-experience/src/lib.rs && \
+    mkdir -p crates/sisyphus-learning-types/src && echo "" > crates/sisyphus-learning-types/src/lib.rs && \
+    mkdir -p crates/sisyphus-meta-learner/src && echo "" > crates/sisyphus-meta-learner/src/lib.rs && \
+    mkdir -p crates/sisyphus-strategy-weights/src && echo "" > crates/sisyphus-strategy-weights/src/lib.rs && \
     mkdir -p crates/sisyphus-types/src && echo "" > crates/sisyphus-types/src/lib.rs && \
     mkdir -p crates/sisyphus-visual/src && echo "" > crates/sisyphus-visual/src/lib.rs && \
     mkdir -p crates/sisyphus-wasm-sdk/src && echo "" > crates/sisyphus-wasm-sdk/src/lib.rs && \

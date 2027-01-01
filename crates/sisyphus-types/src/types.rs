@@ -111,16 +111,7 @@ pub struct FormalVerificationConfig {
     pub max_proptest_cases: u32,
 }
 
-/// A single data point for meta-learning (strategy → outcome).
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct MetaLearningSample {
-    pub context: Value,
-    pub strategy: String,
-    pub params: Value,
-    pub success: bool,
-    pub duration_secs: f64,
-    pub timestamp: u64,
-}
+pub use sisyphus_learning_types::MetaLearningSample;
 
 /// Definition of a custom tool loaded from `.opencode/tools/*.toml`.
 ///

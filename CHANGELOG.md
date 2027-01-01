@@ -79,6 +79,12 @@
 - **SOP 模型调用方收口与 skill/asset 归位（B3-graph P3/P4，2026-12-31）**：P3-A/B 收口 core/intel/knowledge/bridge/mem/sandboxd/tests/visual 的 SOP 模块路径到 `sisyphus-sop-model`；P3-C 将 SOP 模型符号级引用（含 `ToolExecutor/ExecutionEvent/...`）迁移到 `sisyphus-sop-model` 并补齐根导出；P4 将 `skill/asset` 模块迁入 `sisyphus-sop-model`（`sisyphus-types` 保留兼容 re-export）。
 
 - **Experience 抽离为 `sisyphus-experience`（Phase 12，2026-12-31）**：将 `ExperienceTuple/ExperienceStore/ExperienceBank/ExperienceRetriever` 等从 `sisyphus-types::experience` 抽为独立 crate；`sisyphus-types` 保留兼容 re-export。同步 workspace/Dockerfile/文档计数。
+
+- **Learning Types 抽离为 `sisyphus-learning-types`（Phase 12，2026-12-31）**：将 `MetaLearningSample/LearningInsight/StrategyInsight/StrategyStats` 抽为独立 crate；`sisyphus-types`（types.rs/meta_learner/types.rs）保留兼容 re-export，为 strategy/meta_learner 进一步拆分提供共享基座。同步 workspace/Dockerfile/文档计数。
+
+- **MetaLearner 抽离为 `sisyphus-meta-learner`（Phase 12，2026-12-31）**：将 `MetaLearner` 及学习样本持久化从 `sisyphus-types::meta_learner` 抽为独立 crate（依赖 learning-types/types-error/atomic-write）；`sisyphus-types` 保留兼容 re-export。同步 workspace/Dockerfile/文档计数。
+
+- **Strategy Weights 抽离为 `sisyphus-strategy-weights`（Phase 12，2026-12-31）**：将 `FederatedStrategyWeights/StrategySelectionConfig` 从 `sisyphus-types::strategy_weights` 抽为独立 crate（依赖 learning-types）；`sisyphus-types` 保留兼容 re-export。同步 workspace/Dockerfile/文档计数。
 - **LLM dynamic 拆分为 `sisyphus-tools-llm-dynamic`（A3，2026-12-31）**：将 `DynamicLlmClient`/`ModelRouter`/`RequestContext`（含 dynamic 测试与 mock server）抽至独立 crate；`sisyphus-tools-llm` 保留 `llm`/`model_router` 兼容再导出。`sisyphus-tools-agent` 与 `sisyphus-bridge` 改为直依赖 `contract/dynamic`（及 bridge 所需的 `http/openai/types`），不再直依赖 `sisyphus-tools-llm`；后续 A3 收口又将 `core/intel/mem/roadmap/tests/tools-build/tools-developer/tools-executor/evals/cli` 从 `tools-llm` facade 迁移到 `contract/dynamic/provider/openai/types` 直依赖，`tools-llm` 保留兼容门面。同步 workspace/Dockerfile/文档计数。
 - **`dag_renderer` 拆分为 `sisyphus-dag-renderer` crate（2026-12-31）**：将核心 DAG ASCII 渲染器从 `sisyphus-core` 拆为独立无依赖 crate，`sisyphus-core` 保留兼容再导出。
 - **`env_guard` 拆分为 `sisyphus-env-guard` crate（2026-12-31）**：将测试环境变量 RAII 守卫从 `sisyphus-types::env_guard` 拆为独立 crate，调用方直依赖 `sisyphus-env-guard`，减少 `types` 变更级联。

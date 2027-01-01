@@ -115,6 +115,16 @@ pub struct CognitiveSummaryRow {
     pub last_timestamp_ms: u128,
 }
 
+mod health_parse;
+mod team_sse;
+mod topology;
+
+pub(crate) use health_parse::{parse_cognitive_stage_metrics_response, parse_health_deep_response};
+#[cfg(test)]
+pub(crate) use team_sse::parse_team_sse_data;
+pub use team_sse::spawn_team_event_stream;
+pub use topology::spawn_fetch_topology;
+
 #[derive(Debug)]
 /// Bg Op.
 pub enum BgOp {
@@ -910,228 +920,6 @@ pub fn spawn_fetch_anomaly_report(bridge_address: String) -> tokio::sync::onesho
     rx
 }
 
-fn string_array(value: Option<&serde_json::Value>) -> Vec<String> {
-    value
-        .and_then(|v| v.as_array())
-        .map(|items| {
-            items.iter().filter_map(|item| item.as_str().map(ToString::to_string)).collect()
-        })
-        .unwrap_or_default()
-}
-
-/// 解析 `/api/events` 的单个 SSE `data:` JSON。
-///
-/// 识别团队冲突/影响/任务状态/通用团队事件；其他事件与格式错误返回 `None`。
-/// 纯函数，便于单测覆盖事件字段映射而不依赖真实 SSE 连接。
-pub fn parse_team_sse_data(data: &str) -> Option<BgOp> {
-    let value: serde_json::Value = serde_json::from_str(data).ok()?;
-    let event_type = value.get("event_type").and_then(|v| v.as_str())?;
-    if !event_type.starts_with("team_") {
-        return None;
-    }
-    let payload = value.get("payload")?;
-    let goal_id = payload.get("goal_id").and_then(|v| v.as_str()).unwrap_or_default().to_string();
-    match event_type {
-        "team_conflict_detected" => {
-            let kind = payload.get("kind")?.as_str()?.to_string();
-            let key = payload.get("key")?.as_str()?.to_string();
-            let task_ids = string_array(payload.get("task_ids"));
-            Some(BgOp::TeamConflictDetected(TeamConflictRow {
-                goal_id,
-                kind,
-                key,
-                task_ids,
-            }))
-        },
-        "team_workspace_impact" => {
-            let batch_index = payload
-                .get("batch_index")
-                .and_then(|v| v.as_u64())
-                .and_then(|n| usize::try_from(n).ok())
-                .unwrap_or(0);
-            let changed_paths = string_array(payload.get("changed_paths"));
-            let affected_task_ids = string_array(payload.get("affected_task_ids"));
-            Some(BgOp::TeamWorkspaceImpact(TeamImpactRow {
-                goal_id,
-                batch_index,
-                changed_paths,
-                affected_task_ids,
-            }))
-        },
-        "team_task_started" => Some(BgOp::TeamTaskUpdated(TeamTaskRow {
-            goal_id: goal_id.clone(),
-            task_id: payload
-                .get("task_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or_default()
-                .to_string(),
-            agent_id: payload
-                .get("agent_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or_default()
-                .to_string(),
-            tool_id: payload
-                .get("tool_id")
-                .and_then(|v| v.as_str())
-                .unwrap_or_default()
-                .to_string(),
-            status: "running".to_string(),
-            duration_ms: 0,
-            error: None,
-        })),
-        "team_task_completed" => {
-            let result = payload.get("result");
-            let success =
-                result.and_then(|r| r.get("success")).and_then(|v| v.as_bool()).unwrap_or(false);
-            let error = result.and_then(|r| r.get("error")).and_then(|v| v.as_str()).map(|s| {
-                let mut t = s.to_string();
-                if t.chars().count() > 120 {
-                    t = t.chars().take(120).collect::<String>() + "…";
-                }
-                t
-            });
-            Some(BgOp::TeamTaskUpdated(TeamTaskRow {
-                goal_id: goal_id.clone(),
-                task_id: result
-                    .and_then(|r| r.get("task_id"))
-                    .or_else(|| payload.get("task_id"))
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                agent_id: result
-                    .and_then(|r| r.get("agent_id"))
-                    .and_then(|v| v.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                tool_id: String::new(),
-                status: if success {
-                    "ok".to_string()
-                } else {
-                    "failed".to_string()
-                },
-                duration_ms: result
-                    .and_then(|r| r.get("duration_ms"))
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0),
-                error,
-            }))
-        },
-        _ => {
-            let summary = match event_type {
-                "team_planning" => format!(
-                    "planning: {}",
-                    payload.get("objective").and_then(|v| v.as_str()).unwrap_or("")
-                ),
-                "team_plan_ready" => format!(
-                    "plan ready: {} tasks",
-                    payload.get("task_count").and_then(|v| v.as_u64()).unwrap_or(0)
-                ),
-                "team_synthesizing" => format!(
-                    "synthesizing: ok={} failed={}",
-                    payload.get("completed").and_then(|v| v.as_u64()).unwrap_or(0),
-                    payload.get("failed").and_then(|v| v.as_u64()).unwrap_or(0)
-                ),
-                "team_complete" => {
-                    let report = payload.get("report");
-                    let success = report.and_then(|r| r.get("success")).and_then(|v| v.as_bool());
-                    format!("complete: success={}", success.unwrap_or(false))
-                },
-                "team_error" => format!(
-                    "error: {}",
-                    payload.get("message").and_then(|v| v.as_str()).unwrap_or("unknown")
-                ),
-                "team_replanning" => format!(
-                    "replanning #{}: {}",
-                    payload.get("iteration").and_then(|v| v.as_u64()).unwrap_or(0),
-                    payload.get("reason").and_then(|v| v.as_str()).unwrap_or("")
-                ),
-                "team_reflecting" => format!(
-                    "reflecting #{}",
-                    payload.get("iteration").and_then(|v| v.as_u64()).unwrap_or(0)
-                ),
-                "team_recovery_retry" => format!(
-                    "recovery retry #{}: {} task(s)",
-                    payload.get("round").and_then(|v| v.as_u64()).unwrap_or(0),
-                    payload
-                        .get("task_ids")
-                        .and_then(|v| v.as_array())
-                        .map(|a| a.len())
-                        .unwrap_or(0)
-                ),
-                "team_impact_retry" => format!(
-                    "impact retry #{}: {} task(s)",
-                    payload.get("round").and_then(|v| v.as_u64()).unwrap_or(0),
-                    payload
-                        .get("task_ids")
-                        .and_then(|v| v.as_array())
-                        .map(|a| a.len())
-                        .unwrap_or(0)
-                ),
-                "team_llm_remediation" => format!(
-                    "llm remediation #{}: failed={} fixes={}",
-                    payload.get("round").and_then(|v| v.as_u64()).unwrap_or(0),
-                    payload
-                        .get("failed_task_ids")
-                        .and_then(|v| v.as_array())
-                        .map(|a| a.len())
-                        .unwrap_or(0),
-                    payload.get("remediation_task_count").and_then(|v| v.as_u64()).unwrap_or(0)
-                ),
-                _ => event_type.trim_start_matches("team_").replace('_', " "),
-            };
-            Some(BgOp::TeamEventLogged(TeamEventRow {
-                goal_id,
-                event_type: event_type.to_string(),
-                summary,
-            }))
-        },
-    }
-}
-
-/// 订阅 bridge SSE 团队事件流，驱动仪表盘团队冲突/影响面板。
-///
-/// 断线或 bridge 不可达时后台任务静默结束（TUI 其他功能不依赖它）；
-/// `App::process_events` 从返回的 channel 轮询事件。
-pub fn spawn_team_event_stream(rest_base: String) -> tokio::sync::mpsc::Receiver<BgOp> {
-    let (tx, rx) = tokio::sync::mpsc::channel(100);
-    // usage-scope: no-llm:non_llm_task
-    tokio::spawn(async move {
-        use futures::StreamExt;
-        let base = rest_base.trim_end_matches('/');
-        let url = format!("{base}/api/events?heartbeat=0");
-        let resp =
-            match crate::bridge::with_bearer_auth(reqwest::Client::new().get(&url)).send().await {
-                Ok(resp) if resp.status().is_success() => resp,
-                _ => return,
-            };
-        let mut stream = resp.bytes_stream();
-        let mut buffer = String::new();
-        while let Some(chunk) = stream.next().await {
-            let Ok(bytes) = chunk else { break };
-            buffer.push_str(&String::from_utf8_lossy(&bytes));
-            if buffer.contains('\r') {
-                buffer = buffer.replace("\r\n", "\n");
-            }
-            while let Some(idx) = buffer.find("\n\n") {
-                let block: String = buffer.drain(..idx + 2).collect();
-                for line in block.lines() {
-                    let Some(data) = line.strip_prefix("data:") else {
-                        continue;
-                    };
-                    let Some(op) = parse_team_sse_data(data.trim()) else {
-                        continue;
-                    };
-                    if tx.send(op).await.is_err() {
-                        return;
-                    }
-                }
-            }
-        }
-    });
-    rx
-}
-
-/// Spawn fetch available skills.
 pub fn spawn_fetch_available_skills(
     bridge_address: String,
 ) -> tokio::sync::oneshot::Receiver<BgOp> {
@@ -1416,42 +1204,6 @@ pub fn spawn_fetch_health_deep(bridge_address: String) -> tokio::sync::oneshot::
 }
 
 /// 解析 `/api/cognitive/stage-metrics` JSON 响应。
-pub fn parse_cognitive_stage_metrics_response(
-    raw: &serde_json::Value,
-) -> Option<Vec<CognitiveStageMetricRow>> {
-    serde_json::from_value::<Vec<CognitiveStageMetricRow>>(raw.get("stages")?.clone()).ok()
-}
-
-/// 解析 `/health/deep` JSON 响应到 `(all_ok, components, raw)`。
-/// 该函数是纯函数，便于单元测试覆盖边界条件。
-pub fn parse_health_deep_response(
-    raw: &serde_json::Value,
-) -> Option<(
-    bool,
-    serde_json::Map<String, serde_json::Value>,
-    serde_json::Value,
-)> {
-    let components = raw.get("components").and_then(|v| v.as_object())?.clone();
-
-    // The bridge reports the verdict as a top-level `status` of "ok" /
-    // "degraded"; it has no `all_ok` member. Prefer that, and otherwise
-    // derive it from the component statuses using the same rule the bridge
-    // applies -- "absent" is not a degradation (a CLI-mode bridge has no
-    // shared HTTP client by design).
-    let all_ok = match raw.get("status").and_then(|v| v.as_str()) {
-        Some("ok") => true,
-        Some("degraded") => false,
-        _ => components.values().all(|c| {
-            matches!(
-                c.get("status").and_then(|v| v.as_str()),
-                Some("ok") | Some("absent")
-            )
-        }),
-    };
-
-    Some((all_ok, components, raw.clone()))
-}
-
 #[cfg(test)]
 mod health_deep_contract_tests {
     use super::parse_health_deep_response;
@@ -1824,87 +1576,12 @@ mod dev_approver_tests {
     }
 }
 
-/// `GET /api/topology` 的最小反序列化视图。
-///
-/// `sisyphus-cli` 不依赖 `sisyphus-bridge`（仅依赖 `sisyphus-bridge-api`），
-/// 因此这里用本地 DTO 与 bridge 的 `TopologyListResponse` JSON 结构对齐，
-/// 而不是引用 `sisyphus_bridge::http::types::TopologyListResponse`。
-#[derive(serde::Deserialize)]
-struct TopologyListDto {
-    #[serde(default)]
-    nodes: Vec<TopologyNodeDto>,
-}
-
-#[derive(serde::Deserialize)]
-struct TopologyNodeDto {
-    id: String,
-    name: String,
-    status: String,
-    #[serde(default)]
-    role: String,
-    #[serde(default)]
-    children: Vec<String>,
-}
-
-/// Fetch system topology from the bridge REST `GET /api/topology`.
-///
-/// `rest_base` 为 bridge 的 REST 基址（`App::rest_base`, 来自 `http_address`,
-/// **不是** gRPC `bridge_address`）。非 2xx / 网络 / JSON 错误一律以
-/// `BgOp::TopologyFailed` 回传，不静默失败。
-pub fn spawn_fetch_topology(rest_base: String) -> tokio::sync::oneshot::Receiver<BgOp> {
-    let (tx, rx) = tokio::sync::oneshot::channel();
-    // usage-scope: no-llm:non_llm_task
-    tokio::spawn(async move {
-        let url = format!("{}/api/topology", rest_base.trim_end_matches('/'));
-        let result = async {
-            let resp = crate::bridge::with_bearer_auth(reqwest::Client::new().get(&url))
-                .send()
-                .await
-                .map_err(|e| format!("HTTP request failed: {e}"))?;
-            if !resp.status().is_success() {
-                return Err(format!("Bridge returned error status: {}", resp.status()));
-            }
-            let data: TopologyListDto =
-                resp.json().await.map_err(|e| format!("JSON parse failed: {e}"))?;
-
-            // Map bridge nodes to TUI nodes; default collapsed.
-            let nodes = data
-                .nodes
-                .into_iter()
-                .map(|n| crate::tui::topology::TopologyNode {
-                    id: n.id,
-                    name: n.name,
-                    status: match n.status.as_str() {
-                        "running" | "evolving" => crate::tui::topology::NodeStatus::Running,
-                        "completed" => crate::tui::topology::NodeStatus::Completed,
-                        "failed" => crate::tui::topology::NodeStatus::Failed,
-                        _ => crate::tui::topology::NodeStatus::Pending,
-                    },
-                    role: n.role,
-                    children: n.children,
-                    is_expanded: false,
-                    confidence: 0.95,
-                    token_usage: 1250,
-                    duration_ms: 320,
-                })
-                .collect();
-            Ok(nodes)
-        }
-        .await;
-        let _ = tx.send(match result {
-            Ok(nodes) => BgOp::TopologyFetched { nodes },
-            Err(e) => BgOp::TopologyFailed(e),
-        });
-    });
-    rx
-}
-
 #[cfg(test)]
 mod stage_metrics_parse_tests {
     use super::parse_cognitive_stage_metrics_response;
 
     #[test]
-    fn parses_stage_metrics_snapshot() {
+    fn test_parses_stage_metrics_snapshot() {
         let raw = serde_json::json!({
             "stages": [
                 {"stage":"predict","count":2,"duration_seconds_total":1.5,"tokens_total":42},

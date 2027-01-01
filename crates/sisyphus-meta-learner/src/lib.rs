@@ -7,8 +7,8 @@ pub mod types;
 
 pub use types::{LearningInsight, StrategyInsight, StrategyStats};
 
-use crate::MetaLearningSample;
-use crate::{ToolError, ToolResult};
+use sisyphus_learning_types::MetaLearningSample;
+use sisyphus_types_error::{ToolError, ToolResult};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -294,21 +294,21 @@ impl MetaLearner {
 
     fn save_samples(&self) -> ToolResult<()> {
         let file_path = self.storage_path.join("samples.json");
-        let _lock = crate::atomic_write::StorageLock::acquire_default(&file_path)?;
+        let _lock = sisyphus_atomic_write::StorageLock::acquire_default(&file_path)?;
         std::fs::create_dir_all(&self.storage_path).map_err(ToolError::Io)?;
         let content = serde_json::to_string_pretty(&self.samples)
             .map_err(|e| ToolError::Generic(e.to_string()))?;
-        crate::atomic_write::write_atomic(&file_path, content.as_bytes()).map_err(ToolError::Io)
+        sisyphus_atomic_write::write_atomic(&file_path, content.as_bytes()).map_err(ToolError::Io)
     }
 
     /// Save the latest learning insight to disk.
     pub fn save_insight(&self, insight: &LearningInsight) -> ToolResult<()> {
         let file_path = self.storage_path.join("insight.json");
-        let _lock = crate::atomic_write::StorageLock::acquire_default(&file_path)?;
+        let _lock = sisyphus_atomic_write::StorageLock::acquire_default(&file_path)?;
         std::fs::create_dir_all(&self.storage_path).map_err(ToolError::Io)?;
         let content =
             serde_json::to_string_pretty(insight).map_err(|e| ToolError::Generic(e.to_string()))?;
-        crate::atomic_write::write_atomic(&file_path, content.as_bytes()).map_err(ToolError::Io)
+        sisyphus_atomic_write::write_atomic(&file_path, content.as_bytes()).map_err(ToolError::Io)
     }
 
     /// 加载最新洞察。仍为回空兜底语义（签名不变，损坏回 `None`）：文件不存在静默回 `None`；
@@ -585,7 +585,10 @@ mod tests {
 
     #[test]
     fn storage_path_is_file_yields_empty_without_panic() {
-        let (_dir, normal, file_path) = crate::test_support::storage_path_is_file_fixture();
+        let dir = tempfile::tempdir().unwrap();
+        let normal = dir.path().join("normal");
+        let file_path = dir.path().join("not_a_dir");
+        std::fs::write(&file_path, "x").unwrap();
         // (a) 正常目录：加载回空不 panic。
         let ok_ml = MetaLearner::new(normal.to_str().unwrap());
         assert!(ok_ml.all_samples().is_empty());

@@ -686,11 +686,13 @@
   - 验证：`RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 scripts/with-cargo-lock.sh cargo check-all`；`... cargo test -p sisyphus-types --lib`；`... cargo machete crates webui evals`；`... make audit AUDIT_BIN="$PWD/target/debug/sisyphus-audit"`。
 - [x] **strategy_weights 抽离评估**：评估 `strategy_weights.rs` 抽为独立 crate（低耦合优先）。（无测试：评估文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
   - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
-- [ ] **strategy_weights 抽离实施**：按评估顺序（先 learning-types）实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。
+- [x] **learning-types 共享基座抽离**：抽取 `MetaLearningSample/LearningInsight/StrategyInsight/StrategyStats` 到 `sisyphus-learning-types`，`sisyphus-types` 保持兼容 re-export。— 证据：`crates/sisyphus-types/src/lib.rs::test_empty_graph`
+  - 验证：`... check-all` + `... test -p sisyphus-types --lib` + `machete` + `make audit`。
+- [x] **strategy_weights 抽离实施**：按评估顺序（先 learning-types）实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。— 证据：`crates/sisyphus-strategy-weights/src/lib.rs::test_merge_is_idempotent`
   - 验证：`... check-all` + `... test -p sisyphus-types --lib` + `machete` + `make audit`。
 - [x] **meta_learner 抽离评估**：评估 `meta_learner.rs` 抽离（与 strategy/experience 的依赖关系先矩阵化）。（无测试：评估文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
   - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
-- [ ] **meta_learner 抽离实施**：按评估顺序实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。
+- [x] **meta_learner 抽离实施**：按评估顺序实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。— 证据：`crates/sisyphus-meta-learner/src/lib.rs::test_record_and_list_strategies`
   - 验证：`... check-all` + `... test -p sisyphus-types --lib` + `machete` + `make audit`。
 - [x] **experience 抽离评估**：评估 `experience.rs` 抽离；重点检查与 `sisyphus-mem`/intel/core 的耦合与循环风险。（无测试：评估文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
   - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
@@ -701,11 +703,11 @@
 
 ### 12.3 大文件/大 crate 治理（P1）
 
-- [x] **core 测试大文件拆分**：将 `crates/sisyphus-core/src/tests.rs` 按主题机械拆分为子模块（不改断言语义），降低冲突与 review 成本（已将 `tests.rs` 转为 `tests/mod.rs` 并抽出 `tests/baseline.rs`）。— 证据：`crates/sisyphus-core/src/tests/baseline.rs::test_cognitive_loop_baseline_multi_sample_report`
+- [x] **core 测试大文件拆分**：将 `crates/sisyphus-core/src/tests.rs` 按主题机械拆分为子模块（不改断言语义），降低冲突与 review 成本（已将 `tests.rs` 转为 `tests/mod.rs` 并抽出 `tests/baseline.rs`）。— 证据：`crates/sisyphus-core/src/tests/baseline.rs::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps`
   - 验证：`RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 scripts/with-cargo-lock.sh cargo test -p sisyphus-core --lib`。
-- [ ] **TUI background 大文件拆分**：拆分 `crates/sisyphus-cli/src/tui/background.rs`（状态/事件/渲染辅助分层），不改行为。
+- [x] **TUI background 大文件拆分**：拆分 `crates/sisyphus-cli/src/tui/background.rs`（状态/事件/渲染辅助分层），不改行为；已做最小机械拆分为 `background/{mod,team_sse,health_parse,topology}.rs`。— 证据：`crates/sisyphus-cli/src/tui/background/mod.rs::test_parses_stage_metrics_snapshot`
   - 验证：`... cargo test -p sisyphus-cli --lib`。
-- [ ] **cognitive_loop 大文件拆分**：拆分 `crates/sisyphus-core/src/strategic_manager/cognitive_loop.rs`（阶段函数/辅助类型分文件），保持公共 API 不变。
+- [x] **cognitive_loop 大文件拆分**：拆分 `crates/sisyphus-core/src/strategic_manager/cognitive_loop.rs`（阶段函数/辅助类型分文件），保持公共 API 不变（已转为目录模块并抽出 `cognitive_loop/tests.rs`）。— 证据：`crates/sisyphus-core/src/strategic_manager/cognitive_loop/tests.rs::test_effective_threshold_user_can_tighten`
   - 验证：`... cargo test -p sisyphus-core --lib`。
 - [x] **bridge/cli 子系统边界清单**：输出 bridge/cli 子系统边界与后续拆分清单（HTTP/SSE/gRPC/tools/tui/commands），先文档后代码。（无测试：文档任务，见 `docs/plans/phase12-bridge-cli-boundary-map.md`）
   - 验证：文档落盘 + `git diff --check`。

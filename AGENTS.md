@@ -1,7 +1,7 @@
 # Sisyphus 项目知识库
 
 **最近更新:** 2026-11-18（初次生成 2026-08-10）
-**技术栈:** Rust 工作区 (50 成员 = crates/ 下 48 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
+**技术栈:** Rust 工作区 (53 成员 = crates/ 下 51 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
 
 > **门禁口径唯一来源**：同目录 `CONSTRAINTS.md`（数字与命令以该文件为准）；流程正本为 `DEVELOPMENT_STANDARD.md` 六步闭环，与全局分级配合见 CONSTRAINTS 第 6 节。
 
@@ -28,6 +28,9 @@ opencodepro/
 │   ├── sisyphus-tool-spec/   # ToolSpec/预置工具模板
 │   ├── sisyphus-sop-model/   # SOP graph/node/execution 运行时模型
 │   ├── sisyphus-experience/  # 经验类型与 trait（ExperienceTuple/Bank/Retriever）
+│   ├── sisyphus-learning-types/# 学习/元学习共享类型（Sample/Insight/Stats）
+│   ├── sisyphus-meta-learner/# MetaLearner（策略学习/洞察）
+│   ├── sisyphus-strategy-weights/# 联邦策略权重聚合
 │   ├── sisyphus-env-guard/   # 测试环境变量守卫（RAII）
 │   ├── sisyphus-http-stats/  # 共享 HTTP 运行时统计类型
 │   ├── sisyphus-trace/       # trace id 生成/校验
@@ -99,6 +102,9 @@ opencodepro/
 | ToolSpec | `crates/sisyphus-tool-spec/src/` | ToolSpec 与预置工具模板 |
 | SOP 模型 | `crates/sisyphus-sop-model/src/` | graph/node/execution/CognitiveEvent/Notepad |
 | Experience | `crates/sisyphus-experience/src/` | ExperienceTuple/ExperienceBank/Retriever/Store |
+| Learning Types | `crates/sisyphus-learning-types/src/` | MetaLearningSample/LearningInsight/StrategyStats |
+| Meta Learner | `crates/sisyphus-meta-learner/src/` | MetaLearner 与学习样本持久化 |
+| Strategy Weights | `crates/sisyphus-strategy-weights/src/` | FederatedStrategyWeights/StrategySelectionConfig |
 | 配置 | `crates/sisyphus-config/src/` | Config, ProviderConfig, 加载/校验/env 覆盖 |
 | HTTP 统计 | `crates/sisyphus-http-stats/src/` | HttpClientStats 共享统计类型 |
 | Trace | `crates/sisyphus-trace/src/` | trace id 生成/校验/请求上下文 |
@@ -233,8 +239,8 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   workflow 里所有 `target/.../release/<name>`（已接进 `make audit` 与 CI）
 - 内部 crate 的路径依赖均带显式 `version = "0.5.1"`，这是 `cargo package` 的
   硬性要求（缺 version 会报 “all dependencies must have a version
-  requirement specified when packaging”）。全部 50 个 crate 当前都是 0.5.1
-  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 255 处内部 path
+  requirement specified when packaging”）。全部 53 个 crate 当前都是 0.5.1
+  （历史：v0.1.0 → v0.2.0 一次性 bump → v0.5.0 → v0.5.1；当前 262 处内部 path
   依赖带显式 version，计数以实跑输出为准）。发版前跑 `make release-check`，见
   CONTRIBUTING §发布流程。
 - **发布策略（2026-11-17 决策）**：本仓库 crate 永不发布到 crates.io，仅本地
