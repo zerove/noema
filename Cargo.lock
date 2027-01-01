@@ -4866,7 +4866,6 @@ version = "0.5.1"
 dependencies = [
  "async-trait",
  "serde",
- "serde_json",
  "sisyphus-types-error",
 ]
 
@@ -4888,7 +4887,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sisyphus-circuit-breaker",
- "sisyphus-llm-traits",
  "sisyphus-metrics",
  "sisyphus-sop-model",
  "sisyphus-tool-spec",
@@ -4914,7 +4912,6 @@ dependencies = [
  "sisyphus-sop-model",
  "sisyphus-tool-spec",
  "sisyphus-tools-llm-contract",
- "sisyphus-types",
  "tempfile",
  "thiserror 1.0.69",
  "tokio",
@@ -4976,7 +4973,6 @@ dependencies = [
 name = "sisyphus-meta-learner"
 version = "0.5.1"
 dependencies = [
- "serde",
  "serde_json",
  "sisyphus-atomic-write",
  "sisyphus-learning-types",
@@ -5492,7 +5488,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "toml",
- "tracing",
 ]
 
 [[package]]
@@ -5544,7 +5539,6 @@ dependencies = [
  "sisyphus-config",
  "sisyphus-sop-model",
  "sisyphus-tools-llm-contract",
- "sisyphus-types",
  "thiserror 1.0.69",
  "tokio",
  "tracing",
