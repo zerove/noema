@@ -26,6 +26,7 @@ pub mod probabilistic_planner;
 pub mod reflect;
 pub mod simulation;
 pub mod simulation_gate;
+pub mod sop_mutation;
 pub mod supervisor;
 pub mod synthesis;
 pub mod token_budget;
@@ -56,8 +57,8 @@ pub use deep_reflector::{
     CognitiveCorrection, CorrectionPriority, DeepDeviationReport, DeepReflector,
 };
 pub use failure_pattern_evolver::{
-    FailureCategory, FailurePattern, FailurePatternEvolver, FailurePatternLibrary,
-    MutationSuggestion,
+    FailureCategory, FailurePattern, FailurePatternEvolver, FailurePatternLibrary, FailureScope,
+    MutationSuggestion, FAILURE_PATTERN_KEY_PREFIX,
 };
 pub use formal_verification::{VerificationReport as FormalVerificationReport, VerificationRunner};
 pub use llm_synthesizer::{
@@ -65,6 +66,10 @@ pub use llm_synthesizer::{
     LogicalSOPSynthesizer,
 };
 pub use probabilistic_planner::{PathSummary, PlannerConfig, ProbabilisticPlanner, RankedPath};
+pub use sop_mutation::{
+    canonical_ops_key, dedupe_key, graph_config_hash, validate_structure, CandidateState,
+    FailureEvidence, GateRejection, InvalidCandidateTransition, MutationCandidate, MutationRisk,
+};
 pub use topological_evolver::TopologicalSOPEvolver;
 
 // ---------------------------------------------------------------------------

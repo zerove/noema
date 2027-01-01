@@ -27,7 +27,7 @@
 | [020](./020-cluster-control-plane-rest-scheduler-integration.md) | Cluster control plane — REST 写入 / scheduler lease integration | Superseded（2026-12-16 减法删除分布式控制面；原 REST 写入=否 / 调度器 B=不接入） | 2026-11-10 |
 | [021](./021-quality-gate-degradation-audit.md) | 质量门禁退化审计（静态证据 + 语义退化检查，绝不静默放行） | Accepted | 2026-11-14 |
 | [022](./022-cognitive-loop-v3-problem-statement.md) | 认知循环 v3 问题陈述与分阶段决策 | Accepted（分阶段决策，2026-12-10） | 2026-11-22 |
-| [023](./023-sop-mutation-governance.md) | SOP Mutation — 失败模式驱动的候选突变与治理门禁 | Proposed（设计稿，未实现） | 2026-12-28 |
+| [023](./023-sop-mutation-governance.md) | SOP Mutation — 失败模式驱动的候选突变与治理门禁 | Accepted（Phase 1 实现，2027-01-01；Phase 2/3 未启用） | 2026-12-28 |
 
 ## 编号说明
 

@@ -1,7 +1,7 @@
 # ADR-023: SOP Mutation — 失败模式驱动的候选突变与治理门禁
 
-状态：**Proposed（设计稿，2026-12-28；尚未实现）**
-日期：2026-12-28
+状态：**Accepted（Phase 1 已实现，2027-01-01；Phase 2/3 未启用，默认不改变认知循环行为）**
+日期：2026-12-28（Phase 1 实施记录追加于 2027-01-01）
 关联：ADR-022（P4 演进审计与回滚）、TODO「高级 SOP 演进: 失败模式库 → 智能图突变」
 实现位置（现状）：`crates/sisyphus-intel/src/failure_pattern_evolver.rs`、`crates/sisyphus-intel/src/reflect.rs`、`crates/sisyphus-intel/src/topological_evolver.rs`、`crates/sisyphus-core/src/strategic_manager/cognitive_loop.rs`、`crates/sisyphus-roadmap/src/proposal_manager.rs`
 
@@ -109,6 +109,15 @@ ADR-004 的隔离约束一致）。
   将 `FailurePatternEvolver` 的输出改为生成候选而不是文本提示；默认关闭。
 - **Phase 3（受控自动应用）**：仅在配置开关 + 回归基准齐备后，对低风险
   操作开放自动应用，并记录可回滚审计。
+
+### Phase 1 实施记录（2027-01-01）
+
+- 模块：`crates/sisyphus-intel/src/sop_mutation.rs`（候选类型、风险分级、生命周期状态转换、结构门禁、`graph_config_hash`、`dedupe_key`）与 `crates/sisyphus-intel/src/failure_pattern_evolver.rs`（作用域化失败模式库 + `StateStore` 持久化 + 作用域候选生成）。
+- 失败模式库：`FailureScope { project_id, sop_id }` 分桶；旧无作用域 API 保持默认作用域行为；`save_scope`/`load_scope` 使用 key `sop_mutation:failure_patterns:{sop_id}`（项目隔离由 `StateStore` 的 `project_id` 命名空间提供）。`FailurePatternEvolver::generate_candidates` 只读取同一作用域统计。
+- 结构门禁 `validate_structure(&SOPGraphConfig, &[EvolutionOp])`：基线图不变量（空图、重名、边越界、成环、节点数上限）与操作前置条件（目标存在/类型匹配、燃料 `[0, 10_000_000]`、重试 `1..=5`、重复包装与 `{name}_retry` 命名冲突、占位工具 ID、`after_node = "start"` 猜测锚点、别名冲突、`RemoveNode` 入口/出口/唯一节点限制、`SwapNodes` 同一节点/非相邻/非 Wasm 不兼容）。拒绝原因均有稳定 `reason_code()`。
+  - 已知限制：`SOPGraphConfig` 没有节点级数据映射字段，`SwapNodes` 的数据映射兼容性目前只能以「相邻 + 均为非占位 Wasm 节点」作为前置校验；Phase 2 若引入映射元数据需收紧。
+- 候选状态机：`Candidate → Validated → PendingApproval → Approved → Applied → RolledBack`，以及 `Rejected`/`Superseded`/`Expired` 终态；终态与跳跃转换被 `try_transition` 拒绝。候选持久化/审批管理器与自动应用留待 Phase 2/3。
+- 回归测试：`crates/sisyphus-intel/tests/sop_mutation.rs`（覆盖作用域隔离、重启恢复、占位插入/环/重复包裹/越界/入口出口/交换边界、状态机、去重键与图哈希）。默认配置下认知循环路径未改动。
 
 ## 非目标
 

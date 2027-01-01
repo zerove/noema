@@ -39,7 +39,7 @@
 
 ### 阶段 3: 认知能力深化 (Core Intelligence Enhancement)
 - [x] **概率引导规划**: 蒙特卡洛模拟路径概率集成到 `Predict` 阶段 (MonteCarloSimulator 已集成) （证据：`crates/sisyphus-intel/src/probabilistic_planner.rs::test_select_optimal`）
-- [ ] **高级 SOP 演进**: 失败模式库 → 智能图突变 (SOP Mutation) — 设计/治理门禁见 `docs/adr/023-sop-mutation-governance.md`（Phase 0 完成；实现分阶段，尚未启用）
+- [ ] **高级 SOP 演进**: 失败模式库 → 智能图突变 (SOP Mutation) — 设计/治理门禁见 `docs/adr/023-sop-mutation-governance.md`（Phase 0 设计 + Phase 1 已实现：作用域化失败模式库与 StateStore 持久化、`MutationCandidate`/生命周期状态转换、结构门禁纯函数与去重键；回归见 `crates/sisyphus-intel/tests/sop_mutation.rs`。Phase 2/3 候选持久化/审批/回滚与受控自动应用尚未启用）
 - [x] **深度反思机制**: 偏差评分算法优化 (`AnomalyDetector`；`ParallelBranchPredictor` 已于 2026-08-26 移除) （证据：`crates/sisyphus-core/src/cognitive_loop_v2.rs::test_anomaly_detector_fuel_spike`）
 
 ### 额外完成
@@ -313,7 +313,7 @@
 - P2：`smoke-cognitive-regression` 接入 CI（mock 调用数/回退信号守护，非生产性能证据）；async 阻塞点修复（developer step IO/验证命令/repair、checkpoint save/load/clear、delegate checkpoint+verify-fix shell、test_gen async read）；P2-9 真实 workload 基线仍 BLOCKED（缺凭据）。
 - CI 观察：`296060bc` run `51895433153` 失败仅 `Cognitive Smoke Regression`（脚本误用 `bridge_api_url` 且未注入 HTTP 地址 env）；已修复为 `http_address` + `SISYPHUS_HTTP_ADDRESS/SISYPHUS_BRIDGE_ADDRESS`（本地 smoke PASS）并随 `67a73253`+ 推送。
 - TODO 核对：历史已实现/已落地项补证据勾选，持续性项改为非勾选说明；当前 `sisyphus-audit todo` 为 152/8（可验证 110、显式豁免 42），`todo-semantic` 通过。
-- 待续：真实待建/阻塞项为高级 SOP 演进实现（设计见 ADR-023）、visual 结构化输出真实 VLM 端到端（离线 fixture 合约已补，真实凭据/样本仍 BLOCKED）、ADR-022 P1/P3/P5 后续（入口前提见 §9.2.1）；多工作区 `MfsStore` 隔离与 `examples/` 已补齐（2026-12-28）。
+- 待续：真实待建/阻塞项为高级 SOP 演进 Phase 2/3（ADR-023 Phase 1 作用域库/候选/结构门禁已实现）、visual 结构化输出真实 VLM 端到端（离线 fixture 合约已补，真实凭据/样本仍 BLOCKED）、ADR-022 P1/P3/P5 后续（入口前提见 §9.2.1）；多工作区 `MfsStore` 隔离与 `examples/` 已补齐（2026-12-28）。
 
 **后续 1-2 周路线（基于当前实际状态）**:
 1. ✅ **Otel 端点配置化扫尾 (P2)**（2026-12-29）: 确认仅 `sisyphus-types` 解析 `SISYPHUS_METRICS_OTEL_*` env（单一来源），bridge 仅通过 `shared_config` 读取 OTEL 配置；无其它 crate 重复读取 OTEL env/自建配置。修复缺口：bridge 与 `sisyphus-metrics::init_tracing_with_otlp` 补上 `sample_rate` 采样器接线（此前配置/校验/env 存在但未生效）。证据：`CARGO_BUILD_JOBS=1 justrust check -p sisyphus-metrics --features otel`、`CARGO_BUILD_JOBS=1 justrust check -p sisyphus-bridge`。
