@@ -89,6 +89,31 @@ cargo bench -p sisyphus-core
 | workflows / Docker / 发布契约 | `make audit-workflows`（+ `make audit-docker-release`）→ 提交前 `make audit` | 改 toolchain/Dockerfile 相关时同步跑对应审计 |
 | 依赖/供应链 | `cargo deny check`、`cargo machete crates webui evals` | CI `Supply-chain audit` / `Audit sources` |
 
+## 子系统定向验证入口（串行）
+
+本地执行 cargo 命令时，统一使用串行锁包装，避免多 cargo 进程争用 `target/`：
+
+```bash
+# 推荐前缀（固定工具链 + 单 job + 关闭增量）
+export RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
+# 所有 cargo/justrust 命令用 scripts/with-cargo-lock.sh 包装
+```
+
+常用子系统命令：
+
+| 子系统 | 命令（在仓库根目录） |
+|--------|----------------------|
+| core（快速） | `scripts/with-cargo-lock.sh cargo test -p sisyphus-core --lib` |
+| core（完整） | `make test-core` |
+| bridge（编译门禁） | `scripts/with-cargo-lock.sh cargo check -p sisyphus-bridge --no-default-features --all-targets` |
+| cli | `scripts/with-cargo-lock.sh cargo test -p sisyphus-cli --lib` |
+| mem | `scripts/with-cargo-lock.sh cargo test -p sisyphus-mem --lib` |
+| tools-agent | `scripts/with-cargo-lock.sh cargo test -p sisyphus-tools-agent --lib` |
+| workspace 全量门禁 | `scripts/with-cargo-lock.sh cargo check-all` / `scripts/with-cargo-lock.sh cargo test-all`（重型 crate 仍按 AGENTS 说明单独跑） |
+| 审计/卫生 | `scripts/with-cargo-lock.sh cargo machete crates webui evals`；`scripts/with-cargo-lock.sh make audit AUDIT_BIN="$PWD/target/debug/sisyphus-audit"` |
+
+> `cargo test-all` 不包含 bridge/sandbox/sandboxd/tests（见 AGENTS.md）；需要时单独运行对应 `-p`。
+
 ## 项目结构
 
 ```

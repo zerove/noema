@@ -4861,6 +4861,16 @@ name = "sisyphus-env-guard"
 version = "0.5.1"
 
 [[package]]
+name = "sisyphus-experience"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "serde",
+ "serde_json",
+ "sisyphus-types-error",
+]
+
+[[package]]
 name = "sisyphus-http-stats"
 version = "0.5.1"
 
@@ -5436,6 +5446,7 @@ dependencies = [
  "sisyphus-atomic-write",
  "sisyphus-circuit-breaker",
  "sisyphus-dirs",
+ "sisyphus-experience",
  "sisyphus-http-stats",
  "sisyphus-llm-traits",
  "sisyphus-roadmap-types",

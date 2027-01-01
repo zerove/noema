@@ -20,6 +20,7 @@ sisyphus-atomic-write = { version = "0.5.1", path = "../sisyphus-atomic-write" }
 sisyphus-roadmap-types = { version = "0.5.1", path = "../sisyphus-roadmap-types" }
 sisyphus-tool-spec = { version = "0.5.1", path = "../sisyphus-tool-spec" }
 sisyphus-sop-model = { version = "0.5.1", path = "../sisyphus-sop-model" }
+sisyphus-experience = { version = "0.5.1", path = "../sisyphus-experience" }
 async-trait = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

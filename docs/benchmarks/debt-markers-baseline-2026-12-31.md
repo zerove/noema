@@ -1,0 +1,116 @@
+# dead_code/TODO/FIXME 基线（粗略）
+
+- 生成时间: 2026-12-31
+- 口径: 排除 `*/tests/*` `*/benches/*` `*/examples/*` `*_test*.rs` `tests.rs`
+- 注意: 粗略文本扫描，仅用于优先级排序
+
+## 总计: 89
+
+- todo_fixme: 81
+- allow_dead_code: 8
+
+## 按 crate 排序（总命中）
+
+- sisyphus-tools-audit: 38 (todo_fixme=38)
+- sisyphus-tools-llm-tools: 17 (todo_fixme=17)
+- sisyphus-bridge: 12 (todo_fixme=10, allow_dead_code=2)
+- sisyphus-mem: 9 (todo_fixme=9)
+- sisyphus-cli: 5 (allow_dead_code=3, todo_fixme=2)
+- sisyphus-config: 2 (todo_fixme=2)
+- sisyphus-sandboxd: 2 (allow_dead_code=2)
+- sisyphus-atomic-write: 1 (allow_dead_code=1)
+- sisyphus-intel: 1 (todo_fixme=1)
+- sisyphus-types: 1 (todo_fixme=1)
+- sisyphus-visual: 1 (todo_fixme=1)
+
+## 明细（前 200 条）
+
+- [allow_dead_code] `crates/sisyphus-atomic-write/src/lib.rs:74` #[allow(dead_code)]
+- [todo_fixme] `crates/sisyphus-bridge/src/grpc/execution.rs:96` // 大 payload 检测（TODO 8.1.2）：unary execute_sop 把 result 整体放进
+- [todo_fixme] `crates/sisyphus-bridge/src/grpc/execution.rs:211` // 大 payload 检测（TODO 8.1.2）：ExecuteToolResponse.result_json
+- [allow_dead_code] `crates/sisyphus-bridge/src/http/sse_handlers/broadcast.rs:161` //   故保留 `#[allow(dead_code)]` 并在此登记理由（与项目规范一致）。
+- [allow_dead_code] `crates/sisyphus-bridge/src/http/sse_handlers/broadcast.rs:162` #[allow(dead_code)]
+- [todo_fixme] `crates/sisyphus-bridge/src/main.rs:153` // ── Cluster peer protocol (TODO 8.3.1 Phase B) ───────────────────────
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/discovery.rs:1` //! mDNS 服务发现（TODO 8.3.1 / ADR-009 § 1）
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/experience_sync.rs:1` //! Experience sync module (TODO 9.1.1)
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/fallback.rs:1` //! 静态 peer fallback dialer (TODO 8.3.1 Phase B)
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/manager.rs:1` //! Peer manager: 成员关系 + 事件广播（TODO 8.3.1）
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/manager.rs:76` /// Experience sync 事件（TODO 8.3.2 + 8.3.1 集成）
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/mod.rs:1` //! Peer protocol module (TODO 8.3.1 / ADR-009 § 1)
+- [todo_fixme] `crates/sisyphus-bridge/src/peer/service.rs:1` //! Cluster gRPC service impl (TODO 8.3.1)
+- [todo_fixme] `crates/sisyphus-cli/src/main.rs:44` // 优化（TODO 8.1.3）：tokio::main 默认是 current_thread runtime，
+- [todo_fixme] `crates/sisyphus-cli/src/main.rs:55` // 优化（TODO 8.1.3）：spawn_blocking 包装纯 CPU 的 platform detect，
+- [allow_dead_code] `crates/sisyphus-cli/src/tui/mod.rs:29` #[allow(dead_code)] // 呈现层与测试需读回的原始检查点（摘要为其派生）
+- [allow_dead_code] `crates/sisyphus-cli/src/tui/topology.rs:14` #[allow(dead_code)]
+- [allow_dead_code] `crates/sisyphus-cli/src/tui/topology.rs:29` #[allow(dead_code)]
+- [todo_fixme] `crates/sisyphus-config/src/lib.rs:59` /// Cluster peer protocol parameters (TODO 8.3.1 / ADR-009 § 1).
+- [todo_fixme] `crates/sisyphus-config/src/sub.rs:855` // ── ClusterConfig (TODO 8.3.1) ─────────────────────────────────────────────
+- [todo_fixme] `crates/sisyphus-intel/src/token_budget.rs:241` // ── tracing instrument 行为 (TODO 8.2) ────────────────────
+- [todo_fixme] `crates/sisyphus-mem/src/experience_bank.rs:317` /// 应用来自其他节点的经验（TODO 9.1 跨节点同步）。
+- [todo_fixme] `crates/sisyphus-mem/src/experience_bank.rs:409` // 0. CRDT (TODO 8.3.2): bump local version + vector_clock
+- [todo_fixme] `crates/sisyphus-mem/src/sql_store.rs:368` -- CRDT (TODO 8.3.2): version + vector_clock for LWW-Element-Set
+- [todo_fixme] `crates/sisyphus-mem/src/store/core.rs:119` -- CRDT (TODO 8.3.2 / ADR-009 § 2): version + vector_clock for LWW-Element-Set
+- [todo_fixme] `crates/sisyphus-mem/src/store/core.rs:127` // CRDT 迁移 (TODO 8.3.2): 旧库 ALTER TABLE 加 version/vector_clock 列
+- [todo_fixme] `crates/sisyphus-mem/src/store/core.rs:574` /// CRDT (TODO 8.3.2) SELECT 反序列化的统一 row 类型。
+- [todo_fixme] `crates/sisyphus-mem/src/store/core.rs:705` /// CRDT (TODO 8.3.2 / ADR-009 § 2): 原子比较并应用 remote experience。
+- [todo_fixme] `crates/sisyphus-mem/src/store/core_def.rs:100` /// CRDT (TODO 8.3.2) `apply_remote_experience` 的返回结果。
+- [todo_fixme] `crates/sisyphus-mem/src/store/rows.rs:5` /// CRDT (TODO 8.3.2) SELECT 反序列化的统一 row 元组类型。
+- [allow_dead_code] `crates/sisyphus-sandboxd/src/main.rs:188` /// 保留理由（ADR-007 反模式要求 `#[allow(dead_code)]` 必须给出正当理由）：
+- [allow_dead_code] `crates/sisyphus-sandboxd/src/main.rs:196` #[allow(dead_code)]
+- [todo_fixme] `crates/sisyphus-tools-audit/src/main.rs:23` /// Audit TODO.md checked items for verifiable evidence
+- [todo_fixme] `crates/sisyphus-tools-audit/src/main.rs:25` /// Path to TODO.md (default: repo root / TODO.md)
+- [todo_fixme] `crates/sisyphus-tools-audit/src/main.rs:38` /// Audit TODO evidence tests for semantic decay (empty bodies, stubs, cross-section reuse)
+- [todo_fixme] `crates/sisyphus-tools-audit/src/main.rs:251` run_audit!("TODO", |sc, j| audit_todo(None, sc, j));
+- [todo_fixme] `crates/sisyphus-tools-audit/src/main.rs:252` run_audit!("TODO Semantic", audit_todo_semantic);
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:1` /// sisyphus-tools-audit 中 TODO 勾选证据审计的实现（原 `scripts/audit_todo.py`）。
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:3` /// TODO 勾选门禁审计：
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:127` /// 解析 TODO.md 中的所有 checkbox 条目（含缩进子条目）。
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:136` "警告：读取 TODO 文件失败 {}: {e}，本次按空条目处理",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:495` /// 审计 TODO.md，返回结果。
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:497` let todo_name = todo_name.unwrap_or("TODO.md");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:592` let todo_name = todo_path.and_then(|p| p.to_str()).unwrap_or("TODO.md");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:635` "TODO 勾选门禁：{} 条勾选 / {} 条未勾选（可验证 {}、显式豁免 {}）",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:647` eprintln!("  TODO.md:{}: {}", item.line, truncate(&item.text, 100));
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:734` if let Err(e) = std::fs::write(root.join("TODO.md"), todo) {
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:735` run_failures.push(format!("写入测试 TODO 失败: {e}"));
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:887` let missing = root.join("不存在-TODO.md");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:888` let items = parse_todo(&missing).expect("缺失 TODO 应回空不报错");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:890` // 目录冒充 TODO 文件：非 NotFound 错误，回空不 panic（stderr 发声不入断言）。
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:893` let items = parse_todo(&dir_as_todo).expect("不可读 TODO 应回空不报错");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:900` let todo = tmp.path().join("TODO.md");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:902` .expect("写入 TODO 失败");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo.rs:903` let items = parse_todo(&todo).expect("合法 TODO 解析失败");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:1` /// sisyphus-tools-audit 中 TODO 勾选项语义退化检查的实现（原 `scripts/audit_todo_semantic.py`）。
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:147` let todo_path = root.join("TODO.md");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:176` detail: format!("TODO.md:{} {}", item.line, truncate_chars(&item.text, 80)),
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:246` format!("{h} (TODO.md:{})", lines.join(","))
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:289` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:307` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:320` let tmp = build_tmp(&[("TODO.md", md), ("src/lib.rs", &src_tpl(ok_body))])?;
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:330` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:345` let tmp = build_tmp(&[("TODO.md", &md), ("src/lib.rs", &src_tpl(ok_body))])?;
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:356` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:370` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:380` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:394` "TODO.md",
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:408` let real = root.join("TODO.md");
+- [todo_fixme] `crates/sisyphus-tools-audit/src/todo_semantic.rs:413` failures.push("真实 TODO.md 里没有已勾选条目：扫描可能失效".to_string());
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus/code.rs:69` if upper.contains("TODO")
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus/code.rs:70` || upper.contains("FIXME")
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus/plan.rs:95` "TODO",
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus/plan.rs:96` "FIXME",
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus.rs:86` - setup database TODO: later
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus.rs:134` // TODO: implement this
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus.rs:136` // FIXME: broken
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/momus.rs:191` let content2 = "// TODO: fix\npub fn bar() -> i32 { 2 }";
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:37` let todo_re = Regex::new(r"(TODO|FIXME|HACK|XXX)")
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:112` // TODO/FIXME markers
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:118` message: "contains TODO/FIXME marker".to_string(),
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:271` // TODO: implement this later
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:273` // FIXME: this is broken
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:279` analysis.issues.iter().filter(|i| i.message.contains("TODO/FIXME")).collect();
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:305` // TODO: need to implement
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:314` let todo_count = issues.iter().filter(|i| i.message.contains("TODO/FIXME")).count();
+- [todo_fixme] `crates/sisyphus-tools-llm-tools/src/oracle.rs:325` // FIXME: fix this later
+- [todo_fixme] `crates/sisyphus-types/src/experience.rs:261` // CRDT（TODO 8.3.2 / ADR-009 § 2）：LWW-Element-Set with vector clock
+- [todo_fixme] `crates/sisyphus-visual/src/lib.rs:139` // 结构化输出约定（已实现，替换原 FIXME(#visual-structured-output)）：

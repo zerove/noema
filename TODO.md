@@ -546,7 +546,7 @@
   - 自适应 token 预算分配（P1）：只接受已有阶段成本记账与总预算门控这一可观测部分；predict/reflect/evolve 之间自适应配额未批准，单列后续实施项
   - 长期记忆压缩与检索（P5）：现有上下文截断与聚合摘要不构成跨会话记忆治理策略，未批准，单列后续实施项
 - [x] **决策记录**: ADR-022 已由 Proposed 更新为 Accepted（分阶段决策，2026-12-10；P3 词法融合部分落地、P1 可观测部分先行、P2/P4/P5 与其余未决项保持暂缓）（无测试：设计文档，见 `docs/adr/022-cognitive-loop-v3-problem-statement.md`；TODO 审计按设计文档条目豁免）
-- [x] **P1 基线观测与固定样本矩阵（2026-12-19）**: 阶段耗时/阶段 token 指标 + 5 样本基线（accept/reject/converge/pivot-recovery/non-converged）+ 静态 cap 对照（默认 off）；证据：`crates/sisyphus-core/src/tests.rs::test_cognitive_loop_baseline_multi_sample_report`、`crates/sisyphus-core/src/tests.rs::test_cognitive_loop_baseline_multi_sample_report_with_static_cap`、`docs/benchmarks/cognitive-stage-baseline-2026-12-19-f3926635.md`
+- [x] **P1 基线观测与固定样本矩阵（2026-12-19）**: 阶段耗时/阶段 token 指标 + 5 样本基线（accept/reject/converge/pivot-recovery/non-converged）+ 静态 cap 对照（默认 off）；证据：`crates/sisyphus-core/src/tests/baseline.rs::test_cognitive_loop_baseline_multi_sample_report`、`crates/sisyphus-core/src/tests/baseline.rs::test_cognitive_loop_baseline_multi_sample_report_with_static_cap`、`docs/benchmarks/cognitive-stage-baseline-2026-12-19-f3926635.md`
 - [ ] **P1 后续实施**: 在 predict/reflect/evolve 间按偏差/异常做自适应 token 配额（须先有固定预算下成功率、收敛迭代数与阶段成本的回归基准；未达入口证据前不实施）
 - [x] **P3 词法扰动 held-out 探针（2026-12-19）**: 36 条非同名改写/同义扰动查询 A/B（name_hash vs none）已实跑，验证词法匹配在改写下显著退化（hit@5/mAP@5=0.0833/0.0648 vs 0.0000；同名基线 1.0）；证据：`make sop-embed-eval-heldout`、`docs/benchmarks/sop-embed-heldout-paraphrase-2026-12-19.md`
 - [x] **P3 任务描述检索 harness（2026-12-20）**: 人工任务描述→技能 held-out A/B（`none`/`name_hash`/`token_overlap`）+ 外部 embedding 向量入口（`--codec external --vectors`）与向量生成脚本；当前词法基线 hit@5/mAP@5=0.7333/0.5356，`name_hash` 0.2000/0.1467（不优于 none），仍缺真实 embedding scorer 对照；证据：`make sop-embed-eval-task-heldout`、`scripts/sop_embed_vectors_from_openai.py`、`docs/benchmarks/sop-embed-task-skill-retrieval-2026-12-19.md`
@@ -677,38 +677,44 @@
 
 - [x] **unwrap/expect 生产路径精确基线**：区分 `#[cfg(test)]`/tests/benches 与生产代码，输出按 crate 排序的 `unwrap()/expect()` 基线（脚本+结果落盘到 `docs/benchmarks/`），作为后续治理门禁输入。— 证据：`scripts/unwrap_audit.py`（`docs/benchmarks/unwrap-expect-baseline-2026-12-31.md`）
   - 验证：`python3 scripts/unwrap_audit.py > docs/benchmarks/unwrap-expect-baseline-2026-12-31.md`（或等价命令）；`git diff --check`。
-- [ ] **dead_code/allow 审计基线**：统计非测试代码中的 `#[allow(dead_code)]`/`TODO|FIXME|todo!|unimplemented!`，按 crate 归类并记录处理策略（删除/实现/豁免理由）。
+- [x] **dead_code/allow 审计基线**：统计非测试代码中的 `#[allow(dead_code)]`/`TODO|FIXME|todo!|unimplemented!`，按 crate 归类并记录处理策略（删除/实现/豁免理由）。— 证据：`scripts/debt_audit.py`（`docs/benchmarks/debt-markers-baseline-2026-12-31.md`）
   - 验证：`rg -n "#\[allow\(dead_code\)\]|TODO|FIXME|todo!\(|unimplemented!\(" crates --glob '*.rs'`（输出归档到 docs/benchmarks）。
 
 ### 12.2 sisyphus-types 继续瘦身（P0）
 
 - [x] **types 依赖收缩审计**：核对 `crates/sisyphus-types/Cargo.toml` 中每个依赖是否被剩余实质模块（`experience/strategy_weights/meta_learner/agent_channel/types/lib/mcp_factory/expert/golden/cognitive_map`）实际使用；移除可删依赖并保持 facade re-export 不变（移除 thiserror/dashmap，petgraph/toml 移 dev-dependencies，imbl 保留为 dev-dependency）。— 证据：`crates/sisyphus-types/src/lib.rs::test_empty_graph`
   - 验证：`RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 scripts/with-cargo-lock.sh cargo check-all`；`... cargo test -p sisyphus-types --lib`；`... cargo machete crates webui evals`；`... make audit AUDIT_BIN="$PWD/target/debug/sisyphus-audit"`。
-- [ ] **strategy_weights 抽离评估/实施**：评估 `strategy_weights.rs` 抽为独立 crate（低耦合优先），若无循环则实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。
-  - 验证：同上 + `cargo test -p <new-crate> --lib`（若新增）。
-- [ ] **meta_learner 抽离评估/实施**：评估 `meta_learner.rs` 抽离（与 strategy/experience 的依赖关系先矩阵化）；可行则实施。
-  - 验证：同上。
-- [ ] **experience 抽离评估/实施**：评估 `experience.rs` 抽离；重点检查与 `sisyphus-mem`/intel/core 的耦合与循环风险。
-  - 验证：同上。
-- [ ] **agent_channel 抽离设计（阻塞型设计项）**：先设计 `AgentMessage/ToolResult/ToolError` 归属与 crate 边界，解除 `sisyphus-types` 反向依赖风险后再实施；未设计完成前不做代码迁移。
+- [x] **strategy_weights 抽离评估**：评估 `strategy_weights.rs` 抽为独立 crate（低耦合优先）。（无测试：评估文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
+  - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
+- [ ] **strategy_weights 抽离实施**：按评估顺序（先 learning-types）实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。
+  - 验证：`... check-all` + `... test -p sisyphus-types --lib` + `machete` + `make audit`。
+- [x] **meta_learner 抽离评估**：评估 `meta_learner.rs` 抽离（与 strategy/experience 的依赖关系先矩阵化）。（无测试：评估文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
+  - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
+- [ ] **meta_learner 抽离实施**：按评估顺序实施并迁移调用方；`sisyphus-types` 保留兼容 re-export。
+  - 验证：`... check-all` + `... test -p sisyphus-types --lib` + `machete` + `make audit`。
+- [x] **experience 抽离评估**：评估 `experience.rs` 抽离；重点检查与 `sisyphus-mem`/intel/core 的耦合与循环风险。（无测试：评估文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
+  - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
+- [x] **experience 抽离实施**：优先实施 `sisyphus-experience`（依赖少），types 保留兼容 re-export。— 证据：`crates/sisyphus-experience/src/lib.rs::test_evaluate_experience_quality`
+  - 验证：`... check-all` + `... test -p sisyphus-types --lib` + `machete` + `make audit`。
+- [x] **agent_channel 抽离设计（阻塞型设计项）**：先设计 `AgentMessage/ToolResult/ToolError` 归属与 crate 边界，解除 `sisyphus-types` 反向依赖风险后再实施；未设计完成前不做代码迁移。（无测试：设计文档，见 `docs/plans/phase12-types-extraction-assessment.md`）
   - 验证：设计文档落盘（`docs/plans/`）+ 依赖矩阵命令输出。
 
 ### 12.3 大文件/大 crate 治理（P1）
 
-- [ ] **core 测试大文件拆分**：将 `crates/sisyphus-core/src/tests.rs` 按主题机械拆分为子模块（不改断言语义），降低冲突与 review 成本。
+- [x] **core 测试大文件拆分**：将 `crates/sisyphus-core/src/tests.rs` 按主题机械拆分为子模块（不改断言语义），降低冲突与 review 成本（已将 `tests.rs` 转为 `tests/mod.rs` 并抽出 `tests/baseline.rs`）。— 证据：`crates/sisyphus-core/src/tests/baseline.rs::test_cognitive_loop_baseline_multi_sample_report`
   - 验证：`RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 scripts/with-cargo-lock.sh cargo test -p sisyphus-core --lib`。
 - [ ] **TUI background 大文件拆分**：拆分 `crates/sisyphus-cli/src/tui/background.rs`（状态/事件/渲染辅助分层），不改行为。
   - 验证：`... cargo test -p sisyphus-cli --lib`。
 - [ ] **cognitive_loop 大文件拆分**：拆分 `crates/sisyphus-core/src/strategic_manager/cognitive_loop.rs`（阶段函数/辅助类型分文件），保持公共 API 不变。
   - 验证：`... cargo test -p sisyphus-core --lib`。
-- [ ] **bridge/cli 子系统边界清单**：输出 bridge/cli 子系统边界与后续拆分清单（HTTP/SSE/gRPC/tools/tui/commands），先文档后代码。
+- [x] **bridge/cli 子系统边界清单**：输出 bridge/cli 子系统边界与后续拆分清单（HTTP/SSE/gRPC/tools/tui/commands），先文档后代码。（无测试：文档任务，见 `docs/plans/phase12-bridge-cli-boundary-map.md`）
   - 验证：文档落盘 + `git diff --check`。
 
 ### 12.4 防回归与流程（P1/P2）
 
-- [ ] **旧路径使用基线与收口策略**：统计 `sisyphus_types::`/`sisyphus_tools_llm::` 旧 facade 路径在非 facade crate 的使用，形成分批迁移清单（先新代码禁用、后存量迁移）。
+- [x] **旧路径使用基线与收口策略**：统计 `sisyphus_types::`/`sisyphus_tools_llm::` 旧 facade 路径在非 facade crate 的使用，形成分批迁移清单（先新代码禁用、后存量迁移）。— 证据：`scripts/facade_path_audit.py`（`docs/benchmarks/facade-path-baseline-2026-12-31.md`）
   - 验证：`rg -n "sisyphus_types::|sisyphus_tools_llm::" crates --glob '*.rs'` 结果归档。
-- [ ] **依赖边界审计规则（设计）**：设计 `sisyphus-audit` 新规则或脚本，阻止新增对已替代 facade 路径/依赖的回归（先设计后落地）。
+- [x] **依赖边界审计规则（设计）**：设计 `sisyphus-audit` 新规则或脚本，阻止新增对已替代 facade 路径/依赖的回归（先设计后落地）。（无测试：设计文档，见 `docs/plans/phase12-dependency-boundary-audit-design.md`）
   - 验证：设计文档 + 规则样例（正/反例）。
-- [ ] **子系统测试入口文档化**：在 README/CONTRIBUTING/Makefile 注释中补充 core/bridge/cli/mem/tools-agent 的常用定向验证命令（与串行锁包装约定一致）。
+- [x] **子系统测试入口文档化**：在 README/CONTRIBUTING/Makefile 注释中补充 core/bridge/cli/mem/tools-agent 的常用定向验证命令（与串行锁包装约定一致）。（无测试：文档任务，见 CONTRIBUTING.md“子系统定向验证入口（串行）”）
   - 验证：文档变更 + `git diff --check`。
