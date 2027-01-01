@@ -1,0 +1,24 @@
+[package]
+name = "noema-config"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+authors = ["Noema Team"]
+description = "Configuration types, loading, validation and env overrides for Noema cognitive engine"
+license = "MIT"
+
+[dependencies]
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-atomic-write = { version = "0.5.1", path = "../noema-atomic-write" }
+serde = { workspace = true, features = ["derive"] }
+toml = "0.8"
+tracing = { workspace = true }
+metrics = "0.24"
+notify = "6.0"
+tokio = { version = "1.0", features = ["rt", "macros", "sync", "time"] }
+
+[dev-dependencies]
+noema-env-guard = { version = "0.5.1", path = "../noema-env-guard" }
+serde_json = { workspace = true }
+tempfile = "3"

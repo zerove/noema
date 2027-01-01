@@ -1,0 +1,24 @@
+[package]
+name = "noema-tools-llm-provider"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "LLM provider implementations and registry for Noema"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+async-trait = { workspace = true }
+tokio = { version = "1.0", features = ["rt", "macros", "time"] }
+tracing = { workspace = true }
+metrics = "0.24"
+noema-config = { version = "0.5.1", path = "../noema-config" }
+noema-tools-http = { version = "0.5.1", path = "../noema-tools-http" }
+
+[dev-dependencies]
+noema-env-guard = { version = "0.5.1", path = "../noema-env-guard" }
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }

@@ -1,0 +1,29 @@
+[package]
+name = "noema-roadmap"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+authors = ["Noema Team"]
+description = "Strategic planning layer: Project → Milestone → Phase → Goal hierarchy with MfsStore persistence"
+license = "MIT"
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "macros", "sync", "time"] }
+async-trait = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+metrics = "0.24"
+thiserror = { workspace = true }
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-sop-model = { version = "0.5.1", path = "../noema-sop-model" }
+noema-roadmap-types = { version = "0.5.1", path = "../noema-roadmap-types" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+noema-mem = { version = "0.5.1", path = "../noema-mem" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+anyhow.workspace = true
+
+[dev-dependencies]
+noema-config = { version = "0.5.1", path = "../noema-config" }
+tempfile = "3"

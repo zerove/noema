@@ -2019,7 +2019,7 @@
   },
   {
     "id": "gs-int-034",
-    "goal": "Import an existing n8n workflow JSON as a Sisyphus SOP graph",
+    "goal": "Import an existing n8n workflow JSON as a Noema SOP graph",
     "category": "interop",
     "difficulty": "hard",
     "expected_sop": {

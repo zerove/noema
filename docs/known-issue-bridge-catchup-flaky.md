@@ -7,11 +7,11 @@
 **解决方式**：将“计数必须精确命中”改为有界窗口断言，保留“信号必须被消费”与“不得成为请求风暴”的语义：
 - `catchup_signal_sent_while_reconnecting_is_still_consumed`：期望 3，容差窗口 `(3..=5)`，>5 视为风暴（2026-11-17）
 - `catchup_signal_sent_before_connect_is_still_consumed`：期望 2，容差窗口 `(2..=4)`，>4 视为风暴（2026-11-18，修复 CI 偶发 `left: 3, right: 2`）
-修复点均在 `crates/sisyphus-bridge/tests/cluster_integration.rs` 内联注释中说明。
+修复点均在 `crates/noema-bridge/tests/cluster_integration.rs` 内联注释中说明。
 
 ## 现象
 
-`crates/sisyphus-bridge/tests/cluster_integration.rs` 中同类 catchup 计数断言偶发失败：
+`crates/noema-bridge/tests/cluster_integration.rs` 中同类 catchup 计数断言偶发失败：
 
 - 2026-11-17：`catchup_signal_sent_while_reconnecting_is_still_consumed` 偶发 `left: 4, right: 3`（run 43964613856，重跑即绿 43986331228）
 - 2026-11-18：`catchup_signal_sent_before_connect_is_still_consumed` 偶发 `left: 3, right: 2`（run 44255739697，release commit 3997fdd；版本 bump 无运行时逻辑变更）
@@ -34,7 +34,7 @@
 ## 复检实跑输出（修复后，2026-11-17 本机连续 3 次）
 
 ```
-$ cargo test -p sisyphus-bridge --test cluster_integration catchup_signal
+$ cargo test -p noema-bridge --test cluster_integration catchup_signal
 === 第 1 次 ===
 test no_catchup_signal_without_subscription ... ok
 test catchup_signal_reruns_anti_entropy ... ok
@@ -54,6 +54,6 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; fin
 
 ## 复检清单
 
-- [x] `cargo test -p sisyphus-bridge --test cluster_integration catchup_signal` 本地连续 3 次全绿（环境敏感，需专用 runner）（实跑输出见上）
+- [x] `cargo test -p noema-bridge --test cluster_integration catchup_signal` 本地连续 3 次全绿（环境敏感，需专用 runner）（实跑输出见上）
 - [x] 修复后本文件归档为「已修复」并附实跑输出（状态已改，附 3 次实跑输出）
 - [x] 2026-11-18：`catchup_signal_sent_before_connect_is_still_consumed` 同类有界化修复（容差窗口 2..=4），覆盖 CI run 44255739697 的 sibling flake

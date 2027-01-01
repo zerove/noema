@@ -1,5 +1,5 @@
 {
-  // ── Sisyphus 开发容器 (TODO 8.4 第一项) ────────────────────
+  // ── Noema 开发容器 (TODO 8.4 第一项) ────────────────────
   //
   // VS Code Remote Containers 一键搭建完整开发环境：
   // 1. 按 rust-toolchain.toml 安装 pin 住的 Rust 工具链（与 CI 同一个来源）
@@ -17,7 +17,7 @@
   // rustup 会按仓库的 rust-toolchain.toml 安装 pin 住的版本（与 CI 的
   // ./.github/actions/setup-rust 同源），避免本地与 CI 用不同 toolchain。
 
-  "name": "Sisyphus Rust (pinned)",
+  "name": "Noema Rust (pinned)",
   "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
 
   "customizations": {

@@ -39,7 +39,7 @@ echo "== save template =="
 echo "template=$TEMPLATE sop_id=$SOP_ID ws=$WS base=$BASE"
 code=$(curl -sS -o /tmp/sn-save-sop.out -w '%{http_code}' --max-time "$TIMEOUT" -X POST "$BASE/api/sops" \
   -H 'Content-Type: application/json' \
-  -H "X-Sisyphus-Workspace-Id: $WS" \
+  -H "X-Noema-Workspace-Id: $WS" \
   --data-binary @"$TEMPLATE")
 echo "http_status=$code"
 cat /tmp/sn-save-sop.out 2>/dev/null || true
@@ -50,7 +50,7 @@ if [ "$code" != "200" ] && [ "$code" != "201" ]; then
 fi
 
 echo "== verify detail =="
-curl -fsS --max-time "$TIMEOUT" -H "X-Sisyphus-Workspace-Id: $WS" "$BASE/api/sops/$SOP_ID" | head -c 400; echo
+curl -fsS --max-time "$TIMEOUT" -H "X-Noema-Workspace-Id: $WS" "$BASE/api/sops/$SOP_ID" | head -c 400; echo
 
 if [ "$RUN" = "--run" ]; then
   echo "== run sop (CLI direct path) =="

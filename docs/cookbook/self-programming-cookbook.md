@@ -9,7 +9,7 @@
 假设您在开发一个本地 Rust 或 Web 项目时，需要对特定格式的服务器日志进行高频过滤与统计，但当前工具箱中没有现成的解析工具。
 
 ### 步骤 1：触发任务与检测缺口
-在 TUI 客户端 (`sisyphus-cli`) 中输入任务目标：
+在 TUI 客户端 (`noema-cli`) 中输入任务目标：
 ```
 "Analyze server.log and extract all ERROR entries with frequency count"
 ```

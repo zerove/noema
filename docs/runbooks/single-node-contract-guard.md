@@ -19,15 +19,15 @@
 | 技能安装 | `POST /api/skills/install` | **201 空响应体**（成功） | `htmx/skills/install` | `installSkill(...)` | `install_skill(...)` | `InstallSkill(...)` | 契约对齐 |
 | 集群状态（只读） | `GET /api/cluster/status` | `ClusterStatus`（含 control_plane/security/stats 等） | `/api/cluster/status`, 页面/HTMX | `clusterStatus()` | `cluster_status()` | `GetClusterStatus()` | WebUI/SDK 测试 |
 | 租约查询（只读） | `GET /api/cluster/control/leases/{key}` | `ControlLease`（恒 200，`found/status_code` 表达） | HTMX/代理 | `controlLease(key)` | `control_lease(key)` | `GetControlLease(key)` | WebUI/SDK 测试 |
-| 工作区头 | 多端点（如 `GET /api/sops/{id}`） | `X-Sisyphus-Workspace-Id`（缺失可能 400） | `WEBUI_WORKSPACE_ID` | `workspaceId` | `workspace_id` | `WorkspaceID` | 统一附加 |
+| 工作区头 | 多端点（如 `GET /api/sops/{id}`） | `X-Noema-Workspace-Id`（缺失可能 400） | `WEBUI_WORKSPACE_ID` | `workspaceId` | `workspace_id` | `WorkspaceID` | 统一附加 |
 
 > 注：以实际实现与 OpenAPI 为准；本表用于回归守护，细节变更需同步更新。
 
 ## 2. 回归检查流程（建议每次接口/SDK 变更执行）
 
-1. **实现与路由**：确认 `crates/sisyphus-bridge/src/http/*` 与 OpenAPI 一致。
+1. **实现与路由**：确认 `crates/noema-bridge/src/http/*` 与 OpenAPI 一致。
 2. **SDK 三端**：方法签名、请求体、响应解析与示例同步；运行 `go test ./...`、`python -m pytest tests/`、`npm run build && npm test`。
-3. **WebUI**：HTMX 表单/JSON 提取器匹配（`Form` vs `Json`）、端点路径与响应解析；`cargo test -p sisyphus-webui`。
+3. **WebUI**：HTMX 表单/JSON 提取器匹配（`Form` vs `Json`）、端点路径与响应解析；`cargo test -p noema-webui`。
 4. **文档**：`book/src/rest-api.md`、`book/src/sdk-*.md`、`book/src/web-dashboard.md`、相关 runbook 与 `CHANGELOG.md`。
 5. **门禁**：`cargo check-all`、`cargo fmt --all --check`、`make audit`、相关 clippy。
 
@@ -58,8 +58,8 @@
 env -u RUSTUP_TOOLCHAIN cargo check-all
 env -u RUSTUP_TOOLCHAIN cargo fmt --all --check
 make audit
-env -u RUSTUP_TOOLCHAIN cargo test -p sisyphus-webui
-env -u RUSTUP_TOOLCHAIN cargo test -p sisyphus-core --lib
+env -u RUSTUP_TOOLCHAIN cargo test -p noema-webui
+env -u RUSTUP_TOOLCHAIN cargo test -p noema-core --lib
 ```
 **预期**：全部通过（或按已知环境限制项单独标注，如 sandboxd 权限受限导致的 bridge lib 特定用例）。
 

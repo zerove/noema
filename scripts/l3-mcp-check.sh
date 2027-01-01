@@ -21,8 +21,8 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLI="${SISYPHUS_BIN:-$REPO_ROOT/target/debug/noema}"
-BRIDGE_BIN="${BRIDGE_BIN:-$REPO_ROOT/target/debug/sisyphus-bridge}"
+CLI="${NOEMA_BIN:-$REPO_ROOT/target/debug/noema}"
+BRIDGE_BIN="${BRIDGE_BIN:-$REPO_ROOT/target/debug/noema-bridge}"
 SERVER="$REPO_ROOT/scripts/l3-mcp-server.py"
 HTTP_SERVER="$REPO_ROOT/scripts/l3-mcp-http-server.py"
 HTTP_MCP_PORT="${HTTP_MCP_PORT:-11520}"
@@ -83,7 +83,7 @@ echo
 
 # ── 级别 1：CLI 走 MCP 协议 ──────────────────────────────────
 if [ ! -x "$CLI" ]; then
-  echo "FAIL  CLI 不可用（$CLI），先 cargo build -p sisyphus-cli" >&2
+  echo "FAIL  CLI 不可用（$CLI），先 cargo build -p noema-cli" >&2
   exit 1
 fi
 
@@ -200,7 +200,7 @@ fi
 
 if [ ! -x "$BRIDGE_BIN" ]; then
   echo
-  echo "SKIP  引擎级检查：bridge 未构建（cargo build -p sisyphus-bridge）"
+  echo "SKIP  引擎级检查：bridge 未构建（cargo build -p noema-bridge）"
   echo "PASS=$PASS FAIL=$FAIL"
   [ "$FAIL" -eq 0 ]
   exit $?
@@ -229,8 +229,8 @@ allow_dummy_embeddings = true
 TOML
 
 BRIDGE_LOG="$WORKDIR/bridge.log"
-# bridge 从 SISYPHUS_CONFIG 读配置（没有 --config 选项）
-SISYPHUS_CONFIG="$CFG" "$BRIDGE_BIN" >"$BRIDGE_LOG" 2>&1 &
+# bridge 从 NOEMA_CONFIG 读配置（没有 --config 选项）
+NOEMA_CONFIG="$CFG" "$BRIDGE_BIN" >"$BRIDGE_LOG" 2>&1 &
 BPID=$!
 
 READY=0

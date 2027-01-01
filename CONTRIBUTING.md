@@ -29,8 +29,8 @@ rustup toolchain install "$(sed -n 's/^channel[[:space:]]*=[[:space:]]*"\([^"]*\
 cargo fetch
 
 # 验证基础 crate（内存 < 16GB 时排除重型 bridge/sandbox）
-cargo check -p sisyphus-types
-cargo check -p sisyphus-core
+cargo check -p noema-types
+cargo check -p noema-core
 ```
 
 ### 2. 配置 Pre-commit（可选但强烈推荐）
@@ -60,14 +60,14 @@ make dev              # ci-quick + ci-bridge
 make ci-quick
 
 # 重型 crate 默认不在 workspace 测试里，需逐个显式跑
-cargo test -p sisyphus-tests -p sisyphus-sandbox -p sisyphus-sandboxd -p sisyphus-bridge
+cargo test -p noema-tests -p noema-sandbox -p noema-sandboxd -p noema-bridge
 
 # 单 crate 深度测试
-cargo test -p sisyphus-core --lib
-cargo test -p sisyphus-bridge --test chaos_extended
+cargo test -p noema-core --lib
+cargo test -p noema-bridge --test chaos_extended
 
 # Bench
-cargo bench -p sisyphus-core
+cargo bench -p noema-core
 ```
 
 ### 4. 按改动类型选最小门禁（开发反馈环）
@@ -80,11 +80,11 @@ cargo bench -p sisyphus-core
 |---|---|---|
 | 纯文档（`*.md`、`docs/`、`book/`） | `make audit`（动 TODO/审计契约/workflow 文档时） | 不触发 cargo；CI 仍跑全量 |
 | 单个轻量 crate | `cargo check -p <crate>` + `cargo test -p <crate> --lib <filter>` | 提交前补 `make ci-quick`（fmt + clippy + all-targets + lib tests） |
-| 共享类型/配置/trait（`sisyphus-types` 等） | `cargo check -p sisyphus-types` + 受影响下游 `cargo check -p <crate>` | 配置改动须同步 `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`；trait 签名须审计全部实现者 |
-| TUI/CLI（`sisyphus-cli`） | `cargo check -p sisyphus-cli` + 定向 `cargo test -p sisyphus-cli --lib <filter>` | CI 有独立 `Test CLI Handlers` job（`cargo test -p sisyphus-cli`） |
-| 桥接（`sisyphus-bridge`、`bridge-api`、HTTP/gRPC/契约） | `cargo check -p sisyphus-bridge --no-default-features` + `cargo test -p sisyphus-bridge --no-default-features --lib`（或定向 `--test <name>`） | **重型触发**：改动 bridge / tools-executor / 权限默认值 → 必跑 `make ci-parity`；新增集成测试须同步 CI 19 文件清单与 `scripts/scan_flaky.py` |
-| 沙箱/守护进程（`sisyphus-sandbox`、`sisyphus-sandboxd`、`wasm-sdk`） | `make check-sandbox` / `make test-sandbox` / `make test-sandboxd`（或对应 clippy） | **重型触发**：跨进程/IPC 改动在完成前跑对应 crate 全量测试 |
-| 跨 crate 集成（`sisyphus-tests`） | `make test-tests`（`--lib`，PR CI 口径） | 完整 `tests/` 集成仅在 nightly `integration-tests` 全量运行 |
+| 共享类型/配置/trait（`noema-types` 等） | `cargo check -p noema-types` + 受影响下游 `cargo check -p <crate>` | 配置改动须同步 `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`；trait 签名须审计全部实现者 |
+| TUI/CLI（`noema-cli`） | `cargo check -p noema-cli` + 定向 `cargo test -p noema-cli --lib <filter>` | CI 有独立 `Test CLI Handlers` job（`cargo test -p noema-cli`） |
+| 桥接（`noema-bridge`、`bridge-api`、HTTP/gRPC/契约） | `cargo check -p noema-bridge --no-default-features` + `cargo test -p noema-bridge --no-default-features --lib`（或定向 `--test <name>`） | **重型触发**：改动 bridge / tools-executor / 权限默认值 → 必跑 `make ci-parity`；新增集成测试须同步 CI 19 文件清单与 `scripts/scan_flaky.py` |
+| 沙箱/守护进程（`noema-sandbox`、`noema-sandboxd`、`wasm-sdk`） | `make check-sandbox` / `make test-sandbox` / `make test-sandboxd`（或对应 clippy） | **重型触发**：跨进程/IPC 改动在完成前跑对应 crate 全量测试 |
+| 跨 crate 集成（`noema-tests`） | `make test-tests`（`--lib`，PR CI 口径） | 完整 `tests/` 集成仅在 nightly `integration-tests` 全量运行 |
 | 评测/脚本（`evals/`、`scripts/`） | 定向目标（如 `make sop-embed-eval`、`make p3-schema-smoke`）；shell 脚本先 `bash -n` | CI 有 `Evals CI Subset` / `Parallel Coding Evals` |
 | workflows / Docker / 发布契约 | `make audit-workflows`（+ `make audit-docker-release`）→ 提交前 `make audit` | 改 toolchain/Dockerfile 相关时同步跑对应审计 |
 | 依赖/供应链 | `cargo deny check`、`cargo machete crates webui evals` | CI `Supply-chain audit` / `Audit sources` |
@@ -103,14 +103,14 @@ export RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=
 
 | 子系统 | 命令（在仓库根目录） |
 |--------|----------------------|
-| core（快速） | `scripts/with-cargo-lock.sh cargo test -p sisyphus-core --lib` |
+| core（快速） | `scripts/with-cargo-lock.sh cargo test -p noema-core --lib` |
 | core（完整） | `make test-core` |
-| bridge（编译门禁） | `scripts/with-cargo-lock.sh cargo check -p sisyphus-bridge --no-default-features --all-targets` |
-| cli | `scripts/with-cargo-lock.sh cargo test -p sisyphus-cli --lib` |
-| mem | `scripts/with-cargo-lock.sh cargo test -p sisyphus-mem --lib` |
-| tools-agent | `scripts/with-cargo-lock.sh cargo test -p sisyphus-tools-agent --lib` |
+| bridge（编译门禁） | `scripts/with-cargo-lock.sh cargo check -p noema-bridge --no-default-features --all-targets` |
+| cli | `scripts/with-cargo-lock.sh cargo test -p noema-cli --lib` |
+| mem | `scripts/with-cargo-lock.sh cargo test -p noema-mem --lib` |
+| tools-agent | `scripts/with-cargo-lock.sh cargo test -p noema-tools-agent --lib` |
 | workspace 全量门禁 | `scripts/with-cargo-lock.sh cargo check-all` / `scripts/with-cargo-lock.sh cargo test-all`（重型 crate 仍按 AGENTS 说明单独跑） |
-| 审计/卫生 | `scripts/with-cargo-lock.sh cargo machete crates webui evals`；`scripts/with-cargo-lock.sh make audit AUDIT_BIN="$PWD/target/debug/sisyphus-audit"` |
+| 审计/卫生 | `scripts/with-cargo-lock.sh cargo machete crates webui evals`；`scripts/with-cargo-lock.sh make audit AUDIT_BIN="$PWD/target/debug/noema-audit"` |
 
 > `cargo test-all` 不包含 bridge/sandbox/sandboxd/tests（见 AGENTS.md）；需要时单独运行对应 `-p`。
 
@@ -118,14 +118,14 @@ export RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=
 
 ```
 crates/
-├── sisyphus-core/         # ★ 认知引擎核心（DAG、认知循环）
-├── sisyphus-bridge/      # gRPC + REST 桥接服务
-├── sisyphus-cli/         # TUI 客户端
-├── sisyphus-types/       # 共享类型、Config、traits（无依赖的叶子 crate）
-├── sisyphus-intel/       # 情报分析（仿真、反思、演进）
-├── sisyphus-mem/         # 持久化（SQLite/Postgres）
-├── sisyphus-tools-*/     # 工具子 crate（10 个）
-├── sisyphus-roadmap/     # 战略规划
+├── noema-core/         # ★ 认知引擎核心（DAG、认知循环）
+├── noema-bridge/      # gRPC + REST 桥接服务
+├── noema-cli/         # TUI 客户端
+├── noema-types/       # 共享类型、Config、traits（无依赖的叶子 crate）
+├── noema-intel/       # 情报分析（仿真、反思、演进）
+├── noema-mem/         # 持久化（SQLite/Postgres）
+├── noema-tools-*/     # 工具子 crate（10 个）
+├── noema-roadmap/     # 战略规划
 └── ...
 
 book/                     # mdbook 文档源
@@ -155,8 +155,8 @@ webui/                    # Web 仪表盘
 
 | 类型 | 风格 | 示例 |
 |------|------|------|
-| Crate 名 | `sisyphus-<role>` | `sisyphus-core`, `sisyphus-bridge` |
-| 类型 | PascalCase | `CognitiveReport`, `MySisyphusBridge` |
+| Crate 名 | `noema-<role>` | `noema-core`, `noema-bridge` |
+| 类型 | PascalCase | `CognitiveReport`, `MyNoemaBridge` |
 | 函数/方法 | snake_case | `execute_goal`, `health_deep_assess` |
 | 常量 | SCREAMING_SNAKE_CASE | `DEFAULT_FUEL`, `SSE_MAX_CONNECTIONS` |
 | 错误变体 | PascalCase（业务术语） | `CoreError::SOPExecutionFailed` |
@@ -289,7 +289,7 @@ Closes: #123
 1. **bump 版本**：`crates/*/Cargo.toml` 与 `webui/Cargo.toml`、`evals/Cargo.toml`
    的 `[package] version` 以及内部 path 依赖的 `version = "x.y.z"` 约束需同步修改
    ——用 `make bump-version VERSION=x.y.z`（先加 `DRY=1` 看 diff），不要手改：
-   版本号在仓库里出现上百处（精确计数以 `sisyphus-audit bump-version` 输出为准），漏一处 `make release-check` 才会红
+   版本号在仓库里出现上百处（精确计数以 `noema-audit bump-version` 输出为准），漏一处 `make release-check` 才会红
 2. 更新 `CHANGELOG.md`：`[Unreleased]` → `[vx.y.x] - <日期>`，并在其**之前**
    插入新的空 `[Unreleased]` 段
 3. 更新 `book/src/configuration.md` 的版本号引用
@@ -297,10 +297,10 @@ Closes: #123
 5. 推送 tag 触发 `.github/workflows/release.yml`：跨平台构建 + GitHub Release 自动生成
 6. Docker 镜像：推送 tag 自动触发 `.github/workflows/docker-release.yml`
    - 多平台构建（linux/amd64 + linux/arm64）
-   - 推送至 `ghcr.io/zerove/sisyphus-bridge:vx.y.z`
-   - 验证：`docker pull ghcr.io/zerove/sisyphus-bridge:vx.y.z`
+   - 推送至 `ghcr.io/zerove/noema-bridge:vx.y.z`
+   - 验证：`docker pull ghcr.io/zerove/noema-bridge:vx.y.z`
 
-> **已知限制**：内部 crate（`sisyphus-bridge-api` / `sisyphus-metrics` 等）未发布到
+> **已知限制**：内部 crate（`noema-bridge-api` / `noema-metrics` 等）未发布到
 > crates.io，因此 `cargo package`（非 `--list`）会因无法解析内部依赖而失败。
 > 本仓库的发布产物是**平台二进制 + Docker 镜像**，不是 crates.io 包。
 

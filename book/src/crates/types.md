@@ -1,6 +1,6 @@
-# sisyphus-types — 核心数据结构
+# noema-types — 核心数据结构
 
-其他所有 crate 共享的类型、traits 与错误定义。配置类型位于 `sisyphus-config`（见 [sisyphus-config](./config.md)），基准跟踪类型位于 `sisyphus-benchmark`（见 [sisyphus-benchmark](./benchmark.md)）。
+其他所有 crate 共享的类型、traits 与错误定义。配置类型位于 `noema-config`（见 [noema-config](./config.md)），基准跟踪类型位于 `noema-benchmark`（见 [noema-benchmark](./benchmark.md)）。
 
 ## 关键类型
 
@@ -49,7 +49,7 @@ let val = ctx.get_result("key").await;
 
 ### `ToolExecutor` Trait
 
-将 `sisyphus-core` 与 `sisyphus-sandbox` 解耦的抽象：
+将 `noema-core` 与 `noema-sandbox` 解耦的抽象：
 
 ```rust
 #[async_trait]
@@ -60,7 +60,7 @@ pub trait ToolExecutor: Send + Sync {
 
 ### `StateStore` Trait
 
-将 `sisyphus-core` 与 `sisyphus-mem` 解耦的存储抽象：
+将 `noema-core` 与 `noema-mem` 解耦的存储抽象：
 
 ```rust
 #[async_trait]

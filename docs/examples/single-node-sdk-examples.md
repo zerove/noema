@@ -4,14 +4,14 @@
 > 前提：bridge 已启动（见 `docs/runbooks/single-node-operation-and-verification.md`），默认 HTTP `http://127.0.0.1:8080`。  
 > 说明：以下示例仅演示契约正确的调用方式；真实 SOP/LLM 执行效果依赖引擎与 LLM 配置。
 
-## TypeScript (`@sisyphus/sdk`)
+## TypeScript (`@noema/sdk`)
 
 ```ts
-import { SisyphusClient } from "@sisyphus/sdk";
+import { NoemaClient } from "@noema/sdk";
 
-const client = new SisyphusClient({
+const client = new NoemaClient({
   bridgeUrl: "http://127.0.0.1:8080",
-  // workspaceId: "default", // 需要时附加 X-Sisyphus-Workspace-Id
+  // workspaceId: "default", // 需要时附加 X-Noema-Workspace-Id
 });
 
 async function main() {
@@ -31,12 +31,12 @@ main().catch(console.error);
 
 > 实际方法名以 `ide/typescript-sdk` 当前导出为准（本批次已对齐 bridge 契约：`executeSop/executeTool/listSops/getSop/listSkills/installSkill/clusterStatus/controlLease` 等）。
 
-## Python (`sisyphus-sdk`)
+## Python (`noema-sdk`)
 
 ```python
-from sisyphus_sdk import SisyphusClient
+from noema_sdk import NoemaClient
 
-client = SisyphusClient(
+client = NoemaClient(
     bridge_url="http://127.0.0.1:8080",
     # workspace_id="default",
 )
@@ -52,7 +52,7 @@ cluster = client.cluster_status()
 print("cluster enabled:", cluster.enabled)
 ```
 
-## Go (`github.com/sisyphus/sdk-go`)
+## Go (`github.com/noema/sdk-go`)
 
 ```go
 package main
@@ -61,11 +61,11 @@ import (
 	"fmt"
 	"log"
 
-	sisyphus "github.com/sisyphus/sdk-go"
+	noema "github.com/noema/sdk-go"
 )
 
 func main() {
-	c := sisyphus.NewClient("http://127.0.0.1:8080")
+	c := noema.NewClient("http://127.0.0.1:8080")
 	// c.WorkspaceID = "default"
 
 	sops, err := c.ListSOPs()

@@ -14,14 +14,14 @@
 - **CLI/TUI**: 基于 clap + ratatui 的交互式命令行界面。
 
 ### 已解决的关键缺失
-- ✅ **战略层**: 已实现从"项目"到"里程碑"再到"目标"的层级管理（`sisyphus-roadmap`）。
+- ✅ **战略层**: 已实现从"项目"到"里程碑"再到"目标"的层级管理（`noema-roadmap`）。
 - ✅ **长线状态追踪**: 跨 Session 追踪长期项目整体进度（`RoadmapManager` + `MfsStore`）。
 - ✅ **动态路线图调整**: 基于执行结果反向调整宏观计划的能力（`apply_blocking`、`strategic_reflection`）。
 
 ---
 
 ## 2. 进化目标 (Target State)
-将 Sisyphus 从一个**"目标执行引擎" (Goal-Executor)** 进化为**"自主项目架构师" (Project Architect)**。
+将 Noema 从一个**"目标执行引擎" (Goal-Executor)** 进化为**"自主项目架构师" (Project Architect)**。
 
 ✅ 目标已达成。
 

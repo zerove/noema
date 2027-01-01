@@ -43,7 +43,7 @@ gantt
 ## 代码：核心执行器
 
 ```rust
-// 简化为 sisyphus-core::Executor
+// 简化为 noema-core::Executor
 pub async fn execute_with_context(
     &self, sop_graph: &SOPGraph, start_node: NodeIndex, initial_ctx: Option<Arc<ExecutionContext>>,
 ) -> Result<Arc<ExecutionContext>, String> {

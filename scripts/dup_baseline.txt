@@ -1,19 +1,19 @@
-# 重复实现基线（AST 指纹分组，scripts/dup_scan 经 sisyphus-audit dup-scan 维护）。
+# 重复实现基线（AST 指纹分组，scripts/dup_scan 经 noema-audit dup-scan 维护）。
 # 只减不增：收敛一处重复后运行 `make audit-dup-scan-update` 重生成本文件；
 # 新增条目等于承认漂移，必须在提交说明里给出收敛计划。
 # 正当重复保留说明：`tui::theme::Theme::dark/light` 是两套完整色彩表，
 # 十六个字段全部不同，合并为参数表只会把重复藏进数据里、降低直读性，
 # 因此按正当重复长期保留，不做结构收敛。
 # 正当重复保留说明二（已收敛，结构性第三批）：`write_atomic` 与
-# 存储锁原在 sisyphus-tools-session 与 sisyphus-types 两 crate
-# 各有一份逐行同口径实现；现唯一实现位于 sisyphus-types::atomic_write
+# 存储锁原在 noema-tools-session 与 noema-types 两 crate
+# 各有一份逐行同口径实现；现唯一实现位于 noema-types::atomic_write
 # （公开模块），tools-session 的 atomic_write 模块仅再导出，下沉目标
 # 已达成，正当重复说明二作废。后续改原子写或锁只改类型层一处。
-crates/sisyphus-benchmark/src/lib.rs::load_trends
-crates/sisyphus-benchmark/src/lib.rs::storage_path_is_file_yields_empty_without_panic
-crates/sisyphus-cli/src/tui/theme.rs::dark
-crates/sisyphus-cli/src/tui/theme.rs::light
-crates/sisyphus-meta-learner/src/lib.rs::load_samples
-crates/sisyphus-meta-learner/src/lib.rs::storage_path_is_file_yields_empty_without_panic
+crates/noema-benchmark/src/lib.rs::load_trends
+crates/noema-benchmark/src/lib.rs::storage_path_is_file_yields_empty_without_panic
+crates/noema-cli/src/tui/theme.rs::dark
+crates/noema-cli/src/tui/theme.rs::light
+crates/noema-meta-learner/src/lib.rs::load_samples
+crates/noema-meta-learner/src/lib.rs::storage_path_is_file_yields_empty_without_panic
 evals/golden_sop/recall_benchmark.rs::jaccard_ranking
 evals/golden_sop/recall_opt_benchmark.rs::lexical_ranking

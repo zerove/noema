@@ -7,7 +7,7 @@ REST API 客户端 for [Noema 认知计算引擎](https://github.com/zerove/noem
 ## 安装
 
 ```bash
-npm install @sisyphus/sdk
+npm install @noema/sdk
 ```
 
 (本仓库 `ide/typescript-sdk/` 是开发源。)
@@ -15,9 +15,9 @@ npm install @sisyphus/sdk
 ## 快速开始
 
 ```typescript
-import { SisyphusClient } from '@sisyphus/sdk';
+import { NoemaClient } from '@noema/sdk';
 
-const client = new SisyphusClient({
+const client = new NoemaClient({
   baseUrl: 'http://localhost:8080',
   authToken: 'your-api-key',
   // GET /api/sops/{id} 等按工作区隔离的端点要求该头

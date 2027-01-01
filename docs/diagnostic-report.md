@@ -1,4 +1,4 @@
-# Sisyphus 项目全面诊断报告
+# Noema 项目全面诊断报告
 
 **生成时间**: 2026-10-25T13:07 UTC  
 **范围**: 设计、架构、代码质量、性能、测试覆盖  
@@ -19,21 +19,21 @@
 ### 关键模块依赖拓扑（按依赖深度排序）
 
 ```
-sisyphus-types        ← 所有 crate 的共享 trait 基础
-sisyphus-tools-core    ← 基础工具: FeedbackStore, Notepad, WisdomManager
-sisyphus-bridge        ← gRPC + HTTP 入口，集成了所有 crate
-sisyphus-core          ← 认知引擎内核（DAG/认知循环/SOP 编排）
-sisyphus-mem           ← 持久化层（SQLite + MFS）
-sisyphus-roadmap       ← 战略规划
-sisyphus-knowledge     ← 知识图谱与资产管理
-sisyphus-visual         ← 视觉感知与嵌入
-sisyphus-tools-* 系列   ← 各具体工具实现
+noema-types        ← 所有 crate 的共享 trait 基础
+noema-tools-core    ← 基础工具: FeedbackStore, Notepad, WisdomManager
+noema-bridge        ← gRPC + HTTP 入口，集成了所有 crate
+noema-core          ← 认知引擎内核（DAG/认知循环/SOP 编排）
+noema-mem           ← 持久化层（SQLite + MFS）
+noema-roadmap       ← 战略规划
+noema-knowledge     ← 知识图谱与资产管理
+noema-visual         ← 视觉感知与嵌入
+noema-tools-* 系列   ← 各具体工具实现
 webui                   ← Web 仪表盘
 ```
 
 ### 风险 crate（排除原因）
 
-`sisyphus-sandbox`, `sisyphus-sandboxd`, `sisyphus-bridge`, `sisyphus-tests` 被排除在默认 CI 外，
+`noema-sandbox`, `noema-sandboxd`, `noema-bridge`, `noema-tests` 被排除在默认 CI 外，
 但 bridge 和 sandboxd 已验证可独立编译和构建。
 
 ---
@@ -84,7 +84,7 @@ webui                   ← Web 仪表盘
 | 7 | 测试中硬编码 "test-key"（非生产代码） | 多处测试文件 | 无生产影响，但 CI grep 扫描可能误报 | 将 `#[expect(clippy::manual_map)]` 或 `#[allow(dead_code)]` 分组标记 |
 | 8 | `changelog_markdown` 是死代码（removed in release） | Various | 警告噪音 | 移入 `#[allow(dead_code)]` 或在 release profile 中移除 |
 | 9 | 部分 `#[cfg(test)]` 内函数从未启用，但静态分析无法识别 | Multiple | CI 报告假阳性 dead code | 引入 CI 自定义 lint 或定期快照 dead_code 报告 |
-| 10 | visual crate 的 `api_key` 字段与 types 的 `llm.api_key` 不一致命名 | `sisyphus-visual/src/lib.rs:60` | 新开发者混淆 | 统一命名，视觉上标注映射关系 |
+| 10 | visual crate 的 `api_key` 字段与 types 的 `llm.api_key` 不一致命名 | `noema-visual/src/lib.rs:60` | 新开发者混淆 | 统一命名，视觉上标注映射关系 |
 
 ---
 
@@ -96,19 +96,19 @@ webui                   ← Web 仪表盘
 
 | Crate | 数量 | 说明 |
 |-------|------|------|
-| sisyphus-visual | 6 | 全部在测试中 |
-| sisyphus-tools-core/feedback | 12 | 测试用例为主 |
-| sisyphus-tools-system/dep_manager | 5 | 临时测试辅助 |
-| sisyphus-tools-core/wisdom | 16 | 测试用例为主 |
-| sisyphus-core/chaos_testing | 9 | 测试 + 临时辅助 |
+| noema-visual | 6 | 全部在测试中 |
+| noema-tools-core/feedback | 12 | 测试用例为主 |
+| noema-tools-system/dep_manager | 5 | 临时测试辅助 |
+| noema-tools-core/wisdom | 16 | 测试用例为主 |
+| noema-core/chaos_testing | 9 | 测试 + 临时辅助 |
 | 其他 | 少量 | 关键路径极少 |
 
 **结论**：生产路径核心方法正确使用 Result，unwrap 主要集中在测试代码和辅助函数。
 
 ### 4.2 Hardcoded Secrets
 
-- 生产代码中仅发现 `sisyphus-visual/src/lib.rs` 的 `api_key: "test-key"`，全部在测试文件
-- `sisyphus-tools-system/src/config_store.rs` 的 `api_key: "test-key"` 同样在测试
+- 生产代码中仅发现 `noema-visual/src/lib.rs` 的 `api_key: "test-key"`，全部在测试文件
+- `noema-tools-system/src/config_store.rs` 的 `api_key: "test-key"` 同样在测试
 - **结论**：生产路径无硬编码密钥风险
 
 ### 4.3 unsafe Blocks
@@ -117,10 +117,10 @@ webui                   ← Web 仪表盘
 
 | 文件 | 用途 | 评价 |
 |------|------|------|
-| `sisyphus-types/src/env_guard.rs` | `std::env::set_var/remove_var` 封装 | ✅ 正确做法，用 RAII `EnvVarGuard` 隔离 unsafe |
-| `sisyphus-tools-llm/src/http_client.rs` | 重试定时器 / connection pool 管理 | ✅ 用于 reqwest 的底层操作，有文档说明 |
-| `sisyphus-tools-llm/src/llm.rs` | 环境变量操作（测试代码） | ⚠️ 测试中为显式 guard 保护 |
-| `sisyphus-tools-agent/src/agent_registry.rs` | 环境变量清理（测试代码） | ⚠️ 同上 |
+| `noema-types/src/env_guard.rs` | `std::env::set_var/remove_var` 封装 | ✅ 正确做法，用 RAII `EnvVarGuard` 隔离 unsafe |
+| `noema-tools-llm/src/http_client.rs` | 重试定时器 / connection pool 管理 | ✅ 用于 reqwest 的底层操作，有文档说明 |
+| `noema-tools-llm/src/llm.rs` | 环境变量操作（测试代码） | ⚠️ 测试中为显式 guard 保护 |
+| `noema-tools-agent/src/agent_registry.rs` | 环境变量清理（测试代码） | ⚠️ 同上 |
 
 **结论**：unsafe 使用合理，全部有正当理由且被 RAII 保护或隔离在测试代码中。
 
@@ -163,13 +163,13 @@ webui                   ← Web 仪表盘
 
 | 测试文件 | 覆盖范围 |
 |---------|---------|
-| `sisyphus-tests/tests/cross_project_isolation.rs` | 项目隔离 |
-| `sisyphus-tests/tests/jcode_call_chain_test.rs` | jcode 调用链 |
-| `sisyphus-tests/tests/chaos_testing.rs` | 混沌测试 |
-| `sisyphus-tests/tests/e2e_self_evolution.rs` | 自我进化 e2e |
-| `sisyphus-knowledge/tests/integration_tests.rs` | 知识管理集成 |
-| `sisyphus-tools-agent/tests/team_integration.rs` | Agent 团队集成 |
-| `sisyphus-bridge/src/tests/integration.rs` | Bridge 集成（CI 排除） |
+| `noema-tests/tests/cross_project_isolation.rs` | 项目隔离 |
+| `noema-tests/tests/jcode_call_chain_test.rs` | jcode 调用链 |
+| `noema-tests/tests/chaos_testing.rs` | 混沌测试 |
+| `noema-tests/tests/e2e_self_evolution.rs` | 自我进化 e2e |
+| `noema-knowledge/tests/integration_tests.rs` | 知识管理集成 |
+| `noema-tools-agent/tests/team_integration.rs` | Agent 团队集成 |
+| `noema-bridge/src/tests/integration.rs` | Bridge 集成（CI 排除） |
 
 ### 缺失测试场景
 
@@ -199,7 +199,7 @@ webui                   ← Web 仪表盘
 
 3. **配置热重载退避策略**
    - 首次延迟 10s，后续增量 2x 每次
-   - 验证：`cargo test -p sisyphus-bridge` 启动测试通过
+   - 验证：`cargo test -p noema-bridge` 启动测试通过
 
 ### 中期（1-2 月）— 持续改进
 
@@ -227,4 +227,4 @@ webui                   ← Web 仪表盘
 | `cannot move out of shared_config because borrowed` | `bridge_service.rs:718-735` | ✅ 已修复（分块读取，独立 clone），需验证编译通过 |
 | `cannot borrow *executor as mutable behind & reference` | `bridge_service.rs:844` | ⏳ 待修复（需重构调用方式） |
 
-**待验证**：修复后运行 `cargo check -p sisyphus-core -p sisyphus-bridge` 确认全部通过。
+**待验证**：修复后运行 `cargo check -p noema-core -p noema-bridge` 确认全部通过。

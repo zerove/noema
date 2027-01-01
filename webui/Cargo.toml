@@ -1,5 +1,5 @@
 [package]
-name = "sisyphus-webui"
+name = "noema-webui"
 version = "0.5.1"
 publish = false
 description = "Noema web dashboard (axum + HTMX + SSE + WebSocket)"
@@ -20,7 +20,7 @@ reqwest = { version = "0.12", features = ["json"] }
 futures = "0.3"
 
 [lib]
-name = "sisyphus_webui_lib"
+name = "noema_webui_lib"
 crate-type = ["lib"]
 
 [dev-dependencies]

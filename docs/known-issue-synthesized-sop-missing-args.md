@@ -10,7 +10,7 @@
 
 ## 现象
 
-`cargo test -p sisyphus-tests --lib` 中 2 个用例失败：
+`cargo test -p noema-tests --lib` 中 2 个用例失败：
 
 ```
 test tests::test_full_pipeline ... FAILED
@@ -22,17 +22,17 @@ Goal execution failed: AllIterationsPivoted(1,
 
 ## 根因链路（已逐环核实）
 
-1. `GoalDrivenSynthesizer::synthesize`（`sisyphus-intel/src/synthesis.rs:190`）
+1. `GoalDrivenSynthesizer::synthesize`（`noema-intel/src/synthesis.rs:190`）
    为动词 `fetch` 造出节点，`tool_id_for_action` 映射到 `builtin:web_fetch`
    （`synthesis.rs:125`）。
 
-2. `WasmSOPNode::execute`（`sisyphus-types/src/node.rs:42`）**硬编码**：
+2. `WasmSOPNode::execute`（`noema-types/src/node.rs:42`）**硬编码**：
    ```rust
    let args = Vec::new();
    ```
    无论 `tool_id` 是什么，都以空参数调用 executor。
 
-3. `cmd_web_fetch`（`sisyphus-tools-executor/src/executor/process_cmds.rs:75`）
+3. `cmd_web_fetch`（`noema-tools-executor/src/executor/process_cmds.rs:75`）
    要求 `url` 必填：
    ```rust
    let url = str_arg(&v, "url")?;   // → "missing or non-string arg 'url'"
@@ -60,8 +60,8 @@ Goal execution failed: AllIterationsPivoted(1,
 
 `execute_goal` 是 bridge 的生产 API：
 
-- `crates/sisyphus-bridge/src/http/handlers.rs:242`（`POST /api/execute/goal`）
-- `crates/sisyphus-bridge/src/http/mod.rs:178`（路由注册）
+- `crates/noema-bridge/src/http/handlers.rs:242`（`POST /api/execute/goal`）
+- `crates/noema-bridge/src/http/mod.rs:178`（路由注册）
 
 调用链已逐环核实：
 
@@ -132,12 +132,12 @@ SOPNodeConfig { name, kind }          // graph.rs:103  —— 无参数
 
 方案 A 已落地：
 
-1. `WasmSOPNode` 新增 `args: Vec<u8>`（`crates/sisyphus-types/src/node.rs`）。
+1. `WasmSOPNode` 新增 `args: Vec<u8>`（`crates/noema-types/src/node.rs`）。
    构造时默认空值，兼容大量只关心 `tool_id` 的 mock/测试构造点；
    `execute` 改用 `self.args`，不再硬编码 `Vec::new()`。
 2. `NodeKind::Wasm` 与 `SOPNodeConfig` 同步增加 `args`，图定义可携带参数。
 3. `GoalDrivenSynthesizer` 通过 `default_args_for_action`
-   （`crates/sisyphus-intel/src/synthesis.rs`）为每个动作生成默认参数；
+   （`crates/noema-intel/src/synthesis.rs`）为每个动作生成默认参数；
    `DynamicSopSynthesizer`（LLM 路径）保留 LLM 给出的 args。
-4. 回归验证：`cargo test -p sisyphus-tests --lib` 全部通过（计数以实跑输出为准），
+4. 回归验证：`cargo test -p noema-tests --lib` 全部通过（计数以实跑输出为准），
    其中 `test_full_pipeline` 与 `test_concurrent_execution` 均转为绿色。

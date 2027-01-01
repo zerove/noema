@@ -1,0 +1,68 @@
+name: Noema PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    timeout-minutes: 30
+    name: Code review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # 用仓库固定的工具链（rust-toolchain.toml），不要写 @stable / @nightly：
+      # 仓库里有 rust-toolchain.toml 时 cargo 一律按它解析，action 另装的工具链
+      # 只会造成「装的组件在 A 上、cargo 去 B 里找」的错配。
+      - name: Install Rust toolchain
+        uses: ./.github/actions/setup-rust
+
+      # noema-cli 依赖 noema-bridge-api，其 build script 需要 protoc
+      - uses: ./.github/actions/setup-protoc
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-all-crates: "true"
+
+      - name: Build noema-cli
+        run: cargo build -p noema-cli
+
+      - name: Generate PR diff context
+        id: diff
+        run: |
+          git fetch origin ${{ github.base_ref }}
+          git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
+          echo "diff_lines=$(wc -l < /tmp/pr.diff)" >> $GITHUB_OUTPUT
+
+      - name: Run Noema PR review
+        id: noema_review
+        env:
+          NOEMA_CI: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cargo run -p noema-cli -- pr review ${{ github.event.number }} 2>&1 | tee /tmp/review_output.txt
+
+      - name: Post review comment
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const outputPath = '/tmp/review_output.txt';
+            let reviewBody = 'No review output generated.';
+            if (fs.existsSync(outputPath)) {
+              reviewBody = fs.readFileSync(outputPath, 'utf8').substring(0, 60000);
+            }
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: context.issue.number,
+              body: `## Noema PR Review\n\n${reviewBody}`
+            });

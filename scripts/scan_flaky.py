@@ -19,7 +19,7 @@
     python3 scripts/scan_flaky.py --suite bridge-integration   # bridge 集成测试
     python3 scripts/scan_flaky.py --suite sandboxd-integration # sandboxd 集成测试
 
-为什么单独有 bridge 集成套件：`SLOW_CRATES` 排除了 sisyphus-bridge 的 **lib**
+为什么单独有 bridge 集成套件：`SLOW_CRATES` 排除了 noema-bridge 的 **lib**
 测试（依赖 sandboxd 二进制），但 `--no-default-features` 的 19 个集成测试
 文件是 CI 的正式覆盖项。2026-12 的一次真实失败（cluster_integration 的
 meta 目录跨用例污染）正是单次 CI 才暴露、旧扫描从未覆盖的盲区。
@@ -53,19 +53,19 @@ import sys
 # 单次可达数分钟，且失败高度依赖机器负载。放进高频循环既拖慢扫描，又只会
 # 测出资源竞争而非代码缺陷。由 `make test-all` 覆盖。
 SLOW_CRATES = {
-    "sisyphus_core",
-    "sisyphus_cli",
-    "sisyphus_sandbox",
-    "sisyphus_tests",
-    "sisyphus_tools_build",
-    "sisyphus_tools_llm_tools",
-    "sisyphus_tools_session",
+    "noema_core",
+    "noema_cli",
+    "noema_sandbox",
+    "noema_tests",
+    "noema_tools_build",
+    "noema_tools_llm_tools",
+    "noema_tools_session",
     "bridge_integration",
     "cluster_integration",
-    # bridge 的 lib 测试含 sandboxd 守护进程用例：本机没有 `sisyphus-sandboxd`
+    # bridge 的 lib 测试含 sandboxd 守护进程用例：本机没有 `noema-sandboxd`
     # 二进制时**确定性**失败（spawn: Permission denied），会被本脚本误报成
     # 「概率性失败」。仓库约定 bridge 测试不进常规 CI（OOM），故整体排除。
-    "sisyphus_bridge",
+    "noema_bridge",
 }
 
 # bridge 的 `--no-default-features` 集成测试（与 ci.yml 的
@@ -108,11 +108,11 @@ SANDBOXD_INTEGRATION_TESTS = [
     "sandboxd_integration_test",
 ]
 
-# sisyphus-tests 的重型跨 crate 集成测试：
+# noema-tests 的重型跨 crate 集成测试：
 # 包含 chaos_testing、single_node_full_stack、cross_project_isolation 等。
-# 默认 lib 扫描刻意排除 sisyphus-tests（重型 wasmtime 依赖与跨进程 I/O），
+# 默认 lib 扫描刻意排除 noema-tests（重型 wasmtime 依赖与跨进程 I/O），
 # 这里提供独立套件供定期/定向复跑。
-SISYPHUS_TESTS_INTEGRATION = [
+NOEMA_TESTS_INTEGRATION = [
     "chaos_testing",
     "cognitive_loop_v2_integration",
     "cross_project_isolation",
@@ -140,7 +140,7 @@ def workspace_lib_binaries(target_dir: str):
 
     返回 [(binary, crate_root)]：cargo 运行测试时 cwd 是 **crate 根**（包 Cargo.toml
     所在目录），不是工作区根。直接用 subprocess 跑二进制若不显式指定 cwd，
-    依赖相对路径的用例会确定性失败（实测：sisyphus-tools-agent 的
+    依赖相对路径的用例会确定性失败（实测：noema-tools-agent 的
     `gate_file_context_actually_appends_test_context` 读 `tests/` 相对路径，
     在工作区根跑 16/16 全败，被误报成「概率性失败」）。
     target 目录同样取自 metadata，不硬编码 `target/debug/deps`：CARGO_TARGET_DIR
@@ -306,18 +306,18 @@ def _integration_binaries(
 def bridge_integration_binaries():
     """bridge 的 19 个 `--no-default-features` 集成测试二进制。"""
     return _integration_binaries(
-        "sisyphus-bridge", BRIDGE_INTEGRATION_TESTS, ("--no-default-features",)
+        "noema-bridge", BRIDGE_INTEGRATION_TESTS, ("--no-default-features",)
     )
 
 
 def sandboxd_integration_binaries():
     """sandboxd 的集成测试二进制（真实 daemon 子进程 + wasmtime 执行）。"""
-    return _integration_binaries("sisyphus-sandboxd", SANDBOXD_INTEGRATION_TESTS)
+    return _integration_binaries("noema-sandboxd", SANDBOXD_INTEGRATION_TESTS)
 
 
-def sisyphus_tests_binaries():
-    """sisyphus-tests 的重型跨 crate 集成测试二进制。"""
-    return _integration_binaries("sisyphus-tests", SISYPHUS_TESTS_INTEGRATION)
+def noema_tests_binaries():
+    """noema-tests 的重型跨 crate 集成测试二进制。"""
+    return _integration_binaries("noema-tests", NOEMA_TESTS_INTEGRATION)
 
 
 def run_once(binary: str, threads: int, cwd: str):
@@ -358,12 +358,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--suite",
-        choices=["lib", "bridge-integration", "sandboxd-integration", "sisyphus-tests"],
+        choices=["lib", "bridge-integration", "sandboxd-integration", "noema-tests"],
         default="lib",
         help="lib=各 crate 的 lib 测试二进制（默认）；"
              "bridge-integration=bridge 的 19 个 --no-default-features 集成测试；"
              "sandboxd-integration=sandboxd 的 daemon 集成测试（串行复跑）；"
-             "sisyphus-tests=sisyphus-tests 的重型跨 crate 集成测试",
+             "noema-tests=noema-tests 的重型跨 crate 集成测试",
     )
     ap.add_argument("--rounds", type=int, default=16, help="每个二进制重复次数")
     ap.add_argument(
@@ -371,14 +371,14 @@ def main() -> int:
         type=int,
         default=None,
         help="每个二进制的测试线程数（默认 lib=16，bridge-integration=4，"
-             "sandboxd-integration=1，sisyphus-tests=1）",
+             "sandboxd-integration=1，noema-tests=1）",
     )
     ap.add_argument(
         "--jobs",
         type=int,
         default=None,
         help="同时压测几个二进制（默认 lib=4，bridge-integration=2，"
-             "sandboxd-integration=1，sisyphus-tests=1）",
+             "sandboxd-integration=1，noema-tests=1）",
     )
     ap.add_argument("--keep-going", action="store_true", help="失败后继续扫完其余二进制")
     args = ap.parse_args()
@@ -386,24 +386,24 @@ def main() -> int:
         args.threads = {
             "bridge-integration": 4,
             "sandboxd-integration": 1,
-            "sisyphus-tests": 1,
+            "noema-tests": 1,
         }.get(args.suite, 16)
     if args.jobs is None:
         args.jobs = {
             "bridge-integration": 2,
             "sandboxd-integration": 1,
-            "sisyphus-tests": 1,
+            "noema-tests": 1,
         }.get(args.suite, 4)
 
     if args.suite == "bridge-integration":
         binaries = bridge_integration_binaries()
-        build_hint = "cargo test -p sisyphus-bridge --no-default-features --no-run"
+        build_hint = "cargo test -p noema-bridge --no-default-features --no-run"
     elif args.suite == "sandboxd-integration":
         binaries = sandboxd_integration_binaries()
-        build_hint = "cargo test -p sisyphus-sandboxd --no-run"
-    elif args.suite == "sisyphus-tests":
-        binaries = sisyphus_tests_binaries()
-        build_hint = "cargo test -p sisyphus-tests --no-run"
+        build_hint = "cargo test -p noema-sandboxd --no-run"
+    elif args.suite == "noema-tests":
+        binaries = noema_tests_binaries()
+        build_hint = "cargo test -p noema-tests --no-run"
     else:
         binaries = workspace_lib_binaries(os.environ.get("CARGO_TARGET_DIR", "target"))
         build_hint = "cargo test --workspace --lib --no-run"
@@ -429,9 +429,9 @@ def main() -> int:
             % (len(binaries), args.rounds, args.threads),
             flush=True,
         )
-    elif args.suite == "sisyphus-tests":
+    elif args.suite == "noema-tests":
         print(
-            "参与扫描: %d 个 sisyphus-tests 集成测试二进制 × %d 轮"
+            "参与扫描: %d 个 noema-tests 集成测试二进制 × %d 轮"
             "（threads=%d，串行复跑）"
             % (len(binaries), args.rounds, args.threads),
             flush=True,

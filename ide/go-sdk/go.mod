@@ -1,3 +1,3 @@
-module github.com/sisyphus/sdk-go
+module github.com/noema/sdk-go
 
 go 1.22

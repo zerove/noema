@@ -12,8 +12,8 @@
 
 use std::time::Instant;
 
-use sisyphus_mem::experience_bank::jaccard_similarity;
-use sisyphus_mem::vector_memory::VectorMemoryStore;
+use noema_mem::experience_bank::jaccard_similarity;
+use noema_mem::vector_memory::VectorMemoryStore;
 
 /// 一条查询及其已知相关文档下标。
 struct QueryCase {

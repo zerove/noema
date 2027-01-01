@@ -1,9 +1,9 @@
 {
-  "name": "sisyphus",
+  "name": "noema",
   "displayName": "Noema 认知引擎",
   "description": "用于 VS Code 的 AI 认知执行引擎集成",
   "version": "0.2.0",
-  "publisher": "sisyphus",
+  "publisher": "noema",
   "license": "MIT",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["AI", "Other"],
@@ -11,33 +11,33 @@
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
-      { "command": "sisyphus.status", "title": "Noema: 显示状态" },
-      { "command": "sisyphus.newSession", "title": "Noema: 新建会话" },
-      { "command": "sisyphus.searchMemory", "title": "Noema: 搜索记忆" },
-      { "command": "sisyphus.executeSop", "title": "Noema: 执行 SOP" },
-      { "command": "sisyphus.showDag", "title": "Noema: 显示 DAG" },
-      { "command": "sisyphus.refreshSessions", "title": "Noema: 刷新会话列表" },
-      { "command": "sisyphus.deleteSession", "title": "Noema: 删除会话" }
+      { "command": "noema.status", "title": "Noema: 显示状态" },
+      { "command": "noema.newSession", "title": "Noema: 新建会话" },
+      { "command": "noema.searchMemory", "title": "Noema: 搜索记忆" },
+      { "command": "noema.executeSop", "title": "Noema: 执行 SOP" },
+      { "command": "noema.showDag", "title": "Noema: 显示 DAG" },
+      { "command": "noema.refreshSessions", "title": "Noema: 刷新会话列表" },
+      { "command": "noema.deleteSession", "title": "Noema: 删除会话" }
     ],
     "viewsContainers": {
       "activitybar": [
-        { "id": "sisyphus", "title": "Noema", "icon": "resources/icon.svg" }
+        { "id": "noema", "title": "Noema", "icon": "resources/icon.svg" }
       ]
     },
     "views": {
-      "sisyphus": [
-        { "type": "webview", "id": "sisyphus.dagView", "name": "DAG 查看器" },
-        { "type": "webview", "id": "sisyphus.agentView", "name": "Agent" },
-        { "type": "treeView", "id": "sisyphus.sessionView", "name": "会话", "when": "config.sisyphus.baseUrl" }
+      "noema": [
+        { "type": "webview", "id": "noema.dagView", "name": "DAG 查看器" },
+        { "type": "webview", "id": "noema.agentView", "name": "Agent" },
+        { "type": "treeView", "id": "noema.sessionView", "name": "会话", "when": "config.noema.baseUrl" }
       ]
     },
     "configuration": {
       "title": "Noema",
       "properties": {
-        "sisyphus.baseUrl": { "type": "string", "default": "http://localhost:8080", "description": "Noema REST API 基础 URL" },
-        "sisyphus.authToken": { "type": "string", "default": "", "description": "用于认证的 Bearer token" },
-        "sisyphus.refreshInterval": { "type": "number", "default": 15, "minimum": 5, "description": "状态刷新间隔（秒）" },
-        "sisyphus.autoRefreshSessions": { "type": "boolean", "default": true, "description": "自动刷新会话列表" }
+        "noema.baseUrl": { "type": "string", "default": "http://localhost:8080", "description": "Noema REST API 基础 URL" },
+        "noema.authToken": { "type": "string", "default": "", "description": "用于认证的 Bearer token" },
+        "noema.refreshInterval": { "type": "number", "default": 15, "minimum": 5, "description": "状态刷新间隔（秒）" },
+        "noema.autoRefreshSessions": { "type": "boolean", "default": true, "description": "自动刷新会话列表" }
       }
     }
   },

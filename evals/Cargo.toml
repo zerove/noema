@@ -17,18 +17,18 @@ tokio = { version = "1.0", features = ["full"] }
 async-trait = "0.1"
 regex = "1.10"
 jsonschema = { version = "0.17", features = ["draft202012"] }
-sisyphus-tools-core = { version = "0.5.1", path = "../crates/sisyphus-tools-core" }
-sisyphus-tools-llm-contract = { version = "0.5.1", path = "../crates/sisyphus-tools-llm-contract" }
-sisyphus-tools-llm-dynamic = { version = "0.5.1", path = "../crates/sisyphus-tools-llm-dynamic" }
-sisyphus-tools-executor = { version = "0.5.1", path = "../crates/sisyphus-tools-executor" }
-sisyphus-types = { version = "0.5.1", path = "../crates/sisyphus-types" }
-sisyphus-sop-model = { version = "0.5.1", path = "../crates/sisyphus-sop-model" }
-sisyphus-tool-spec = { version = "0.5.1", path = "../crates/sisyphus-tool-spec" }
-sisyphus-llm-traits = { version = "0.5.1", path = "../crates/sisyphus-llm-traits" }
-sisyphus-circuit-breaker = { version = "0.5.1", path = "../crates/sisyphus-circuit-breaker" }
-sisyphus-config = { version = "0.5.1", path = "../crates/sisyphus-config" }
-sisyphus-intel = { version = "0.5.1", path = "../crates/sisyphus-intel" }
-sisyphus-mem = { version = "0.5.1", path = "../crates/sisyphus-mem" }
+noema-tools-core = { version = "0.5.1", path = "../crates/noema-tools-core" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../crates/noema-tools-llm-contract" }
+noema-tools-llm-dynamic = { version = "0.5.1", path = "../crates/noema-tools-llm-dynamic" }
+noema-tools-executor = { version = "0.5.1", path = "../crates/noema-tools-executor" }
+noema-types = { version = "0.5.1", path = "../crates/noema-types" }
+noema-sop-model = { version = "0.5.1", path = "../crates/noema-sop-model" }
+noema-tool-spec = { version = "0.5.1", path = "../crates/noema-tool-spec" }
+noema-llm-traits = { version = "0.5.1", path = "../crates/noema-llm-traits" }
+noema-circuit-breaker = { version = "0.5.1", path = "../crates/noema-circuit-breaker" }
+noema-config = { version = "0.5.1", path = "../crates/noema-config" }
+noema-intel = { version = "0.5.1", path = "../crates/noema-intel" }
+noema-mem = { version = "0.5.1", path = "../crates/noema-mem" }
 anyhow = "1.0"
 sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite"] }
 prettytable-rs = "0.10"
@@ -100,7 +100,7 @@ path = "http_client_bench.rs"
 name = "no-panic-check"
 path = "no_panic_check.rs"
 
-# ADR-007 §4 自动化: 量化 sisyphus_metrics 覆盖率
+# ADR-007 §4 自动化: 量化 noema_metrics 覆盖率
 [[bin]]
 name = "metrics-coverage"
 path = "metrics_coverage.rs"

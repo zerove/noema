@@ -9,8 +9,8 @@
 #   for most call sites and don't want to fight the generated gRPC code.
 # - `clippy::needless_lifetimes` — explicit lifetimes in trait definitions
 #   are intentional for clarity in shared types.
-# - `clippy::module_name_repetitions` — `SisyphusKernel` in
-#   `sisyphus_core::SisyphusKernel` is a legacy type name (project is now Noema), not redundant.
+# - `clippy::module_name_repetitions` — `NoemaKernel` in
+#   `noema_core::NoemaKernel` is a legacy type name (project is now Noema), not redundant.
 # - `clippy::missing_errors_doc` — we document public fns at the type level
 #   rather than per-error-variant.
 

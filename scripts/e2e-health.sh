@@ -10,7 +10,7 @@
 #   6. Shutdown bridge
 #
 # Usage:
-#   cargo build -p sisyphus-bridge
+#   cargo build -p noema-bridge
 #   ./scripts/e2e-health.sh
 #
 # Exits 0 on success, non-zero on any failure.
@@ -18,21 +18,21 @@
 set -euo pipefail
 
 # ── Configuration ──────────────────────────────────────────────────────
-HTTP_HOST="${SISYPHUS_HTTP_HOST:-127.0.0.1}"
-HTTP_PORT="${SISYPHUS_HTTP_PORT:-8080}"
+HTTP_HOST="${NOEMA_HTTP_HOST:-127.0.0.1}"
+HTTP_PORT="${NOEMA_HTTP_PORT:-8080}"
 HEALTH_URL="http://${HTTP_HOST}:${HTTP_PORT}/health"
 HEALTH_DEEP_URL="http://${HTTP_HOST}:${HTTP_PORT}/health/deep"
 GRPC_HEALTH_TIMEOUT_SECS=10
 
 # ── Pre-flight checks ──────────────────────────────────────────────────
-if [ ! -f target/debug/sisyphus-bridge ]; then
-    echo "ERROR: sisyphus-bridge binary not found."
-    echo "Run 'cargo build -p sisyphus-bridge' first."
+if [ ! -f target/debug/noema-bridge ]; then
+    echo "ERROR: noema-bridge binary not found."
+    echo "Run 'cargo build -p noema-bridge' first."
     exit 1
 fi
 if [ ! -f target/debug/stress_test ]; then
     echo "ERROR: stress_test binary not found."
-    echo "Run 'cargo build -p sisyphus-bridge --bin stress_test' first."
+    echo "Run 'cargo build -p noema-bridge --bin stress_test' first."
     exit 1
 fi
 if ! command -v curl >/dev/null 2>&1; then
@@ -46,7 +46,7 @@ fi
 
 # ── Start bridge ───────────────────────────────────────────────────────
 echo "━━━ Starting bridge in background ━━━"
-./target/debug/sisyphus-bridge > /tmp/sisyphus-bridge-e2e.log 2>&1 &
+./target/debug/noema-bridge > /tmp/noema-bridge-e2e.log 2>&1 &
 BRIDGE_PID=$!
 
 cleanup() {
@@ -66,7 +66,7 @@ for i in $(seq 1 "$GRPC_HEALTH_TIMEOUT_SECS"); do
     if [ "$i" -eq "$GRPC_HEALTH_TIMEOUT_SECS" ]; then
         echo "ERROR: Bridge did not start within ${GRPC_HEALTH_TIMEOUT_SECS} seconds"
         echo "─── bridge log tail ───"
-        tail -20 /tmp/sisyphus-bridge-e2e.log
+        tail -20 /tmp/noema-bridge-e2e.log
         exit 1
     fi
     sleep 1

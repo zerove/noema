@@ -1,6 +1,6 @@
-# Sisyphus 进化规划 (Evolution Plan)
+# Noema 进化规划 (Evolution Plan)
 
-本文件定义了 Sisyphus 在完成初始战略路线图后的后续演进路径。目标是将系统从“自主项目架构师”进一步提升为“工业级通用认知引擎”。
+本文件定义了 Noema 在完成初始战略路线图后的后续演进路径。目标是将系统从“自主项目架构师”进一步提升为“工业级通用认知引擎”。
 
 ## 总体战略
 将开发重点从 **功能补全** 转向 **工业级鲁棒性**、**认知深度增强** 和 **生态开放性**。
@@ -30,7 +30,7 @@
 - **任务**: 在 gRPC 基础上，为所有核心功能提供完整的 HTTP/JSON API。
 - **目的**: 降低集成门槛，支持浏览器插件、IDE 插件等第三方客户端。
 - **验收标准**: 
-    - 覆盖 `SisyphusBridge` 的所有核心服务接口。
+    - 覆盖 `NoemaBridge` 的所有核心服务接口。
     - 提供完善的 OpenAPI (Swagger) 文档。
 
 ---
@@ -52,7 +52,7 @@
     - ✅ 实现 `SkillRegistry` 的远程同步协议。
         - 客户端：`RemoteSkillRegistry`（拉取/安装/卸载/依赖预检）与 `SkillMarket`（多注册表搜索/下载/校验/发布）。
         - 服务器端（对等协议）：`GET/POST /peer/v1/skills`、`GET /peer/v1/skills/{id}`，本机实例可作为注册表被其他实例发现与拉取。
-    - ✅ 支持通过 `Sisyphus` 客户端一键安装远程技能包。
+    - ✅ 支持通过 `Noema` 客户端一键安装远程技能包。
         - `POST /api/skills/install`（一键安装）、`POST /api/skills/publish`（发布本地技能到远程注册表）、`GET /api/skills/search`（跨注册表搜索）、`GET /api/skills/available`。
 
 ### 2.3 多工作区协同 (Multi-Workspace) ✅
@@ -65,7 +65,7 @@
     - ✅ 实现跨项目经验共享机制。
         - `VectorExperienceBank::share_experience` / `unshare_experience` / `list_shared`：共享经验（`project_id = NULL`）对所有项目可见，向量索引元数据同步更新。
         - REST：`POST /api/experience/share`、`POST /api/experience/unshare`、`GET /api/experience/shared`。
-        - 验证：`crates/sisyphus-tests/tests/cross_project_sharing.rs`（隔离 → 共享 → 取消共享全流程）。
+        - 验证：`crates/noema-tests/tests/cross_project_sharing.rs`（隔离 → 共享 → 取消共享全流程）。
 
 ---
 
@@ -88,7 +88,7 @@
 
 ### 3.3 闭环自我编程 (Self-Programming Loop)
 - **任务**: 实现“发现缺口 $\to$ 编写工具 $\to$ 测试部署 $\to$ 转化为技能”的闭环。
-- **目的**: 使 Sisyphus 能够自主扩展自己的工具集，不再依赖人工编写工具。
+- **目的**: 使 Noema 能够自主扩展自己的工具集，不再依赖人工编写工具。
 - **验收标准**: 
     - 实现自主工具开发流水线。
     - 验证系统能够自主创建并成功运行一个新的有效工具。

@@ -135,7 +135,7 @@ async fn main() {
     println!();
 
     // 5) 落 JSONL 历史
-    let dir = std::path::PathBuf::from(".sisyphus/eval-history");
+    let dir = std::path::PathBuf::from(".noema/eval-history");
     let _ = std::fs::create_dir_all(&dir);
     let ts = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -190,7 +190,7 @@ async fn main() {
 ///
 /// ## 为什么必须传显式路径
 ///
-/// 本函数原先硬编码相对路径 `.sisyphus/eval-history`，解析结果完全取决于
+/// 本函数原先硬编码相对路径 `.noema/eval-history`，解析结果完全取决于
 /// **进程级**当前工作目录。而 `set_current_dir` 改的是全局状态、不是线程级
 /// 的：libtest 默认并行跑同一二进制内的测试，于是两个都 chdir 的测试会互相
 /// 踩 —— `test_read_last_baseline_returns_none_when_no_history` 在另一个测试
@@ -200,7 +200,7 @@ async fn main() {
 /// 上一个修法是用互斥锁把「chdir → 读 → chdir 回来」串行化，但那只是让两个
 /// **已知**测试不互踩：只要再有一个测试 chdir、或有人在这段窗口里调本函数，
 /// 竞争依旧成立 —— 真正的脆弱面是函数依赖全局可变状态本身。故改为显式接收
-/// 目录：生产侧 `main` 传入 `.sisyphus/eval-history`（行为与原先完全一致），
+/// 目录：生产侧 `main` 传入 `.noema/eval-history`（行为与原先完全一致），
 /// 测试侧传入各自的临时目录，从此不再触碰进程 cwd，并发安全不依赖任何锁。
 fn read_last_baseline(dir: &std::path::Path) -> Option<f64> {
     if !dir.exists() {
@@ -255,7 +255,7 @@ mod tests {
     /// 计数器: 给每个测试唯一的临时目录后缀
     fn unique_tmp(prefix: &str) -> std::path::PathBuf {
         std::env::temp_dir().join(format!(
-            "sisyphus-bench-test-{prefix}-{}-{}",
+            "noema-bench-test-{prefix}-{}-{}",
             std::process::id(),
             COUNTER.fetch_add(1, Ordering::SeqCst)
         ))

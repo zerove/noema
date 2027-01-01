@@ -30,7 +30,7 @@ fi
 
 MINUTES="${1:-10}"
 INTERVAL="${INTERVAL:-5}"
-BIN="${BIN:-./target/debug/sisyphus-bridge}"
+BIN="${BIN:-./target/debug/noema-bridge}"
 HTTP="${HTTP:-http://127.0.0.1:15291}"
 GRPC_PORT="${GRPC_PORT:-15261}"
 # CI runner 上 /tmp/opencode 不存在，配置写入会失败 → 先确保目录存在
@@ -46,7 +46,7 @@ SAMPLES="${OUT_DIR}/samples.tsv"
 
 if [ ! -x "$BIN" ]; then
   echo "bridge binary not found: $BIN" >&2
-  echo "build it first: cargo build -p sisyphus-bridge" >&2
+  echo "build it first: cargo build -p noema-bridge" >&2
   exit 2
 fi
 
@@ -111,7 +111,7 @@ enabled = false
 TOML
 
 cd "$DATA_DIR" || exit 2
-SISYPHUS_CONFIG="$CFG" SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true "$BIN" >"${OUT_DIR}/bridge.log" 2>&1 &
+NOEMA_CONFIG="$CFG" NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true "$BIN" >"${OUT_DIR}/bridge.log" 2>&1 &
 BPID=$!
 
 READY=0

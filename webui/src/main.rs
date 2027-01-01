@@ -3,14 +3,14 @@
 //! 提供 axum + HTMX + SSE 仪表盘，将 API 调用代理到 gRPC bridge 的 REST API。
 //!
 //! 用法：
-//!   cargo run -p sisyphus-webui -- --bridge http://[::1]:8080 --listen 0.0.0.0:3000
+//!   cargo run -p noema-webui -- --bridge http://[::1]:8080 --listen 0.0.0.0:3000
 //!
 //! 环境变量：
 //!   WEBUI_BRIDGE_URL   Bridge REST API 基础 URL (默认: http://[::1]:8080)
 //!   WEBUI_LISTEN_ADDR  监听地址 (默认: 0.0.0.0:3000)
 //!   WEBUI_API_KEY      可选的 bearer token，用于保护路由
 
-use sisyphus_webui_lib::app;
+use noema_webui_lib::app;
 use std::net::SocketAddr;
 use tracing::{error, info};
 use tracing_subscriber::EnvFilter;

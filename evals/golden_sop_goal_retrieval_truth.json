@@ -320,7 +320,7 @@
     },
     {
       "id": "gs-int-034",
-      "query": "Import an existing n8n workflow JSON as a Sisyphus SOP graph",
+      "query": "Import an existing n8n workflow JSON as a Noema SOP graph",
       "target": "node0 parse_workflow_json wasm json/load_n8n | node1 map_nodes_to_kinds wasm sop/convert_nodes | node2 map_connections_to_edges wasm sop/convert_edges | node3 roundtrip_validate test sop/from_config_check | edge0to1 edge1to2 edge2to3",
       "split": "hard",
       "category": "interop",

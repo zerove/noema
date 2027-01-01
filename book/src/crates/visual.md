@@ -1,4 +1,4 @@
-# sisyphus-visual — 视觉感知
+# noema-visual — 视觉感知
 
 视觉 crate 通过图像分析与视觉理解提供多模态认知协同。它定义了 `VisualPerceptionProvider` trait 及外部 VLM（视觉-语言模型）API 的具象实现。
 
@@ -62,7 +62,7 @@ let result = provider.analyze_image(&image_bytes, "Describe this image").await?;
 
 ### provider_from_config（配置选择，默认离线）
 
-`provider_from_config(&sisyphus_config::VisualConfig)` 根据 `[visual]` 配置返回 provider：
+`provider_from_config(&noema_config::VisualConfig)` 根据 `[visual]` 配置返回 provider：
 
 - `simulated`（默认）→ `SimulatedVisualProvider`（离线确定性模拟，不发起网络）
 - `http` → `HttpVlmProvider`（OpenAI 兼容 Vision API）
@@ -70,13 +70,13 @@ let result = provider.analyze_image(&image_bytes, "Describe this image").await?;
 
 Bridge 构造内核时传入 `Config.visual`，配置校验或 provider 构造失败会阻止启动（不静默降级）。
 
-### SisyphusVisualProvider
+### NoemaVisualProvider
 
 用于测试与开发的模拟提供器：
 
 ```rust
 let llm_client = Arc::new(DummyLlmClient);
-let provider = SisyphusVisualProvider::new(llm_client);
+let provider = NoemaVisualProvider::new(llm_client);
 let result = provider.analyze_image(b"test", "describe").await?;
 // 返回模拟分析结果
 ```
@@ -104,7 +104,7 @@ let result = manager.process_visual_node(
 
 ## 集成
 
-视觉 crate 被 `sisyphus-core` 用于：
+视觉 crate 被 `noema-core` 用于：
 - **执行器**（Executor）— SOP 执行期间处理视觉节点
 - **执行管理器**（Execution Manager）— 将视觉请求路由到合适的提供器
 - **战略管理器**（Strategic Manager）— 使用视觉分析理解目标

@@ -20,7 +20,7 @@ Options:
 Env:
   N=5
   CLI_BIN=./target/debug/noema
-  BRIDGE_BIN=./target/debug/sisyphus-bridge
+  BRIDGE_BIN=./target/debug/noema-bridge
   CFG=/tmp/opencode/sn-bench-bridge.toml
   HTTP=http://127.0.0.1:15291
   GRPC=http://127.0.0.1:15261
@@ -46,7 +46,7 @@ done
 
 N="${N:-5}"
 CLI_BIN="${CLI_BIN:-./target/debug/noema}"
-BRIDGE_BIN="${BRIDGE_BIN:-./target/debug/sisyphus-bridge}"
+BRIDGE_BIN="${BRIDGE_BIN:-./target/debug/noema-bridge}"
 
 # 采样统计：排序后计算 nearest-rank p50/p95（n 较小时 p95 可能等于 max，属预期）。
 stats() {
@@ -195,7 +195,7 @@ TOML
     fi
     for i in $(seq 1 "$N"); do
       START=$(date +%s%N)
-      SISYPHUS_CONFIG="$CFG" SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true "$BRIDGE_BIN" > /tmp/sn-bridge-bench.log 2>&1 &
+      NOEMA_CONFIG="$CFG" NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true "$BRIDGE_BIN" > /tmp/sn-bridge-bench.log 2>&1 &
       BPID=$!
       ready=""
       for j in $(seq 1 100); do

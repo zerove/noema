@@ -6,7 +6,7 @@
 
 | 类型 | 存储/作用域 | 典型入口 | 适用场景 |
 |---|---|---|---|
-| **CLI 本地会话** | 本地数据目录（`--data-dir`，如 `.sisyphus-data`） | `noema session create/list/get/add-message/export/...` | 离线记录、脚本化管理、快速本地流转 |
+| **CLI 本地会话** | 本地数据目录（`--data-dir`，如 `.noema-data`） | `noema session create/list/get/add-message/export/...` | 离线记录、脚本化管理、快速本地流转 |
 | **Bridge 服务端会话** | bridge 侧会话存储（经 REST/gRPC） | `GET/POST /api/sessions*`、WebUI `/sessions`、SDK 会话方法 | 与执行/观测/多端接入联动的服务端状态 |
 
 > 注意：两者是不同存储与接口面；选择时以“是否需要 bridge/多端共享/执行关联”为准。
@@ -15,12 +15,12 @@
 
 ```bash
 # 指定数据目录（推荐显式指定，便于隔离）
-noema --data-dir ./.sisyphus-data session create "demo"
-noema --data-dir ./.sisyphus-data session list
-noema --data-dir ./.sisyphus-data session get <id>
-noema --data-dir ./.sisyphus-data session add-message <id> user "hello"
-noema --data-dir ./.sisyphus-data session export <id> ./session.json
-noema --data-dir ./.sisyphus-data session import ./session.json
+noema --data-dir ./.noema-data session create "demo"
+noema --data-dir ./.noema-data session list
+noema --data-dir ./.noema-data session get <id>
+noema --data-dir ./.noema-data session add-message <id> user "hello"
+noema --data-dir ./.noema-data session export <id> ./session.json
+noema --data-dir ./.noema-data session import ./session.json
 ```
 
 **验收（已验证）**：`create/list` 在本地数据目录下可用（S2 基线）。
@@ -30,7 +30,7 @@ noema --data-dir ./.sisyphus-data session import ./session.json
 `session export <id> <out.html> --format html` 产出**离线单文件**回放页，用于事后复盘与分享：
 
 ```bash
-noema --data-dir ./.sisyphus-data session export <id> ./replay.html --format html
+noema --data-dir ./.noema-data session export <id> ./replay.html --format html
 ```
 
 页面能力：时间轴序号 + 角色着色、`<tool_call>`/```tool 折叠、```diff 着色、超长消息折叠、

@@ -13,15 +13,15 @@ tmp/
 config.toml
 data/
 sqlite:data/
-.sisyphus/*
-!.sisyphus/quality/
-!.sisyphus/quality/panic-baseline.json
-!.sisyphus/commands/
-!.sisyphus/commands/parallel-*.md
-.sisyphus/sessions.json
+.noema/*
+!.noema/quality/
+!.noema/quality/panic-baseline.json
+!.noema/commands/
+!.noema/commands/parallel-*.md
+.noema/sessions.json
 panic_risk.txt
 test_bash.rs
-sisyphus
+noema
 
 # Node.js / TypeScript
 node_modules/
@@ -57,7 +57,7 @@ control-plane-certs-n3/
 
 # proptest 自动生成的回归案例目录
 # (运行 cargo test 后会出现在此目录；源码内嵌的 seeds 在 fuzz_tests 模块)
-crates/sisyphus-sandbox/proptest-regressions/
+crates/noema-sandbox/proptest-regressions/
 
 # scripts/run_test_chunks.sh 的断点续跑状态与逐 crate 日志。
 # 临时产物，不入库：进度文件与目标机器的已完成集绑定，
@@ -78,6 +78,6 @@ crates/sisyphus-sandbox/proptest-regressions/
 .bridge-state
 .bridge-state.log.*
 
-# opencode / sisyphus 代理运行时会话产物：指标采样与会话状态，
+# opencode / noema 代理运行时会话产物：指标采样与会话状态，
 # 属于本机状态而非仓库内容。
 .opencode/

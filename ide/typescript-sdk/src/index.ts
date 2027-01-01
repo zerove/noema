@@ -1,6 +1,6 @@
-export { SisyphusClient, SisyphusApiError } from './client';
+export { NoemaClient, NoemaApiError } from './client';
 export type {
-  SisyphusConfig,
+  NoemaConfig,
   HealthResponse,
   StateEntry,
   VectorRecord,

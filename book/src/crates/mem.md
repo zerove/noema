@@ -1,4 +1,4 @@
-# sisyphus-mem — 记忆与缓存
+# noema-mem — 记忆与缓存
 
 SOP 执行历史、中间结果、配置状态与向量嵌入的三层存储。
 
@@ -35,11 +35,11 @@ pub struct SqlStore {
 let store = SqlStore::new("sqlite::memory:").await?;
 
 // SQLite 持久化
-let store = SqlStore::new("sqlite:data/sisyphus.db").await?;
+let store = SqlStore::new("sqlite:data/noema.db").await?;
 
 // PostgreSQL 配 pgvector
 let config = SqlStoreConfig {
-    database_url: "postgres://user:pass@localhost/sisyphus".into(),
+    database_url: "postgres://user:pass@localhost/noema".into(),
     enable_vectors: true,
     vector_dimension: 1536,
     ..Default::default()

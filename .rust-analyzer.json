@@ -23,7 +23,7 @@
       "assist": {
         "imports": {
           "granularity": "module",
-          "group": "std::external::sisyphus"
+          "group": "std::external::noema"
         }
       },
       "cargo": {
@@ -39,13 +39,13 @@
         "extraArgs": [
           "--workspace",
           "--exclude",
-          "sisyphus-bridge",
+          "noema-bridge",
           "--exclude",
-          "sisyphus-sandbox",
+          "noema-sandbox",
           "--exclude",
-          "sisyphus-sandboxd",
+          "noema-sandboxd",
           "--exclude",
-          "sisyphus-tests"
+          "noema-tests"
         ]
       },
       "files": {

@@ -1,7 +1,7 @@
 # 认知循环性能优化计划
 
 ## 1. 目标
-降低 sisyphus-core 认知循环的端到端延迟，减少内存分配频率，并提升大规模图执行时的稳定性。
+降低 noema-core 认知循环的端到端延迟，减少内存分配频率，并提升大规模图执行时的稳定性。
 
 ## 2. 优化项详细设计
 
@@ -24,7 +24,7 @@
 | **异步锁精细化** | 迁移至 `tokio::sync` 锁并优化锁粒度。 | $\uparrow$ 高并发吞吐量 | P3 |
 
 ## 3. 实施路径
-1. **基准测试** $\rightarrow$ 运行 `cargo bench -p sisyphus-core` 记录初始数据。
+1. **基准测试** $\rightarrow$ 运行 `cargo bench -p noema-core` 记录初始数据。
 2. **实施 P0 项** $\rightarrow$ 验证 $\rightarrow$ 提交。
 3. **实施 P1 项** $\rightarrow$ 验证 $\rightarrow$ 提交。
 4. **长期规划** $\rightarrow$ 分阶段引入架构变更。
@@ -32,4 +32,4 @@
 ## 4. 验证标准
 - **性能指标**：认知迭代平均耗时下降 $\ge 15\%$。
 - **内存指标**：单次循环产生的临时分配量下降 $\ge 20\%$。
-- **正确性**：通过 `cargo test -p sisyphus-core` 且行为与原版本一致。
+- **正确性**：通过 `cargo test -p noema-core` 且行为与原版本一致。

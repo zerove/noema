@@ -5,10 +5,10 @@ REST API 客户端 for [Noema 认知计算引擎](https://github.com/zerove/noem
 ## 安装
 
 ```bash
-go get github.com/sisyphus/sdk-go
+go get github.com/noema/sdk-go
 ```
 
-(本仓库 `ide/go-sdk/` 是开发源, 模块路径 `github.com/sisyphus/sdk-go`, 包名 `sisyphus`。)
+(本仓库 `ide/go-sdk/` 是开发源, 模块路径 `github.com/noema/sdk-go`, 包名 `noema`。)
 
 ## 快速开始
 
@@ -19,11 +19,11 @@ import (
     "fmt"
     "log"
 
-    sisyphus "github.com/sisyphus/sdk-go"
+    noema "github.com/noema/sdk-go"
 )
 
 func main() {
-    client := sisyphus.NewClient("http://localhost:8080", "your-api-key")
+    client := noema.NewClient("http://localhost:8080", "your-api-key")
     // GET /api/sops/{id} 等按工作区隔离的端点要求该头
     client.WorkspaceID = "my-project"
 

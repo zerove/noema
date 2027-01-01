@@ -87,7 +87,7 @@ pub fn app_with_token(bridge_url: String, auth_token: Option<String>) -> Router 
 /// 与 [`app_with_token`] 相同，并显式给出工作区标识。
 ///
 /// 测试与嵌入式用法走这个入口：既不读进程环境变量，也能覆盖
-/// `X-Sisyphus-Workspace-Id` 的行为。
+/// `X-Noema-Workspace-Id` 的行为。
 pub fn app_with_config(
     bridge_url: String,
     auth_token: Option<String>,
@@ -256,8 +256,8 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
         let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
         let body = String::from_utf8(bytes.to_vec()).unwrap();
-        assert!(body.contains("sisyphus_requests_total"));
-        assert!(body.contains("sisyphus_uptime_seconds"));
+        assert!(body.contains("noema_requests_total"));
+        assert!(body.contains("noema_uptime_seconds"));
     }
 
     #[tokio::test]

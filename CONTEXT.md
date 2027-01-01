@@ -6,7 +6,7 @@ Noema 是一个**认知计算引擎 (Cognitive Computation Engine)**，实现了
 
 ## 🎯 当前状态
 
-- **Workspace**: 53 个成员（`crates/` 下 51 个 crate + `webui` + `evals`，`sisyphus-tools` 拆分为子 crate；计数以 `CONSTRAINTS.md` 为准）
+- **Workspace**: 53 个成员（`crates/` 下 51 个 crate + `webui` + `evals`，`noema-tools` 拆分为子 crate；计数以 `CONSTRAINTS.md` 为准）
 - **测试基线**: 全绿（计数随演进取值漂移，以 `make test-all` / CI 实跑输出为准；需真实 LLM/网络的用例单独标记）
 - **核心能力**:
   - 认知循环 v1+v2（自适应深度控制、并行分支预测、运行时异常检测）
@@ -37,11 +37,11 @@ Noema 是一个**认知计算引擎 (Cognitive Computation Engine)**，实现了
 
 | 模块 | 路径 |
 |------|------|
-| 认知循环核心 | `crates/sisyphus-core/src/` (cognitive_loop*.rs, strategic_manager/) |
-| gRPC 桥接 | `crates/sisyphus-bridge/src/` (grpc_handlers.rs, bridge_service.rs, http/) |
-| TUI | `crates/sisyphus-cli/src/tui/` |
-| 存储层 | `crates/sisyphus-mem/src/` (store.rs, vector_memory.rs) |
-| REST 路由 | `crates/sisyphus-bridge/src/http/` (mod.rs 注册, handlers*.rs 实现) |
+| 认知循环核心 | `crates/noema-core/src/` (cognitive_loop*.rs, strategic_manager/) |
+| gRPC 桥接 | `crates/noema-bridge/src/` (grpc_handlers.rs, bridge_service.rs, http/) |
+| TUI | `crates/noema-cli/src/tui/` |
+| 存储层 | `crates/noema-mem/src/` (store.rs, vector_memory.rs) |
+| REST 路由 | `crates/noema-bridge/src/http/` (mod.rs 注册, handlers*.rs 实现) |
 | 战略定义 | `docs/ROADMAP.md` |
 | 决策记录 | `docs/adr/`（编号至 022-cognitive-loop-v3-problem-statement，份数以目录实跑为准） |
 | 活跃路线图 | `docs/plans/parallel-coding-agent-maturity-roadmap.md`（并行编码代理成熟化主线）；历史：`docs/EVOLUTION_PLAN.md`、`docs/ROADMAP.md`（历史快照） |
@@ -52,6 +52,6 @@ Noema 是一个**认知计算引擎 (Cognitive Computation Engine)**，实现了
 make check-all            # 快速检查 (排除重型 crate)
 make test-ci              # 完整 CI 模拟
 cargo test --workspace    # 默认成员全量测试（计数以实跑输出为准）
-cargo test -p sisyphus-bridge --test bridge_integration_test  # bridge 集成测试
+cargo test -p noema-bridge --test bridge_integration_test  # bridge 集成测试
 make bench-core           # 认知循环基准
 ```

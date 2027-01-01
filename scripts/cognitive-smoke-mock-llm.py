@@ -9,11 +9,11 @@
 
 用法：
     scripts/cognitive-smoke-mock-llm.py --port 11510 --log /tmp/opencode/mock_requests.jsonl
-    SISYPHUS_LLM_API_KEY=mock \
-    SISYPHUS_LLM_ENDPOINT=http://127.0.0.1:11510/v1/chat/completions \
-    SISYPHUS_LLM_MODEL=mock-tailored \
-    SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
-      ./target/debug/sisyphus-bridge
+    NOEMA_LLM_API_KEY=mock \
+    NOEMA_LLM_ENDPOINT=http://127.0.0.1:11510/v1/chat/completions \
+    NOEMA_LLM_MODEL=mock-tailored \
+    NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true \
+      ./target/debug/noema-bridge
 
 也支持 OpenAI 兼容 `/embeddings`（返回确定性 128 维向量）。
 """

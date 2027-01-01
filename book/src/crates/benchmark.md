@@ -1,6 +1,6 @@
-# sisyphus-benchmark — 基准趋势跟踪
+# noema-benchmark — 基准趋势跟踪
 
-从 `sisyphus-types` 拆出的基准跟踪 crate：提供进程内基准计时、趋势持久化与基线回归对比。仅依赖 `sisyphus-types`。
+从 `noema-types` 拆出的基准跟踪 crate：提供进程内基准计时、趋势持久化与基线回归对比。仅依赖 `noema-types`。
 
 ## 关键类型
 
@@ -13,7 +13,7 @@
 ## 示例
 
 ```rust
-use sisyphus_benchmark::ContinuousBenchmark;
+use noema_benchmark::ContinuousBenchmark;
 
 let mut bench = ContinuousBenchmark::new(".omo/benchmarks");
 bench.record_result(run)?;
@@ -23,5 +23,5 @@ let trend = bench.get_trend("dag_execution", 10);
 ## 测试
 
 ```bash
-justrust test -p sisyphus-benchmark
+justrust test -p noema-benchmark
 ```

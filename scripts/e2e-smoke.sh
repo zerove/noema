@@ -3,17 +3,17 @@
 set -euo pipefail
 
 # Check that binaries are already built (by Makefile prerequisite)
-if [ ! -f target/debug/sisyphus-bridge ]; then
-    echo "ERROR: sisyphus-bridge binary not found. Run 'cargo build -p sisyphus-bridge' first."
+if [ ! -f target/debug/noema-bridge ]; then
+    echo "ERROR: noema-bridge binary not found. Run 'cargo build -p noema-bridge' first."
     exit 1
 fi
 if [ ! -f target/debug/stress_test ]; then
-    echo "ERROR: stress_test binary not found. Run 'cargo build -p sisyphus-bridge --bin stress_test' first."
+    echo "ERROR: stress_test binary not found. Run 'cargo build -p noema-bridge --bin stress_test' first."
     exit 1
 fi
 
 echo "━━━ Starting bridge in background ━━━"
-./target/debug/sisyphus-bridge &
+./target/debug/noema-bridge &
 BRIDGE_PID=$!
 
 # Trap to clean up bridge process on exit

@@ -18,10 +18,10 @@
 
 ```bash
 # 1. 启动 bridge（在终端 A）
-cargo run -p sisyphus-bridge
+cargo run -p noema-bridge
 
 # 2. 启动 TUI（在终端 B）
-cargo run -p sisyphus-cli
+cargo run -p noema-cli
 
 # 3. 在 TUI 中按 Ctrl+N 创建新会话
 # 4. 输入目标（自然语言）：
@@ -57,7 +57,7 @@ TUI 面板会显示：
 
 ```bash
 # 1. 启动 bridge
-cargo run -p sisyphus-bridge &
+cargo run -p noema-bridge &
 
 # 2. 验证健康度
 curl http://localhost:8080/health/live
@@ -161,7 +161,7 @@ system_prompt = "You are a code reviewer. Provide concise feedback."
 
 ```bash
 # 启动时启用 tracing (RUST_LOG=info) 观察委派链
-RUST_LOG=info cargo run -p sisyphus-bridge
+RUST_LOG=info cargo run -p noema-bridge
 
 # 在 TUI 中执行多 Agent 任务，TUI 会显示：
 # - 实际调用的 Agent 名（_delegated_agent）
@@ -175,7 +175,7 @@ RUST_LOG=info cargo run -p sisyphus-bridge
 - [配置](./configuration.md) — 调整 token_budget / delegation_policy / chaos 配置
 - [REST API](./rest-api.md) — 完整端点列表与请求/响应 schema
 - [性能](./performance.md) — bench 基准 + 调优建议
-- [示例工程](https://github.com/zerove/noema/tree/master/crates/sisyphus-core/examples) — 可编译运行的 Rust 示例
+- [示例工程](https://github.com/zerove/noema/tree/master/crates/noema-core/examples) — 可编译运行的 Rust 示例
 
 > **提示**：所有示例均使用项目根目录的 `config.example.toml` 作为基础配置。
 > 复制后按需调整 LLM endpoint / 模型 / workspace 路径。

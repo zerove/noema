@@ -1,11 +1,11 @@
 // Noema TypeScript SDK — REST API 客户端
 //
-// 端点契约以 `crates/sisyphus-bridge/src/http/` 为准。特别注意：
+// 端点契约以 `crates/noema-bridge/src/http/` 为准。特别注意：
 //   POST /api/execute      → 工具执行（tool_id / args_json）
 //   POST /api/execute/goal → SOP 目标执行（goal / sop_id）
 
 import type {
-  SisyphusConfig,
+  NoemaConfig,
   HealthResponse,
   StateEntry,
   SearchResult,
@@ -26,27 +26,27 @@ const DEFAULT_BASE_URL = 'http://localhost:8080';
 const DEFAULT_TIMEOUT = 30_000;
 
 /** 服务端返回非 2xx 时抛出的错误，携带 HTTP 状态码与可选 hint。 */
-export class SisyphusApiError extends Error {
+export class NoemaApiError extends Error {
   readonly status: number;
   readonly hint?: string;
   readonly body?: unknown;
 
   constructor(status: number, message: string, hint?: string, body?: unknown) {
     super(message);
-    this.name = 'SisyphusApiError';
+    this.name = 'NoemaApiError';
     this.status = status;
     this.hint = hint;
     this.body = body;
   }
 }
 
-export class SisyphusClient {
+export class NoemaClient {
   private baseUrl: string;
   private timeout: number;
   private authToken?: string;
   private workspaceId?: string;
 
-  constructor(config: SisyphusConfig = {}) {
+  constructor(config: NoemaConfig = {}) {
     this.baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/$/, '');
     this.timeout = config.timeoutMs || DEFAULT_TIMEOUT;
     this.authToken = config.authToken;
@@ -65,7 +65,7 @@ export class SisyphusClient {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
     if (this.workspaceId) {
-      headers['X-Sisyphus-Workspace-Id'] = this.workspaceId;
+      headers['X-Noema-Workspace-Id'] = this.workspaceId;
     }
 
     const controller = new AbortController();
@@ -99,7 +99,7 @@ export class SisyphusClient {
         const message = hint
           ? `Noema API error ${resp.status}: ${errMsg} (hint: ${hint})`
           : `Noema API error ${resp.status}: ${errMsg}`;
-        throw new SisyphusApiError(resp.status, message, hint, parsed ?? text);
+        throw new NoemaApiError(resp.status, message, hint, parsed ?? text);
       }
 
       // 201/204 等成功响应可能没有响应体（例如技能安装）。
@@ -125,7 +125,7 @@ export class SisyphusClient {
         `/api/state/${encodeURIComponent(key)}?project_id=${encodeURIComponent(projectId)}`,
       );
     } catch (e) {
-      if (e instanceof SisyphusApiError && e.status === 404) return null;
+      if (e instanceof NoemaApiError && e.status === 404) return null;
       throw e;
     }
   }
@@ -174,7 +174,7 @@ export class SisyphusClient {
         `/api/sessions/${encodeURIComponent(id)}`,
       );
     } catch (e) {
-      if (e instanceof SisyphusApiError && e.status === 404) return null;
+      if (e instanceof NoemaApiError && e.status === 404) return null;
       throw e;
     }
   }
@@ -245,7 +245,7 @@ export class SisyphusClient {
   /**
    * 获取单个 SOP 的配置（`GET /api/sops/{id}`）。
    *
-   * 该端点按工作区隔离：服务端要求 `X-Sisyphus-Workspace-Id` 头，
+   * 该端点按工作区隔离：服务端要求 `X-Noema-Workspace-Id` 头，
    * 因此在构造器中配置 `workspaceId`（或改用支持传工作区的调用方式），
    * 否则服务端返回 400。
    */
@@ -350,4 +350,4 @@ export class SisyphusClient {
   }
 }
 
-export default SisyphusClient;
+export default NoemaClient;

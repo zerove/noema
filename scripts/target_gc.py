@@ -43,9 +43,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # .cargo/config.toml 注释），单独构建。它们的产物没有别处可复用，
 # 删掉等于让下一次构建全量重编，所以默认整棵跳过。
 #
-# 注意：目录名用连字符（sisyphus-bridge），而产物文件名前缀用下划线
-# （libsisyphus_bridge-<hash>.rlib），两者都要匹配。
-PROTECTED_CRATES = ("sisyphus-bridge", "sisyphus-sandbox", "sisyphus-sandboxd")
+# 注意：目录名用连字符（noema-bridge），而产物文件名前缀用下划线
+# （libnoema_bridge-<hash>.rlib），两者都要匹配。
+PROTECTED_CRATES = ("noema-bridge", "noema-sandbox", "noema-sandboxd")
 
 
 def crate_dirnames() -> tuple[str, ...]:
@@ -56,10 +56,10 @@ def crate_dirnames() -> tuple[str, ...]:
 def crate_file_prefixes() -> set[str]:
     """产物文件名前缀形态：lib 下划线 / 无前缀 下划线 / 连字符。
 
-    还需覆盖**不带哈希后缀**的顶层二进制名（如 target/release/sisyphus_sandboxd）。
+    还需覆盖**不带哈希后缀**的顶层二进制名（如 target/release/noema_sandboxd）。
 
-    注意不能用裸 startswith：``sisyphus_bridge`` 会连带命中
-    ``sisyphus_bridge_api``（一个**正常**的 workspace 成员，不在排除集里），
+    注意不能用裸 startswith：``noema_bridge`` 会连带命中
+    ``noema_bridge_api``（一个**正常**的 workspace 成员，不在排除集里），
     删掉它的产物等于让下次构建全量重编。边界必须是 ``前缀 + 分隔符``。
     """
     prefixes: set[str] = set()
@@ -72,7 +72,7 @@ def crate_file_prefixes() -> set[str]:
 
 
 FILE_PREFIXES = crate_file_prefixes()
-# 顶层二进制既可能是 sisyphus_sandboxd，也可能带 lib 前缀（libsisyphus_sandboxd），
+# 顶层二进制既可能是 noema_sandboxd，也可能带 lib 前缀（libnoema_sandboxd），
 # 且不带哈希后缀，所以精确名要同时覆盖三种形态。
 EXACT_NAMES = {
     variant
@@ -95,11 +95,11 @@ def is_protected(path: Path, root: Path) -> bool:
         idx = parts.index("build")
         if idx + 1 < len(parts) and parts[idx + 1] in PROTECTED_CRATES:
             return True
-    # 文件名自身形如 libsisyphus_bridge-<hash>.rlib
+    # 文件名自身形如 libnoema_bridge-<hash>.rlib
     name = parts[-1]
     if any(name.startswith(p) for p in FILE_PREFIXES):
         return True
-    # 顶层二进制无哈希后缀，如 target/release/sisyphus_sandboxd
+    # 顶层二进制无哈希后缀，如 target/release/noema_sandboxd
     return any(name == stem for stem in EXACT_NAMES)
 
 
@@ -210,7 +210,7 @@ def reclaim_whole_dirs(target: Path, age_days: int, keep_days: int, dry_run: boo
 def self_check() -> int:
     """验证保护边界：阳性（应保护）与阴性（不应保护）两侧都要覆盖。
 
-    只跑单元对照是不够的——曾因前缀过宽把 sisyphus_bridge_api 一并保护，
+    只跑单元对照是不够的——曾因前缀过宽把 noema_bridge_api 一并保护，
     也曾因命名形态不一致（连字符 vs 下划线）漏掉真正的 bridge 产物。
     两类错误方向相反，必须同时钉住。
     """
@@ -227,19 +227,19 @@ def check_protection_boundaries() -> int:
     root = Path("/repo")
     cases: tuple[tuple[str, bool, str], ...] = (
         # 阳性：被排除、单独构建的 crate，产物必须保留
-        ("target/debug/deps/libsisyphus_bridge-abc.rlib", True, "bridge rlib"),
-        ("target/debug/deps/libsisyphus_sandbox-abc.rlib", True, "sandbox rlib"),
-        ("target/debug/build/sisyphus-bridge/aa/out", True, "bridge build 输出"),
-        ("target/debug/build/sisyphus-sandbox/aa/out", True, "sandbox build 输出"),
-        ("target/release/libsisyphus_sandboxd", True, "sandboxd bin"),
-        ("target/release/sisyphus_sandboxd", True, "sandboxd 无后缀名"),
+        ("target/debug/deps/libnoema_bridge-abc.rlib", True, "bridge rlib"),
+        ("target/debug/deps/libnoema_sandbox-abc.rlib", True, "sandbox rlib"),
+        ("target/debug/build/noema-bridge/aa/out", True, "bridge build 输出"),
+        ("target/debug/build/noema-sandbox/aa/out", True, "sandbox build 输出"),
+        ("target/release/libnoema_sandboxd", True, "sandboxd bin"),
+        ("target/release/noema_sandboxd", True, "sandboxd 无后缀名"),
         # 阴性：正常 workspace 成员与第三方，绝不能被当成受保护
-        ("target/debug/deps/libsisyphus_bridge_api-abc.rlib", False, "bridge-api 不误伤"),
-        ("target/debug/deps/libsisyphus_core-abc.rlib", False, "核心 crate"),
-        ("target/debug/deps/libsisyphus_tools_core-abc.rlib", False, "tools-core"),
+        ("target/debug/deps/libnoema_bridge_api-abc.rlib", False, "bridge-api 不误伤"),
+        ("target/debug/deps/libnoema_core-abc.rlib", False, "核心 crate"),
+        ("target/debug/deps/libnoema_tools_core-abc.rlib", False, "tools-core"),
         ("target/debug/deps/libtower-abc.rlib", False, "第三方依赖"),
         ("target/debug/.fingerprint/tower-abc/lib-tower", False, "fingerprint"),
-        ("target/debug/deps/libsisyphus_tools_agent-abc.rlib", False, "tools-agent"),
+        ("target/debug/deps/libnoema_tools_agent-abc.rlib", False, "tools-agent"),
     )
     failures = 0
     print("保护边界自检：")

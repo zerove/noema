@@ -9,21 +9,21 @@
 ```
 noema/
 ├── crates/           # 33 个 Rust crate
-│   ├── sisyphus-core/        # DAG 执行、认知循环、SOP 编排
-│   ├── sisyphus-cli/         # TUI 客户端 (ratatui + crossterm)
-│   ├── sisyphus-bridge/      # gRPC + REST 桥接服务 (tonic + axum)
-│   ├── sisyphus-types/       # 共享类型、trait、errors
-│   ├── sisyphus-config/      # 配置类型、加载/校验、环境变量覆盖
-│   ├── sisyphus-benchmark/   # 基准趋势跟踪与计时工具
-│   ├── sisyphus-mem/         # 持久化/存储 (SQLite/Postgres + 向量)
-│   ├── sisyphus-intel/       # 情报分析 (仿真、反思、演进)
-│   ├── sisyphus-tools-*/     # 工具 crate (agent、build、developer、executor、http、llm、openai、mcp、scm、session、system)
-│   ├── sisyphus-roadmap/     # 战略规划 (Project → Milestone → Phase → Goal)
-│   ├── sisyphus-knowledge/   # 知识图谱与认知资产存储
-│   ├── sisyphus-visual/      # 视觉感知与嵌入
-│   ├── sisyphus-wasm-sdk/    # WASM 工具 SDK (guest crate)
-│   ├── sisyphus-sandboxd/    # WASM 沙箱守护进程 (进程隔离)
-│   ├── sisyphus-tests/       # 集成测试
+│   ├── noema-core/        # DAG 执行、认知循环、SOP 编排
+│   ├── noema-cli/         # TUI 客户端 (ratatui + crossterm)
+│   ├── noema-bridge/      # gRPC + REST 桥接服务 (tonic + axum)
+│   ├── noema-types/       # 共享类型、trait、errors
+│   ├── noema-config/      # 配置类型、加载/校验、环境变量覆盖
+│   ├── noema-benchmark/   # 基准趋势跟踪与计时工具
+│   ├── noema-mem/         # 持久化/存储 (SQLite/Postgres + 向量)
+│   ├── noema-intel/       # 情报分析 (仿真、反思、演进)
+│   ├── noema-tools-*/     # 工具 crate (agent、build、developer、executor、http、llm、openai、mcp、scm、session、system)
+│   ├── noema-roadmap/     # 战略规划 (Project → Milestone → Phase → Goal)
+│   ├── noema-knowledge/   # 知识图谱与认知资产存储
+│   ├── noema-visual/      # 视觉感知与嵌入
+│   ├── noema-wasm-sdk/    # WASM 工具 SDK (guest crate)
+│   ├── noema-sandboxd/    # WASM 沙箱守护进程 (进程隔离)
+│   ├── noema-tests/       # 集成测试
 │   └── ...
 ├── webui/            # Web 仪表盘 (axum + HTMX + SSE)
 ├── evals/            # Agent 能力评测
@@ -40,14 +40,14 @@ noema/
 
 ```bash
 # 方式 1: 从源码构建（开发推荐；本仓库 crate 未发布到 crates.io）
-cargo build --release -p sisyphus-cli
+cargo build --release -p noema-cli
 ./target/release/noema
 
 # 方式 2: 用 Docker（生产推荐）
-docker pull ghcr.io/zerove/sisyphus-bridge:latest
+docker pull ghcr.io/zerove/noema-bridge:latest
 docker run -d -p 50051:50051 -p 8080:8080 \
-  -e SISYPHUS_LLM_API_KEY="your-key" \
-  ghcr.io/zerove/sisyphus-bridge:latest
+  -e NOEMA_LLM_API_KEY="your-key" \
+  ghcr.io/zerove/noema-bridge:latest
 
 # 使用自定义 bridge 地址
 noema --bridge http://localhost:50051
@@ -84,9 +84,9 @@ noema --bridge http://localhost:50051
 - **Zed**：扩展脚手架与安装提示
 
 ### SDK
-- **TypeScript**：`@sisyphus/sdk` - 全类型 REST 客户端
-- **Python**：`sisyphus_sdk` - 基于 dataclass 的客户端
-- **Go**：`sisyphus` - 惯用 Go 客户端
+- **TypeScript**：`@noema/sdk` - 全类型 REST 客户端
+- **Python**：`noema_sdk` - 基于 dataclass 的客户端
+- **Go**：`noema` - 惯用 Go 客户端
 
 ### 性能优化
 - **流水线批处理**：节点执行自适应批大小
@@ -109,13 +109,13 @@ noema --bridge http://localhost:50051
 完整选项见 `config.example.toml`。关键设置：
 
 ```toml
-# 监听地址（顶层字段；也可用 SISYPHUS_BRIDGE_ADDRESS 等环境变量覆盖）
+# 监听地址（顶层字段；也可用 NOEMA_BRIDGE_ADDRESS 等环境变量覆盖）
 bridge_address = "http://[::1]:50051"
 http_address = "http://[::1]:8080"
 auth_token = ""  # 生产环境务必设置
 
 [llm]
-api_key = ""  # 建议通过 SISYPHUS_LLM_API_KEY 环境变量设置
+api_key = ""  # 建议通过 NOEMA_LLM_API_KEY 环境变量设置
 endpoint = "http://localhost:8000/v1/chat/completions"
 model = "gpt-4o"
 ```
@@ -139,9 +139,9 @@ make dev-test      # cargo test --lib (排除重型)
 # 完整命令
 cargo check-all          # 检查全部 crate
 cargo test-all           # 测试全部 crate
-cargo build --release -p sisyphus-cli  # 构建 release TUI
+cargo build --release -p noema-cli  # 构建 release TUI
 make test-core           # 完整 core 测试
-cargo bench -p sisyphus-core  # 基准测试
+cargo bench -p noema-core  # 基准测试
 ```
 
 ## 许可证

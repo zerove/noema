@@ -1,16 +1,16 @@
 # ── Noema Bridge 部署到 Kubernetes ──────────────────────────────────
 # 部署步骤：
 #   1. 构建并推送镜像：
-#      docker build -t ghcr.io/zerove/sisyphus-bridge:v0.x.0 .
-#      docker push ghcr.io/zerove/sisyphus-bridge:v0.x.0
+#      docker build -t ghcr.io/zerove/noema-bridge:v0.x.0 .
+#      docker push ghcr.io/zerove/noema-bridge:v0.x.0
 #   2. 修改 03-deployment.yaml 中 image 标签为 v0.x.0
 #   3. 应用 manifests：
 #      kubectl apply -f deploy/k8s/
 #   4. 验证：
-#      kubectl -n sisyphus get pods -l app.kubernetes.io/name=sisyphus-bridge
-#      kubectl -n sisyphus logs -l app.kubernetes.io/name=sisyphus-bridge --tail=50
+#      kubectl -n noema get pods -l app.kubernetes.io/name=noema-bridge
+#      kubectl -n noema logs -l app.kubernetes.io/name=noema-bridge --tail=50
 #   5. 端口转发验证 HTTP：
-#      kubectl -n sisyphus port-forward svc/sisyphus-bridge-http 8080:8080
+#      kubectl -n noema port-forward svc/noema-bridge-http 8080:8080
 #      curl http://127.0.0.1:8080/health/deep
 #
 # 卸载：

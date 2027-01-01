@@ -1,4 +1,4 @@
-# sisyphus-sandbox — WASM 运行时
+# noema-sandbox — WASM 运行时
 
 使用 [Wasmtime](https://wasmtime.dev/) 提供沙箱化 WASM 运行时，安全执行工具代码。
 

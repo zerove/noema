@@ -1,0 +1,17 @@
+[package]
+name = "noema-strategy-weights"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Federated strategy weights for Noema"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+noema-learning-types = { version = "0.5.1", path = "../noema-learning-types" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+toml = "0.8"

@@ -1,0 +1,19 @@
+[package]
+name = "noema-meta-learner"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Meta-learner for Noema strategy selection"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+noema-learning-types = { version = "0.5.1", path = "../noema-learning-types" }
+noema-types-error = { version = "0.5.1", path = "../noema-types-error" }
+noema-atomic-write = { version = "0.5.1", path = "../noema-atomic-write" }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

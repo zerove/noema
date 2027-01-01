@@ -1,34 +1,34 @@
 # 视觉结构化输出 VLM 端到端验收包（无凭据可准备部分）
 
 > 对应 TODO `#visual-structured-output`。当前状态：**BLOCKED** — 缺真实 VLM 凭据与真实样本。
-> 代码侧 provider 配置接线已完成（2026-12-31）：`[visual]` / `SISYPHUS_VISUAL_*` 由 Bridge
+> 代码侧 provider 配置接线已完成（2026-12-31）：`[visual]` / `NOEMA_VISUAL_*` 由 Bridge
 > 传入 `KernelBuilder`，默认 `simulated` 保持离线；非法配置会使内核/桥接构造失败而非静默降级。
 > 本文件固定验收清单、样本 manifest schema 与展示字段对照，凭据就绪后直接执行。
 
 ## 1. 已有离线契约（无需凭据，当前可复跑）
 
-- 结构化响应 fixture：`crates/sisyphus-visual/tests/fixtures/vlm_structured_response.json`
+- 结构化响应 fixture：`crates/noema-visual/tests/fixtures/vlm_structured_response.json`
   （`expected` + `display_contract`：result 字段 `description` / `detected_elements` / `confidence`，
   element 字段 `label` / `bounding_box` / `confidence`，bbox 归一化为 0..1）。
-- 解析契约：`crates/sisyphus-visual/src/lib.rs::parse_visual_offline_fixture_contract`
+- 解析契约：`crates/noema-visual/src/lib.rs::parse_visual_offline_fixture_contract`
   - 纯 JSON 或文本内嵌 JSON 都能解析（字符串内 `}` 不截断）；
   - 空 label、缺/非法 `bounding_box` 的元素被跳过；
   - 元素 `confidence` 缺失兜底 `0.9`；结果级 `confidence` 缺失取留存元素平均，无元素兜底 `0.9`；
   - 无 JSON 时回退原文描述 + 空元素 + `0.9`，不报错。
-- HTTP 回环契约：`crates/sisyphus-visual/tests/integration_tests.rs::test_http_provider_offline_fixture_display_contract`
+- HTTP 回环契约：`crates/noema-visual/tests/integration_tests.rs::test_http_provider_offline_fixture_display_contract`
   - `HttpVlmProvider` → `parse_visual_content` → `VisualPerceptionManager` JSON 输出字段锁定展示字段。
 - 复跑命令：
   ```bash
-  cargo test -p sisyphus-visual --lib parse_visual
-  cargo test -p sisyphus-visual --test integration_tests
+  cargo test -p noema-visual --lib parse_visual
+  cargo test -p noema-visual --test integration_tests
   ```
 
 ## 2. 真实 e2e 前置清单（全部满足才可执行）
 
 - [ ] **凭据与端点**：真实 OpenAI-compatible VLM 端点、API key、model 名；仅用环境变量注入，
       不写入仓库、不打印到日志/证据文件。
-- ✅ **Provider 接线（已完成，2026-12-31）**：`[visual]`（`SISYPHUS_VISUAL_*`）由
-      `crates/sisyphus-bridge/src/bridge_service/construction.rs` 传入
+- ✅ **Provider 接线（已完成，2026-12-31）**：`[visual]`（`NOEMA_VISUAL_*`）由
+      `crates/noema-bridge/src/bridge_service/construction.rs` 传入
       `KernelBuilder::visual_config`，经 `VisualConfig::validate` + `provider_from_config`
       选择 provider；默认 `simulated` 不发起网络，非法配置直接返回错误。配置字段已同步
       `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`。
@@ -37,7 +37,7 @@
       占位模拟路径，不得当作真实结果。样本存放本地目录（如
       `/tmp/opencode/visual-e2e/<YYYY-MM-DD>/`），不入库。
 - [ ] **本地样本 manifest**：按下节 schema 准备，记录 `image_sha256` 与期望断言。
-- [ ] **驱动方式**：当前 `sisyphus-visual` 无 CLI 入口（`main.rs` 为占位）；使用临时本地 runner
+- [ ] **驱动方式**：当前 `noema-visual` 无 CLI 入口（`main.rs` 为占位）；使用临时本地 runner
       或新增 `#[ignore]` 集成测试读取环境变量，输出解析后的 `VisualAnalysisResult` JSON。
 - [ ] **消费方确认**：bridge/webui 尚未发现对 `detected_elements` 的专门展示（见 §4）；
       执行输出至少应返回完整 JSON，专门展示如需要另立实现。
@@ -77,7 +77,7 @@
 
 ## 4. 展示字段对照（消费方验收口径）
 
-来源：`VisualAnalysisResult` / `DetectedElement`（`crates/sisyphus-visual/src/lib.rs`）与
+来源：`VisualAnalysisResult` / `DetectedElement`（`crates/noema-visual/src/lib.rs`）与
 fixture `display_contract`。
 
 | 语义 | JSON 路径 | 类型/范围 | 展示/验收要点 | 当前消费方状态（待真实 e2e 确认） |

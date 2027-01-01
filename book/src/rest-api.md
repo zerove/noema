@@ -164,7 +164,7 @@ OpenAPI 规范位于 [`/openapi.json`](/openapi.json)，也可通过 Swagger UI 
 
 ### `GET /api/sops`
 
-列出当前工作区的 SOP。传递 `X-Sisyphus-Workspace-Id` 请求头。
+列出当前工作区的 SOP。传递 `X-Noema-Workspace-Id` 请求头。
 
 ### `POST /api/sops`
 
@@ -348,10 +348,10 @@ Prometheus 文本格式（`text/plain; version=0.0.4`）。除 HTTP / SSE / chao
 
 | 指标 | 类型 | 说明 |
 |--------|------|-------------|
-| `sisyphus_anomaly_log_entries` | gauge | 异常日志当前保留条数 |
-| `sisyphus_token_budget_usage` | gauge | LLM 阶段累计消耗的估算 token |
-| `sisyphus_token_budget_capped` | gauge | 是否配置了 token 上限（1/0） |
-| `sisyphus_token_budget_exhausted` | gauge | 剩余预算是否低于保留阈值（1/0） |
-| `sisyphus_token_budget_remaining` | gauge | 距上限的剩余 token（仅配置上限时出现） |
-| `sisyphus_executor_concurrency_limit` | gauge | 节点并发上限（支持热重载） |
-| `sisyphus_executor_available_permits` | gauge | 执行器信号量中的空闲许可 |
+| `noema_anomaly_log_entries` | gauge | 异常日志当前保留条数 |
+| `noema_token_budget_usage` | gauge | LLM 阶段累计消耗的估算 token |
+| `noema_token_budget_capped` | gauge | 是否配置了 token 上限（1/0） |
+| `noema_token_budget_exhausted` | gauge | 剩余预算是否低于保留阈值（1/0） |
+| `noema_token_budget_remaining` | gauge | 距上限的剩余 token（仅配置上限时出现） |
+| `noema_executor_concurrency_limit` | gauge | 节点并发上限（支持热重载） |
+| `noema_executor_available_permits` | gauge | 执行器信号量中的空闲许可 |

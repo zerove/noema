@@ -10,7 +10,7 @@ Noema 提供 TypeScript、Python 与 Go 官方 SDK。三者都直接对接 bridg
 | `POST /api/execute` | **工具**执行 | `{tool_id, args_json, fuel_limit}` | `{status, result_json}` |
 | `POST /api/execute/goal` | **SOP/目标**执行 | `{goal, sop_id, project_id?, event_tx?}` | `{output, report}` |
 | `GET /api/sops` | SOP 列表 | — | `string[]` |
-| `GET /api/sops/{id}` | SOP 详情 | — | `{id, name, version, config}`（需 `X-Sisyphus-Workspace-Id` 头） |
+| `GET /api/sops/{id}` | SOP 详情 | — | `{id, name, version, config}`（需 `X-Noema-Workspace-Id` 头） |
 | `GET /api/skills` | 技能列表 | — | `[{name, description, version, author, tags, source}]` |
 | `POST /api/skills/install` | 安装技能 | `{skill_id}` | 201，**无响应体** |
 
@@ -21,13 +21,13 @@ SDK 的方法名把这两者区分为 `executeSop`（走 `/api/execute/goal`）�
 ## TypeScript SDK
 
 ```bash
-npm install @sisyphus/sdk
+npm install @noema/sdk
 ```
 
 ```typescript
-import { SisyphusClient } from '@sisyphus/sdk';
+import { NoemaClient } from '@noema/sdk';
 
-const client = new SisyphusClient({
+const client = new NoemaClient({
   baseUrl: 'http://localhost:8080',
   // 按工作区隔离的端点（如 GET /api/sops/{id}）要求该头
   workspaceId: 'my-project',
@@ -77,13 +77,13 @@ await client.unshareExperience('exp:1700000000', 'proj-1');
 ## Python SDK
 
 ```bash
-pip install sisyphus-sdk
+pip install noema-sdk
 ```
 
 ```python
-from sisyphus_sdk import SisyphusClient
+from noema_sdk import NoemaClient
 
-client = SisyphusClient(base_url="http://localhost:8080", workspace_id="my-project")
+client = NoemaClient(base_url="http://localhost:8080", workspace_id="my-project")
 
 # 健康检查
 health = client.health()
@@ -125,7 +125,7 @@ client.unshare_experience("exp:1700000000", "proj-1")
 ## Go SDK
 
 ```bash
-go get github.com/sisyphus/sdk-go
+go get github.com/noema/sdk-go
 ```
 
 ```go
@@ -133,11 +133,11 @@ package main
 
 import (
     "fmt"
-    sisyphus "github.com/sisyphus/sdk-go"
+    noema "github.com/noema/sdk-go"
 )
 
 func main() {
-    client := sisyphus.NewClient("http://localhost:8080", "")
+    client := noema.NewClient("http://localhost:8080", "")
     client.WorkspaceID = "my-project"
 
     // 健康检查
@@ -170,7 +170,7 @@ func main() {
     fmt.Println(status.Enabled, status.ControlPlane.Security.EffectiveArmed)
 
     lease, _ := client.GetControlLease("lease:demo")
-    if lease.StatusCode == sisyphus.LeaseStatusDisabled {
+    if lease.StatusCode == noema.LeaseStatusDisabled {
         fmt.Println("控制面未启用:", lease.StatusMessage)
     }
 
@@ -218,10 +218,10 @@ func main() {
 ### 工作区头
 
 `GET /api/sops/{id}`（以及其它按工作区隔离的端点）要求请求头
-`X-Sisyphus-Workspace-Id`。三个 SDK 都在构造时接收该值并自动附加：
+`X-Noema-Workspace-Id`。三个 SDK 都在构造时接收该值并自动附加：
 
-- TypeScript：`new SisyphusClient({ workspaceId })`
-- Python：`SisyphusClient(workspace_id=...)`
+- TypeScript：`new NoemaClient({ workspaceId })`
+- Python：`NoemaClient(workspace_id=...)`
 - Go：`client.WorkspaceID = ...`
 
-缺失时服务端返回 400 `Missing X-Sisyphus-Workspace-Id header`。
+缺失时服务端返回 400 `Missing X-Noema-Workspace-Id header`。

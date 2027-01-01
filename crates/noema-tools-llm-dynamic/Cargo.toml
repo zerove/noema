@@ -1,0 +1,29 @@
+[package]
+name = "noema-tools-llm-dynamic"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Dynamic LLM client, model router, and request context for Noema"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+async-trait = { workspace = true }
+tokio = { version = "1.0", features = ["rt", "rt-multi-thread", "macros", "time"] }
+tracing = { workspace = true }
+parking_lot = "0.12"
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-llm-traits = { version = "0.5.1", path = "../noema-llm-traits" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+noema-http-stats = { version = "0.5.1", path = "../noema-http-stats" }
+noema-config = { version = "0.5.1", path = "../noema-config" }
+noema-tools-core = { version = "0.5.1", path = "../noema-tools-core" }
+noema-tools-http = { version = "0.5.1", path = "../noema-tools-http" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+noema-tools-llm-provider = { version = "0.5.1", path = "../noema-tools-llm-provider" }
+
+[dev-dependencies]
+noema-env-guard = { version = "0.5.1", path = "../noema-env-guard" }

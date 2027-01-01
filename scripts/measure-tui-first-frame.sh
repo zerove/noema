@@ -29,7 +29,7 @@ DATA_DIR="${DATA_DIR:-/tmp/opencode/tui-first-frame-data}"
 
 if [ ! -x "$BIN" ]; then
   echo "TUI binary not found or not executable: $BIN" >&2
-  echo "Build it first: cargo build -p sisyphus-cli" >&2
+  echo "Build it first: cargo build -p noema-cli" >&2
   exit 2
 fi
 

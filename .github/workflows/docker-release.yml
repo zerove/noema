@@ -21,12 +21,12 @@
 # `:latest`——两条流水线抢同一个可变 tag 时，用户 `docker pull :latest`
 # 到底拿到稳定版还是某个 nightly 快照，取决于哪条流水线最后跑完。
 #
-# 镜像名是 `${{ github.repository_owner }}/sisyphus-bridge`，不能写成
+# 镜像名是 `${{ github.repository_owner }}/noema-bridge`，不能写成
 # `${{ github.repository }}`：后者展开成 `zerove/noema`，推上去的包名与
 # README / book / docker-compose 里所有 `docker pull
-# ghcr.io/zerove/sisyphus-bridge:<tag>` 都不是同一个包。产品名必须是字面量
+# ghcr.io/zerove/noema-bridge:<tag>` 都不是同一个包。产品名必须是字面量
 # （owner 用表达式是为了 fork 后仍推自己的 registry）。
-# `sisyphus-audit docker-release` 会拿这条约束去校验 docs 与 compose。
+# `noema-audit docker-release` 会拿这条约束去校验 docs 与 compose。
 #
 # 用法：
 # - 推送 tag 自动触发
@@ -53,8 +53,8 @@ env:
   REGISTRY: ghcr.io
   # owner 用表达式（fork 后仍推自己的 registry），**产品名必须是字面量**。
   # 不能整体写成 ${{ github.repository }}（那是仓库名），也不能只写产品名
-  # （会拼出不合法的 `ghcr.io/sisyphus-bridge`）。详见文件头注释。
-  IMAGE_NAME: ${{ github.repository_owner }}/sisyphus-bridge
+  # （会拼出不合法的 `ghcr.io/noema-bridge`）。详见文件头注释。
+  IMAGE_NAME: ${{ github.repository_owner }}/noema-bridge
 
 permissions:
   contents: read

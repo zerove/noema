@@ -3,53 +3,53 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: sisyphus-bridge:local
+    image: noema-bridge:local
     environment:
       - RUST_LOG=info
-      - SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true
-      - SISYPHUS_BRIDGE_ADDRESS=http://0.0.0.0:50051
-      - SISYPHUS_HTTP_ADDRESS=http://0.0.0.0:8080
-      - SISYPHUS_CLUSTER_ENABLED=true
-      - SISYPHUS_CLUSTER_NODE_ID=node-a
-      - SISYPHUS_CLUSTER_PEERS=http://node-b:50051,http://node-c:50051
+      - NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true
+      - NOEMA_BRIDGE_ADDRESS=http://0.0.0.0:50051
+      - NOEMA_HTTP_ADDRESS=http://0.0.0.0:8080
+      - NOEMA_CLUSTER_ENABLED=true
+      - NOEMA_CLUSTER_NODE_ID=node-a
+      - NOEMA_CLUSTER_PEERS=http://node-b:50051,http://node-c:50051
     ports:
       - "50051:50051"
       - "8080:8080"
     networks:
-      - sisyphus-net
+      - noema-net
 
   node-b:
-    image: sisyphus-bridge:local
+    image: noema-bridge:local
     environment:
       - RUST_LOG=info
-      - SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true
-      - SISYPHUS_BRIDGE_ADDRESS=http://0.0.0.0:50051
-      - SISYPHUS_HTTP_ADDRESS=http://0.0.0.0:8080
-      - SISYPHUS_CLUSTER_ENABLED=true
-      - SISYPHUS_CLUSTER_NODE_ID=node-b
-      - SISYPHUS_CLUSTER_PEERS=http://node-a:50051,http://node-c:50051
+      - NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true
+      - NOEMA_BRIDGE_ADDRESS=http://0.0.0.0:50051
+      - NOEMA_HTTP_ADDRESS=http://0.0.0.0:8080
+      - NOEMA_CLUSTER_ENABLED=true
+      - NOEMA_CLUSTER_NODE_ID=node-b
+      - NOEMA_CLUSTER_PEERS=http://node-a:50051,http://node-c:50051
     ports:
       - "50052:50051"
       - "8081:8080"
     networks:
-      - sisyphus-net
+      - noema-net
 
   node-c:
-    image: sisyphus-bridge:local
+    image: noema-bridge:local
     environment:
       - RUST_LOG=info
-      - SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true
-      - SISYPHUS_BRIDGE_ADDRESS=http://0.0.0.0:50051
-      - SISYPHUS_HTTP_ADDRESS=http://0.0.0.0:8080
-      - SISYPHUS_CLUSTER_ENABLED=true
-      - SISYPHUS_CLUSTER_NODE_ID=node-c
-      - SISYPHUS_CLUSTER_PEERS=http://node-a:50051,http://node-b:50051
+      - NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true
+      - NOEMA_BRIDGE_ADDRESS=http://0.0.0.0:50051
+      - NOEMA_HTTP_ADDRESS=http://0.0.0.0:8080
+      - NOEMA_CLUSTER_ENABLED=true
+      - NOEMA_CLUSTER_NODE_ID=node-c
+      - NOEMA_CLUSTER_PEERS=http://node-a:50051,http://node-b:50051
     ports:
       - "50053:50051"
       - "8082:8080"
     networks:
-      - sisyphus-net
+      - noema-net
 
 networks:
-  sisyphus-net:
+  noema-net:
     driver: bridge

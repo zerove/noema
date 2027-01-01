@@ -13,12 +13,12 @@ env:
   CARGO_TERM_COLOR: always
   REGISTRY: ghcr.io
   # 与 docker-release.yml 保持一致的字面量镜像名：`${{ github.repository }}` 展开成
-  # `zerove/noema`，推上去的包名和文档里所有 `docker pull .../sisyphus-bridge`
-  # 都不是同一个包。`sisyphus-audit docker-release` 会校验这处一致性。
+  # `zerove/noema`，推上去的包名和文档里所有 `docker pull .../noema-bridge`
+  # 都不是同一个包。`noema-audit docker-release` 会校验这处一致性。
   # owner 用表达式（fork 后仍指向自己的 registry），产品名必须是字面量。
   # ghcr 的镜像路径是 <registry>/<owner>/<name>，只写 name 会得到
-  # `ghcr.io/sisyphus-bridge`——不是合法仓库路径，push 直接失败。
-  IMAGE_NAME: ${{ github.repository_owner }}/sisyphus-bridge
+  # `ghcr.io/noema-bridge`——不是合法仓库路径，push 直接失败。
+  IMAGE_NAME: ${{ github.repository_owner }}/noema-bridge
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release -p sisyphus-cli
+      - run: cargo build --release -p noema-cli
       - uses: actions/upload-artifact@v6
         with:
           name: noema-cli-linux
@@ -51,11 +51,11 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release -p sisyphus-sandboxd
+      - run: cargo build --release -p noema-sandboxd
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-sandboxd-linux
-          path: target/release/sisyphus-sandboxd
+          name: noema-sandboxd-linux
+          path: target/release/noema-sandboxd
           retention-days: 7
 
   # ── Build CLI (macOS ARM64) ───────────────────────────────────────
@@ -70,7 +70,7 @@ jobs:
           targets: aarch64-apple-darwin
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release -p sisyphus-cli --target aarch64-apple-darwin
+      - run: cargo build --release -p noema-cli --target aarch64-apple-darwin
       - uses: actions/upload-artifact@v6
         with:
           name: noema-cli-macos-arm64
@@ -87,7 +87,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release -p sisyphus-cli
+      - run: cargo build --release -p noema-cli
       - uses: actions/upload-artifact@v6
         with:
           name: noema-cli-windows
@@ -154,13 +154,13 @@ jobs:
           path: golden_sop_report.txt
           retention-days: 30
 
-  # ── 集成测试（sisyphus-tests）─────────────────────────────────────
+  # ── 集成测试（noema-tests）─────────────────────────────────────
   # 该 crate 因 wasmtime 传递依赖被排除在默认测试集合与 PR CI 之外，
   # 于是「写死的断言」会静默腐烂（本仓库就出现过：斜杠命令新增后计数变了，
   # 断言仍写旧值，而没人跑这个 crate）。放到 nightly 跑一遍，至少腐烂会被发现。
   integration-tests:
     timeout-minutes: 45
-    name: Integration Tests (sisyphus-tests)
+    name: Integration Tests (noema-tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -168,7 +168,7 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - name: Run integration tests
-        run: cargo test -p sisyphus-tests
+        run: cargo test -p noema-tests
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -179,8 +179,8 @@ jobs:
           if-no-files-found: ignore
 
   # ── HTTP client performance regression check (ADR-006 §J) ─────────
-  # 跑 shared_http bench，与 `.sisyphus/eval-history/` 上次基线对比。
-  # `.sisyphus/eval-history/` 在 .gitignore 中，checkout 拿不到历史 jsonl：
+  # 跑 shared_http bench，与 `.noema/eval-history/` 上次基线对比。
+  # `.noema/eval-history/` 在 .gitignore 中，checkout 拿不到历史 jsonl：
   # 基线由 actions/cache 在上一次 nightly 运行之间传递（首次运行无基线，
   # bench 只做绝对阈值检查并写入首份 jsonl）。
   # 失败条件 (任一即 fail):
@@ -199,7 +199,7 @@ jobs:
         id: cache-eval-history
         uses: actions/cache/restore@v5
         with:
-          path: .sisyphus/eval-history
+          path: .noema/eval-history
           key: http-client-bench-history-${{ github.run_id }}
           restore-keys: |
             http-client-bench-history-
@@ -209,16 +209,16 @@ jobs:
           # 让 server 在 CI 安静运行（少 1-2s 启动时间）
           RUST_LOG: warn
       - name: Save eval-history baseline to cache
-        if: always() && hashFiles('.sisyphus/eval-history/http-client-bench-*.jsonl') != ''
+        if: always() && hashFiles('.noema/eval-history/http-client-bench-*.jsonl') != ''
         uses: actions/cache/save@v5
         with:
-          path: .sisyphus/eval-history
+          path: .noema/eval-history
           key: http-client-bench-history-${{ github.run_id }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: http-client-bench-report
-          path: .sisyphus/eval-history/
+          path: .noema/eval-history/
           retention-days: 90
 
   # ── T3.3: TUI 首帧测量（伪终端，headless）────────────────────
@@ -234,7 +234,7 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - name: Build CLI (debug)
-        run: cargo build -p sisyphus-cli
+        run: cargo build -p noema-cli
       - name: Measure first frame (3 samples)
         run: ./scripts/measure-tui-first-frame.sh ./target/debug/noema 3
       - name: TUI conversational-execution smoke
@@ -256,11 +256,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
-      # bridge 依赖 sisyphus-bridge-api，其 build script 需要 protoc
+      # bridge 依赖 noema-bridge-api，其 build script 需要 protoc
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - name: Build bridge
-        run: cargo build -p sisyphus-bridge
+        run: cargo build -p noema-bridge
       - name: Monitor (10 minute window)
         run: ./scripts/long-run-stability.sh 10
       - uses: actions/upload-artifact@v6
@@ -283,15 +283,15 @@ jobs:
       # 采样脚本直接调用 ./target/debug/noema —— 必须先构建 CLI，
       # 否则门禁会因为找不到二进制而失败（不是「通过」）。
       - name: Build CLI (debug)
-        run: cargo build -p sisyphus-cli
+        run: cargo build -p noema-cli
       - name: Check CLI metrics against baseline
         run: ./scripts/perf-regression-check.sh cli
       # bridge 模式此前没有 workflow 调用（只覆盖了 CLI）。用 --no-default-features
       # 避免在门禁 job 里编 wasmtime；/health 与 /api/sops 的只读路径不依赖 sandbox。
       - name: Build bridge (debug, no sandbox)
-        run: cargo build -p sisyphus-bridge --no-default-features
+        run: cargo build -p noema-bridge --no-default-features
       - name: Check bridge metrics against baseline
-        run: BRIDGE_BIN=./target/debug/sisyphus-bridge ./scripts/perf-regression-check.sh bridge
+        run: BRIDGE_BIN=./target/debug/noema-bridge ./scripts/perf-regression-check.sh bridge
 
   # ── ADR-007 §1 panic 检查 (Rust 实现, 纯 workspace 工具) ─────────
   # 跑 no-panic-check binary 对比 baseline, 新增 panic 即 fail。
@@ -311,10 +311,10 @@ jobs:
       - name: Run no-panic-check vs baseline
         run: |
           cargo run -p eval-runner --bin no-panic-check -- \
-            --baseline .sisyphus/quality/panic-baseline.json crates/ webui/
+            --baseline .noema/quality/panic-baseline.json crates/ webui/
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: panic-check-baseline
-          path: .sisyphus/quality/panic-baseline.json
+          path: .noema/quality/panic-baseline.json
           retention-days: 90

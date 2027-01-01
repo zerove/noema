@@ -6,7 +6,7 @@ Python SDK 单元测试
 import json
 from unittest.mock import patch, MagicMock
 import pytest
-from sisyphus_sdk import (
+from noema_sdk import (
     LEASE_STATUS_DISABLED,
     LEASE_STATUS_OK,
     ClusterPeer,
@@ -20,8 +20,8 @@ from sisyphus_sdk import (
     SessionSummary,
     SearchResult,
     SkillEntry,
-    SisyphusClient,
-    SisyphusError,
+    NoemaClient,
+    NoemaError,
     SopDetail,
     AnomalyReport,
     SharedExperience,
@@ -32,13 +32,13 @@ from sisyphus_sdk import (
 @pytest.fixture
 def client():
     """创建一个测试用的客户端实例"""
-    return SisyphusClient(base_url="http://test.local")
+    return NoemaClient(base_url="http://test.local")
 
 
 @pytest.fixture
 def mock_urlopen():
     """模拟 urllib.request.urlopen 返回成功响应"""
-    with patch("sisyphus_sdk.urlopen") as mock:
+    with patch("noema_sdk.urlopen") as mock:
         yield mock
 
 
@@ -634,8 +634,8 @@ class TestClusterObservation:
 class TestErrors:
     """错误处理相关测试"""
 
-    def test_http_error_raises_sisyphus_error(self, client, mock_urlopen):
-        """HTTP 错误应该抛出 SisyphusError"""
+    def test_http_error_raises_noema_error(self, client, mock_urlopen):
+        """HTTP 错误应该抛出 NoemaError"""
         from urllib.error import HTTPError
 
         mock_urlopen.side_effect = HTTPError(
@@ -645,13 +645,13 @@ class TestErrors:
             {},
             None,
         )
-        with pytest.raises(SisyphusError, match="500"):
+        with pytest.raises(NoemaError, match="500"):
             client.health()
 
-    def test_connection_error_raises_sisyphus_error(self, client, mock_urlopen):
-        """网络错误应该抛出 SisyphusError"""
+    def test_connection_error_raises_noema_error(self, client, mock_urlopen):
+        """网络错误应该抛出 NoemaError"""
         mock_urlopen.side_effect = Exception("Connection refused")
-        with pytest.raises(SisyphusError, match="Connection refused"):
+        with pytest.raises(NoemaError, match="Connection refused"):
             client.health()
 
 
@@ -663,17 +663,17 @@ class TestConstructor:
 
     def test_default_base_url(self):
         """默认 base_url 应该是 http://localhost:8080"""
-        c = SisyphusClient()
+        c = NoemaClient()
         assert c.base_url == "http://localhost:8080"
 
     def test_strips_trailing_slash(self):
         """构造器应该去除 base_url 尾部斜杠"""
-        c = SisyphusClient(base_url="http://test.com/")
+        c = NoemaClient(base_url="http://test.com/")
         assert c.base_url == "http://test.com"
 
     def test_auth_token_used_in_header(self, mock_urlopen):
         """auth_token 应该在请求中发送 Authorization header"""
-        c = SisyphusClient(base_url="http://test.local", auth_token="my-token")
+        c = NoemaClient(base_url="http://test.local", auth_token="my-token")
         mock_urlopen.return_value = mock_response(
             {"status": "ok", "version": "1.0", "uptime_secs": 100}
         )
@@ -682,11 +682,11 @@ class TestConstructor:
         assert req.headers["Authorization"] == "Bearer my-token"
 
     def test_workspace_id_used_in_header(self, mock_urlopen):
-        """workspace_id 应该作为 X-Sisyphus-Workspace-Id 头发送"""
-        c = SisyphusClient(base_url="http://test.local", workspace_id="proj1")
+        """workspace_id 应该作为 X-Noema-Workspace-Id 头发送"""
+        c = NoemaClient(base_url="http://test.local", workspace_id="proj1")
         mock_urlopen.return_value = mock_response(
             {"id": "sop1", "name": "SOP 1", "config": {}}
         )
         c.get_sop("sop1")
         req = mock_urlopen.call_args[0][0]
-        assert req.headers["X-sisyphus-workspace-id"] == "proj1"
+        assert req.headers["X-noema-workspace-id"] == "proj1"

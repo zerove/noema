@@ -4,7 +4,7 @@
 为什么不用 `/usr/bin/time -v`：它报的是**单个进程**的最大 RSS（取所有
 waited-for children 里的最大值），而 OOM 风险来自**并发**——N 个 rustc 同时
 各占几百 MB，峰值是总和。这个口径错误会让结论完全反过来：
-测 `sisyphus-types` 得到 326 MB 看着很安全，但那只是单个 rustc；
+测 `noema-types` 得到 326 MB 看着很安全，但那只是单个 rustc；
 真正吃内存的是 cranelift/wasmtime，且它们是并行的。
 
 所以这里采样三个口径：
@@ -17,8 +17,8 @@ java 进程就占了 22.9 GB（111% of limit），编译根本没参与。第一
 得出了「编译导致 OOM」的错误结论。
 
 用法：
-    python3 scripts/mem_probe.py -- cargo check -p sisyphus-sandbox
-    python3 scripts/mem_probe.py --jobs 1 -- cargo check -p sisyphus-sandbox
+    python3 scripts/mem_probe.py -- cargo check -p noema-sandbox
+    python3 scripts/mem_probe.py --jobs 1 -- cargo check -p noema-sandbox
     python3 scripts/mem_probe.py --self-check
 
 注意：--jobs 传的是 CARGO_BUILD_JOBS，但若 .cargo/config.toml 里已有

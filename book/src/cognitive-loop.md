@@ -8,7 +8,7 @@
 sequenceDiagram
     participant U as User
     participant B as Bridge
-    participant K as SisyphusKernel
+    participant K as NoemaKernel
     participant Synth as GoalDrivenSynthesizer
     participant Exec as Executor
     participant Sim as MonteCarloSimulator
@@ -79,7 +79,7 @@ sequenceDiagram
 ## 关键实现：`execute_with_cognition()`
 
 ```rust
-// 简化为 sisyphus-core
+// 简化为 noema-core
 async fn execute_with_cognition(
     &self, graph: &SOPGraph, start: NodeIndex, sop_id: &str, ...
 ) -> Result<(NodeOutput, String, Option<SOPGraph>), String> {

@@ -29,7 +29,7 @@ fi
 BIN="${1:-./target/debug/noema}"
 if [ ! -x "$BIN" ]; then
   echo "TUI binary not found: $BIN" >&2
-  echo "build it first: cargo build -p sisyphus-cli" >&2
+  echo "build it first: cargo build -p noema-cli" >&2
   exit 2
 fi
 

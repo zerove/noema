@@ -1,0 +1,25 @@
+[package]
+name = "noema-tools-developer"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Autonomous developer agent: LLM-driven planning, step execution and verification"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+noema-tools-core = { version = "0.5.1", path = "../noema-tools-core" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+noema-tools-system = { version = "0.5.1", path = "../noema-tools-system" }
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-llm-traits = { version = "0.5.1", path = "../noema-llm-traits" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+async-trait = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "macros"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

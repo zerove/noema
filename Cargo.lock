@@ -1384,24 +1384,24 @@ dependencies = [
  "anyhow",
  "async-trait",
  "jsonschema",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-intel",
+ "noema-llm-traits",
+ "noema-mem",
+ "noema-sop-model",
+ "noema-tool-spec",
+ "noema-tools-core",
+ "noema-tools-executor",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-dynamic",
+ "noema-types",
  "prettytable-rs",
  "regex",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-intel",
- "sisyphus-llm-traits",
- "sisyphus-mem",
- "sisyphus-sop-model",
- "sisyphus-tool-spec",
- "sisyphus-tools-core",
- "sisyphus-tools-executor",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-dynamic",
- "sisyphus-types",
  "sqlx",
  "tokio",
  "walkdir",
@@ -2927,6 +2927,924 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "libc",
+]
+
+[[package]]
+name = "noema-atomic-write"
+version = "0.5.1"
+dependencies = [
+ "noema-types-error",
+ "tempfile",
+]
+
+[[package]]
+name = "noema-benchmark"
+version = "0.5.1"
+dependencies = [
+ "noema-atomic-write",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
+name = "noema-bridge"
+version = "0.5.1"
+dependencies = [
+ "async-stream",
+ "async-trait",
+ "axum 0.7.9",
+ "futures-util",
+ "jiff 0.1.29",
+ "jsonwebtoken",
+ "mdns-sd",
+ "noema-bridge-api",
+ "noema-config",
+ "noema-core",
+ "noema-env-guard",
+ "noema-http-stats",
+ "noema-intel",
+ "noema-llm-traits",
+ "noema-mem",
+ "noema-metrics",
+ "noema-roadmap",
+ "noema-roadmap-types",
+ "noema-sandbox",
+ "noema-sop-model",
+ "noema-time",
+ "noema-tool-spec",
+ "noema-tools-agent",
+ "noema-tools-core",
+ "noema-tools-executor",
+ "noema-tools-http",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-dynamic",
+ "noema-tools-llm-tools",
+ "noema-tools-mcp",
+ "noema-tools-openai",
+ "noema-tools-session",
+ "noema-tools-system",
+ "noema-trace",
+ "noema-types",
+ "opentelemetry",
+ "opentelemetry-otlp",
+ "opentelemetry_sdk",
+ "parking_lot",
+ "proptest",
+ "prost 0.13.5",
+ "rcgen",
+ "reqwest 0.12.28",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "tokio",
+ "tokio-stream",
+ "tonic 0.12.3",
+ "tower 0.4.13",
+ "tower-http",
+ "tracing",
+ "tracing-opentelemetry",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "noema-bridge-api"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "metrics",
+ "prost 0.13.5",
+ "serde_json",
+ "tokio",
+ "tonic 0.12.3",
+ "tonic-build",
+]
+
+[[package]]
+name = "noema-circuit-breaker"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "tracing",
+]
+
+[[package]]
+name = "noema-cli"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "arboard",
+ "assert_cmd",
+ "async-trait",
+ "base64 0.22.1",
+ "clap",
+ "crossterm",
+ "futures",
+ "glob",
+ "jiff 0.1.29",
+ "metrics",
+ "noema-benchmark",
+ "noema-bridge-api",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-dirs",
+ "noema-env-guard",
+ "noema-knowledge",
+ "noema-llm-traits",
+ "noema-metrics",
+ "noema-sop-model",
+ "noema-time",
+ "noema-tool-spec",
+ "noema-tools-agent",
+ "noema-tools-build",
+ "noema-tools-core",
+ "noema-tools-developer",
+ "noema-tools-executor",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-dynamic",
+ "noema-tools-llm-provider",
+ "noema-tools-llm-tools",
+ "noema-tools-mcp",
+ "noema-tools-openai",
+ "noema-tools-scm",
+ "noema-tools-session",
+ "noema-tools-system",
+ "noema-trace",
+ "noema-types",
+ "ratatui",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tonic 0.12.3",
+ "tracing",
+ "tracing-subscriber",
+ "unicode-width 0.1.14",
+ "uuid",
+]
+
+[[package]]
+name = "noema-config"
+version = "0.5.1"
+dependencies = [
+ "metrics",
+ "noema-atomic-write",
+ "noema-env-guard",
+ "noema-types",
+ "notify",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml",
+ "tracing",
+]
+
+[[package]]
+name = "noema-core"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "criterion",
+ "dashmap",
+ "futures",
+ "md5",
+ "metrics",
+ "metrics-util",
+ "noema-benchmark",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-dag-renderer",
+ "noema-intel",
+ "noema-knowledge",
+ "noema-llm-traits",
+ "noema-mem",
+ "noema-metrics",
+ "noema-roadmap",
+ "noema-roadmap-types",
+ "noema-sandbox",
+ "noema-sop-model",
+ "noema-tool-spec",
+ "noema-tools-executor",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-tools",
+ "noema-tools-system",
+ "noema-types",
+ "noema_visual",
+ "parking_lot",
+ "petgraph 0.6.5",
+ "proptest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "noema-dag-renderer"
+version = "0.5.1"
+
+[[package]]
+name = "noema-dirs"
+version = "0.5.1"
+
+[[package]]
+name = "noema-env-guard"
+version = "0.5.1"
+
+[[package]]
+name = "noema-experience"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-types-error",
+ "serde",
+]
+
+[[package]]
+name = "noema-http-stats"
+version = "0.5.1"
+
+[[package]]
+name = "noema-intel"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "criterion",
+ "md5",
+ "noema-circuit-breaker",
+ "noema-metrics",
+ "noema-sop-model",
+ "noema-tool-spec",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-tools",
+ "noema-types",
+ "parking_lot",
+ "petgraph 0.6.5",
+ "proptest",
+ "rand 0.8.6",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "noema-knowledge"
+version = "0.5.1"
+dependencies = [
+ "hnsw_rs",
+ "metrics",
+ "noema-sop-model",
+ "noema-tool-spec",
+ "noema-tools-llm-contract",
+ "petgraph 0.6.5",
+ "rand 0.10.4",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "noema-learning-types"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "noema-llm-traits"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-circuit-breaker",
+ "noema-http-stats",
+ "noema-types-error",
+ "serde",
+ "tokio",
+]
+
+[[package]]
+name = "noema-mem"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "ed25519-dalek",
+ "hex",
+ "lru",
+ "md5",
+ "noema-config",
+ "noema-llm-traits",
+ "noema-metrics",
+ "noema-roadmap-types",
+ "noema-sop-model",
+ "noema-tools-llm-contract",
+ "noema-types",
+ "parking_lot",
+ "rayon",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "sqlx-sqlite",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-meta-learner"
+version = "0.5.1"
+dependencies = [
+ "noema-atomic-write",
+ "noema-learning-types",
+ "noema-types-error",
+ "serde_json",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
+name = "noema-metrics"
+version = "0.5.1"
+dependencies = [
+ "metrics",
+ "metrics-exporter-prometheus",
+ "metrics-util",
+ "opentelemetry",
+ "opentelemetry-otlp",
+ "opentelemetry-semantic-conventions",
+ "opentelemetry_sdk",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tracing",
+ "tracing-opentelemetry",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "noema-roadmap"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "metrics",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-mem",
+ "noema-roadmap-types",
+ "noema-sop-model",
+ "noema-tools-llm-contract",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-roadmap-types"
+version = "0.5.1"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "noema-sandbox"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "dashmap",
+ "hex",
+ "noema-metrics",
+ "noema-sop-model",
+ "noema-types",
+ "proptest",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "wasmtime",
+ "wat",
+]
+
+[[package]]
+name = "noema-sandboxd"
+version = "0.5.1"
+dependencies = [
+ "clap",
+ "noema-sandbox",
+ "noema-sop-model",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "wat",
+]
+
+[[package]]
+name = "noema-sop-model"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "dashmap",
+ "imbl",
+ "noema-tool-spec",
+ "noema-types-error",
+ "petgraph 0.6.5",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-strategy-weights"
+version = "0.5.1"
+dependencies = [
+ "noema-learning-types",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "noema-tests"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-benchmark",
+ "noema-bridge",
+ "noema-circuit-breaker",
+ "noema-cli",
+ "noema-config",
+ "noema-core",
+ "noema-intel",
+ "noema-knowledge",
+ "noema-llm-traits",
+ "noema-mem",
+ "noema-roadmap-types",
+ "noema-sandbox",
+ "noema-sop-model",
+ "noema-tool-spec",
+ "noema-tools-agent",
+ "noema-tools-build",
+ "noema-tools-core",
+ "noema-tools-executor",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-tools",
+ "noema-types",
+ "noema_visual",
+ "parking_lot",
+ "petgraph 0.6.5",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "noema-time"
+version = "0.5.1"
+dependencies = [
+ "jiff 0.1.29",
+]
+
+[[package]]
+name = "noema-tool-spec"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "noema-tools-agent"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "metrics",
+ "noema-atomic-write",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-llm-traits",
+ "noema-mem",
+ "noema-sop-model",
+ "noema-tools-core",
+ "noema-tools-executor",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-dynamic",
+ "noema-types",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sqlx",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "toml",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "noema-tools-audit"
+version = "0.5.1"
+dependencies = [
+ "anyhow",
+ "clap",
+ "lazy_static",
+ "proc-macro2",
+ "quote",
+ "regex",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "syn 2.0.118",
+ "tempfile",
+ "toml",
+ "walkdir",
+]
+
+[[package]]
+name = "noema-tools-build"
+version = "0.5.1"
+dependencies = [
+ "ignore",
+ "metrics",
+ "noema-benchmark",
+ "noema-tools-core",
+ "noema-tools-llm-contract",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-tools-core"
+version = "0.5.1"
+dependencies = [
+ "noema-atomic-write",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "noema-tools-developer"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-circuit-breaker",
+ "noema-llm-traits",
+ "noema-tools-core",
+ "noema-tools-llm-contract",
+ "noema-tools-system",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-tools-executor"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "jiff 0.1.29",
+ "metrics",
+ "noema-circuit-breaker",
+ "noema-sop-model",
+ "noema-tools-core",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-tools",
+ "noema-tools-mcp",
+ "noema-tools-session",
+ "noema-tools-system",
+ "noema-types",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
+name = "noema-tools-http"
+version = "0.5.1"
+dependencies = [
+ "noema-env-guard",
+ "noema-http-stats",
+ "parking_lot",
+ "reqwest 0.12.28",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "noema-tools-llm"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-env-guard",
+ "noema-llm-traits",
+ "noema-tools-http",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-dynamic",
+ "noema-tools-llm-provider",
+ "noema-tools-openai",
+ "noema-types",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "noema-tools-llm-contract"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-circuit-breaker",
+ "noema-llm-traits",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+]
+
+[[package]]
+name = "noema-tools-llm-dynamic"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-env-guard",
+ "noema-http-stats",
+ "noema-llm-traits",
+ "noema-tools-core",
+ "noema-tools-http",
+ "noema-tools-llm-contract",
+ "noema-tools-llm-provider",
+ "noema-types",
+ "parking_lot",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-tools-llm-provider"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "metrics",
+ "noema-config",
+ "noema-env-guard",
+ "noema-tools-http",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-tools-llm-tools"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "metrics",
+ "noema-circuit-breaker",
+ "noema-llm-traits",
+ "noema-time",
+ "noema-tools-build",
+ "noema-tools-core",
+ "noema-tools-llm-contract",
+ "noema-tools-system",
+ "noema-types",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-tools-mcp"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "metrics",
+ "noema-tools-core",
+ "noema-types",
+ "parking_lot",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "toml",
+ "tracing",
+]
+
+[[package]]
+name = "noema-tools-openai"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "noema-circuit-breaker",
+ "noema-config",
+ "noema-llm-traits",
+ "noema-tools-http",
+ "noema-types",
+ "reqwest 0.12.28",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "noema-tools-scm"
+version = "0.5.1"
+dependencies = [
+ "metrics",
+ "noema-tools-core",
+ "serde",
+ "serde_norway",
+ "tempfile",
+]
+
+[[package]]
+name = "noema-tools-session"
+version = "0.5.1"
+dependencies = [
+ "metrics",
+ "noema-atomic-write",
+ "noema-dirs",
+ "noema-time",
+ "noema-tools-core",
+ "noema-types",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "tempfile",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "noema-tools-system"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "glob",
+ "ignore",
+ "metrics",
+ "noema-config",
+ "noema-env-guard",
+ "noema-sop-model",
+ "noema-tools-core",
+ "noema-types",
+ "regex",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "noema-trace"
+version = "0.5.1"
+dependencies = [
+ "uuid",
+]
+
+[[package]]
+name = "noema-types"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "imbl",
+ "noema-atomic-write",
+ "noema-circuit-breaker",
+ "noema-dirs",
+ "noema-experience",
+ "noema-http-stats",
+ "noema-learning-types",
+ "noema-llm-traits",
+ "noema-meta-learner",
+ "noema-roadmap-types",
+ "noema-sop-model",
+ "noema-strategy-weights",
+ "noema-time",
+ "noema-tool-spec",
+ "noema-trace",
+ "noema-types-error",
+ "petgraph 0.6.5",
+ "proptest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml",
+]
+
+[[package]]
+name = "noema-types-error"
+version = "0.5.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "noema-wasm-sdk"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "metrics",
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "noema-webui"
+version = "0.5.1"
+dependencies = [
+ "axum 0.8.9",
+ "futures",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "noema_visual"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "metrics",
+ "noema-config",
+ "noema-sop-model",
+ "noema-tools-llm-contract",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -4624,924 +5542,6 @@ dependencies = [
  "num-traits",
  "thiserror 2.0.18",
  "time",
-]
-
-[[package]]
-name = "sisyphus-atomic-write"
-version = "0.5.1"
-dependencies = [
- "sisyphus-types-error",
- "tempfile",
-]
-
-[[package]]
-name = "sisyphus-benchmark"
-version = "0.5.1"
-dependencies = [
- "serde",
- "serde_json",
- "sisyphus-atomic-write",
- "sisyphus-types",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-bridge"
-version = "0.5.1"
-dependencies = [
- "async-stream",
- "async-trait",
- "axum 0.7.9",
- "futures-util",
- "jiff 0.1.29",
- "jsonwebtoken",
- "mdns-sd",
- "opentelemetry",
- "opentelemetry-otlp",
- "opentelemetry_sdk",
- "parking_lot",
- "proptest",
- "prost 0.13.5",
- "rcgen",
- "reqwest 0.12.28",
- "rustls",
- "serde",
- "serde_json",
- "sisyphus-bridge-api",
- "sisyphus-config",
- "sisyphus-core",
- "sisyphus-env-guard",
- "sisyphus-http-stats",
- "sisyphus-intel",
- "sisyphus-llm-traits",
- "sisyphus-mem",
- "sisyphus-metrics",
- "sisyphus-roadmap",
- "sisyphus-roadmap-types",
- "sisyphus-sandbox",
- "sisyphus-sop-model",
- "sisyphus-time",
- "sisyphus-tool-spec",
- "sisyphus-tools-agent",
- "sisyphus-tools-core",
- "sisyphus-tools-executor",
- "sisyphus-tools-http",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-dynamic",
- "sisyphus-tools-llm-tools",
- "sisyphus-tools-mcp",
- "sisyphus-tools-openai",
- "sisyphus-tools-session",
- "sisyphus-tools-system",
- "sisyphus-trace",
- "sisyphus-types",
- "sqlx",
- "tempfile",
- "tokio",
- "tokio-stream",
- "tonic 0.12.3",
- "tower 0.4.13",
- "tower-http",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-bridge-api"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "metrics",
- "prost 0.13.5",
- "serde_json",
- "tokio",
- "tonic 0.12.3",
- "tonic-build",
-]
-
-[[package]]
-name = "sisyphus-circuit-breaker"
-version = "0.5.1"
-dependencies = [
- "serde",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-cli"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "arboard",
- "assert_cmd",
- "async-trait",
- "base64 0.22.1",
- "clap",
- "crossterm",
- "futures",
- "glob",
- "jiff 0.1.29",
- "metrics",
- "ratatui",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sisyphus-benchmark",
- "sisyphus-bridge-api",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-dirs",
- "sisyphus-env-guard",
- "sisyphus-knowledge",
- "sisyphus-llm-traits",
- "sisyphus-metrics",
- "sisyphus-sop-model",
- "sisyphus-time",
- "sisyphus-tool-spec",
- "sisyphus-tools-agent",
- "sisyphus-tools-build",
- "sisyphus-tools-core",
- "sisyphus-tools-developer",
- "sisyphus-tools-executor",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-dynamic",
- "sisyphus-tools-llm-provider",
- "sisyphus-tools-llm-tools",
- "sisyphus-tools-mcp",
- "sisyphus-tools-openai",
- "sisyphus-tools-scm",
- "sisyphus-tools-session",
- "sisyphus-tools-system",
- "sisyphus-trace",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "tonic 0.12.3",
- "tracing",
- "tracing-subscriber",
- "unicode-width 0.1.14",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-config"
-version = "0.5.1"
-dependencies = [
- "metrics",
- "notify",
- "serde",
- "serde_json",
- "sisyphus-atomic-write",
- "sisyphus-env-guard",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "toml",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-core"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "criterion",
- "dashmap",
- "futures",
- "md5",
- "metrics",
- "metrics-util",
- "parking_lot",
- "petgraph 0.6.5",
- "proptest",
- "serde",
- "serde_json",
- "sisyphus-benchmark",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-dag-renderer",
- "sisyphus-intel",
- "sisyphus-knowledge",
- "sisyphus-llm-traits",
- "sisyphus-mem",
- "sisyphus-metrics",
- "sisyphus-roadmap",
- "sisyphus-roadmap-types",
- "sisyphus-sandbox",
- "sisyphus-sop-model",
- "sisyphus-tool-spec",
- "sisyphus-tools-executor",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-tools",
- "sisyphus-tools-system",
- "sisyphus-types",
- "sisyphus_visual",
- "sqlx",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-dag-renderer"
-version = "0.5.1"
-
-[[package]]
-name = "sisyphus-dirs"
-version = "0.5.1"
-
-[[package]]
-name = "sisyphus-env-guard"
-version = "0.5.1"
-
-[[package]]
-name = "sisyphus-experience"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "serde",
- "sisyphus-types-error",
-]
-
-[[package]]
-name = "sisyphus-http-stats"
-version = "0.5.1"
-
-[[package]]
-name = "sisyphus-intel"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "criterion",
- "md5",
- "parking_lot",
- "petgraph 0.6.5",
- "proptest",
- "rand 0.8.6",
- "serde",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-metrics",
- "sisyphus-sop-model",
- "sisyphus-tool-spec",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-tools",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-knowledge"
-version = "0.5.1"
-dependencies = [
- "hnsw_rs",
- "metrics",
- "petgraph 0.6.5",
- "rand 0.10.4",
- "serde",
- "serde_json",
- "sisyphus-sop-model",
- "sisyphus-tool-spec",
- "sisyphus-tools-llm-contract",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-learning-types"
-version = "0.5.1"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "sisyphus-llm-traits"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "serde",
- "sisyphus-circuit-breaker",
- "sisyphus-http-stats",
- "sisyphus-types-error",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-mem"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "ed25519-dalek",
- "hex",
- "lru",
- "md5",
- "parking_lot",
- "rayon",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sisyphus-config",
- "sisyphus-llm-traits",
- "sisyphus-metrics",
- "sisyphus-roadmap-types",
- "sisyphus-sop-model",
- "sisyphus-tools-llm-contract",
- "sisyphus-types",
- "sqlx",
- "sqlx-sqlite",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-meta-learner"
-version = "0.5.1"
-dependencies = [
- "serde_json",
- "sisyphus-atomic-write",
- "sisyphus-learning-types",
- "sisyphus-types-error",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-metrics"
-version = "0.5.1"
-dependencies = [
- "metrics",
- "metrics-exporter-prometheus",
- "metrics-util",
- "opentelemetry",
- "opentelemetry-otlp",
- "opentelemetry-semantic-conventions",
- "opentelemetry_sdk",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 1.0.69",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "sisyphus-roadmap"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "metrics",
- "serde",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-mem",
- "sisyphus-roadmap-types",
- "sisyphus-sop-model",
- "sisyphus-tools-llm-contract",
- "sisyphus-types",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-roadmap-types"
-version = "0.5.1"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "sisyphus-sandbox"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "dashmap",
- "hex",
- "proptest",
- "serde_json",
- "sha2 0.10.9",
- "sisyphus-metrics",
- "sisyphus-sop-model",
- "sisyphus-types",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "wasmtime",
- "wat",
-]
-
-[[package]]
-name = "sisyphus-sandboxd"
-version = "0.5.1"
-dependencies = [
- "clap",
- "serde",
- "serde_json",
- "sisyphus-sandbox",
- "sisyphus-sop-model",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "wat",
-]
-
-[[package]]
-name = "sisyphus-sop-model"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "dashmap",
- "imbl",
- "petgraph 0.6.5",
- "serde",
- "serde_json",
- "sisyphus-tool-spec",
- "sisyphus-types-error",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-strategy-weights"
-version = "0.5.1"
-dependencies = [
- "serde",
- "serde_json",
- "sisyphus-learning-types",
- "toml",
-]
-
-[[package]]
-name = "sisyphus-tests"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "parking_lot",
- "petgraph 0.6.5",
- "serde_json",
- "sisyphus-benchmark",
- "sisyphus-bridge",
- "sisyphus-circuit-breaker",
- "sisyphus-cli",
- "sisyphus-config",
- "sisyphus-core",
- "sisyphus-intel",
- "sisyphus-knowledge",
- "sisyphus-llm-traits",
- "sisyphus-mem",
- "sisyphus-roadmap-types",
- "sisyphus-sandbox",
- "sisyphus-sop-model",
- "sisyphus-tool-spec",
- "sisyphus-tools-agent",
- "sisyphus-tools-build",
- "sisyphus-tools-core",
- "sisyphus-tools-executor",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-tools",
- "sisyphus-types",
- "sisyphus_visual",
- "sqlx",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-time"
-version = "0.5.1"
-dependencies = [
- "jiff 0.1.29",
-]
-
-[[package]]
-name = "sisyphus-tool-spec"
-version = "0.5.1"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "sisyphus-tools-agent"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "async-trait",
- "metrics",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "serde_norway",
- "sisyphus-atomic-write",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-llm-traits",
- "sisyphus-mem",
- "sisyphus-sop-model",
- "sisyphus-tools-core",
- "sisyphus-tools-executor",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-dynamic",
- "sisyphus-types",
- "sqlx",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "toml",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-tools-audit"
-version = "0.5.1"
-dependencies = [
- "anyhow",
- "clap",
- "lazy_static",
- "proc-macro2",
- "quote",
- "regex",
- "serde",
- "serde_json",
- "serde_norway",
- "syn 2.0.118",
- "tempfile",
- "toml",
- "walkdir",
-]
-
-[[package]]
-name = "sisyphus-tools-build"
-version = "0.5.1"
-dependencies = [
- "ignore",
- "metrics",
- "serde",
- "serde_json",
- "sisyphus-benchmark",
- "sisyphus-tools-core",
- "sisyphus-tools-llm-contract",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-tools-core"
-version = "0.5.1"
-dependencies = [
- "serde",
- "serde_json",
- "sisyphus-atomic-write",
- "sisyphus-types",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-tools-developer"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "serde",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-llm-traits",
- "sisyphus-tools-core",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-system",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-tools-executor"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "jiff 0.1.29",
- "metrics",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-sop-model",
- "sisyphus-tools-core",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-tools",
- "sisyphus-tools-mcp",
- "sisyphus-tools-session",
- "sisyphus-tools-system",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "urlencoding",
-]
-
-[[package]]
-name = "sisyphus-tools-http"
-version = "0.5.1"
-dependencies = [
- "parking_lot",
- "reqwest 0.12.28",
- "serde_json",
- "sisyphus-env-guard",
- "sisyphus-http-stats",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-tools-llm"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-env-guard",
- "sisyphus-llm-traits",
- "sisyphus-tools-http",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-dynamic",
- "sisyphus-tools-llm-provider",
- "sisyphus-tools-openai",
- "sisyphus-types",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-tools-llm-contract"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "serde",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-llm-traits",
- "sisyphus-types",
- "thiserror 1.0.69",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-tools-llm-dynamic"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "parking_lot",
- "serde",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-env-guard",
- "sisyphus-http-stats",
- "sisyphus-llm-traits",
- "sisyphus-tools-core",
- "sisyphus-tools-http",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-llm-provider",
- "sisyphus-types",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-tools-llm-provider"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "metrics",
- "serde",
- "serde_json",
- "sisyphus-config",
- "sisyphus-env-guard",
- "sisyphus-tools-http",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-tools-llm-tools"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "metrics",
- "regex",
- "serde",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-llm-traits",
- "sisyphus-time",
- "sisyphus-tools-build",
- "sisyphus-tools-core",
- "sisyphus-tools-llm-contract",
- "sisyphus-tools-system",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-tools-mcp"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "metrics",
- "parking_lot",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sisyphus-tools-core",
- "sisyphus-types",
- "thiserror 1.0.69",
- "tokio",
- "toml",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-tools-openai"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "reqwest 0.12.28",
- "serde_json",
- "sisyphus-circuit-breaker",
- "sisyphus-config",
- "sisyphus-llm-traits",
- "sisyphus-tools-http",
- "sisyphus-types",
- "tokio",
-]
-
-[[package]]
-name = "sisyphus-tools-scm"
-version = "0.5.1"
-dependencies = [
- "metrics",
- "serde",
- "serde_norway",
- "sisyphus-tools-core",
- "tempfile",
-]
-
-[[package]]
-name = "sisyphus-tools-session"
-version = "0.5.1"
-dependencies = [
- "metrics",
- "serde",
- "serde_json",
- "serde_norway",
- "sisyphus-atomic-write",
- "sisyphus-dirs",
- "sisyphus-time",
- "sisyphus-tools-core",
- "sisyphus-types",
- "tempfile",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-tools-system"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "glob",
- "ignore",
- "metrics",
- "regex",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sisyphus-config",
- "sisyphus-env-guard",
- "sisyphus-sop-model",
- "sisyphus-tools-core",
- "sisyphus-types",
- "tempfile",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-trace"
-version = "0.5.1"
-dependencies = [
- "uuid",
-]
-
-[[package]]
-name = "sisyphus-types"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "imbl",
- "petgraph 0.6.5",
- "proptest",
- "serde",
- "serde_json",
- "sisyphus-atomic-write",
- "sisyphus-circuit-breaker",
- "sisyphus-dirs",
- "sisyphus-experience",
- "sisyphus-http-stats",
- "sisyphus-learning-types",
- "sisyphus-llm-traits",
- "sisyphus-meta-learner",
- "sisyphus-roadmap-types",
- "sisyphus-sop-model",
- "sisyphus-strategy-weights",
- "sisyphus-time",
- "sisyphus-tool-spec",
- "sisyphus-trace",
- "sisyphus-types-error",
- "tempfile",
- "tokio",
- "toml",
-]
-
-[[package]]
-name = "sisyphus-types-error"
-version = "0.5.1"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "sisyphus-wasm-sdk"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "metrics",
- "serde",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "sisyphus-webui"
-version = "0.5.1"
-dependencies = [
- "axum 0.8.9",
- "futures",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
- "tower 0.5.3",
- "tower-http",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "sisyphus_visual"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "metrics",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sisyphus-config",
- "sisyphus-sop-model",
- "sisyphus-tools-llm-contract",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
 ]
 
 [[package]]

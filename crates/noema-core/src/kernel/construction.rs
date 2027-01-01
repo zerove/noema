@@ -1,0 +1,286 @@
+//! 内核构建：构建器、执行器与 MCP 接线。
+//!
+//! `NoemaKernel` 实现的一部分，为可读性从 `kernel.rs` 拆出。
+//! 通过 `pub use kernel::*` 重新导出。
+
+use std::sync::Arc;
+
+use crate::*;
+
+impl NoemaKernel {
+    #[allow(clippy::too_many_arguments)]
+    /// New.
+    pub fn new(
+        state_store: Arc<MfsStore>,
+        sop_store: Arc<SopSqlStore>,
+        vector_store: Arc<noema_mem::VectorMemoryStore>,
+        experience_bank: Arc<dyn noema_types::experience::ExperienceBank>,
+        tool_executor: Arc<dyn ToolExecutor>,
+        test_executor: Arc<dyn noema_sop_model::TestExecutor>,
+        intel: Arc<NoemaIntel>,
+        llm_client: Arc<dyn noema_llm_traits::LlmClient>,
+        fast_llm_client: Arc<dyn noema_llm_traits::LlmClient>,
+        expert_reviewer: Arc<dyn noema_types::ExpertReviewer>,
+        synthesizer: Arc<dyn noema_intel::FlowSynthesizer>,
+        meta_learner: Arc<parking_lot::Mutex<MetaLearner>>,
+        consensus: Arc<dyn Consensus>,
+        sql_store: Arc<noema_mem::RoadmapSqlStore>,
+        embedding_client: Arc<dyn noema_llm_traits::EmbeddingClient>,
+    ) -> Self {
+        Self::from_parts(
+            KernelParts {
+                state_store,
+                sop_store,
+                vector_store,
+                experience_bank,
+                tool_executor,
+                test_executor,
+                intel,
+                llm_client,
+                fast_llm_client,
+                expert_reviewer,
+                synthesizer,
+                meta_learner,
+                consensus,
+                sql_store,
+                embedding_client,
+            },
+            None,
+        )
+    }
+
+    /// 用统一的依赖集合构造内核，可注入视觉 provider（`None` 走默认 simulated 配置）。
+    pub(crate) fn from_parts(
+        parts: KernelParts,
+        visual_provider: Option<Arc<dyn noema_visual::VisualPerceptionProvider>>,
+    ) -> Self {
+        let KernelParts {
+            state_store,
+            sop_store,
+            vector_store,
+            experience_bank,
+            tool_executor,
+            test_executor,
+            intel,
+            llm_client,
+            fast_llm_client,
+            expert_reviewer,
+            synthesizer,
+            meta_learner,
+            consensus,
+            sql_store,
+            embedding_client,
+        } = parts;
+        // 这两项暂时只用于构造 API 签名对齐（`NoemaKernel::new` 与
+        // `KernelBuilder` 必填字段）；显式绑定以说明是有意保留，而非漏用。
+        let _ = (&vector_store, &embedding_client);
+        let pm = Arc::new(noema_roadmap::proposal_manager::ProposalManager::new(
+            state_store.clone(),
+        ));
+        let rm = Arc::new(RoadmapManager::new(
+            state_store.clone(),
+            sql_store,
+            pm.clone(),
+        ));
+
+        // A4 同类断层修复：此前此处用默认参数重建 LlmLogicalSimulator，
+        // 架空了调用方（bridge）注入的配置超时实例；改为与其他组件
+        // 一致地复用注入的 intel 字段。
+        let intelligence_manager = Arc::new(IntelligenceManager::new(
+            Arc::new(NoemaIntel::new(
+                intel.simulator.clone(),
+                intel.logical_simulator.clone(),
+                intel.reflector.clone(),
+                intel.evolver.clone(),
+            )),
+            synthesizer,
+            llm_client.clone(),
+            expert_reviewer,
+        ));
+
+        let knowledge_manager = Arc::new(noema_knowledge::AssetManager::new(
+            std::path::PathBuf::from(".noema/knowledge"),
+        ));
+
+        let intervention_manager =
+            Arc::new(crate::intervention_manager::InterventionManager::new());
+        let internalization_manager =
+            Arc::new(crate::internalization_manager::InternalizationManager::new(
+                intelligence_manager.llm_client.clone(),
+                knowledge_manager.clone(),
+            ));
+        // 视觉 provider 由构造方注入（Bridge 传 Config.visual）；未注入时保持
+        // simulated/离线默认行为，仅默认配置构造失败才回退并告警。
+        let visual_provider = match visual_provider {
+            Some(provider) => provider,
+            None => noema_visual::provider_from_config(&noema_config::VisualConfig::default())
+                .unwrap_or_else(|e| {
+                    tracing::warn!(
+                        error = %e,
+                        "default visual provider init failed; using simulated"
+                    );
+                    Arc::new(noema_visual::SimulatedVisualProvider)
+                }),
+        };
+        let visual_manager = Arc::new(noema_visual::VisualPerceptionManager::new(
+            visual_provider,
+            intelligence_manager.llm_client.clone(),
+        ));
+
+        let execution_manager = Arc::new(ExecutionManager::new(
+            state_store,
+            sop_store,
+            tool_executor,
+            test_executor.clone(),
+            intervention_manager.clone(),
+            internalization_manager.clone(),
+            Some(visual_manager.clone()),
+        ));
+
+        let channel = Arc::new(AgentChannel::new());
+        let benchmark = Arc::new(parking_lot::Mutex::new(ContinuousBenchmark::new(
+            ".omo/benchmarks",
+        )));
+
+        let strategic_manager = Arc::new(strategic_manager::StrategicManager::new(
+            intelligence_manager.clone(),
+            execution_manager.clone(),
+            noema_config::CognitiveLoopConfig::default(),
+            channel.clone(),
+            benchmark.clone(),
+            meta_learner.clone(),
+            experience_bank.clone(),
+            knowledge_manager.clone(),
+            rm.clone(),
+            intervention_manager.clone(),
+            internalization_manager.clone(),
+            Some(visual_manager.clone()),
+            test_executor.clone(),
+        ));
+
+        let swarm_coordinator = Arc::new(SwarmCoordinator::new(
+            strategic_manager.clone(),
+            intelligence_manager.clone(),
+            channel.clone(),
+        ));
+
+        let logical_simulator = intel.logical_simulator.clone();
+
+        // 为审计循环（Audit Loop）启动默认 swarm 代理
+        swarm_coordinator.spawn_agent(AgentRole::Architect, "architect-0".into());
+        swarm_coordinator.spawn_agent(AgentRole::Auditor, "auditor-0".into());
+
+        let micro_reflector = Arc::new(noema_intel::micro_reflector::LlmMicroReflector::new(
+            fast_llm_client,
+        ));
+
+        Self {
+            execution_manager,
+            intelligence_manager,
+            strategic_manager,
+            swarm_coordinator,
+            logical_simulator,
+            consensus,
+            intervention_manager,
+            channel,
+            benchmark,
+            meta_learner,
+            roadmap_manager: rm,
+            proposal_manager: pm,
+            experience_bank,
+            micro_reflector: Some(micro_reflector),
+            test_executor,
+            strategic_reflector: None,
+            milestone_generator: None,
+            resource_optimizer: noema_roadmap::resource_optimizer::ResourceOptimizer::new(),
+        }
+    }
+
+    /// 覆盖认知循环配置。委托给 `apply_cognitive_loop_config`，
+    /// 同时完成 AdaptiveDepthController 的运行时重配（评审 A4 接线）。
+    pub fn with_cognitive_loop_config(self, config: noema_config::CognitiveLoopConfig) -> Self {
+        self.strategic_manager.apply_cognitive_loop_config(config);
+        self
+    }
+
+    /// 附加 StrategicReflector 用于 LLM 增强的路线图分析。
+    pub fn with_strategic_reflector(mut self, llm: Arc<dyn noema_llm_traits::LlmClient>) -> Self {
+        self.strategic_reflector = Some(Arc::new(
+            noema_roadmap::strategic_reflection::StrategicReflector::new(llm),
+        ));
+
+        self
+    }
+
+    /// 附加 MilestoneGenerator 用于 LLM 驱动的路线图创建。
+    pub fn with_milestone_generator(mut self, llm: Arc<dyn noema_llm_traits::LlmClient>) -> Self {
+        self.milestone_generator = Some(Arc::new(
+            noema_roadmap::milestone_generator::MilestoneGenerator::new(llm),
+        ));
+
+        self
+    }
+
+    /// 在给定前缀下注册专用工具执行器（例如 "fs" 表示文件系统）。
+    pub fn register_tool_executor(
+        &self,
+
+        prefix: &str,
+
+        executor: Arc<dyn ToolExecutor>,
+    ) -> Result<(), CoreError> {
+        self.execution_manager.tool_router.register(prefix, executor);
+
+        Ok(())
+    }
+
+    /// Init mcp executors.
+    pub async fn init_mcp_executors(
+        &self,
+        config: &noema_config::McpConfig,
+        factory: &dyn noema_types::McpExecutorFactory,
+    ) -> Result<(), CoreError> {
+        for (prefix, cmd_str) in &config.stdio_servers {
+            let parts: Vec<&str> = cmd_str.split_whitespace().collect();
+
+            if parts.is_empty() {
+                tracing::warn!(prefix = %prefix, "Empty MCP stdio command, skipping");
+
+                continue;
+            }
+
+            let command = parts[0];
+
+            let args = &parts[1..];
+
+            let owned_args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+            match factory.connect_stdio(command.to_string(), owned_args).await {
+                Ok(executor) => {
+                    self.register_tool_executor(prefix, executor)?;
+
+                    tracing::info!(prefix = %prefix, "Registered MCP stdio executor");
+                },
+
+                Err(e) => {
+                    tracing::error!(prefix = %prefix, error = %e, "Failed to initialize MCP stdio executor");
+                },
+            }
+        }
+
+        for (prefix, url) in &config.http_servers {
+            match factory.connect_url(url.clone()).await {
+                Ok(executor) => {
+                    self.register_tool_executor(prefix, executor)?;
+
+                    tracing::info!(prefix = %prefix, "Registered MCP HTTP executor");
+                },
+
+                Err(e) => {
+                    tracing::error!(prefix = %prefix, error = %e, "Failed to initialize MCP HTTP executor");
+                },
+            }
+        }
+
+        Ok(())
+    }
+}

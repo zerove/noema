@@ -38,9 +38,9 @@ Refs: <!-- TODO X.Y 第 N 项 / Issue # -->
 
 <!-- 列出受影响的 crate、公开 API、配置项 -->
 
-- 受影响 crate：<!-- e.g. sisyphus-bridge -->
+- 受影响 crate：<!-- e.g. noema-bridge -->
 - 公开 API 变化：<!-- breaking change 必须说明 -->
-- 配置 / 环境变量：<!-- e.g. 新增 SISYPHUS_* env var -->
+- 配置 / 环境变量：<!-- e.g. 新增 NOEMA_* env var -->
 
 ## 文档同步
 

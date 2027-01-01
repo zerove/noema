@@ -54,19 +54,19 @@ run "make audit" make audit
 
 if [ "$MODE" = "full" ]; then
   step "Rust 测试（单机关键）"
-  run "cargo test -p sisyphus-core --lib" env -u RUSTUP_TOOLCHAIN cargo test -p sisyphus-core --lib
-  run "cargo test -p sisyphus-webui" env -u RUSTUP_TOOLCHAIN cargo test -p sisyphus-webui
+  run "cargo test -p noema-core --lib" env -u RUSTUP_TOOLCHAIN cargo test -p noema-core --lib
+  run "cargo test -p noema-webui" env -u RUSTUP_TOOLCHAIN cargo test -p noema-webui
 else
   step "Rust 测试（快速模式跳过）"
-  skip "cargo test -p sisyphus-core --lib (--full 启用)"
-  skip "cargo test -p sisyphus-webui (--full 启用)"
+  skip "cargo test -p noema-core --lib (--full 启用)"
+  skip "cargo test -p noema-webui (--full 启用)"
 fi
 
 step "CLI 本地冒烟"
-run "noema exec" env -u RUSTUP_TOOLCHAIN cargo run -q -p sisyphus-cli -- exec --yes 'echo smoke-ok'
+run "noema exec" env -u RUSTUP_TOOLCHAIN cargo run -q -p noema-cli -- exec --yes 'echo smoke-ok'
 TMPD=$(mktemp -d)
-if env -u RUSTUP_TOOLCHAIN cargo run -q -p sisyphus-cli -- --data-dir "$TMPD" session create smoke >/tmp/sn-smoke.out 2>&1 \
-   && env -u RUSTUP_TOOLCHAIN cargo run -q -p sisyphus-cli -- --data-dir "$TMPD" session list >/tmp/sn-smoke.out 2>&1; then
+if env -u RUSTUP_TOOLCHAIN cargo run -q -p noema-cli -- --data-dir "$TMPD" session create smoke >/tmp/sn-smoke.out 2>&1 \
+   && env -u RUSTUP_TOOLCHAIN cargo run -q -p noema-cli -- --data-dir "$TMPD" session list >/tmp/sn-smoke.out 2>&1; then
   ok "cli session create/list"
 else
   bad "cli session create/list"; tail -20 /tmp/sn-smoke.out >&2 || true

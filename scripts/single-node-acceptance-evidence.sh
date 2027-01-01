@@ -60,7 +60,7 @@ write_if_missing "$DIR/meta.md" <<EOF
 - operator: 
 - environment: 
 - rustc/cargo: 
-- binaries (noema/sisyphus-bridge):
+- binaries (noema/noema-bridge):
 - config (bridge/http/cluster/llm, 脱敏): 
 
 ## 备注
@@ -235,13 +235,13 @@ provider = "dummy"
 allow_dummy_embeddings = true
 EOF
 
-  run_step "cargo build (bridge debug)" cargo build -p sisyphus-bridge
+  run_step "cargo build (bridge debug)" cargo build -p noema-bridge
 
-  SISYPHUS_CONFIG="$L1_WORK/config.toml" \
-  SISYPHUS_HTTP_ADDRESS="$L1_BASE" \
-  SISYPHUS_BRIDGE_ADDRESS="http://127.0.0.1:15051" \
-  SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR="$L1_WORK/records" \
-    ./target/debug/sisyphus-bridge >"$L1_WORK/bridge.log" 2>&1 &
+  NOEMA_CONFIG="$L1_WORK/config.toml" \
+  NOEMA_HTTP_ADDRESS="$L1_BASE" \
+  NOEMA_BRIDGE_ADDRESS="http://127.0.0.1:15051" \
+  NOEMA_BRIDGE_QUALITY_RECORDS_DIR="$L1_WORK/records" \
+    ./target/debug/noema-bridge >"$L1_WORK/bridge.log" 2>&1 &
   L1_PID=$!
 
   L1_UP=0
@@ -268,20 +268,20 @@ EOF
     run_step "GET /api/cluster/status" curl -fsS -m 5 "$L1_BASE/api/cluster/status"
     # /api/metrics 契约断言：指标名必须真实存在（与 quality-metrics-collect.sh 读取的契约一致）
     if curl -fsS -m 5 "$L1_BASE/api/metrics" > "$L1_WORK/metrics.txt" \
-       && grep -q '^sisyphus_http_requests_total' "$L1_WORK/metrics.txt" \
-       && grep -q '^sisyphus_token_budget_usage' "$L1_WORK/metrics.txt"; then
+       && grep -q '^noema_http_requests_total' "$L1_WORK/metrics.txt" \
+       && grep -q '^noema_token_budget_usage' "$L1_WORK/metrics.txt"; then
       {
         echo ""
         echo "### /api/metrics contract"
         echo "exit: 0"
         echo '```text'
-        echo "sisyphus_* 指标行数: $(grep -c '^sisyphus_' "$L1_WORK/metrics.txt")"
-        grep '^sisyphus_http_requests_total\|^sisyphus_token_budget_usage' "$L1_WORK/metrics.txt"
+        echo "noema_* 指标行数: $(grep -c '^noema_' "$L1_WORK/metrics.txt")"
+        grep '^noema_http_requests_total\|^noema_token_budget_usage' "$L1_WORK/metrics.txt"
         echo '```'
       } >> "$LOG"
     else
       run_step "/api/metrics contract (FAILED)" \
-        grep -n 'sisyphus_http_requests_total\|sisyphus_token_budget_usage' "$L1_WORK/metrics.txt"
+        grep -n 'noema_http_requests_total\|noema_token_budget_usage' "$L1_WORK/metrics.txt"
     fi
 
     # 官方 readiness 工具（失败不中断 L1，仅记录）

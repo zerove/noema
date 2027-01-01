@@ -2,7 +2,7 @@
 // 使用 vitest + 模拟 fetch 请求，验证每个客户端方法
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { SisyphusClient, SisyphusApiError } from '../client';
+import { NoemaClient, NoemaApiError } from '../client';
 
 // 创建一个模拟的 fetch 响应。
 // responseBody === undefined 表示 201/204 之类的空响应体。
@@ -34,26 +34,26 @@ function requestUrl(mockFn: ReturnType<typeof vi.fn>, n = 0): string {
   return mockFn.mock.calls[n]?.[0] as string;
 }
 
-describe('SisyphusClient', () => {
-  let client: SisyphusClient;
+describe('NoemaClient', () => {
+  let client: NoemaClient;
 
   beforeEach(() => {
     // 重置所有 mock 和全局 stub
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     // 使用默认配置，不传 authToken 以简化测试
-    client = new SisyphusClient({ baseUrl: 'http://test.local' });
+    client = new NoemaClient({ baseUrl: 'http://test.local' });
   });
 
   // ── 构造器 ──────────────────────────────────────
 
   it('应该使用默认 baseUrl 构造', () => {
-    const c = new SisyphusClient();
-    expect(c).toBeInstanceOf(SisyphusClient);
+    const c = new NoemaClient();
+    expect(c).toBeInstanceOf(NoemaClient);
   });
 
   it('应该接受自定义 baseUrl 并去除尾部斜杠', () => {
-    const c = new SisyphusClient({ baseUrl: 'http://example.com/' });
+    const c = new NoemaClient({ baseUrl: 'http://example.com/' });
     const mockFn = vi.fn().mockResolvedValue(
       createMockResponse({ status: 'ok', version: '1.0', uptime_secs: 100 }),
     );
@@ -592,20 +592,20 @@ describe('SisyphusClient', () => {
 
   // ── 错误处理 ─────────────────────────────────
 
-  it('非 404 错误应该抛出 SisyphusApiError', async () => {
+  it('非 404 错误应该抛出 NoemaApiError', async () => {
     const mockFn = vi.fn().mockResolvedValue(
       createMockResponse({ error: 'internal error' }, 500),
     );
     vi.stubGlobal('fetch', mockFn);
 
     await expect(client.health()).rejects.toThrow('Noema API error 500');
-    await expect(client.health()).rejects.toBeInstanceOf(SisyphusApiError);
+    await expect(client.health()).rejects.toBeInstanceOf(NoemaApiError);
   });
 
   // ── 认证 token / workspace header ────────────
 
   it('如果配置了 authToken，请求应该携带 Authorization header', async () => {
-    const authedClient = new SisyphusClient({
+    const authedClient = new NoemaClient({
       baseUrl: 'http://test.local',
       authToken: 'my-token',
     });
@@ -625,8 +625,8 @@ describe('SisyphusClient', () => {
     );
   });
 
-  it('如果配置了 workspaceId，请求应该携带 X-Sisyphus-Workspace-Id header', async () => {
-    const workspaceClient = new SisyphusClient({
+  it('如果配置了 workspaceId，请求应该携带 X-Noema-Workspace-Id header', async () => {
+    const workspaceClient = new NoemaClient({
       baseUrl: 'http://test.local',
       workspaceId: 'proj1',
     });
@@ -640,7 +640,7 @@ describe('SisyphusClient', () => {
       expect.any(String),
       expect.objectContaining({
         headers: expect.objectContaining({
-          'X-Sisyphus-Workspace-Id': 'proj1',
+          'X-Noema-Workspace-Id': 'proj1',
         }),
       }),
     );

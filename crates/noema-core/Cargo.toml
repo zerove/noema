@@ -1,0 +1,77 @@
+[package]
+name = "noema-core"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+authors = ["Noema Team"]
+description = "Kernel orchestrator: DAG-based async SOP execution with predictive cognition"
+license = "MIT"
+
+[features]
+default = []
+sandbox = ["noema-sandbox"]
+
+[dependencies]
+petgraph = "0.6"
+tokio = { version = "1", features = ["full"] }
+async-trait = { workspace = true }
+serde_json = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+tracing = { workspace = true, features = ["attributes"] }
+noema-metrics = { version = "0.5.1", path = "../noema-metrics" }
+noema-sandbox = { version = "0.5.1", path = "../noema-sandbox", optional = true }
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-sop-model = { version = "0.5.1", path = "../noema-sop-model" }
+noema-tool-spec = { version = "0.5.1", path = "../noema-tool-spec" }
+noema-roadmap-types = { version = "0.5.1", path = "../noema-roadmap-types" }
+noema-llm-traits = { version = "0.5.1", path = "../noema-llm-traits" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+noema-dag-renderer = { version = "0.5.1", path = "../noema-dag-renderer" }
+noema-benchmark = { version = "0.5.1", path = "../noema-benchmark" }
+noema-config = { version = "0.5.1", path = "../noema-config" }
+noema-mem = { version = "0.5.1", path = "../noema-mem" }
+noema-intel = { version = "0.5.1", path = "../noema-intel" }
+
+noema-roadmap = { version = "0.5.1", path = "../noema-roadmap" }
+futures = "0.3"
+parking_lot = "0.12"
+thiserror = { workspace = true }
+dashmap = { workspace = true }
+md5 = "0.8.0"
+uuid = "1.23.5"
+noema-knowledge = { version = "0.5.1", path = "../noema-knowledge" }
+noema_visual = { version = "0.5.1", path = "../noema-visual" }
+
+[dev-dependencies]
+noema-tools-llm-tools = { version = "0.5.1", path = "../noema-tools-llm-tools" }
+noema-tools-executor = { version = "0.5.1", path = "../noema-tools-executor" }
+# Production code no longer depends on these; the test harness and benches
+# still construct real executors and clients.
+noema-tools-system = { version = "0.5.1", path = "../noema-tools-system" }
+# In-crate test doubles: DummyLlmClient, DummyEmbeddingClient.
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+
+proptest = "1.4"
+tracing-subscriber = "0.3"
+criterion = { version = "0.5", features = ["async_tokio"] }
+metrics = "0.24"
+metrics-util = { version = "0.19", default-features = false, features = ["debugging"] }
+tempfile = "3.10"
+sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio-rustls"] }
+
+[[bin]]
+name = "integration_stress"
+path = "src/bin/integration_stress.rs"
+required-features = ["sandbox"]
+
+[[bench]]
+name = "core_benches"
+harness = false
+required-features = ["sandbox"]
+
+[[bench]]
+name = "lightweight_benches"
+harness = false
+# 不依赖 sandbox，可在默认 feature 下运行
+# 覆盖：AnomalyDetector / DagRenderer 等纯计算路径

@@ -7,7 +7,7 @@ REST API 客户端 for [Noema 认知计算引擎](https://github.com/zerove/noem
 ## 安装
 
 ```bash
-pip install sisyphus-sdk
+pip install noema-sdk
 ```
 
 (本仓库 `ide/python-sdk/` 是开发源。生产发布待 PyPI 上线。)
@@ -15,10 +15,10 @@ pip install sisyphus-sdk
 ## 快速开始
 
 ```python
-from sisyphus_sdk import SisyphusClient
+from noema_sdk import NoemaClient
 
 # 默认 http://localhost:8080
-client = SisyphusClient(
+client = NoemaClient(
     base_url="http://localhost:8080",
     auth_token="...",
     workspace_id="my-project",  # GET /api/sops/{id} 等端点要求该头
@@ -41,7 +41,7 @@ print(result.report, result.output)
 ## 异步支持
 
 ```python
-from sisyphus_sdk import async_health
+from noema_sdk import async_health
 
 health = await async_health("http://localhost:8080")
 ```

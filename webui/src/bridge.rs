@@ -10,11 +10,11 @@ use crate::types::{
 // ── Bridge 客户端辅助函数 ─────────────────────
 //
 // 所有对 bridge 的读写都经 `bridge_get`/`bridge_post`，以便统一附加
-// `X-Sisyphus-Workspace-Id`：`GET /api/sops/{id}` 等服务端按工作区隔离的
+// `X-Noema-Workspace-Id`：`GET /api/sops/{id}` 等服务端按工作区隔离的
 // 端点缺少该头会直接返回 400。
 
-/// `X-Sisyphus-Workspace-Id` 请求头（服务端 `WorkspaceContext` 读取）。
-pub(crate) const WORKSPACE_HEADER: &str = "X-Sisyphus-Workspace-Id";
+/// `X-Noema-Workspace-Id` 请求头（服务端 `WorkspaceContext` 读取）。
+pub(crate) const WORKSPACE_HEADER: &str = "X-Noema-Workspace-Id";
 
 pub(crate) fn bridge_get(state: &AppState, path: &str) -> reqwest::RequestBuilder {
     let rb = state.client.get(format!("{}{path}", state.bridge_url));

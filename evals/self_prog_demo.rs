@@ -4,7 +4,7 @@
 //! 返回布尔值，`FileRegistrar` 只落盘 `.rs` 源码——全程不碰 rustc，等于
 //! 给一个从未编译过的字符串发合格证）。
 //!
-//! 现在的评测驱动**当前生产使用的真实组件链**（全部在 `sisyphus-intel`，
+//! 现在的评测驱动**当前生产使用的真实组件链**（全部在 `noema-intel`，
 //! 不需要 wasmtime 依赖，因此保持 evals 轻量）：
 //!
 //! 1. [`ToolCoder::generate_code`] — LLM 产出 Rust 源码（离线用固定响应）
@@ -15,18 +15,18 @@
 //!
 //! 输出：
 //! - 终端：成功/失败、最终 tool_id、尝试次数、落盘的 wasm 路径与大小
-//! - `.sisyphus/eval-history/self-prog-{ts}.jsonl`
+//! - `.noema/eval-history/self-prog-{ts}.jsonl`
 //!   字段：timestamp、tool_id、attempts、success、wasm_path、wasm_bytes、
 //!   exit 码 0/成功 2/失败
 
 use async_trait::async_trait;
+use noema_intel::tool_coder::{ToolCoder, REQUIRED_ENTRY_POINT};
+use noema_intel::tool_verifier::ToolVerifier;
+use noema_intel::wasm_compiler::WasmCompiler;
+use noema_tool_spec::ToolSpec;
+use noema_tools_llm_contract::LlmClient;
+use noema_types::TypesError;
 use serde::{Deserialize, Serialize};
-use sisyphus_intel::tool_coder::{ToolCoder, REQUIRED_ENTRY_POINT};
-use sisyphus_intel::tool_verifier::ToolVerifier;
-use sisyphus_intel::wasm_compiler::WasmCompiler;
-use sisyphus_tool_spec::ToolSpec;
-use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_types::TypesError;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -80,8 +80,8 @@ impl LlmClient for OfflineClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
-        sisyphus_circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> noema_circuit_breaker::CircuitBreaker {
+        noema_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -145,7 +145,7 @@ fn now_secs() -> u64 {
 }
 
 fn ensure_history_dir() -> PathBuf {
-    let dir = PathBuf::from(".sisyphus/eval-history");
+    let dir = PathBuf::from(".noema/eval-history");
     fs::create_dir_all(&dir).expect("create eval-history dir");
     dir
 }

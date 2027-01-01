@@ -1,0 +1,38 @@
+[package]
+name = "noema-types"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+authors = ["Noema Team"]
+description = "Core types and traits for Noema cognitive engine"
+license = "MIT"
+
+[dependencies]
+noema-http-stats = { version = "0.5.1", path = "../noema-http-stats" }
+noema-trace = { version = "0.5.1", path = "../noema-trace" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+noema-types-error = { version = "0.5.1", path = "../noema-types-error" }
+noema-llm-traits = { version = "0.5.1", path = "../noema-llm-traits" }
+noema-time = { version = "0.5.1", path = "../noema-time" }
+noema-dirs = { version = "0.5.1", path = "../noema-dirs" }
+noema-atomic-write = { version = "0.5.1", path = "../noema-atomic-write" }
+noema-roadmap-types = { version = "0.5.1", path = "../noema-roadmap-types" }
+noema-tool-spec = { version = "0.5.1", path = "../noema-tool-spec" }
+noema-sop-model = { version = "0.5.1", path = "../noema-sop-model" }
+noema-experience = { version = "0.5.1", path = "../noema-experience" }
+noema-learning-types = { version = "0.5.1", path = "../noema-learning-types" }
+noema-meta-learner = { version = "0.5.1", path = "../noema-meta-learner" }
+noema-strategy-weights = { version = "0.5.1", path = "../noema-strategy-weights" }
+async-trait = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { version = "1.0", features = ["rt", "macros", "sync", "time"] }
+
+[dev-dependencies]
+imbl = { version = "2", features = ["serde"] }
+petgraph = "0.6"
+proptest = "1"
+tempfile = "3"
+toml = "0.8"
+

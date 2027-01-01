@@ -2,7 +2,7 @@
 """Aggregate Noema bridge debug logs into a latency breakdown report.
 
 Reads one or more bridge log files containing the instrumentation emitted by
-`sisyphus-core`, `sisyphus-tools-llm` and `sisyphus-mem` (RUST_LOG=...debug) and
+`noema-core`, `noema-tools-llm` and `noema-mem` (RUST_LOG=...debug) and
 prints a human-readable summary plus JSON. Read-only: does not touch runtime
 state and does not require external services.
 

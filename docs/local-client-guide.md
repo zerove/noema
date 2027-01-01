@@ -12,10 +12,10 @@
 确保本地已安装稳定版 Rust (1.99+推荐) 及 Cargo。构建单机 release 版本的 CLI / TUI 客户端：
 
 ```bash
-cargo build --release -p sisyphus-cli
+cargo build --release -p noema-cli
 ```
 
-编译产物位于 `target/release/noema`（crate 名是 `sisyphus-cli`，**二进制名是
+编译产物位于 `target/release/noema`（crate 名是 `noema-cli`，**二进制名是
 `noema`**）。可将其软链或加入系统 `PATH`。
 
 ### 2. 配置与数据目录
@@ -23,9 +23,9 @@ cargo build --release -p sisyphus-cli
 引擎**没有** `noema init` 之类的“工作区初始化”命令（`noema init` 是从模板
 生成新 Rust 项目，与引擎配置无关）。配置按以下顺序生效：
 
-1. 内置默认值（`sisyphus_config::Config::default()`）；
-2. `--config <path>`（或环境变量 `SISYPHUS_CONFIG`）指定的 TOML 文件；
-3. `SISYPHUS_*` 环境变量覆盖（见 [配置文档](../book/src/configuration.md)）。
+1. 内置默认值（`noema_config::Config::default()`）；
+2. `--config <path>`（或环境变量 `NOEMA_CONFIG`）指定的 TOML 文件；
+3. `NOEMA_*` 环境变量覆盖（见 [配置文档](../book/src/configuration.md)）。
 
 需要一份可编辑的配置模板时，直接复制仓库根目录的 `config.example.toml`：
 
@@ -34,8 +34,8 @@ cp config.example.toml noema.toml
 noema --config noema.toml tool list
 ```
 
-数据目录由 `--data-dir`（或 `SISYPHUS_DATA_DIR`）决定；未指定时取
-`cache.database_url` 的父目录，默认配置下是 `data/`（`sqlite:data/sisyphus.db`）。
+数据目录由 `--data-dir`（或 `NOEMA_DATA_DIR`）决定；未指定时取
+`cache.database_url` 的父目录，默认配置下是 `data/`（`sqlite:data/noema.db`）。
 待办与会话分别落在该目录下的 `todos.json`、`sessions.json`。
 
 ### 3. 查看与自举预置工具（离线可用）
@@ -107,7 +107,7 @@ Noema 最强大的特性之一是**自主扩展工具链 (Self-Programming)**。
 - **Phase (阶段)**：有序或部分有序的目标集合。
 - **Goal (目标)**：由认知引擎调度的原子执行单元。
 
-通过 `sisyphus-roadmap` 模块，单机客户端不仅能执行当下指令，还能跨 Session 追踪长期项目进展，并在遇到阻碍时自动触发**战略反思与重规划 (Strategic Reflection & Re-planning)**。
+通过 `noema-roadmap` 模块，单机客户端不仅能执行当下指令，还能跨 Session 追踪长期项目进展，并在遇到阻碍时自动触发**战略反思与重规划 (Strategic Reflection & Re-planning)**。
 
 ---
 

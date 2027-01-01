@@ -1,4 +1,4 @@
-# sisyphus-knowledge — 知识管理
+# noema-knowledge — 知识管理
 
 知识 crate 为认知资产（工具、SOP、洞察、约束）提供基于图的存储与检索，使系统能够沉淀所学知识并在会话间复用。
 
@@ -41,7 +41,7 @@ pub struct AssetManager {
 知识图可作为 JSON 保存到磁盘并从磁盘加载：
 
 ```rust
-let manager = AssetManager::new(PathBuf::from(".sisyphus/knowledge.json"));
+let manager = AssetManager::new(PathBuf::from(".noema/knowledge.json"));
 
 // 保存资产
 manager.save_asset("asset_1", "File Reader".into(), content, 1.0).await?;
@@ -50,7 +50,7 @@ manager.save_asset("asset_1", "File Reader".into(), content, 1.0).await?;
 manager.save().await?;
 
 // 从磁盘加载（在新会话中）
-let manager2 = AssetManager::new(PathBuf::from(".sisyphus/knowledge.json"));
+let manager2 = AssetManager::new(PathBuf::from(".noema/knowledge.json"));
 manager2.load().await?;
 ```
 
@@ -102,7 +102,7 @@ if let Some(asset) = best {
 
 ## 集成
 
-知识 crate 被 `sisyphus-core` 用于：
+知识 crate 被 `noema-core` 用于：
 - **自我编程管理器**（Self-Programming Manager）— 存储学到的工具与 SOP
 - **战略管理器**（Strategic Manager）— 检索规划相关的知识
 - **内化管理器**（Internalization Manager) — 将完成的工作沉淀为持久资产

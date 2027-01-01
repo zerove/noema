@@ -1,6 +1,6 @@
 # 配置
 
-Noema 通过 TOML 文件配置，反序列化为 `sisyphus_config::Config` 结构体。
+Noema 通过 TOML 文件配置，反序列化为 `noema_config::Config` 结构体。
 
 项目根目录提供了示例配置文件 `config.example.toml`。
 
@@ -23,7 +23,7 @@ default_fuel = 1_000_000
 
 [cache]
 l1_capacity = 10_000
-database_url = "sqlite:data/sisyphus.db"
+database_url = "sqlite:data/noema.db"
 enable_vectors = false
 vector_dimension = 1536
 
@@ -35,7 +35,7 @@ max_memory_pages = 10
 default_fuel = 1_000_000
 wasm_tools_dir = "tools"
 use_sandboxd = false
-# sandboxd_path = "sisyphus-sandboxd"
+# sandboxd_path = "noema-sandboxd"
 ```
 
 ### `[sandbox]` 字段
@@ -45,10 +45,10 @@ use_sandboxd = false
 | `max_memory_pages` | `u32` | `10` | WASM 线性内存上限（以 64KB 页为单位） |
 | `default_fuel` | `u64` | `1_000_000` | 沙箱默认 fuel 上限（WASM 指令数） |
 | `wasm_tools_dir` | `string` | `"tools"` | WASM 工具二进制文件目录 |
-| `use_sandboxd` | `bool` | `false` | 使用独立进程 sandboxd 替代嵌入式 wasmtime。为 `true` 时 bridge 启动 `sisyphus-sandboxd` 子进程执行 WASM，避免 wasmtime 编译内存压力 |
-| `sandboxd_path` | `string` | `None`（搜索 PATH） | `sisyphus-sandboxd` 二进制路径，仅 `use_sandboxd = true` 时有效 |
+| `use_sandboxd` | `bool` | `false` | 使用独立进程 sandboxd 替代嵌入式 wasmtime。为 `true` 时 bridge 启动 `noema-sandboxd` 子进程执行 WASM，避免 wasmtime 编译内存压力 |
+| `sandboxd_path` | `string` | `None`（搜索 PATH） | `noema-sandboxd` 二进制路径，仅 `use_sandboxd = true` 时有效 |
 
-> **何时启用 sandboxd：** 如果 CI 或开发机上 `cargo check`/`cargo build` 因 wasmtime 的 LLVM codegen 内存峰值 >7GB 而 OOM，设置 `use_sandboxd = true` 并在 CI 中预先构建 `sisyphus-sandboxd` 二进制。bridge 将启动子进程处理 WASM 调用，自身不再链接 wasmtime。
+> **何时启用 sandboxd：** 如果 CI 或开发机上 `cargo check`/`cargo build` 因 wasmtime 的 LLVM codegen 内存峰值 >7GB 而 OOM，设置 `use_sandboxd = true` 并在 CI 中预先构建 `noema-sandboxd` 二进制。bridge 将启动子进程处理 WASM 调用，自身不再链接 wasmtime。
 
 ## JWT 认证
 
@@ -58,7 +58,7 @@ use_sandboxd = false
 [jwt]
 secret = "your-256-bit-secret"
 access_ttl_secs = 900
-issuer = "sisyphus-bridge"
+issuer = "noema-bridge"
 ```
 
 ### `[jwt]` 字段
@@ -67,7 +67,7 @@ issuer = "sisyphus-bridge"
 |-------|------|---------|-------------|
 | `secret` | `string` | `""` | 签名密钥。生产环境必须设置；为空时不启用 JWT 认证 |
 | `access_ttl_secs` | `i64` | `900` | Access token 有效期（秒），默认 15 分钟 |
-| `issuer` | `string` | `"sisyphus-bridge"` | Token 签发者标识 |
+| `issuer` | `string` | `"noema-bridge"` | Token 签发者标识 |
 
 ## OpenTelemetry 分布式追踪
 
@@ -79,7 +79,7 @@ prometheus_port = 9100
 [metrics.opentelemetry]
 enabled = false
 endpoint = "http://localhost:4317"
-service_name = "sisyphus-bridge"
+service_name = "noema-bridge"
 sample_rate = 1.0
 ```
 
@@ -89,7 +89,7 @@ sample_rate = 1.0
 |-------|------|---------|-------------|
 | `enabled` | `bool` | `false` | 启用 OpenTelemetry OTLP 导出 |
 | `endpoint` | `string` | `"http://localhost:4317"` | OTLP 导出端点 |
-| `service_name` | `string` | `"sisyphus-bridge"` | 服务名称用于追踪标识 |
+| `service_name` | `string` | `"noema-bridge"` | 服务名称用于追踪标识 |
 | `sample_rate` | `f64` | `1.0` | 采样率 (0.0 - 1.0) |
 
 ## 数据库后端
@@ -106,102 +106,102 @@ sample_rate = 1.0
 用于带 ANN 索引的语义相似度搜索：
 
 1. 在 Postgres 服务器安装 `vector` 扩展
-2. 设置 `database_url = "postgres://user:pass@host/sisyphus"`
+2. 设置 `database_url = "postgres://user:pass@host/noema"`
 3. 设置 `enable_vectors = true` 和 `vector_dimension = 1536`（或你的嵌入模型维度）
 4. SqlStore 连接时自动运行 `CREATE EXTENSION IF NOT EXISTS vector`
 
 ## 覆盖优先级
 
 1. **默认值**（各子配置 `Default` 实现中硬编码）
-2. **配置文件**（通过 `SISYPHUS_CONFIG` 环境变量或 `Config::from_file()` 指定路径）
-3. **环境变量**（`SISYPHUS_` 前缀，最高优先级）
+2. **配置文件**（通过 `NOEMA_CONFIG` 环境变量或 `Config::from_file()` 指定路径）
+3. **环境变量**（`NOEMA_` 前缀，最高优先级）
 
 ## 环境变量
 
-所有环境变量使用前缀 `SISYPHUS_`：
+所有环境变量使用前缀 `NOEMA_`：
 
 | 变量 | 覆盖字段 | 类型 | 默认值 |
 |----------|-----------|------|---------|
-| `SISYPHUS_CONFIG` | 配置文件路径 | string | `config.toml` |
-| `SISYPHUS_COGNITIVE_LOOP_MAX_ITERATIONS` | `cognitive_loop.max_iterations` | u32 | `10` |
-| `SISYPHUS_COGNITIVE_LOOP_LLM_STAGE_TIMEOUT_SECS` | `cognitive_loop.llm_stage_timeout_secs` | u64 | `30` |
-| `SISYPHUS_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD` | `cognitive_loop.convergence_threshold` | f64 | `0.15` |
-| `SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_INITIAL_BUDGET` | `cognitive_loop.adaptive_depth.initial_budget` | f64 | `2.0` |
-| `SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_DECAY` | `cognitive_loop.adaptive_depth.decay` | f64 | `0.3` |
-| `SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_MIN_IMPROVEMENT` | `cognitive_loop.adaptive_depth.min_improvement` | f64 | `0.15` |
-| `SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_CONVERGENCE_THRESHOLD` | `cognitive_loop.adaptive_depth.convergence_threshold` | f64 | `0.05` |
-| `SISYPHUS_COGNITIVE_LOOP_TOKEN_BUDGET_CAP` | `cognitive_loop.token_budget.cap` | u64 \| 空字符串清空 | `None` |
-| `SISYPHUS_COGNITIVE_LOOP_TOKEN_BUDGET_RESERVE_RATIO` | `cognitive_loop.token_budget.reserve_ratio` | f64 | `0.1` |
-| `SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_FUEL_THRESHOLD` | `cognitive_loop.anomaly_detector.fuel_threshold` | f64 (> 0) | `2.0` |
-| `SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_DURATION_THRESHOLD` | `cognitive_loop.anomaly_detector.duration_threshold` | f64 (> 0) | `3.0` |
-| `SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_ERROR_RATE_THRESHOLD` | `cognitive_loop.anomaly_detector.error_rate_threshold` | f64 [0.0, 1.0] | `0.3` |
-| `SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_HISTORY_WINDOW` | `cognitive_loop.anomaly_detector.history_window` | usize (≥ 1) | `20` |
-| `SISYPHUS_EXECUTOR_MAX_CONCURRENT_TASKS` | `executor.max_concurrent_tasks` | usize | `16` |
-| `SISYPHUS_EXECUTOR_DEFAULT_FUEL` | `executor.default_fuel` | u64 | `1_000_000` |
-| `SISYPHUS_CACHE_L1_CAPACITY` | `cache.l1_capacity` | usize | `10_000` |
-| `SISYPHUS_CACHE_DATABASE_URL` | `cache.database_url` | string | `sqlite:data/sisyphus.db` |
-| `SISYPHUS_CACHE_ENABLE_VECTORS` | `cache.enable_vectors` | bool | `false` |
-| `SISYPHUS_CACHE_VECTOR_DIMENSION` | `cache.vector_dimension` | usize | `1536` |
-| `SISYPHUS_CACHE_BATCH_SIZE` | `cache.batch_size` | usize | `100` |
-| `SISYPHUS_CACHE_FLUSH_INTERVAL_MS` | `cache.flush_interval_ms` | u64 | `100` |
-| `SISYPHUS_METRICS_PROMETHEUS_PORT` | `metrics.prometheus_port` | u16 | `9100` |
-| `SISYPHUS_SANDBOX_MAX_MEMORY_PAGES` | `sandbox.max_memory_pages` | u32 | `10` |
-| `SISYPHUS_SANDBOX_DEFAULT_FUEL` | `sandbox.default_fuel` | u64 | `1_000_000` |
-| `SISYPHUS_SANDBOX_WASM_TOOLS_DIR` | `sandbox.wasm_tools_dir` | string | `tools` |
-| `SISYPHUS_SANDBOX_USE_SANDBOXD` | `sandbox.use_sandboxd` | bool | `false` |
-| `SISYPHUS_SANDBOX_SANDBOXD_PATH` | `sandbox.sandboxd_path` | string | `None` |
-| `SISYPHUS_LLM_API_KEY` | `llm.api_key` | string | `""` |
-| `SISYPHUS_LLM_ENDPOINT` | `llm.endpoint` | string | `"http://localhost:8000/v1/chat/completions"` |
-| `SISYPHUS_LLM_MODEL` | `llm.model` | string | `"gpt-4o"` |
-| `SISYPHUS_LLM_BUDGET_MODE` | `llm.budget_mode` | string | `"Warning"` |
-| `SISYPHUS_LLM_FAST_FAIL_COOLING_SECS` | `llm.fast_fail_cooling_secs` | u64 | `30` |
-| `SISYPHUS_LLM_REQUEST_TIMEOUT_SECS` | `llm.request_timeout_secs` | u64 | `5` |
-| `SISYPHUS_LLM_CONNECT_TIMEOUT_SECS` | `llm.connect_timeout_secs` | u64 | `2` |
+| `NOEMA_CONFIG` | 配置文件路径 | string | `config.toml` |
+| `NOEMA_COGNITIVE_LOOP_MAX_ITERATIONS` | `cognitive_loop.max_iterations` | u32 | `10` |
+| `NOEMA_COGNITIVE_LOOP_LLM_STAGE_TIMEOUT_SECS` | `cognitive_loop.llm_stage_timeout_secs` | u64 | `30` |
+| `NOEMA_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD` | `cognitive_loop.convergence_threshold` | f64 | `0.15` |
+| `NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_INITIAL_BUDGET` | `cognitive_loop.adaptive_depth.initial_budget` | f64 | `2.0` |
+| `NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_DECAY` | `cognitive_loop.adaptive_depth.decay` | f64 | `0.3` |
+| `NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_MIN_IMPROVEMENT` | `cognitive_loop.adaptive_depth.min_improvement` | f64 | `0.15` |
+| `NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_CONVERGENCE_THRESHOLD` | `cognitive_loop.adaptive_depth.convergence_threshold` | f64 | `0.05` |
+| `NOEMA_COGNITIVE_LOOP_TOKEN_BUDGET_CAP` | `cognitive_loop.token_budget.cap` | u64 \| 空字符串清空 | `None` |
+| `NOEMA_COGNITIVE_LOOP_TOKEN_BUDGET_RESERVE_RATIO` | `cognitive_loop.token_budget.reserve_ratio` | f64 | `0.1` |
+| `NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_FUEL_THRESHOLD` | `cognitive_loop.anomaly_detector.fuel_threshold` | f64 (> 0) | `2.0` |
+| `NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_DURATION_THRESHOLD` | `cognitive_loop.anomaly_detector.duration_threshold` | f64 (> 0) | `3.0` |
+| `NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_ERROR_RATE_THRESHOLD` | `cognitive_loop.anomaly_detector.error_rate_threshold` | f64 [0.0, 1.0] | `0.3` |
+| `NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_HISTORY_WINDOW` | `cognitive_loop.anomaly_detector.history_window` | usize (≥ 1) | `20` |
+| `NOEMA_EXECUTOR_MAX_CONCURRENT_TASKS` | `executor.max_concurrent_tasks` | usize | `16` |
+| `NOEMA_EXECUTOR_DEFAULT_FUEL` | `executor.default_fuel` | u64 | `1_000_000` |
+| `NOEMA_CACHE_L1_CAPACITY` | `cache.l1_capacity` | usize | `10_000` |
+| `NOEMA_CACHE_DATABASE_URL` | `cache.database_url` | string | `sqlite:data/noema.db` |
+| `NOEMA_CACHE_ENABLE_VECTORS` | `cache.enable_vectors` | bool | `false` |
+| `NOEMA_CACHE_VECTOR_DIMENSION` | `cache.vector_dimension` | usize | `1536` |
+| `NOEMA_CACHE_BATCH_SIZE` | `cache.batch_size` | usize | `100` |
+| `NOEMA_CACHE_FLUSH_INTERVAL_MS` | `cache.flush_interval_ms` | u64 | `100` |
+| `NOEMA_METRICS_PROMETHEUS_PORT` | `metrics.prometheus_port` | u16 | `9100` |
+| `NOEMA_SANDBOX_MAX_MEMORY_PAGES` | `sandbox.max_memory_pages` | u32 | `10` |
+| `NOEMA_SANDBOX_DEFAULT_FUEL` | `sandbox.default_fuel` | u64 | `1_000_000` |
+| `NOEMA_SANDBOX_WASM_TOOLS_DIR` | `sandbox.wasm_tools_dir` | string | `tools` |
+| `NOEMA_SANDBOX_USE_SANDBOXD` | `sandbox.use_sandboxd` | bool | `false` |
+| `NOEMA_SANDBOX_SANDBOXD_PATH` | `sandbox.sandboxd_path` | string | `None` |
+| `NOEMA_LLM_API_KEY` | `llm.api_key` | string | `""` |
+| `NOEMA_LLM_ENDPOINT` | `llm.endpoint` | string | `"http://localhost:8000/v1/chat/completions"` |
+| `NOEMA_LLM_MODEL` | `llm.model` | string | `"gpt-4o"` |
+| `NOEMA_LLM_BUDGET_MODE` | `llm.budget_mode` | string | `"Warning"` |
+| `NOEMA_LLM_FAST_FAIL_COOLING_SECS` | `llm.fast_fail_cooling_secs` | u64 | `30` |
+| `NOEMA_LLM_REQUEST_TIMEOUT_SECS` | `llm.request_timeout_secs` | u64 | `5` |
+| `NOEMA_LLM_CONNECT_TIMEOUT_SECS` | `llm.connect_timeout_secs` | u64 | `2` |
 
 > **超时语义（统一共享 HTTP 客户端）**：默认 `[llm]` 端点与 `[[llm.providers]]`
 > 共用同一个 `SharedHttpClient`（同一连接池 / 统计 / shutdown）。默认端点的单次
-> 请求超时每次按 `min(llm.request_timeout_secs, SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS)`
-> 下发（默认 `min(5s, 300s) = 5s`）；provider 路径直接使用 `SISYPHUS_HTTP_*` 的
+> 请求超时每次按 `min(llm.request_timeout_secs, NOEMA_HTTP_REQUEST_TIMEOUT_SECS)`
+> 下发（默认 `min(5s, 300s) = 5s`）；provider 路径直接使用 `NOEMA_HTTP_*` 的
 > 请求上限（默认 300s，并受 `provider test --timeout-secs` 外层超时约束）。
-> connect 超时在构造共享 client 时固定：显式 `SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS`
+> connect 超时在构造共享 client 时固定：显式 `NOEMA_HTTP_CONNECT_TIMEOUT_SECS`
 > 始终优先；未显式设置时，若配置了启用中的 `[[llm.providers]]` 则保留共享默认
 > 10s（避免把云端 provider 钳到 2s），否则沿用 `llm.connect_timeout_secs`。
 > 本地模型（如 ollama 3B）单次生成常在 10–30s，必须显式调大
-> （例：`SISYPHUS_LLM_REQUEST_TIMEOUT_SECS=180` 或 `provider test --timeout-secs 180`）。
+> （例：`NOEMA_LLM_REQUEST_TIMEOUT_SECS=180` 或 `provider test --timeout-secs 180`）。
 >
 > **Embedding / 旧版客户端**：桥接默认构造下，`OpenAiEmbeddingClient` 复用
 > `DynamicLlmClient` 的同一 `SharedHttpClient`（连接池 / 统计 / shutdown 合一，
 > 普通 embedding 流量也计入 `/api/metrics`）；其单次请求超时按
-> `min(30s, SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS)` 下发。独立调用
+> `min(30s, NOEMA_HTTP_REQUEST_TIMEOUT_SECS)` 下发。独立调用
 > `OpenAiEmbeddingClient::new` / 旧版 `OpenAiLlmClient::new`（单次超时上限 60s）
-> 仍会构造 `SharedHttpClient` 并读取同一组 `SISYPHUS_HTTP_*`；若桥接注入了
+> 仍会构造 `SharedHttpClient` 并读取同一组 `NOEMA_HTTP_*`；若桥接注入了
 > `llm_client_override`，embedding 无法取得 override 内部客户端，会使用独立共享池。
-| `SISYPHUS_LLM_EMBEDDING_MODEL` | `llm.embedding.model` | string | `"text-embedding-3-small"` |
-| `SISYPHUS_LLM_EMBEDDING_ENDPOINT` | `llm.embedding.endpoint` | string | `None` |
-| `SISYPHUS_LLM_EMBEDDING_PROVIDER` | `llm.embedding.provider` | string | `"dummy"` |
-| `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY` | `llm.embedding.allow_dummy_embeddings` | bool | `false` |
-| `SISYPHUS_REGISTRY_URL` | `registry.registry_url` | string | `"https://registry.noema.ai"` |
-| `SISYPHUS_REGISTRY_TIMEOUT_SECONDS` | `registry.timeout_seconds` | u64 | `30` |
-| `SISYPHUS_JCODE_SOCKET_PATH` | `jcode.socket_path` | string | `"/tmp/jcode-debug.sock"` |
-| `SISYPHUS_AUTH_TOKEN` | `auth_token` | string | `""` |
-| `SISYPHUS_TOOL_ALLOW_DANGEROUS` | `tool_allow_dangerous` | string[]（逗号分隔） | `[]`（工具轨默认拒绝危险工具） |
-| `SISYPHUS_JWT_SECRET` | `jwt.secret` | string | `""` |
-| `SISYPHUS_JWT_ACCESS_TTL_SECS` | `jwt.access_ttl_secs` | i64 | `900` |
-| `SISYPHUS_JWT_ISSUER` | `jwt.issuer` | string | `"sisyphus-bridge"` |
-| `SISYPHUS_BRIDGE_ADDRESS` | `bridge_address` | string | `"http://[::1]:50051"` |
-| `SISYPHUS_HTTP_ADDRESS` | `http_address` | string | `"http://[::1]:8080"` |
-| `SISYPHUS_SSE_REPLAY_CAPACITY` | `sse_replay_capacity` | usize | `256`（0 归一化为 1） |
-| `SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR` | （纯环境 opt-in，无对应 Config 字段） | string（目录路径） | 未设置 = 不写记录 |
-| `SISYPHUS_CHAOS_ENABLED` | `chaos.enabled` | bool | `false` |
-| `SISYPHUS_CHAOS_DEFAULT_FAULT_PROBABILITY` | `chaos.default_fault_probability` | f64 | `0.1` |
-| `SISYPHUS_CHAOS_DEFAULT_DURATION_SECONDS` | `chaos.default_duration_seconds` | u64 | `300` |
-| `SISYPHUS_METRICS_OTEL_ENABLED` | `metrics.opentelemetry.enabled` | bool | `false` |
-| `SISYPHUS_METRICS_OTEL_ENDPOINT` | `metrics.opentelemetry.endpoint` | string | `"http://localhost:4317"` |
-| `SISYPHUS_METRICS_OTEL_SERVICE_NAME` | `metrics.opentelemetry.service_name` | string | `"sisyphus-bridge"` |
-| `SISYPHUS_METRICS_OTEL_SAMPLE_RATE` | `metrics.opentelemetry.sample_rate` | f64 | `1.0` |
-| `SISYPHUS_CI` | — | 设为 `1` 表示 CI 环境, 影响 SCM 工具行为 (跳过非必要网络调用) |
-| `SISYPHUS_DATA_DIR` | — | CLI 数据目录覆盖 (`--data-dir` 同效) |
-| `SISYPHUS_OUTPUT_FORMAT` | — | SCM 工具输出格式覆盖 (`json` / `text`) |
+| `NOEMA_LLM_EMBEDDING_MODEL` | `llm.embedding.model` | string | `"text-embedding-3-small"` |
+| `NOEMA_LLM_EMBEDDING_ENDPOINT` | `llm.embedding.endpoint` | string | `None` |
+| `NOEMA_LLM_EMBEDDING_PROVIDER` | `llm.embedding.provider` | string | `"dummy"` |
+| `NOEMA_LLM_EMBEDDING_ALLOW_DUMMY` | `llm.embedding.allow_dummy_embeddings` | bool | `false` |
+| `NOEMA_REGISTRY_URL` | `registry.registry_url` | string | `"https://registry.noema.ai"` |
+| `NOEMA_REGISTRY_TIMEOUT_SECONDS` | `registry.timeout_seconds` | u64 | `30` |
+| `NOEMA_JCODE_SOCKET_PATH` | `jcode.socket_path` | string | `"/tmp/jcode-debug.sock"` |
+| `NOEMA_AUTH_TOKEN` | `auth_token` | string | `""` |
+| `NOEMA_TOOL_ALLOW_DANGEROUS` | `tool_allow_dangerous` | string[]（逗号分隔） | `[]`（工具轨默认拒绝危险工具） |
+| `NOEMA_JWT_SECRET` | `jwt.secret` | string | `""` |
+| `NOEMA_JWT_ACCESS_TTL_SECS` | `jwt.access_ttl_secs` | i64 | `900` |
+| `NOEMA_JWT_ISSUER` | `jwt.issuer` | string | `"noema-bridge"` |
+| `NOEMA_BRIDGE_ADDRESS` | `bridge_address` | string | `"http://[::1]:50051"` |
+| `NOEMA_HTTP_ADDRESS` | `http_address` | string | `"http://[::1]:8080"` |
+| `NOEMA_SSE_REPLAY_CAPACITY` | `sse_replay_capacity` | usize | `256`（0 归一化为 1） |
+| `NOEMA_BRIDGE_QUALITY_RECORDS_DIR` | （纯环境 opt-in，无对应 Config 字段） | string（目录路径） | 未设置 = 不写记录 |
+| `NOEMA_CHAOS_ENABLED` | `chaos.enabled` | bool | `false` |
+| `NOEMA_CHAOS_DEFAULT_FAULT_PROBABILITY` | `chaos.default_fault_probability` | f64 | `0.1` |
+| `NOEMA_CHAOS_DEFAULT_DURATION_SECONDS` | `chaos.default_duration_seconds` | u64 | `300` |
+| `NOEMA_METRICS_OTEL_ENABLED` | `metrics.opentelemetry.enabled` | bool | `false` |
+| `NOEMA_METRICS_OTEL_ENDPOINT` | `metrics.opentelemetry.endpoint` | string | `"http://localhost:4317"` |
+| `NOEMA_METRICS_OTEL_SERVICE_NAME` | `metrics.opentelemetry.service_name` | string | `"noema-bridge"` |
+| `NOEMA_METRICS_OTEL_SAMPLE_RATE` | `metrics.opentelemetry.sample_rate` | f64 | `1.0` |
+| `NOEMA_CI` | — | 设为 `1` 表示 CI 环境, 影响 SCM 工具行为 (跳过非必要网络调用) |
+| `NOEMA_DATA_DIR` | — | CLI 数据目录覆盖 (`--data-dir` 同效) |
+| `NOEMA_OUTPUT_FORMAT` | — | SCM 工具输出格式覆盖 (`json` / `text`) |
 
 ## Provider 适配（OpenAI 兼容协议）
 
@@ -265,22 +265,22 @@ OpenRouter 透传 OpenAI 协议；客户端在 provider 声明为 `openrouter` �
 
 ## HTTP 客户端调优（共享连接池）
 
-默认 `[llm]` 端点（`DynamicLlmClient`）与所有 `[[llm.providers]]` provider 共享同一 [`SharedHttpClient`](https://github.com/zerove/noema/blob/master/crates/sisyphus-tools-llm/src/http_client.rs)（生产级 reqwest 包装）：`DynamicLlmClient` 在启动时构造一次并注入 `ProviderRegistry`，两路流量共用同一连接池、统计计数与 shutdown 生命周期。
+默认 `[llm]` 端点（`DynamicLlmClient`）与所有 `[[llm.providers]]` provider 共享同一 [`SharedHttpClient`](https://github.com/zerove/noema/blob/master/crates/noema-tools-llm/src/http_client.rs)（生产级 reqwest 包装）：`DynamicLlmClient` 在启动时构造一次并注入 `ProviderRegistry`，两路流量共用同一连接池、统计计数与 shutdown 生命周期。
 
 ### 环境变量
 
-所有配置都可通过 `SISYPHUS_HTTP_*` 环境变量覆盖（无需重新编译）：
+所有配置都可通过 `NOEMA_HTTP_*` 环境变量覆盖（无需重新编译）：
 
 | 环境变量 | 默认 | 说明 |
 |----------|------|------|
-| `SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS` | 300 | 总请求超时（含连接 + 等待响应） |
-| `SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS` | 10 | 单次 connect 阶段超时（防 DNS 黑洞） |
-| `SISYPHUS_HTTP_POOL_IDLE_SECS` | 90 | 空闲连接在池中保持存活时间 |
-| `SISYPHUS_HTTP_TCP_KEEPALIVE_SECS` | 60 | TCP keepalive 间隔（0 = 禁用） |
-| `SISYPHUS_HTTP_POOL_MAX_PER_HOST` | 16 | 每 host 最大并发连接数 |
-| `SISYPHUS_HTTP_REDIRECT_LIMIT` | 3 | HTTP 重定向最大次数 |
-| `SISYPHUS_HTTP_TLS_ROOTS` | `webpki` | TLS 根证书源: `webpki` (Mozilla 内置, 默认) / `native` (系统 CA, 用于私有 CA) |
-| `SISYPHUS_HTTP_RETRY` | `disabled` | 传输层重试: `disabled` (无) / `one_shot` (GET/HEAD 自动重试 1 次) |
+| `NOEMA_HTTP_REQUEST_TIMEOUT_SECS` | 300 | 总请求超时（含连接 + 等待响应） |
+| `NOEMA_HTTP_CONNECT_TIMEOUT_SECS` | 10 | 单次 connect 阶段超时（防 DNS 黑洞） |
+| `NOEMA_HTTP_POOL_IDLE_SECS` | 90 | 空闲连接在池中保持存活时间 |
+| `NOEMA_HTTP_TCP_KEEPALIVE_SECS` | 60 | TCP keepalive 间隔（0 = 禁用） |
+| `NOEMA_HTTP_POOL_MAX_PER_HOST` | 16 | 每 host 最大并发连接数 |
+| `NOEMA_HTTP_REDIRECT_LIMIT` | 3 | HTTP 重定向最大次数 |
+| `NOEMA_HTTP_TLS_ROOTS` | `webpki` | TLS 根证书源: `webpki` (Mozilla 内置, 默认) / `native` (系统 CA, 用于私有 CA) |
+| `NOEMA_HTTP_RETRY` | `disabled` | 传输层重试: `disabled` (无) / `one_shot` (GET/HEAD 自动重试 1 次) |
 
 ### 性能收益
 
@@ -315,14 +315,14 @@ if let Some(shared) = registry.shared_http() {
 
 ## 认知循环配置
 
-`[cognitive_loop]` 段控制 sisyphus-core 认知循环阶段的行为。bridge 启动时通过
+`[cognitive_loop]` 段控制 noema-core 认知循环阶段的行为。bridge 启动时通过
 `StrategicManager::apply_cognitive_loop_config` 应用（评审 A4 已接线）。
 
 | 字段 | 环境变量 | 类型 | 默认 |
 |------|----------|------|------|
-| `max_iterations` | `SISYPHUS_COGNITIVE_LOOP_MAX_ITERATIONS` | integer | 8 |
-| `convergence_threshold` | `SISYPHUS_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD` | float | 0.15 |
-| `llm_stage_timeout_secs` | `SISYPHUS_COGNITIVE_LOOP_LLM_STAGE_TIMEOUT_SECS` | integer | 30 |
+| `max_iterations` | `NOEMA_COGNITIVE_LOOP_MAX_ITERATIONS` | integer | 8 |
+| `convergence_threshold` | `NOEMA_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD` | float | 0.15 |
+| `llm_stage_timeout_secs` | `NOEMA_COGNITIVE_LOOP_LLM_STAGE_TIMEOUT_SECS` | integer | 30 |
 
 `llm_stage_timeout_secs=0` 禁用反思/演进阶段的 LLM 调用（用于降级/纯启发式模式）。
 
@@ -333,14 +333,14 @@ if let Some(shared) = registry.shared_http() {
 
 | 字段 | 环境变量 | 类型 | 默认 |
 |------|----------|------|------|
-| `enabled` | `SISYPHUS_CLUSTER_ENABLED` | bool | false |
-| `node_id` | `SISYPHUS_CLUSTER_NODE_ID` | string | `""`（由 `HOSTNAME` 派生） |
-| `cluster_name` | `SISYPHUS_CLUSTER_NAME` | string | `_sisyphus-bridge` |
-| `mdns_service_type` | — | string | `_sisyphus-bridge._tcp.local` |
-| `peers` | `SISYPHUS_CLUSTER_PEERS`（逗号分隔，元素须含 scheme，如 `http://host:50051`） | array | `[]` |
-| `join_timeout_secs` | `SISYPHUS_CLUSTER_JOIN_TIMEOUT_SECS` | integer | 10 |
-| `peer_ttl_secs` | `SISYPHUS_CLUSTER_PEER_TTL_SECS` | integer | 30 |
-| `strategy_sync_interval_secs` | `SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS` | integer | 60 |
+| `enabled` | `NOEMA_CLUSTER_ENABLED` | bool | false |
+| `node_id` | `NOEMA_CLUSTER_NODE_ID` | string | `""`（由 `HOSTNAME` 派生） |
+| `cluster_name` | `NOEMA_CLUSTER_NAME` | string | `_noema-bridge` |
+| `mdns_service_type` | — | string | `_noema-bridge._tcp.local` |
+| `peers` | `NOEMA_CLUSTER_PEERS`（逗号分隔，元素须含 scheme，如 `http://host:50051`） | array | `[]` |
+| `join_timeout_secs` | `NOEMA_CLUSTER_JOIN_TIMEOUT_SECS` | integer | 10 |
+| `peer_ttl_secs` | `NOEMA_CLUSTER_PEER_TTL_SECS` | integer | 30 |
+| `strategy_sync_interval_secs` | `NOEMA_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS` | integer | 60 |
 
 `peer_ttl_secs` 必须 ≥ 5 且严格大于 `join_timeout_secs`；
 `strategy_sync_interval_secs` 为 0 时表示「只消费入站策略快照、不主动发布」。
@@ -354,7 +354,7 @@ if let Some(shared) = registry.shared_http() {
 
 | 字段 | 环境变量 | 类型 | 默认 |
 |------|----------|------|------|
-| `strategy_sync_interval_secs` | `SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS` | integer ≥ 0 | 60 |
+| `strategy_sync_interval_secs` | `NOEMA_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS` | integer ≥ 0 | 60 |
 
 发布周期建议 ≥ 1；0 关闭主动发布（保留仅聚合视图的消费者）。发布与收发走同一套
 入站事件总线，避免回环。快照合并幂等、可交换（同节点按更大 `generation` 取新）。
@@ -362,7 +362,7 @@ if let Some(shared) = registry.shared_http() {
 ### `[cluster.federated]` 字段
 
 入站经验在 CRDT 合并**之前**按质量分过滤。质量分算法见
-`sisyphus_types::experience::evaluate_experience_quality`：
+`noema_types::experience::evaluate_experience_quality`：
 
 ```
 quality = clamp(
@@ -373,10 +373,10 @@ quality = clamp(
 
 | 字段 | 环境变量 | 类型 | 默认 |
 |------|----------|------|------|
-| `enabled` | `SISYPHUS_CLUSTER_FEDERATED_ENABLED` | bool | **false** |
-| `min_quality_score` | `SISYPHUS_CLUSTER_FEDERATED_MIN_QUALITY_SCORE` | float `[0,1]` | 0.2 |
-| `success_weight` | `SISYPHUS_CLUSTER_FEDERATED_SUCCESS_WEIGHT` | float ≥ 0 | 0.7 |
-| `deviation_weight` | `SISYPHUS_CLUSTER_FEDERATED_DEVIATION_WEIGHT` | float ≥ 0 | 0.3 |
+| `enabled` | `NOEMA_CLUSTER_FEDERATED_ENABLED` | bool | **false** |
+| `min_quality_score` | `NOEMA_CLUSTER_FEDERATED_MIN_QUALITY_SCORE` | float `[0,1]` | 0.2 |
+| `success_weight` | `NOEMA_CLUSTER_FEDERATED_SUCCESS_WEIGHT` | float ≥ 0 | 0.7 |
+| `deviation_weight` | `NOEMA_CLUSTER_FEDERATED_DEVIATION_WEIGHT` | float ≥ 0 | 0.3 |
 
 **默认关闭**：过滤会改变收敛结果集，关闭时入站经验全量合并，与 v0.3.0 行为
 完全一致。仅在 `enabled = true` 时校验这些参数（未启用时它们不参与任何判定）。
@@ -389,24 +389,24 @@ quality = clamp(
 
 | 字段 | 环境变量 | 类型 | 默认 | 说明 |
 |------|----------|------|------|------|
-| `verify_cmd` | `SISYPHUS_DEV_VERIFY_CMD` | string | `""` | 客观验收命令；空字符串表示不设置闸门（模型自评） |
-| `verify_fix_attempts` | `SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS` | usize（`<= 100`） | `2` | 闸门失败后的自动修复次数；`0` 表示仅判定不修复 |
+| `verify_cmd` | `NOEMA_DEV_VERIFY_CMD` | string | `""` | 客观验收命令；空字符串表示不设置闸门（模型自评） |
+| `verify_fix_attempts` | `NOEMA_DEV_VERIFY_FIX_ATTEMPTS` | usize（`<= 100`） | `2` | 闸门失败后的自动修复次数；`0` 表示仅判定不修复 |
 
 ### `[team]` 字段（M3.2）
 
-并行团队（`noema team run`）运行策略与恢复/验证开关；原先散落的 `SISYPHUS_TEAM_*` 环境变量统一经 `apply_env_overrides()` 收敛到 `Config.team`。显式 CLI 参数（如 `--checkpoint`）优先于此处配置。
+并行团队（`noema team run`）运行策略与恢复/验证开关；原先散落的 `NOEMA_TEAM_*` 环境变量统一经 `apply_env_overrides()` 收敛到 `Config.team`。显式 CLI 参数（如 `--checkpoint`）优先于此处配置。
 
 | 字段 | 环境变量 | 类型 | 默认 | 说明 |
 |------|----------|------|------|------|
-| `checkpoint_out` | `SISYPHUS_TEAM_CHECKPOINT_OUT` | string | `""` | 周期/最终检查点输出路径；空字符串不启用 |
-| `impact_policy` | `SISYPHUS_TEAM_IMPACT_POLICY` | string | `"record_affected"` | `observe` / `record_affected` / `fail_affected_pending` |
-| `interrupt_after_batches` | `SISYPHUS_TEAM_INTERRUPT_AFTER_BATCHES` | usize（`<= 100`） | `0` | 确定性中断注入：N 批次后中断 |
-| `impact_retry_rounds` | `SISYPHUS_TEAM_IMPACT_RETRY_ROUNDS` | usize（`<= 100`） | `0` | 工作区影响自动定向重跑轮数 |
-| `verify_fix_cmd` | `SISYPHUS_TEAM_VERIFY_FIX_CMD` | string | `""` | 编排后 verify-fix 修复命令 |
-| `verify_retry` | `SISYPHUS_TEAM_VERIFY_RETRY` | bool | `false` | 验证失败时可重试任务定向重试 |
-| `verify_fix_rounds` | `SISYPHUS_TEAM_VERIFY_FIX_ROUNDS` | usize（`<= 100`） | `1` | verify-fix 轮数（`0` 归一化为 `1`） |
-| `llm_remediation_rounds` | `SISYPHUS_TEAM_LLM_REMEDIATION_ROUNDS` | usize（`<= 100`） | `0` | LLM 驱动诊断/定向重规划轮数 |
-| `experience_file` | `SISYPHUS_TEAM_EXPERIENCE_FILE` | string | `""` | 团队失败经验记忆 JSON 文件路径（空字符串不启用）；失败根因按 `agent:tool` 聚合沉淀，后续执行前回注 `args["_failure_hints"]`（M2.3） |
+| `checkpoint_out` | `NOEMA_TEAM_CHECKPOINT_OUT` | string | `""` | 周期/最终检查点输出路径；空字符串不启用 |
+| `impact_policy` | `NOEMA_TEAM_IMPACT_POLICY` | string | `"record_affected"` | `observe` / `record_affected` / `fail_affected_pending` |
+| `interrupt_after_batches` | `NOEMA_TEAM_INTERRUPT_AFTER_BATCHES` | usize（`<= 100`） | `0` | 确定性中断注入：N 批次后中断 |
+| `impact_retry_rounds` | `NOEMA_TEAM_IMPACT_RETRY_ROUNDS` | usize（`<= 100`） | `0` | 工作区影响自动定向重跑轮数 |
+| `verify_fix_cmd` | `NOEMA_TEAM_VERIFY_FIX_CMD` | string | `""` | 编排后 verify-fix 修复命令 |
+| `verify_retry` | `NOEMA_TEAM_VERIFY_RETRY` | bool | `false` | 验证失败时可重试任务定向重试 |
+| `verify_fix_rounds` | `NOEMA_TEAM_VERIFY_FIX_ROUNDS` | usize（`<= 100`） | `1` | verify-fix 轮数（`0` 归一化为 `1`） |
+| `llm_remediation_rounds` | `NOEMA_TEAM_LLM_REMEDIATION_ROUNDS` | usize（`<= 100`） | `0` | LLM 驱动诊断/定向重规划轮数 |
+| `experience_file` | `NOEMA_TEAM_EXPERIENCE_FILE` | string | `""` | 团队失败经验记忆 JSON 文件路径（空字符串不启用）；失败根因按 `agent:tool` 聚合沉淀，后续执行前回注 `args["_failure_hints"]`（M2.3） |
 
 ### `[visual]` 字段（VLM provider 配置接线）
 
@@ -414,12 +414,12 @@ quality = clamp(
 
 | 字段 | 环境变量 | 类型 | 默认 | 说明 |
 |------|----------|------|------|------|
-| `provider` | `SISYPHUS_VISUAL_PROVIDER` | string | `"simulated"` | `simulated`（默认离线）/ `http` |
-| `endpoint` | `SISYPHUS_VISUAL_ENDPOINT` | string | `"https://api.openai.com/v1/chat/completions"` | HTTP VLM endpoint（`provider=http` 时使用） |
-| `model` | `SISYPHUS_VISUAL_MODEL` | string | `"gpt-4o"` | VLM 模型名 |
-| `api_key` | `SISYPHUS_VISUAL_API_KEY` | string | `""` | VLM API key（建议环境变量注入） |
-| `timeout_secs` | `SISYPHUS_VISUAL_TIMEOUT_SECS` | u64（1..=600） | `30` | 请求超时秒数 |
-| `max_retries` | `SISYPHUS_VISUAL_MAX_RETRIES` | u32（<=10） | `3` | 最大重试次数 |
+| `provider` | `NOEMA_VISUAL_PROVIDER` | string | `"simulated"` | `simulated`（默认离线）/ `http` |
+| `endpoint` | `NOEMA_VISUAL_ENDPOINT` | string | `"https://api.openai.com/v1/chat/completions"` | HTTP VLM endpoint（`provider=http` 时使用） |
+| `model` | `NOEMA_VISUAL_MODEL` | string | `"gpt-4o"` | VLM 模型名 |
+| `api_key` | `NOEMA_VISUAL_API_KEY` | string | `""` | VLM API key（建议环境变量注入） |
+| `timeout_secs` | `NOEMA_VISUAL_TIMEOUT_SECS` | u64（1..=600） | `30` | 请求超时秒数 |
+| `max_retries` | `NOEMA_VISUAL_MAX_RETRIES` | u32（<=10） | `3` | 最大重试次数 |
 
 `[visual]` 会由 Bridge 构造内核时传入 `KernelBuilder` 并校验：未知 provider、`http` 缺少
 endpoint/model、超时或重试越界都会使启动失败，不会静默回退到模拟 provider。
@@ -431,10 +431,10 @@ endpoint/model、超时或重试越界都会使启动失败，不会静默回退
 
 | 字段 | 环境变量 | 类型 | 默认 |
 |------|----------|------|------|
-| `enabled` | `SISYPHUS_CLUSTER_STRATEGY_SELECTION_ENABLED` | bool | **false** |
-| `min_uses` | `SISYPHUS_CLUSTER_STRATEGY_SELECTION_MIN_USES` | integer ≥ 1 | 5 |
+| `enabled` | `NOEMA_CLUSTER_STRATEGY_SELECTION_ENABLED` | bool | **false** |
+| `min_uses` | `NOEMA_CLUSTER_STRATEGY_SELECTION_MIN_USES` | integer ≥ 1 | 5 |
 
-启用后（`enabled = true`）的决策优先级（实现见 `sisyphus_types::strategy_weights` 的
+启用后（`enabled = true`）的决策优先级（实现见 `noema_types::strategy_weights` 的
 `select_strategy`，纯函数 + 单测锁定）：
 
 1. **本地证据充分**（`local.uses >= min_uses`）→ 用本地；

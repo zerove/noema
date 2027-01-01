@@ -288,8 +288,8 @@ mod tests {
         let mut good_links = protocol_example();
         good_links["heldout_truth_sha256"] =
             Value::from("33f676e51a3f62db25d671e7506caacbe4e2e76a68e1159c1750deae42c06ea9");
-        good_links["truth_schema_uri"] = Value::from("urn:sisyphus:adr022-p3-heldout-truth:v1");
-        good_links["shadow_schema_uri"] = Value::from("urn:sisyphus:adr022-p3-shadow:v1");
+        good_links["truth_schema_uri"] = Value::from("urn:noema:adr022-p3-heldout-truth:v1");
+        good_links["shadow_schema_uri"] = Value::from("urn:noema:adr022-p3-shadow:v1");
         good_links["protocol_commit"] = Value::from("abc1234");
         good_links["assignment_sampling_rule_ref"] =
             Value::from("docs/plans/adr022-p3-evaluation-protocol.md#24-采样与分配规则启动前冻结");

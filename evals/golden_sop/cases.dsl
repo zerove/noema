@@ -268,7 +268,7 @@ node search_across_sources: test("query/unified_search")
 edge enable_json_logging -> install_collector_sidecar
 edge install_collector_sidecar -> search_across_sources
 
-# gs-int-034: Import an existing n8n workflow JSON as a Sisyphus SOP graph
+# gs-int-034: Import an existing n8n workflow JSON as a Noema SOP graph
 node parse_workflow_json: wasm(json/load_n8n)
 node map_nodes_to_kinds: wasm(sop/convert_nodes)
 node map_connections_to_edges: wasm(sop/convert_edges)

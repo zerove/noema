@@ -88,4 +88,4 @@ export function SwarmPanel({ logs }) {
 ## 3. Deployment & Integration Path
 1. **Design Export**: Save this specification into `docs/stitch-ui-design.md`.
 2. **Frontend Sync**: Integrate these React/Tailwind blueprint components into `webui/` for Axum + HTMX dashboard rendering.
-3. **TUI Parity**: Mirror the layout in `crates/sisyphus-cli/src/tui/` using Ratatui widgets.
+3. **TUI Parity**: Mirror the layout in `crates/noema-cli/src/tui/` using Ratatui widgets.

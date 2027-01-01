@@ -1,0 +1,26 @@
+[package]
+name = "noema-tools-llm"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "LLM abstraction layer: client, provider registry, and request routing"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+async-trait = { workspace = true }
+tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "rt-multi-thread", "macros"] }
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-llm-traits = { version = "0.5.1", path = "../noema-llm-traits" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+noema-config = { version = "0.5.1", path = "../noema-config" }
+noema-tools-http = { version = "0.5.1", path = "../noema-tools-http" }
+noema-tools-openai = { version = "0.5.1", path = "../noema-tools-openai" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+noema-tools-llm-provider = { version = "0.5.1", path = "../noema-tools-llm-provider" }
+noema-tools-llm-dynamic = { version = "0.5.1", path = "../noema-tools-llm-dynamic" }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+noema-env-guard = { version = "0.5.1", path = "../noema-env-guard" }

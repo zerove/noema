@@ -14,57 +14,57 @@
 ```
 noema/
 ├── crates/
-│   ├── sisyphus-core/        # ★ 核心认知引擎: DAG 执行, 认知循环, SOP 编排
-│   ├── sisyphus-dag-renderer/# DAG ASCII 渲染器（纯展示）
-│   ├── sisyphus-cli/         # TUI 客户端 (ratatui + crossterm)
-│   ├── sisyphus-bridge/      # gRPC 桥接服务 (tonic + prost)
-│   ├── sisyphus-types/       # 共享类型, traits, errors（部分错误类型 re-export）
-│   ├── sisyphus-types-error/ # 共享错误类型（TypesError/ToolError/SandboxError/IntelError）
-│   ├── sisyphus-llm-traits/  # LLM trait 契约与 usage scope
-│   ├── sisyphus-time/        # UTC 时间戳工具
-│   ├── sisyphus-dirs/        # 用户目录解析
-│   ├── sisyphus-atomic-write/# 原子写与存储锁
-│   ├── sisyphus-roadmap-types/# 路线图数据类型
-│   ├── sisyphus-tool-spec/   # ToolSpec/预置工具模板
-│   ├── sisyphus-sop-model/   # SOP graph/node/execution 运行时模型
-│   ├── sisyphus-experience/  # 经验类型与 trait（ExperienceTuple/Bank/Retriever）
-│   ├── sisyphus-learning-types/# 学习/元学习共享类型（Sample/Insight/Stats）
-│   ├── sisyphus-meta-learner/# MetaLearner（策略学习/洞察）
-│   ├── sisyphus-strategy-weights/# 联邦策略权重聚合
-│   ├── sisyphus-env-guard/   # 测试环境变量守卫（RAII）
-│   ├── sisyphus-http-stats/  # 共享 HTTP 运行时统计类型
-│   ├── sisyphus-trace/       # trace id 生成/校验
-│   ├── sisyphus-circuit-breaker/ # 熔断器状态与实现
-│   ├── sisyphus-config/      # 配置类型, 加载/校验, 环境变量覆盖
-│   ├── sisyphus-benchmark/   # 基准趋势跟踪 (ContinuousBenchmark) 与计时工具
-│   ├── sisyphus-mem/         # 持久化/存储层
-│   ├── sisyphus-intel/       # 情报分析模块
-│   ├── sisyphus-metrics/     # 指标收集
-│   ├── sisyphus-sandbox/     # 沙箱执行 (wasmtime)
-│   ├── sisyphus-tests/       # 集成测试
-│   ├── sisyphus-tools-core/  # 工具核心: 错误类型、反馈
-│   ├── sisyphus-tools-agent/ # 工具: Agent 注册与委托
-│   ├── sisyphus-tools-build/ # 工具: 构建、测试、LSP
-│   ├── sisyphus-tools-developer/ # 工具: 自主开发代理 (规划/执行/检查点)
-│   ├── sisyphus-tools-executor/   # 工具: 任务执行
-│   ├── sisyphus-tools-http/       # 工具: 共享 HTTP 客户端 (池/超时/统计)
-│   ├── sisyphus-tools-llm/        # 工具: LLM 客户端与 provider
-│   ├── sisyphus-tools-llm-contract/ # 工具: LLM 契约/测试替身 (LlmClient/Metis/Dummy)
-│   ├── sisyphus-tools-llm-dynamic/  # 工具: 动态 LLM 客户端/路由/请求上下文
-│   ├── sisyphus-tools-llm-provider/ # 工具: LLM provider 实现与 registry
-│   ├── sisyphus-tools-openai/     # 工具: OpenAI 兼容 LLM/embedding 客户端
-│   ├── sisyphus-tools-llm-tools/  # 工具: LLM 高阶工具 (oracle, momus)
-│   ├── sisyphus-tools-mcp/        # 工具: MCP 服务器集成
-│   ├── sisyphus-tools-scm/        # 工具: SCM (git) 操作
-│   ├── sisyphus-tools-session/    # 工具: 会话管理
-│   ├── sisyphus-tools-system/     # 工具: 系统操作 (文件、bash、web)
-│   ├── sisyphus-tools-audit/      # 工具: 治理审计 (sisyphus-audit)
-│   ├── sisyphus-roadmap/     # 路线图/规划 (Project→Milestone→Phase→Goal)
-│   ├── sisyphus-knowledge/   # 知识图谱与认知资产管理
-│   ├── sisyphus-visual/      # 视觉感知与嵌入
-│   ├── sisyphus-wasm-sdk/    # WASM 工具 SDK (guest crate)
-│   ├── sisyphus-sandboxd/    # WASM 沙箱守护进程 (进程隔离)
-│   └── sisyphus-bridge-api/  # Bridge API 定义
+│   ├── noema-core/        # ★ 核心认知引擎: DAG 执行, 认知循环, SOP 编排
+│   ├── noema-dag-renderer/# DAG ASCII 渲染器（纯展示）
+│   ├── noema-cli/         # TUI 客户端 (ratatui + crossterm)
+│   ├── noema-bridge/      # gRPC 桥接服务 (tonic + prost)
+│   ├── noema-types/       # 共享类型, traits, errors（部分错误类型 re-export）
+│   ├── noema-types-error/ # 共享错误类型（TypesError/ToolError/SandboxError/IntelError）
+│   ├── noema-llm-traits/  # LLM trait 契约与 usage scope
+│   ├── noema-time/        # UTC 时间戳工具
+│   ├── noema-dirs/        # 用户目录解析
+│   ├── noema-atomic-write/# 原子写与存储锁
+│   ├── noema-roadmap-types/# 路线图数据类型
+│   ├── noema-tool-spec/   # ToolSpec/预置工具模板
+│   ├── noema-sop-model/   # SOP graph/node/execution 运行时模型
+│   ├── noema-experience/  # 经验类型与 trait（ExperienceTuple/Bank/Retriever）
+│   ├── noema-learning-types/# 学习/元学习共享类型（Sample/Insight/Stats）
+│   ├── noema-meta-learner/# MetaLearner（策略学习/洞察）
+│   ├── noema-strategy-weights/# 联邦策略权重聚合
+│   ├── noema-env-guard/   # 测试环境变量守卫（RAII）
+│   ├── noema-http-stats/  # 共享 HTTP 运行时统计类型
+│   ├── noema-trace/       # trace id 生成/校验
+│   ├── noema-circuit-breaker/ # 熔断器状态与实现
+│   ├── noema-config/      # 配置类型, 加载/校验, 环境变量覆盖
+│   ├── noema-benchmark/   # 基准趋势跟踪 (ContinuousBenchmark) 与计时工具
+│   ├── noema-mem/         # 持久化/存储层
+│   ├── noema-intel/       # 情报分析模块
+│   ├── noema-metrics/     # 指标收集
+│   ├── noema-sandbox/     # 沙箱执行 (wasmtime)
+│   ├── noema-tests/       # 集成测试
+│   ├── noema-tools-core/  # 工具核心: 错误类型、反馈
+│   ├── noema-tools-agent/ # 工具: Agent 注册与委托
+│   ├── noema-tools-build/ # 工具: 构建、测试、LSP
+│   ├── noema-tools-developer/ # 工具: 自主开发代理 (规划/执行/检查点)
+│   ├── noema-tools-executor/   # 工具: 任务执行
+│   ├── noema-tools-http/       # 工具: 共享 HTTP 客户端 (池/超时/统计)
+│   ├── noema-tools-llm/        # 工具: LLM 客户端与 provider
+│   ├── noema-tools-llm-contract/ # 工具: LLM 契约/测试替身 (LlmClient/Metis/Dummy)
+│   ├── noema-tools-llm-dynamic/  # 工具: 动态 LLM 客户端/路由/请求上下文
+│   ├── noema-tools-llm-provider/ # 工具: LLM provider 实现与 registry
+│   ├── noema-tools-openai/     # 工具: OpenAI 兼容 LLM/embedding 客户端
+│   ├── noema-tools-llm-tools/  # 工具: LLM 高阶工具 (oracle, momus)
+│   ├── noema-tools-mcp/        # 工具: MCP 服务器集成
+│   ├── noema-tools-scm/        # 工具: SCM (git) 操作
+│   ├── noema-tools-session/    # 工具: 会话管理
+│   ├── noema-tools-system/     # 工具: 系统操作 (文件、bash、web)
+│   ├── noema-tools-audit/      # 工具: 治理审计 (noema-audit)
+│   ├── noema-roadmap/     # 路线图/规划 (Project→Milestone→Phase→Goal)
+│   ├── noema-knowledge/   # 知识图谱与认知资产管理
+│   ├── noema-visual/      # 视觉感知与嵌入
+│   ├── noema-wasm-sdk/    # WASM 工具 SDK (guest crate)
+│   ├── noema-sandboxd/    # WASM 沙箱守护进程 (进程隔离)
+│   └── noema-bridge-api/  # Bridge API 定义
 ├── webui/                   # Web 仪表盘 (axum + HTMX + SSE)
 ├── evals/                   # 评测 (metis/momus/librarian/scribe/security)
 ├── book/                    # mdbook 文档
@@ -79,55 +79,55 @@ noema/
 
 | 任务 | 位置 | 备注 |
 |------|----------|-------|
-| 认知循环核心逻辑 | `crates/sisyphus-core/src/` | DAG 执行、cognitive loop |
-| TUI 界面 | `crates/sisyphus-cli/src/tui/` | ratatui 组件 |
-| gRPC 服务 | `crates/sisyphus-bridge/src/` | tonic services |
-| REST API | `crates/sisyphus-bridge/src/http/` | axum + OpenAPI 3.1（独立 sisyphus-api 已归档至 ide/api）|
+| 认知循环核心逻辑 | `crates/noema-core/src/` | DAG 执行、cognitive loop |
+| TUI 界面 | `crates/noema-cli/src/tui/` | ratatui 组件 |
+| gRPC 服务 | `crates/noema-bridge/src/` | tonic services |
+| REST API | `crates/noema-bridge/src/http/` | axum + OpenAPI 3.1（独立 noema-api 已归档至 ide/api）|
 | Web 仪表盘 | `webui/` | axum + HTMX + SSE |
 | Rust SDK | `ide/sdk/`（已归档） | REST 客户端；活跃 SDK 见 ide/python-sdk、ide/go-sdk、ide/typescript-sdk |
 | TypeScript SDK | `ide/typescript-sdk/` | vitest, npm 包，CI 跑 build + test |
 | VSCode 扩展 | `ide/vscode/` | TypeScript 扩展，本地开发 |
 | Zed 扩展 | `ide/zed/` | Rust 扩展（lib.rs + extension.toml），本地开发 |
 | 已归档 IDE | `ide/api/`, `ide/sdk/`, `ide/tauri/` | 历史方向冻结，不在 CI 范围内 |
-| 知识管理 | `crates/sisyphus-knowledge/` | KnowledgeGraph, AssetManager |
-| 战略规划 | `crates/sisyphus-roadmap/` | RoadmapManager, 里程碑生成 |
-| 沙箱守护进程 | `crates/sisyphus-sandboxd/` | gRPC 通信、进程隔离 |
-| 共享类型/traits | `crates/sisyphus-types/src/` | 核心类型, traits, errors |
-| 错误类型 | `crates/sisyphus-types-error/src/` | TypesError/ToolError/SandboxError/IntelError |
-| LLM traits | `crates/sisyphus-llm-traits/src/` | LlmClient/EmbeddingClient/BudgetProvider/usage_scope |
-| 时间工具 | `crates/sisyphus-time/src/` | now_iso UTC 时间戳 |
-| 目录工具 | `crates/sisyphus-dirs/src/` | home/config/skill/command 目录解析 |
-| 原子写/锁 | `crates/sisyphus-atomic-write/src/` | 原子写文件与 StorageLock |
-| 路线图类型 | `crates/sisyphus-roadmap-types/src/` | Milestone/Phase/GoalRef/Project 等数据类型 |
-| ToolSpec | `crates/sisyphus-tool-spec/src/` | ToolSpec 与预置工具模板 |
-| SOP 模型 | `crates/sisyphus-sop-model/src/` | graph/node/execution/CognitiveEvent/Notepad |
-| Experience | `crates/sisyphus-experience/src/` | ExperienceTuple/ExperienceBank/Retriever/Store |
-| Learning Types | `crates/sisyphus-learning-types/src/` | MetaLearningSample/LearningInsight/StrategyStats |
-| Meta Learner | `crates/sisyphus-meta-learner/src/` | MetaLearner 与学习样本持久化 |
-| Strategy Weights | `crates/sisyphus-strategy-weights/src/` | FederatedStrategyWeights/StrategySelectionConfig |
-| 配置 | `crates/sisyphus-config/src/` | Config, ProviderConfig, 加载/校验/env 覆盖 |
-| HTTP 统计 | `crates/sisyphus-http-stats/src/` | HttpClientStats 共享统计类型 |
-| Trace | `crates/sisyphus-trace/src/` | trace id 生成/校验/请求上下文 |
-| 熔断器 | `crates/sisyphus-circuit-breaker/src/` | CircuitState/BreakerConfig/CircuitBreaker |
-| 基准跟踪 | `crates/sisyphus-benchmark/src/` | ContinuousBenchmark, BaselineComparison, Timer |
-| 存储层 | `crates/sisyphus-mem/src/` | 持久化实现 |
-| 集成测试 | `crates/sisyphus-tests/` | 跨 crate 场景 |
-| 工具: 核心/反馈 | `crates/sisyphus-tools-core/` | ToolError, FeedbackStore |
-| 工具: Agent | `crates/sisyphus-tools-agent/` | Agent 注册、委托 |
-| 工具: 构建/LSP | `crates/sisyphus-tools-build/` | 构建命令、测试运行、LSP |
-| 工具: 开发者 | `crates/sisyphus-tools-developer/` | Developer、DevelopmentPlan、审批与检查点 |
-| 工具: 执行器 | `crates/sisyphus-tools-executor/` | 任务调度 |
-| 工具: HTTP | `crates/sisyphus-tools-http/` | 共享 HTTP 客户端、连接池、统计 |
-| 工具: LLM | `crates/sisyphus-tools-llm/` | LLM 门面（兼容再导出 contract/provider/dynamic/openai） |
-| 工具: LLM 契约 | `crates/sisyphus-tools-llm-contract/` | LlmClient 契约、Metis 分析、Dummy/Fixed 测试替身 |
-| 工具: LLM Dynamic | `crates/sisyphus-tools-llm-dynamic/` | DynamicLlmClient、ModelRouter、RequestContext |
-| 工具: LLM Provider | `crates/sisyphus-tools-llm-provider/` | Provider trait/实现与 registry/fallback |
-| 工具: OpenAI 客户端 | `crates/sisyphus-tools-openai/` | OpenAI 兼容 chat/embedding 客户端 |
-| 工具: LLM 高阶 | `crates/sisyphus-tools-llm-tools/` | Oracle, Momus, Metis, Librarian |
-| 工具: MCP | `crates/sisyphus-tools-mcp/` | MCP 服务器 |
-| 工具: SCM | `crates/sisyphus-tools-scm/` | git 操作 |
-| 工具: 会话 | `crates/sisyphus-tools-session/` | 会话管理 |
-| 工具: 系统 | `crates/sisyphus-tools-system/` | 文件、bash、web |
+| 知识管理 | `crates/noema-knowledge/` | KnowledgeGraph, AssetManager |
+| 战略规划 | `crates/noema-roadmap/` | RoadmapManager, 里程碑生成 |
+| 沙箱守护进程 | `crates/noema-sandboxd/` | gRPC 通信、进程隔离 |
+| 共享类型/traits | `crates/noema-types/src/` | 核心类型, traits, errors |
+| 错误类型 | `crates/noema-types-error/src/` | TypesError/ToolError/SandboxError/IntelError |
+| LLM traits | `crates/noema-llm-traits/src/` | LlmClient/EmbeddingClient/BudgetProvider/usage_scope |
+| 时间工具 | `crates/noema-time/src/` | now_iso UTC 时间戳 |
+| 目录工具 | `crates/noema-dirs/src/` | home/config/skill/command 目录解析 |
+| 原子写/锁 | `crates/noema-atomic-write/src/` | 原子写文件与 StorageLock |
+| 路线图类型 | `crates/noema-roadmap-types/src/` | Milestone/Phase/GoalRef/Project 等数据类型 |
+| ToolSpec | `crates/noema-tool-spec/src/` | ToolSpec 与预置工具模板 |
+| SOP 模型 | `crates/noema-sop-model/src/` | graph/node/execution/CognitiveEvent/Notepad |
+| Experience | `crates/noema-experience/src/` | ExperienceTuple/ExperienceBank/Retriever/Store |
+| Learning Types | `crates/noema-learning-types/src/` | MetaLearningSample/LearningInsight/StrategyStats |
+| Meta Learner | `crates/noema-meta-learner/src/` | MetaLearner 与学习样本持久化 |
+| Strategy Weights | `crates/noema-strategy-weights/src/` | FederatedStrategyWeights/StrategySelectionConfig |
+| 配置 | `crates/noema-config/src/` | Config, ProviderConfig, 加载/校验/env 覆盖 |
+| HTTP 统计 | `crates/noema-http-stats/src/` | HttpClientStats 共享统计类型 |
+| Trace | `crates/noema-trace/src/` | trace id 生成/校验/请求上下文 |
+| 熔断器 | `crates/noema-circuit-breaker/src/` | CircuitState/BreakerConfig/CircuitBreaker |
+| 基准跟踪 | `crates/noema-benchmark/src/` | ContinuousBenchmark, BaselineComparison, Timer |
+| 存储层 | `crates/noema-mem/src/` | 持久化实现 |
+| 集成测试 | `crates/noema-tests/` | 跨 crate 场景 |
+| 工具: 核心/反馈 | `crates/noema-tools-core/` | ToolError, FeedbackStore |
+| 工具: Agent | `crates/noema-tools-agent/` | Agent 注册、委托 |
+| 工具: 构建/LSP | `crates/noema-tools-build/` | 构建命令、测试运行、LSP |
+| 工具: 开发者 | `crates/noema-tools-developer/` | Developer、DevelopmentPlan、审批与检查点 |
+| 工具: 执行器 | `crates/noema-tools-executor/` | 任务调度 |
+| 工具: HTTP | `crates/noema-tools-http/` | 共享 HTTP 客户端、连接池、统计 |
+| 工具: LLM | `crates/noema-tools-llm/` | LLM 门面（兼容再导出 contract/provider/dynamic/openai） |
+| 工具: LLM 契约 | `crates/noema-tools-llm-contract/` | LlmClient 契约、Metis 分析、Dummy/Fixed 测试替身 |
+| 工具: LLM Dynamic | `crates/noema-tools-llm-dynamic/` | DynamicLlmClient、ModelRouter、RequestContext |
+| 工具: LLM Provider | `crates/noema-tools-llm-provider/` | Provider trait/实现与 registry/fallback |
+| 工具: OpenAI 客户端 | `crates/noema-tools-openai/` | OpenAI 兼容 chat/embedding 客户端 |
+| 工具: LLM 高阶 | `crates/noema-tools-llm-tools/` | Oracle, Momus, Metis, Librarian |
+| 工具: MCP | `crates/noema-tools-mcp/` | MCP 服务器 |
+| 工具: SCM | `crates/noema-tools-scm/` | git 操作 |
+| 工具: 会话 | `crates/noema-tools-session/` | 会话管理 |
+| 工具: 系统 | `crates/noema-tools-system/` | 文件、bash、web |
 | 构建/CI | `Makefile`, `.github/workflows/` | 构建命令和 CI pipeline |
 | 文档 | `book/`, `docs/adr/` | mdbook 和架构决策记录 |
 
@@ -157,11 +157,11 @@ noema/
 cargo check-all          # 检查全部（排除 bridge/sandbox）
 cargo build-all          # 构建全部
 cargo test-all           # 测试全部
-cargo check -p sisyphus-bridge   # 单独检查 bridge
-cargo test -p sisyphus-core --lib  # 快速测试 core
+cargo check -p noema-bridge   # 单独检查 bridge
+cargo test -p noema-core --lib  # 快速测试 core
 make test-core           # 完整 core 测试（含 wasmtime）
-cargo build --release -p sisyphus-cli  # 构建 release TUI
-cargo bench -p sisyphus-core   # 认知循环 benchmark
+cargo build --release -p noema-cli  # 构建 release TUI
+cargo bench -p noema-core   # 认知循环 benchmark
 make scan-flaky          # lib 测试重复扫描（排除 bridge/sandboxd/sandbox）
 make scan-flaky-bridge   # bridge no-sandbox 集成测试重复扫描（19 个测试文件）
 make scan-flaky-sandboxd # sandboxd 集成测试重复扫描（12 个用例，串行）
@@ -195,25 +195,25 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   **浮动 nightly**，而 cargo 按仓库 pin 去找 `nightly-2026-08-08`，两者不是
   同一个工具链 —— clippy / rustfmt / target 全装在用不到的那个上，cargo 报
   `not installed for the toolchain` 或 `can't find crate for core`。release 的
-  四个平台构建就是这样挂过一次。原生 `sisyphus-audit workflows` 现在会拒绝
+  四个平台构建就是这样挂过一次。原生 `noema-audit workflows` 现在会拒绝
   任何直写 `dtolnay/rust-toolchain@` 的 workflow，也会拒绝缺少 `[toolchain]`
   表头或 channel 浮动的 `rust-toolchain.toml`（CI `Audit sources` job 执行）。
-- **`- [x]` 现在是有门禁的**：`sisyphus-audit todo`（`make todo-audit`，CI
+- **`- [x]` 现在是有门禁的**：`noema-audit todo`（`make todo-audit`，CI
   `Audit sources`）要求每个勾选项附可解析证据——真实存在、带测试属性、未被
   `#[ignore]` 的 `path.rs::test_fn`，或真实存在的 `make` 目标 / `scripts/x.py`。
   无基线（`scripts/todo_baseline.txt` 已于减法首批删除，106 条无证据历史勾选已撤勾）：勾选必须附证据；确无自动化测试时写 `（无测试：理由）`，理由为空会被拦下。
-- **勾选证据还有语义门禁**：`sisyphus-audit todo-semantic`
+- **勾选证据还有语义门禁**：`noema-audit todo-semantic`
   （`make audit-todo-semantic`，CI `Audit sources`）查三类客观可判的退化——
   证据测试体里没有任何断言/失败期望信号（空壳证据）、含 `todo!()`/`unimplemented!()`
   的桩、以及同一测试被**不同章节**勾选项复用（同章节子条目复用合法）。
   确认属同一工作项的追踪条目时，在该条目里写 `（语义抽样豁免：理由）`；
   空理由会被拦下。它**不覆盖**「断言内容 ↔ 勾选语义是否对得上」，那部分仍是人工抽样。
-- **执行级 token 作用域 spawn 边界已门禁**：`sisyphus-audit llm-spawns`
+- **执行级 token 作用域 spawn 边界已门禁**：`noema-audit llm-spawns`
   （`make audit-llm-spawns`，CI `Audit sources`）要求 LLM 相关 crate 的非测试
   spawn 必须走 `spawn_in_scope`/`attach_scope`，或带 reason 的
   `// usage-scope: entry:<reason>` / `// usage-scope: no-llm:<reason>` marker；
   空 reason 视为未声明。该门禁随本次落地，共纳入 20 个文件（comment-only 变更）。
-- **测试固定可写路径已门禁**：`sisyphus-audit test-paths`
+- **测试固定可写路径已门禁**：`noema-audit test-paths`
   （`make audit-test-paths`，CI `Audit sources`）要求测试中的写调用
   （`fs::write` / `create_dir(_all)` / `remove_dir(_all)` / `File::create` /
   `fs::copy` / `fs::rename`）路径含唯一化成分（`tempdir()` / `process::id()` /
@@ -221,21 +221,21 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   相对路径写入会落在 **crate 根**，并发实例互踩、断言 panic 时残留源码树；
   固定临时名在并发实例下会互相删除对方目录。真实案例：`router_test.rs` 的
   `"test_router_verify.txt"`、`handle_metrics.rs` 的
-  `temp_dir().join("sisyphus_metrics_records_test")`、`cluster_integration`
+  `temp_dir().join("noema_metrics_records_test")`、`cluster_integration`
   的 per-node meta 目录（`1f14374e`）。函数参数等静态无法判定的路径不报；
   负向测试可用 `// audit-test-paths: <理由>` 行级豁免（空理由无效）。
 - **`cargo test-all` 不等于完整 workspace 验收**：该 alias 显式
-  `--exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude
-  sisyphus-sandboxd --exclude sisyphus-tests`（见 `.cargo/config.toml`），
-  这 4 个重型 crate 默认不参与。sisyphus-tests 属四重型、按 CONSTRAINTS 单独跑，
+  `--exclude noema-bridge --exclude noema-sandbox --exclude
+  noema-sandboxd --exclude noema-tests`（见 `.cargo/config.toml`），
+  这 4 个重型 crate 默认不参与。noema-tests 属四重型、按 CONSTRAINTS 单独跑，
   `default-members` 含它仅决定 cargo 无参默认范围，不改变此排除。需单独跑：
-  `cargo test -p sisyphus-tests -p sisyphus-sandbox -p sisyphus-sandboxd -p sisyphus-bridge`
+  `cargo test -p noema-tests -p noema-sandbox -p noema-sandboxd -p noema-bridge`
 - Bridge 默认绑定 `[::1]:50051`，有 IPv6→IPv4 自动回退
 - **cargo 的产物名是 target 名（`[[bin]] name`），不是包名**：
-  `sisyphus-cli` 包产出的是 `target/release/noema`（Noema 品牌后的 CLI bin target；包名仍为 `sisyphus-cli`）。release/nightly/ci 里
-  曾 9 处写成 `release/sisyphus-cli`，`cp` 直接 `No such file or directory`
+  `noema-cli` 包产出的是 `target/release/noema`（Noema 品牌后的 CLI bin target；包名仍为 `noema-cli`）。release/nightly/ci 里
+  曾 9 处写成 `release/noema-cli`，`cp` 直接 `No such file or directory`
   ——构建成功却判红，本地只 `cargo build` 时完全看不出来。
-  原生 `sisyphus-audit workflows` 现在会拿 workspace 实际 bin 名单校验
+  原生 `noema-audit workflows` 现在会拿 workspace 实际 bin 名单校验
   workflow 里所有 `target/.../release/<name>`（已接进 `make audit` 与 CI）
 - 内部 crate 的路径依赖均带显式 `version = "0.5.1"`，这是 `cargo package` 的
   硬性要求（缺 version 会报 “all dependencies must have a version
@@ -244,15 +244,15 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   依赖带显式 version，计数以实跑输出为准）。发版前跑 `make release-check`，见
   CONTRIBUTING §发布流程。
 - **发布策略（2026-11-17 决策）**：本仓库 crate 永不发布到 crates.io，仅本地
-  使用。35 个 manifest 已全覆盖 `publish = false`（`sisyphus-audit version` 门禁
+  使用。35 个 manifest 已全覆盖 `publish = false`（`noema-audit version` 门禁
   拦截回归）。`publish = false` 只阻止误发布，**不会**让 `cargo package`
   变得可用：它仍会去 crates.io 解析未发布的内部 path 依赖并报
   “no matching package named ... found”（与 CONTRIBUTING §发布流程的
   「已知限制」一致）。本仓库的发布产物是平台二进制 + Docker 镜像。
   若将来确需发布 crate，必须先整体发布内部 crate，或改用 workspace 依赖 +
   私有 registry。
-- Release 构建已验证：`cargo build --release -p sisyphus-bridge -p sisyphus-sandboxd`
-  均成功，产物可执行（`sisyphus-sandboxd --help` 正常）。
+- Release 构建已验证：`cargo build --release -p noema-bridge -p noema-sandboxd`
+  均成功，产物可执行（`noema-sandboxd --help` 正常）。
 - 全局 CLAUDE.md 通过 `@RTK.md` 引用 RTK token 优化工具
 
 ---
@@ -263,14 +263,14 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
 由 `noema rules load` 自动加载。
 
 ## agent: core-engineer (核心工程师)
-专注于 `sisyphus-core` 内核 crate：DAG 执行、认知循环和 SOP 编排。
+专注于 `noema-core` 内核 crate：DAG 执行、认知循环和 SOP 编排。
 
 ### 指令
 - 始终使用 `CoreError` 传播错误，不得使用 `String` 或 `unwrap()`
 - 为新的错误变体使用 `thiserror`；添加到现有的 `CoreError` 枚举中
 - 异步函数必须一致地使用 `tokio` 和 `async-trait`
 - 修改 `execute_with_cognition` 时，保持 “预测 → 执行 → 反思 → 演进” 的分解结构
-- 使用 `cargo bench -p sisyphus-core` 对认知循环的任何更改进行基准测试
+- 使用 `cargo bench -p noema-core` 对认知循环的任何更改进行基准测试
 
 ### 工具
 - read
@@ -279,7 +279,7 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
 - lsp_diagnostics
 
 ## agent: types-maintainer (类型维护员)
-负责 `sisyphus-types` 基础 crate：配置 (Config)、trait 和共享数据结构。
+负责 `noema-types` 基础 crate：配置 (Config)、trait 和共享数据结构。
 
 ### 指令
 - 未经审计所有工作区实现者，严禁更改 trait 签名
@@ -314,7 +314,7 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
 ### 指令
 - 集成测试放在 crate 根目录的 `tests/` 中，单元测试放在 `src/` 下的 `#[cfg(test)]` 中
 - 基准测试在 `benches/` 中使用 `criterion`
-- 关键 crate (`sisyphus-mem`, `sisyphus-bridge`, `sisyphus-sandbox`) 需要集成测试
+- 关键 crate (`noema-mem`, `noema-bridge`, `noema-sandbox`) 需要集成测试
 - 为公共 API 函数添加文档测试 (`/// ```rust`)
 - 在宣布迁移完成之前，运行 `cargo test --workspace`
 
@@ -325,7 +325,7 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
 - bash
 
 ## agent: bridge-engineer (桥接工程师)
-维护 gRPC 桥接服务 (`sisyphus-bridge`) 和外部集成。
+维护 gRPC 桥接服务 (`noema-bridge`) 和外部集成。
 
 ### 指令
 - 桥接地址默认为 `Config.bridge_address`；CLI 的 `--bridge` 标志可覆盖该地址
@@ -339,7 +339,7 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
 - glob
 - bash
 
-## agent: sisyphus (西西弗斯)
+## agent: noema (西西弗斯)
 主编排者。接收用户请求，将其分解为并行子任务，委派给专业代理，验证结果并合成最终答案。
 
 ### 指令

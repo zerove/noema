@@ -9,13 +9,13 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
-use sisyphus_config::{BudgetMode, Config};
-use sisyphus_sop_model::ToolExecutor;
-use sisyphus_tools_core::feedback::FeedbackStore;
-use sisyphus_tools_core::hook::HookRegistry;
-use sisyphus_tools_executor::executor::BuiltinToolExecutor;
-use sisyphus_tools_llm_contract::LlmClient;
-use sisyphus_tools_llm_dynamic::DynamicLlmClient;
+use noema_config::{BudgetMode, Config};
+use noema_sop_model::ToolExecutor;
+use noema_tools_core::feedback::FeedbackStore;
+use noema_tools_core::hook::HookRegistry;
+use noema_tools_executor::executor::BuiltinToolExecutor;
+use noema_tools_llm_contract::LlmClient;
+use noema_tools_llm_dynamic::DynamicLlmClient;
 
 // ── Schema Definitions ──────────────────────────────────────────
 
@@ -95,7 +95,7 @@ impl MockLlmClient {
 
 #[async_trait]
 impl LlmClient for MockLlmClient {
-    async fn generate(&self, prompt: &str) -> Result<String, sisyphus_types::TypesError> {
+    async fn generate(&self, prompt: &str) -> Result<String, noema_types::TypesError> {
         self.chat("", prompt, false).await
     }
 
@@ -104,7 +104,7 @@ impl LlmClient for MockLlmClient {
         system: &str,
         user: &str,
         _json_mode: bool,
-    ) -> Result<String, sisyphus_types::TypesError> {
+    ) -> Result<String, noema_types::TypesError> {
         // ── Librarian synthesis: must return 3-section structure, no input echo ──
         if system.contains("[Core Conclusions]")
             || system.contains("Librarian, Noema's knowledge synthesis")
@@ -168,8 +168,8 @@ impl LlmClient for MockLlmClient {
         )
     }
 
-    fn breaker(&self) -> sisyphus_circuit_breaker::CircuitBreaker {
-        sisyphus_circuit_breaker::CircuitBreaker::default()
+    fn breaker(&self) -> noema_circuit_breaker::CircuitBreaker {
+        noema_circuit_breaker::CircuitBreaker::default()
     }
 }
 
@@ -190,11 +190,11 @@ impl EvalRunner {
             Arc::new(MockLlmClient)
         } else {
             let cfg = Config {
-                llm: sisyphus_config::LlmConfig {
+                llm: noema_config::LlmConfig {
                     api_key,
                     endpoint,
                     model,
-                    embedding: sisyphus_config::EmbeddingConfig::default(),
+                    embedding: noema_config::EmbeddingConfig::default(),
                     budget_mode: BudgetMode::default(),
                     agents: std::collections::HashMap::new(),
                     categories: std::collections::HashMap::new(),

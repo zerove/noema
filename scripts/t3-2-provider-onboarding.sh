@@ -11,11 +11,11 @@
 # 用法：
 #   ./scripts/t3-2-provider-onboarding.sh [--cli ./target/debug/noema]
 #
-# 环境变量（优先 SISYPHUS_LLM_*，兼容旧名 LLM_*）：
-#   SISYPHUS_LLM_ENDPOINT / LLM_ENDPOINT  真实 provider 的 OpenAI 兼容端点
+# 环境变量（优先 NOEMA_LLM_*，兼容旧名 LLM_*）：
+#   NOEMA_LLM_ENDPOINT / LLM_ENDPOINT  真实 provider 的 OpenAI 兼容端点
 #                                         （默认 ollama 本地端点）
-#   SISYPHUS_LLM_MODEL    / LLM_MODEL     模型名（默认 qwen2.5-coder:3b）
-#   SISYPHUS_LLM_API_KEY  / LLM_API_KEY   API key（默认 ollama，本地服务不校验）
+#   NOEMA_LLM_MODEL    / LLM_MODEL     模型名（默认 qwen2.5-coder:3b）
+#   NOEMA_LLM_API_KEY  / LLM_API_KEY   API key（默认 ollama，本地服务不校验）
 #
 # A0 可达性探测会带上 Authorization: Bearer，因此需要密钥的云端点不会被误判为不可达。
 #
@@ -33,13 +33,13 @@ done
 
 if [ ! -x "$CLI" ]; then
   echo "error: CLI not found or not executable: $CLI" >&2
-  echo "hint: cargo build -p sisyphus-cli, or pass --cli <path>" >&2
+  echo "hint: cargo build -p noema-cli, or pass --cli <path>" >&2
   exit 2
 fi
 
-LLM_ENDPOINT="${SISYPHUS_LLM_ENDPOINT:-${LLM_ENDPOINT:-http://127.0.0.1:11434/v1/chat/completions}}"
-LLM_MODEL="${SISYPHUS_LLM_MODEL:-${LLM_MODEL:-qwen2.5-coder:3b}}"
-LLM_API_KEY="${SISYPHUS_LLM_API_KEY:-${LLM_API_KEY:-ollama}}"
+LLM_ENDPOINT="${NOEMA_LLM_ENDPOINT:-${LLM_ENDPOINT:-http://127.0.0.1:11434/v1/chat/completions}}"
+LLM_MODEL="${NOEMA_LLM_MODEL:-${LLM_MODEL:-qwen2.5-coder:3b}}"
+LLM_API_KEY="${NOEMA_LLM_API_KEY:-${LLM_API_KEY:-ollama}}"
 
 TMP_ROOT="${TMPDIR:-/tmp}/opencode"
 mkdir -p "$TMP_ROOT"
@@ -110,7 +110,7 @@ if ! probe_with_auth "${LLM_ENDPOINT%/chat/completions}/models" \
    && ! probe_with_auth -X POST -H 'content-type: application/json' \
         -d "{\"model\":\"$LLM_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_tokens\":1}" \
         "$LLM_ENDPOINT"; then
-  skip "A0 真实 provider 不可达（$LLM_ENDPOINT）—— 设 SISYPHUS_LLM_ENDPOINT/LLM_ENDPOINT 指向可用服务后重跑"
+  skip "A0 真实 provider 不可达（$LLM_ENDPOINT）—— 设 NOEMA_LLM_ENDPOINT/LLM_ENDPOINT 指向可用服务后重跑"
 else
   ok "A0 真实 provider 可达"
 

@@ -11,37 +11,37 @@
 # rustflags = ["-C", "link-args=-fuse-ld=mold"]
 
 [alias]
-# ── sisyphus-core 测试 ──────────────────────────────────
-ct-core    = "test -p sisyphus-core"
-ct-quick   = "test -p sisyphus-core --lib"
-ct-core-it = "test -p sisyphus-core --test cognitive_loop_test --test composite_test --test executor_test --test experience_test --test evolution_test --test synthesis_test"
-ct-core-min = "test -p sisyphus-core --lib --no-default-features"
+# ── noema-core 测试 ──────────────────────────────────
+ct-core    = "test -p noema-core"
+ct-quick   = "test -p noema-core --lib"
+ct-core-it = "test -p noema-core --test cognitive_loop_test --test composite_test --test executor_test --test experience_test --test evolution_test --test synthesis_test"
+ct-core-min = "test -p noema-core --lib --no-default-features"
 
-# ── sisyphus-tools 测试（子 crates） ────────────────────
-ct-tools   = "test -p sisyphus-tools-core -p sisyphus-tools-llm -p sisyphus-tools-scm -p sisyphus-tools-build -p sisyphus-tools-system -p sisyphus-tools-mcp -p sisyphus-tools-llm-tools -p sisyphus-tools-session -p sisyphus-tools-executor -p sisyphus-tools-agent"
+# ── noema-tools 测试（子 crates） ────────────────────
+ct-tools   = "test -p noema-tools-core -p noema-tools-llm -p noema-tools-scm -p noema-tools-build -p noema-tools-system -p noema-tools-mcp -p noema-tools-llm-tools -p noema-tools-session -p noema-tools-executor -p noema-tools-agent"
 
 # ── 全 workspace 检查/测试（排除 3 个 wasmtime 依赖 crate）
-#     sisyphus-bridge、sisyphus-sandbox、sisyphus-sandboxd、sisyphus-tests 属四重型、按 CONSTRAINTS.md 单独跑，default-members 含 sisyphus-tests 仅决定 cargo 无参默认范围，不改变此排除
-check-all  = "check --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests"
+#     noema-bridge、noema-sandbox、noema-sandboxd、noema-tests 属四重型、按 CONSTRAINTS.md 单独跑，default-members 含 noema-tests 仅决定 cargo 无参默认范围，不改变此排除
+check-all  = "check --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests"
 # `--all-targets` 会编译 tests/examples/benches；`check-all` 只编译 lib/bin，
 # 集成测试里的编译错误（如漏 `.await`）在本地快速循环和 pre-commit 都会漏掉。
-check-all-targets = "check --workspace --all-targets --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests"
-build-all  = "build --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests"
+check-all-targets = "check --workspace --all-targets --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests"
+build-all  = "build --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests"
 # `-j 1` 不是保险：本机 19.5 GiB 下默认并行链接多个测试二进制会 OOM
 # （`linking with cc failed`），见 Makefile 头部。别名无法设置环境变量，
 # 所以用等价的 `-j`；但**它传不进测试内部再拉起的嵌套 cargo**（如
 # `rust_tests`），那条路径仍需要 `make test-all` 的 CARGO_BUILD_JOBS=1。
-test-all   = "test --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests -j 1"
+test-all   = "test --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests -j 1"
 
 # ── 单独 crates ──────────────────────────────────────────
-ch-cli     = "check -p sisyphus-cli"
-ch-bridge  = "check -p sisyphus-bridge"
-ch-core    = "check -p sisyphus-core"
-ch-types   = "check -p sisyphus-types"
-ch-sandbox = "check -p sisyphus-sandbox"
-ch-sandboxd = "check -p sisyphus-sandboxd"
-ch-tests   = "check -p sisyphus-tests"
+ch-cli     = "check -p noema-cli"
+ch-bridge  = "check -p noema-bridge"
+ch-core    = "check -p noema-core"
+ch-types   = "check -p noema-types"
+ch-sandbox = "check -p noema-sandbox"
+ch-sandboxd = "check -p noema-sandboxd"
+ch-tests   = "check -p noema-tests"
 
 # ── Release ──────────────────────────────────────────────
-rel-cli    = "build --release -p sisyphus-cli"
-rel-bridge = "build --release -p sisyphus-bridge"
+rel-cli    = "build --release -p noema-cli"
+rel-bridge = "build --release -p noema-bridge"

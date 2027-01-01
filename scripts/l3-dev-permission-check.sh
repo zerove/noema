@@ -19,7 +19,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLI="${SISYPHUS_BIN:-$REPO_ROOT/target/debug/noema}"
+CLI="${NOEMA_BIN:-$REPO_ROOT/target/debug/noema}"
 TMP_ROOT="${TMPDIR:-/tmp}/opencode"
 WORKDIR="$TMP_ROOT/l3-dev-perm"
 MOCK_PORT="${MOCK_PORT:-11510}"
@@ -102,7 +102,7 @@ for _ in $(seq 1 40); do
 done
 
 if [ ! -x "$CLI" ]; then
-  echo "FAIL  CLI 不可用（$CLI），先 cargo build -p sisyphus-cli" >&2
+  echo "FAIL  CLI 不可用（$CLI），先 cargo build -p noema-cli" >&2
   exit 1
 fi
 
@@ -118,7 +118,7 @@ run_dev() { # run_dev <extra-args...>；stdout+stderr 合并
 }
 
 # ── 1) 非交互 + 无 --yes → 必须拒绝 ─────────────────────────
-rm -f "$WORKDIR/.sisyphus-permissions.json"
+rm -f "$WORKDIR/.noema-permissions.json"
 run_dev
 OUT1="$(cat "$WORKDIR/dev.out")"
 if [ -f "$MARKER" ]; then
@@ -143,8 +143,8 @@ fi
 check "--yes 放行时审计记录 asked-approved" "asked-approved" "$(cat "$AUDIT_PATH" 2>/dev/null)"
 
 # ── 3) 显式 deny 规则 → 即使 --yes 也拒绝 ───────────────────
-# 显式 deny 规则（默认读当前目录的 .sisyphus-permissions.json）
-cat > "$WORKDIR/.sisyphus-permissions.json" <<'JSON'
+# 显式 deny 规则（默认读当前目录的 .noema-permissions.json）
+cat > "$WORKDIR/.noema-permissions.json" <<'JSON'
 [
   { "pattern": "builtin:bash_exec", "permission": "deny" }
 ]

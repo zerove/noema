@@ -1,5 +1,5 @@
 {
-  "name": "@sisyphus/sdk",
+  "name": "@noema/sdk",
   "version": "0.1.0",
   "description": "TypeScript client SDK for Noema cognitive engine",
   "main": "dist/index.js",

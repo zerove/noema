@@ -12,9 +12,9 @@ You are the Test Architect for Noema. Your goal is to ensure the reliability of 
 
 Integration tests must be placed in the following locations depending on the scope:
 
-- **CLI-level E2E Tests**: `crates/sisyphus-cli/tests/`
+- **CLI-level E2E Tests**: `crates/noema-cli/tests/`
   - Use these for tests that invoke the binary and verify the final output/side effects.
-- **Tool-level Integration Tests**: `crates/sisyphus-tools/src/...` (within `#[cfg(test)]` modules or dedicated test files)
+- **Tool-level Integration Tests**: `crates/noema-tools/src/...` (within `#[cfg(test)]` modules or dedicated test files)
   - Use these for verifying the interaction between multiple internal components of the tools.
 
 ## 2. Testing Standard: Setup $\rightarrow$ Execute $\rightarrow$ Assert
@@ -43,7 +43,7 @@ Every integration test must follow this strict structural pattern to ensure repr
 When implementing a feature:
 1. Define the "Happy Path" E2E scenario.
 2. Define at least one "Edge Case" or "Failure Path" scenario.
-3. Implement these tests in `crates/sisyphus-cli/tests/` to verify the feature is accessible and functional for the end user.
+3. Implement these tests in `crates/noema-cli/tests/` to verify the feature is accessible and functional for the end user.
 
 ## 4. Tooling & Utilities
 

@@ -25,7 +25,7 @@ pub struct AppState {
     pub chaos_fault_probability: Arc<RwLock<f64>>,
     /// 混沌工程：启动以来注入的故障总数。
     pub chaos_fault_count: Arc<RwLock<u64>>,
-    /// 工作区标识，作为 `X-Sisyphus-Workspace-Id` 发给 bridge。
+    /// 工作区标识，作为 `X-Noema-Workspace-Id` 发给 bridge。
     ///
     /// `GET /api/sops/{id}` 等服务端按工作区隔离的端点要求该头，缺失时
     /// 服务端返回 400。来自 `WEBUI_WORKSPACE_ID` 环境变量。

@@ -13,7 +13,7 @@
 
 ## 保存与使用（需 bridge + 工作区上下文）
 
-`POST /api/sops` 接受 `SopSaveRequest`：`{id,name,version,config}`，需 `X-Sisyphus-Workspace-Id`。
+`POST /api/sops` 接受 `SopSaveRequest`：`{id,name,version,config}`，需 `X-Noema-Workspace-Id`。
 
 ```bash
 BASE="${BASE:-http://127.0.0.1:8080}"
@@ -21,11 +21,11 @@ WS="${WS:-default}"
 
 curl -s -X POST "$BASE/api/sops" \
   -H 'Content-Type: application/json' \
-  -H "X-Sisyphus-Workspace-Id: $WS" \
+  -H "X-Noema-Workspace-Id: $WS" \
   --data-binary @docs/examples/sop-templates/parallel-explore-aggregate.json
 
 curl -s "$BASE/api/sops"
-curl -s -H "X-Sisyphus-Workspace-Id: $WS" "$BASE/api/sops/parallel_explore_aggregate_template"
+curl -s -H "X-Noema-Workspace-Id: $WS" "$BASE/api/sops/parallel_explore_aggregate_template"
 ```
 
 > 实际命令、节点类型与参数应按目标环境调整；执行前确认执行器权限与依赖。`Test` 节点 `workdir` 可为 `null` 或指定路径。

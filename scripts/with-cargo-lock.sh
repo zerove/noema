@@ -6,12 +6,12 @@
 # `justrust profile` / `justrust show` 的 cargo startup 段）。
 #
 # 用法：
-#   scripts/with-cargo-lock.sh cargo check -p sisyphus-core
-#   scripts/with-cargo-lock.sh justrust test -p sisyphus-core --lib
+#   scripts/with-cargo-lock.sh cargo check -p noema-core
+#   scripts/with-cargo-lock.sh justrust test -p noema-core --lib
 #
 # 可用环境变量：
-#   SISYPHUS_CARGO_LOCK_FILE  覆盖锁文件路径（默认放在 git 目录下）
-#   SISYPHUS_CARGO_LOCK_TIMEOUT  传给 flock -w 的等待秒数
+#   NOEMA_CARGO_LOCK_FILE  覆盖锁文件路径（默认放在 git 目录下）
+#   NOEMA_CARGO_LOCK_TIMEOUT  传给 flock -w 的等待秒数
 set -euo pipefail
 
 if [[ $# -eq 0 ]]; then
@@ -24,12 +24,12 @@ if [[ -z "${CARGO_BUILD_JOBS:-}" ]]; then
   export CARGO_BUILD_JOBS=1
 fi
 
-lock_file="${SISYPHUS_CARGO_LOCK_FILE:-}"
+lock_file="${NOEMA_CARGO_LOCK_FILE:-}"
 if [[ -z "$lock_file" ]]; then
   if git_dir="$(git rev-parse --absolute-git-dir 2>/dev/null)"; then
-    lock_file="$git_dir/sisyphus-cargo.lock"
+    lock_file="$git_dir/noema-cargo.lock"
   else
-    lock_file="${TMPDIR:-/tmp}/sisyphus-cargo-$(id -u).lock"
+    lock_file="${TMPDIR:-/tmp}/noema-cargo-$(id -u).lock"
   fi
 fi
 
@@ -38,7 +38,7 @@ if ! command -v flock >/dev/null 2>&1; then
   exec "$@"
 fi
 
-if [[ -n "${SISYPHUS_CARGO_LOCK_TIMEOUT:-}" ]]; then
-  exec flock -w "$SISYPHUS_CARGO_LOCK_TIMEOUT" "$lock_file" "$@"
+if [[ -n "${NOEMA_CARGO_LOCK_TIMEOUT:-}" ]]; then
+  exec flock -w "$NOEMA_CARGO_LOCK_TIMEOUT" "$lock_file" "$@"
 fi
 exec flock "$lock_file" "$@"

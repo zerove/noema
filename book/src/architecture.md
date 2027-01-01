@@ -1,11 +1,11 @@
 # 架构总览
 
-Noema 以 **Rust 工作区** 组织，包含 **35 个成员**：`crates/` 下的 **33 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate），加上 `webui` 和 `evals`，每个成员负责一个明确的关注点：
+Noema 以 **Rust 工作区** 组织，包含 **35 个成员**：`crates/` 下的 **33 个 crate**（含 14 个 `noema-tools-*` 子 crate），加上 `webui` 和 `evals`，每个成员负责一个明确的关注点：
 
-- `sisyphus-bridge` — 入口点（HTTP/gRPC/REST API；独立 sisyphus-api 已归档至 ide/api）
-- `sisyphus-core` — 内核：DAG 执行器、编排、认知循环
-- `sisyphus-types` / `sisyphus-config` / `sisyphus-benchmark` / `sisyphus-intel` / `sisyphus-mem` / `sisyphus-sandbox` / `sisyphus-metrics` — 基础层
-- `sisyphus-roadmap` / `sisyphus-knowledge` / `sisyphus-visual` / `sisyphus-tools-*`（14 个）/ `sisyphus-cli` / `webui` — 能力与客户端
+- `noema-bridge` — 入口点（HTTP/gRPC/REST API；独立 noema-api 已归档至 ide/api）
+- `noema-core` — 内核：DAG 执行器、编排、认知循环
+- `noema-types` / `noema-config` / `noema-benchmark` / `noema-intel` / `noema-mem` / `noema-sandbox` / `noema-metrics` — 基础层
+- `noema-roadmap` / `noema-knowledge` / `noema-visual` / `noema-tools-*`（14 个）/ `noema-cli` / `webui` — 能力与客户端
 
 ## 依赖流向
 
@@ -43,27 +43,27 @@ graph TD
          └────┬─────┘
               ▼
      ┌────────────────┐
-     │   合成         │  sisyphus-intel
+     │   合成         │  noema-intel
      │   从目标生成 SOP│
      └───────┬────────┘
               ▼
      ┌────────────────┐
-     │ 执行 SOP      │  sisyphus-core (DAG runner)
-     │ (并行)        │  sisyphus-sandbox (WASM 工具)
+     │ 执行 SOP      │  noema-core (DAG runner)
+     │ (并行)        │  noema-sandbox (WASM 工具)
      └───────┬────────┘
               ▼
      ┌────────────────┐
-     │   模拟         │  sisyphus-intel (蒙特卡洛)
+     │   模拟         │  noema-intel (蒙特卡洛)
      │   结果         │
      └───────┬────────┘
               ▼
      ┌────────────────┐
-     │   反思         │  sisyphus-intel (偏差)
+     │   反思         │  noema-intel (偏差)
      │   比较         │
      └───────┬────────┘
               ▼
      ┌────────────────┐
-     │ 演进 SOP      │  sisyphus-intel (变异)
+     │ 演进 SOP      │  noema-intel (变异)
      │ 或收敛        │
      └───────┬────────┘
               │
@@ -104,7 +104,7 @@ WASM 沙箱有两种运行模式，由 `Config.sandbox.use_sandboxd` 控制：
 
 ```
 ┌───────────────┐     gRPC (IPC)     ┌──────────────────┐
-│   gRPC Bridge  │ ──────────────────> │ sisyphus-sandboxd │
+│   gRPC Bridge  │ ──────────────────> │ noema-sandboxd │
 │               │ <────────────────── │  (wasmtime)       │
 └───────────────┘     return result   └──────────────────┘
          │                                │
@@ -114,7 +114,7 @@ WASM 沙箱有两种运行模式，由 `Config.sandbox.use_sandboxd` 控制：
    子进程池                       燃料门控执行
 ```
 
-Bridge 启动时生成 `sisyphus-sandboxd` 作为受管子进程，优雅关闭时回收。通信通过本地 gRPC（tonic）通道进行，守护进程监听 `127.0.0.1:0`（临时端口）。
+Bridge 启动时生成 `noema-sandboxd` 作为受管子进程，优雅关闭时回收。通信通过本地 gRPC（tonic）通道进行，守护进程监听 `127.0.0.1:0`（临时端口）。
 
 **优势：**
 - 进程级隔离：sandboxd 崩溃不会拖垮 bridge。
@@ -123,7 +123,7 @@ Bridge 启动时生成 `sisyphus-sandboxd` 作为受管子进程，优雅关闭�
 - OOM 缓解：守护进程可在不中断 bridge 的情况下重启。
 
 **配置：**
-- `sandboxd_path`：`sisyphus-sandboxd` 二进制路径，默认为 `PATH` 搜索。
+- `sandboxd_path`：`noema-sandboxd` 二进制路径，默认为 `PATH` 搜索。
 - 守护进程通过自己的 gRPC 服务接收 `wasmtime` 执行请求，使用与 `ExecuteTool` 类似的契约。
 
 ## 架构决策记录

@@ -1,4 +1,4 @@
-# Sisyphus Professional Agents: Quantitative Capability Baseline Report
+# Noema Professional Agents: Quantitative Capability Baseline Report
 
 > ⚠ 历史基线（2026-06-24，llm_judge 迁移时点）。数值仅供趋势对比，当前水位以 `evals/runner.rs` 最新实跑输出为准。
 **Date**: 2026-06-24
@@ -6,7 +6,7 @@
 **Overall Score**: 0.86 / 1.0 (47/57 Cases Passed)
 
 ## 1. Executive Summary
-This report establishes the initial performance baseline for the Sisyphus orchestration suite. The audit transitioned from strict keyword matching to `llm_judge` (LLM-based semantic verification) to ensure that agents are measured on the *correctness* of their reasoning rather than the *exactness* of their vocabulary.
+This report establishes the initial performance baseline for the Noema orchestration suite. The audit transitioned from strict keyword matching to `llm_judge` (LLM-based semantic verification) to ensure that agents are measured on the *correctness* of their reasoning rather than the *exactness* of their vocabulary.
 
 The suite demonstrates high proficiency in high-complexity technical auditing and planning, while showing minor regressions in strict structural adherence and edge-case input handling.
 
@@ -63,4 +63,4 @@ The suite demonstrates high proficiency in high-complexity technical auditing an
 ---
 
 ## 5. Conclusion
-Sisyphus is currently **production-ready for high-complexity technical auditing and planning**, with its most critical specialized agents (SecurityOracle and Momus) performing at 100% accuracy. The remaining gaps are primarily cosmetic/structural and do not impact the underlying reasoning quality.
+Noema is currently **production-ready for high-complexity technical auditing and planning**, with its most critical specialized agents (SecurityOracle and Momus) performing at 100% accuracy. The remaining gaps are primarily cosmetic/structural and do not impact the underlying reasoning quality.

@@ -1,4 +1,4 @@
-# sisyphus-metrics — 可观测性
+# noema-metrics — 可观测性
 
 所有 Noema 操作的 Prometheus 指标 + `tracing` 结构化日志。
 
@@ -7,7 +7,7 @@
 在启动时调用一次，传入所需的 Prometheus 抓取端口：
 
 ```rust
-use sisyphus_metrics::init_metrics;
+use noema_metrics::init_metrics;
 
 // 在 http://0.0.0.0:9100/metrics 暴露指标
 init_metrics(9100)?;
@@ -16,22 +16,22 @@ init_metrics(9100)?;
 配置：
 - `metrics-exporter-prometheus` 在指定端口监听 HTTP
 - `tracing-subscriber` 支持 JSON 格式与 `RUST_LOG` 环境变量过滤
-- 默认日志级别：`info`，sisyphus crates：`debug`
+- 默认日志级别：`info`，noema crates：`debug`
 
 ## 指标仪表盘
 
 | 指标 | 类型 | 标签 | 说明 |
 |--------|------|--------|-------------|
-| `sisyphus_sop_executions_total` | Counter | `sop_id`, `status` | SOP 执行总次数 |
-| `sisyphus_sop_execution_duration_seconds` | Histogram | `sop_id` | SOP 执行时长 |
-| `sisyphus_wasm_executions_total` | Counter | `tool_id`, `status` | WASM 工具调用次数 |
-| `sisyphus_wasm_execution_duration_seconds` | Histogram | `tool_id` | WASM 执行时长 |
-| `sisyphus_mem_operations_total` | Counter | `operation`, `layer`, `status` | 缓存 get/set 操作 |
-| `sisyphus_cognitive_iterations_total` | Counter | `sop_id`, `converged` | 认知循环迭代次数 |
-| `sisyphus_reflections_total` | Counter | `sop_id` | 反思调用次数 |
-| `sisyphus_simulations_total` | Counter | `sop_id`, `succeeded` | 蒙特卡洛模拟次数 |
-| `sisyphus_evolutions_total` | Counter | `sop_id`, `evolved` | SOP 演进事件 |
-| `sisyphus_bridge_requests_total` | Counter | `success` | gRPC 请求计数 |
+| `noema_sop_executions_total` | Counter | `sop_id`, `status` | SOP 执行总次数 |
+| `noema_sop_execution_duration_seconds` | Histogram | `sop_id` | SOP 执行时长 |
+| `noema_wasm_executions_total` | Counter | `tool_id`, `status` | WASM 工具调用次数 |
+| `noema_wasm_execution_duration_seconds` | Histogram | `tool_id` | WASM 执行时长 |
+| `noema_mem_operations_total` | Counter | `operation`, `layer`, `status` | 缓存 get/set 操作 |
+| `noema_cognitive_iterations_total` | Counter | `sop_id`, `converged` | 认知循环迭代次数 |
+| `noema_reflections_total` | Counter | `sop_id` | 反思调用次数 |
+| `noema_simulations_total` | Counter | `sop_id`, `succeeded` | 蒙特卡洛模拟次数 |
+| `noema_evolutions_total` | Counter | `sop_id`, `evolved` | SOP 演进事件 |
+| `noema_bridge_requests_total` | Counter | `success` | gRPC 请求计数 |
 
 ## 记录
 

@@ -18,7 +18,7 @@
 `-pcpu` 榜首是 `beam.smp` 与 `podman`，都不是本项目进程。
 
 结论：load 39.83 由 Erlang/Ecto、podman、java、grafana 造成，
-**与本仓库无关**。同期 `sisyphus-tests` 的编译仍正常推进。
+**与本仓库无关**。同期 `noema-tests` 的编译仍正常推进。
 
 ## 与 flaky 的关系
 

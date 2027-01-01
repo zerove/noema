@@ -12,12 +12,12 @@ set -euo pipefail
 # 路径常量
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SERVICE_NAME="sisyphus-bridge"
-SERVICE_USER="sisyphus"
+SERVICE_NAME="noema-bridge"
+SERVICE_USER="noema"
 BIN_DIR="/usr/local/bin"
-CONFIG_DIR="/etc/sisyphus"
-DATA_DIR="/var/lib/sisyphus"
-LOG_DIR="/var/log/sisyphus"
+CONFIG_DIR="/etc/noema"
+DATA_DIR="/var/lib/noema"
+LOG_DIR="/var/log/noema"
 SERVICE_FILE_SRC="$SCRIPT_DIR/${SERVICE_NAME}.service"
 SERVICE_FILE_DST="/etc/systemd/system/${SERVICE_NAME}.service"
 
@@ -39,11 +39,11 @@ require_root() {
 }
 
 build_binary() {
-    log_info "编译 sisyphus-bridge（release 模式）..."
+    log_info "编译 noema-bridge（release 模式）..."
     cd "$REPO_ROOT"
-    cargo build --release -p sisyphus-bridge
-    if [[ ! -f target/release/sisyphus-bridge ]]; then
-        log_err "编译失败：找不到 target/release/sisyphus-bridge"
+    cargo build --release -p noema-bridge
+    if [[ ! -f target/release/noema-bridge ]]; then
+        log_err "编译失败：找不到 target/release/noema-bridge"
         exit 1
     fi
     log_info "编译成功"
@@ -51,8 +51,8 @@ build_binary() {
 
 install_binary() {
     log_info "安装二进制到 $BIN_DIR ..."
-    install -m 0755 target/release/sisyphus-bridge "$BIN_DIR/sisyphus-bridge"
-    log_info "已安装：$BIN_DIR/sisyphus-bridge"
+    install -m 0755 target/release/noema-bridge "$BIN_DIR/noema-bridge"
+    log_info "已安装：$BIN_DIR/noema-bridge"
 }
 
 setup_directories() {
@@ -100,7 +100,7 @@ enable_and_start() {
 }
 
 verify_health() {
-    local http_addr="${SISYPHUS_HTTP:-http://127.0.0.1:8080}"
+    local http_addr="${NOEMA_HTTP:-http://127.0.0.1:8080}"
     log_info "验证健康度端点 $http_addr/health/deep ..."
     if curl -sf --max-time 5 "$http_addr/health/deep" >/dev/null 2>&1; then
         log_info "健康度检查通过"

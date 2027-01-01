@@ -2,10 +2,10 @@
 
 > 范围：单节点/本地 bridge + TUI 的运行时可观测信号判读。集群控制面、WebUI 面板与
 > Prometheus 告警规则不在本文件内。
-> 事实来源：`crates/sisyphus-bridge/src/http/`（健康与指标端点）、
-> `crates/sisyphus-metrics/src/lib.rs`（阶段快照与指标名）、
-> `crates/sisyphus-cli/src/tui/`（`:health` / `:cogsum` 渲染）、
-> `crates/sisyphus-bridge/src/main.rs`（OTEL 初始化）。
+> 事实来源：`crates/noema-bridge/src/http/`（健康与指标端点）、
+> `crates/noema-metrics/src/lib.rs`（阶段快照与指标名）、
+> `crates/noema-cli/src/tui/`（`:health` / `:cogsum` 渲染）、
+> `crates/noema-bridge/src/main.rs`（OTEL 初始化）。
 > 阈值、字段与路径以代码为准；变更时同步更新本文件。
 
 ## 1. 先看哪里（观测面总览）
@@ -27,7 +27,7 @@
 
 > 鉴权：`/health*`、`/api/metrics`、`/api/http-client/stats`、`/api/events/health` 在公开路由；
 > `/api/cognitive/*` 等位于受保护路由（启用 JWT 时需带 token；TUI 通过 `with_bearer_auth` 自动附加）。
-> `/api/cognitive/*` 多数端点支持可选请求头 `X-Sisyphus-Workspace-Id`（缺省按 `default` 项目）。
+> `/api/cognitive/*` 多数端点支持可选请求头 `X-Noema-Workspace-Id`（缺省按 `default` 项目）。
 
 ## 2. 健康端点与 `:health` 判读
 
@@ -73,12 +73,12 @@
 - `tokens_total`：LLM 阶段 token **估算值**（`payload 字节数 / 4`，payload 不可见时用
   `DEFAULT_ESTIMATED_TOKENS_PER_CALL = 2000`）。
   - 只有 `predict` / `reflect` 会写入四阶段快照；`critique` 的 token 计入 token 预算用量
-    （`/api/metrics` 的 `sisyphus_token_budget_usage`），但**不在**四阶段快照中；
+    （`/api/metrics` 的 `noema_token_budget_usage`），但**不在**四阶段快照中；
     `execute` 阶段目前不产生 LLM token 记录（恒 0 属正常）。
 - 进程内聚合、全局共享（不带 `sop_id` 标签，避免高基数）、**重启归零**、无持久化。
-- 同源数据在 `/api/metrics` 中为 `sisyphus_cognitive_stage_executions_total{stage="..."}`、
-  `sisyphus_cognitive_stage_duration_seconds_total{stage="..."}`、
-  `sisyphus_cognitive_stage_tokens_total{stage="..."}`。
+- 同源数据在 `/api/metrics` 中为 `noema_cognitive_stage_executions_total{stage="..."}`、
+  `noema_cognitive_stage_duration_seconds_total{stage="..."}`、
+  `noema_cognitive_stage_tokens_total{stage="..."}`。
 
 ### 3.2 `:cogsum` 判读
 
@@ -99,7 +99,7 @@
 
 | 端点 | 实现 | 主要指标 |
 |---|---|---|
-| `GET /api/metrics`（REST HTTP 端口，默认 8080） | 手写文本（`sse_handlers/ops.rs`） | `sisyphus_http_*`、`sisyphus_uptime_seconds`、`sisyphus_sse_connections_active`、`sisyphus_chaos_faults_total`、`sisyphus_anomaly_log_entries`、`sisyphus_token_budget_*`、`sisyphus_executor_*`、`sisyphus_cognitive_stage_*{stage}` |
+| `GET /api/metrics`（REST HTTP 端口，默认 8080） | 手写文本（`sse_handlers/ops.rs`） | `noema_http_*`、`noema_uptime_seconds`、`noema_sse_connections_active`、`noema_chaos_faults_total`、`noema_anomaly_log_entries`、`noema_token_budget_*`、`noema_executor_*`、`noema_cognitive_stage_*{stage}` |
 | `GET http://<host>:<prometheus_port>/metrics`（默认 9100） | `metrics-exporter-prometheus`（`init_metrics` 安装） | `metrics` crate 宏记录的指标：`cognitive_loop_iterations_total`、`cognitive_loop_stages_total{sop_id,stage}`、`cognitive_loop_stage_duration_seconds`、`cognitive_loop_stage_tokens_total`、`sop_executions_total` 等 |
 
 - `init_metrics` 的返回值在 bridge 中被 `let _ =` 忽略：若 9100 端口被占用，Prometheus 导出端口起不来，
@@ -115,12 +115,12 @@
 [metrics.opentelemetry]
 enabled = false            # 默认 false；必须为 true 才会初始化导出
 endpoint = "http://localhost:4317"
-service_name = "sisyphus-bridge"
+service_name = "noema-bridge"
 sample_rate = 1.0          # 0.0 - 1.0
 ```
 
-环境变量：`SISYPHUS_METRICS_OTEL_ENABLED`、`SISYPHUS_METRICS_OTEL_ENDPOINT`、
-`SISYPHUS_METRICS_OTEL_SERVICE_NAME`、`SISYPHUS_METRICS_OTEL_SAMPLE_RATE`。
+环境变量：`NOEMA_METRICS_OTEL_ENABLED`、`NOEMA_METRICS_OTEL_ENDPOINT`、
+`NOEMA_METRICS_OTEL_SERVICE_NAME`、`NOEMA_METRICS_OTEL_SAMPLE_RATE`。
 
 ### 4.2 采样映射（bridge `main.rs`）
 
@@ -158,7 +158,7 @@ sample_rate = 1.0          # 0.0 - 1.0
 | `:health` 显示 DEGRADED（207） | 组件表 | `session_db degraded` → 检查 `path` 及父目录是否存在；`token_budget degraded` → 看 usage/cap 是否 ≥90% 或 exhausted；`shared_http absent` 不会导致 degraded |
 | `/health/ready` 503，但 `/health/live` 200 | `/health/ready` 的 `components` | 关键依赖（session_db 等）degraded；进程活着但不该接流量 |
 | `/health/deep` 207 而 `/health/ready` 200 | `components.token_budget` | 预期差异：readiness 不含 token_budget；预算降级不会摘流量 |
-| token budget exhausted / 高使用率 | `/api/metrics` 的 `sisyphus_token_budget_usage/capped/exhausted/remaining`；`:health` 顶栏 | 配置 `cognitive_loop.token_budget.cap` 与 `reserve_ratio`；耗尽后 critique 等 LLM 阶段会被跳过 |
+| token budget exhausted / 高使用率 | `/api/metrics` 的 `noema_token_budget_usage/capped/exhausted/remaining`；`:health` 顶栏 | 配置 `cognitive_loop.token_budget.cap` 与 `reserve_ratio`；耗尽后 critique 等 LLM 阶段会被跳过 |
 | 阶段指标全 0 | 是否重启过 bridge、是否跑过认知循环 | 计数为进程内快照，重启归零；未执行认知循环则为 0（非 bug） |
 | `execute` 的 `tokens_total` 恒 0 | §3.1 口径 | 目前仅 `predict` / `reflect` 写入四阶段 token；属已知口径 |
 | `:cogsum` 显示 NO DATA | `GET /api/cognitive/summary?limit=1000` | 无持久化认知决策记录，或 `sop_id` 过滤不匹配 |
@@ -173,8 +173,8 @@ sample_rate = 1.0          # 0.0 - 1.0
 
 - 阶段快照是**进程内全局聚合**（无 `sop_id` 维度），重启归零；要按 SOP 维度看，用 Prometheus 导出端点的
   `cognitive_loop_stages_total{sop_id,stage}`（需 9100 可达）。
-- `/api/metrics` 的 `sisyphus_cognitive_stage_*` 与 `/api/cognitive/stage-metrics` 同源
+- `/api/metrics` 的 `noema_cognitive_stage_*` 与 `/api/cognitive/stage-metrics` 同源
   （`cognitive_stage_snapshot()`），数值应一致；不一致说明进程不同或 bridge 版本不同。
-- token 口径不同：`sisyphus_token_budget_usage` 包含所有 LLM 阶段（含 `critique`、预测固定估算等），
+- token 口径不同：`noema_token_budget_usage` 包含所有 LLM 阶段（含 `critique`、预测固定估算等），
   阶段快照的 `tokens_total` 只汇总四阶段且仅 `predict` / `reflect` 有记录。
 - 本手册只做判读说明，不改变任何默认策略或阈值。

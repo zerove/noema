@@ -9,9 +9,9 @@ use zed_extension_api::{self as zed, lsp, Command, Result};
 const DEFAULT_BRIDGE_URL: &str = "http://localhost:8080";
 const BRIDGE_TIMEOUT_SECS: u64 = 10;
 
-struct SisyphusExtension;
+struct NoemaExtension;
 
-impl SisyphusExtension {
+impl NoemaExtension {
     fn new() -> Self {
         Self
     }
@@ -64,7 +64,7 @@ impl SisyphusExtension {
     }
 }
 
-impl zed::Extension for SisyphusExtension {
+impl zed::Extension for NoemaExtension {
     fn new() -> Self {
         Self::new()
     }
@@ -80,7 +80,7 @@ impl zed::Extension for SisyphusExtension {
     // 我们在此提供命令规格，Zed 可在可用时启动它（或使用用户提供的
     // shim）。
     //
-    // 语言服务器 ID: "sisyphus-lsp"
+    // 语言服务器 ID: "noema-lsp"
     //
     // 未安装二进制时服务器不会启动；不会向用户报错。
 
@@ -89,18 +89,18 @@ impl zed::Extension for SisyphusExtension {
         language_server_id: &zed::LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<Command> {
-        let sisyphus_bin = worktree
-            .which("sisyphus-lsp")
+        let noema_bin = worktree
+            .which("noema-lsp")
             .or_else(|| worktree.which("noema"))
             .ok_or_else(|| {
                 format!(
-                    "Noema LSP not found. Install via:\n  cargo install sisyphus-bridge\n\
-                     Then symlink or alias to `sisyphus-lsp` or ensure `noema` is on PATH."
+                    "Noema LSP not found. Install via:\n  cargo install noema-bridge\n\
+                     Then symlink or alias to `noema-lsp` or ensure `noema` is on PATH."
                 )
             })?;
 
         Ok(Command {
-            command: sisyphus_bin,
+            command: noema_bin,
             args: vec!["lsp".into()],
             env: worktree.shell_env(),
         })
@@ -158,8 +158,8 @@ impl zed::Extension for SisyphusExtension {
 
     // ── 斜杠命令 ──────────────────────────────
     //
-    // 通过 Zed 助手可用的内联命令 (/sisyphus-status、
-    // /sisyphus-exec、/sisyphus-search)。
+    // 通过 Zed 助手可用的内联命令 (/noema-status、
+    // /noema-exec、/noema-search)。
 
     fn complete_slash_command_argument(
         &self,
@@ -167,7 +167,7 @@ impl zed::Extension for SisyphusExtension {
         _args: Vec<String>,
     ) -> Result<Vec<zed::SlashCommandArgumentCompletion>, String> {
         match command.name.as_str() {
-            "sisyphus-exec" => {
+            "noema-exec" => {
                 // 建议 SOP ID
                 let sops: Vec<String> = Self::fetch_bridge::<Vec<String>>("/api/sops/list")
                     .unwrap_or_default();
@@ -180,7 +180,7 @@ impl zed::Extension for SisyphusExtension {
                     })
                     .collect())
             }
-            "sisyphus-search" => {
+            "noema-search" => {
                 // 自由文本搜索不做参数补全
                 Ok(vec![])
             }
@@ -195,12 +195,12 @@ impl zed::Extension for SisyphusExtension {
         _worktree: Option<&zed::Worktree>,
     ) -> Result<zed::SlashCommandOutput, String> {
         let output_text = match command.name.as_str() {
-            "sisyphus-status" => self.cmd_status(),
-            "sisyphus-exec" => {
+            "noema-status" => self.cmd_status(),
+            "noema-exec" => {
                 let sop_id = args.first().map(|s| s.as_str()).unwrap_or("default");
                 self.cmd_exec_sop(sop_id)
             }
-            "sisyphus-search" => {
+            "noema-search" => {
                 let query = args.join(" ");
                 self.cmd_search(&query)
             }
@@ -229,22 +229,22 @@ Noema 需要运行中的认知引擎 bridge 实例。
 
 ```sh
 # 安装 bridge（需要 Rust 工具链）
-cargo install sisyphus-bridge
+cargo install noema-bridge
 
 # 启动 bridge (默认 http://localhost:8080)
-sisyphus-bridge serve
+noema-bridge serve
 
 # (可选) 安装 LSP shim 以获取内联诊断
-cargo install sisyphus-lsp
+cargo install noema-lsp
 ```
 
 ## 配置
 
 默认情况下扩展连接到 `{}`。要使用自定义地址，请在启动
-Zed 前设置 `SISYPHUS_BRIDGE_URL` 环境变量：
+Zed 前设置 `NOEMA_BRIDGE_URL` 环境变量：
 
 ```sh
-export SISYPHUS_BRIDGE_URL=\"http://127.0.0.1:9090\"
+export NOEMA_BRIDGE_URL=\"http://127.0.0.1:9090\"
 zed
 ```
 
@@ -252,26 +252,26 @@ zed
 
 | 命令 | 说明 |
 |---|---|
-| `/sisyphus-status` | 显示 bridge 健康状态、版本、会话数 |
-| `/sisyphus-exec <sop-id>` | 按 ID 执行一个 SOP |
-| `/sisyphus-search <query>` | 搜索 Noema 记忆 |
+| `/noema-status` | 显示 bridge 健康状态、版本、会话数 |
+| `/noema-exec <sop-id>` | 按 ID 执行一个 SOP |
+| `/noema-search <query>` | 搜索 Noema 记忆 |
 
 ## LSP 诊断
 
-如果 `sisyphus-lsp`（或 `noema`）在您的 PATH 中，Zed 会将其作为
+如果 `noema-lsp`（或 `noema`）在您的 PATH 中，Zed 会将其作为
 语言服务器启动，并将 Noema 引擎的诊断内联显示在编辑器中。",
 
                 DEFAULT_BRIDGE_URL,
             )
             .into(),
             check: Box::new(|| {
-                // 检查 `noema` 或 `sisyphus-lsp` 是否可用
+                // 检查 `noema` 或 `noema-lsp` 是否可用
                 std::process::Command::new("noema")
                     .arg("--version")
                     .output()
                     .map(|o| o.status.success())
                     .or_else(|_| {
-                        std::process::Command::new("sisyphus-lsp")
+                        std::process::Command::new("noema-lsp")
                             .arg("--version")
                             .output()
                             .map(|o| o.status.success())
@@ -284,8 +284,8 @@ zed
 
 // ── 命令辅助函数 ────────────────────────────────
 
-impl SisyphusExtension {
-    /// `/sisyphus-status`: 显示 bridge 健康状态、版本、会话数。
+impl NoemaExtension {
+    /// `/noema-status`: 显示 bridge 健康状态、版本、会话数。
     fn cmd_status(&self) -> Result<String, String> {
         #[derive(serde::Deserialize)]
         struct Health {
@@ -317,7 +317,7 @@ impl SisyphusExtension {
         ))
     }
 
-    /// `/sisyphus-exec <sop_id>`: 执行一个 SOP 并返回结果。
+    /// `/noema-exec <sop_id>`: 执行一个 SOP 并返回结果。
     fn cmd_exec_sop(&self, sop_id: &str) -> Result<String, String> {
         #[derive(serde::Deserialize)]
         struct ExecResult {
@@ -347,10 +347,10 @@ impl SisyphusExtension {
         ))
     }
 
-    /// `/sisyphus-search <query>`: 搜索 Noema 记忆。
+    /// `/noema-search <query>`: 搜索 Noema 记忆。
     fn cmd_search(&self, query: &str) -> Result<String, String> {
         if query.is_empty() {
-            return Err("Usage: /sisyphus-search <query>".into());
+            return Err("Usage: /noema-search <query>".into());
         }
 
         #[derive(serde::Deserialize)]
@@ -388,4 +388,4 @@ impl SisyphusExtension {
     }
 }
 
-zed::register_extension!(SisyphusExtension);
+zed::register_extension!(NoemaExtension);

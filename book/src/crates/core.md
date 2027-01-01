@@ -1,18 +1,18 @@
-# sisyphus-core — 内核与编排
+# noema-core — 内核与编排
 
 核心 crate，编排整个认知循环，依赖所有其他 crate。
 
 ## 关键类型
 
-### `SisyphusKernel`
+### `NoemaKernel`
 
 认知循环的主要入口，持有所有子系统的引用：
 
 ```rust
-pub struct SisyphusKernel {
+pub struct NoemaKernel {
     pub state_store: Arc<dyn StateStore>,
     pub tool_executor: Arc<dyn ToolExecutor>,
-    pub intel: Arc<SisyphusIntel>,
+    pub intel: Arc<NoemaIntel>,
     pub synthesizer: Arc<dyn FlowSynthesizer>,
 }
 ```
@@ -70,13 +70,13 @@ pub fn resolve(composite: &CompositeGraph) -> Result<Vec<String>, String>;
 
 ## 基准二进制
 
-`cargo run --release -p sisyphus-core --bin integration_stress` 运行端到端进程内压力测试。
+`cargo run --release -p noema-core --bin integration_stress` 运行端到端进程内压力测试。
 
 ## 示例
 
 ```rust
-use sisyphus_core::{SisyphusKernel, Executor, SOPGraph, WasmSOPNode};
-use sisyphus_sandbox::WasmToolExecutor;
+use noema_core::{NoemaKernel, Executor, SOPGraph, WasmSOPNode};
+use noema_sandbox::WasmToolExecutor;
 use std::sync::Arc;
 
 // 构建单节点 SOP

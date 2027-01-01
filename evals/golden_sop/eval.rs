@@ -224,8 +224,8 @@ async fn main() -> anyhow::Result<()> {
     // P3-10 第二步：执行级评测数据通道。
     // 真实通过率/成本/迭代趋势需要真实合成管线接入，本步骤先建立 JSONL 历史记录，
     // 让 nightly 任务在结构检查后追加通过率/迭代数/耗时，便于趋势分析。
-    // 写入 .sisyphus/eval-history/golden-sop-{timestamp}.jsonl
-    let history_dir = std::path::Path::new(".sisyphus/eval-history");
+    // 写入 .noema/eval-history/golden-sop-{timestamp}.jsonl
+    let history_dir = std::path::Path::new(".noema/eval-history");
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())

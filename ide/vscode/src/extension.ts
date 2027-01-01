@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 
 // ── 类型定义 ──────────────────────────────────────────
 
-interface SisyphusConfig {
+interface NoemaConfig {
   baseUrl: string;
   authToken: string;
   refreshInterval: number;
@@ -62,8 +62,8 @@ interface LspDiagnostic {
 
 // ── 配置读取 ──────────────────────────────────
 
-function getConfig(): SisyphusConfig {
-  const cfg = vscode.workspace.getConfiguration('sisyphus');
+function getConfig(): NoemaConfig {
+  const cfg = vscode.workspace.getConfiguration('noema');
   return {
     baseUrl: cfg.get<string>('baseUrl', 'http://localhost:8080'),
     authToken: cfg.get<string>('authToken', ''),
@@ -142,7 +142,7 @@ function createStatusBarItem(context: vscode.ExtensionContext): vscode.StatusBar
       statusItem.backgroundColor = new vscode.ThemeColor('statusBarItem.prominentBackground');
     } catch {
       statusItem.text = '$(warning) Noema offline';
-      statusItem.tooltip = '无法连接 Noema bridge。请检查 config.sisyphus.baseUrl';
+      statusItem.tooltip = '无法连接 Noema bridge。请检查 config.noema.baseUrl';
       statusItem.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
     }
   };
@@ -159,7 +159,7 @@ function createStatusBarItem(context: vscode.ExtensionContext): vscode.StatusBar
   // 配置变更时重启轮询
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration('sisyphus')) startPolling();
+      if (e.affectsConfiguration('noema')) startPolling();
     }),
   );
 
@@ -194,7 +194,7 @@ class SessionTreeItem extends vscode.TreeItem {
 
     // 点击时执行的命令
     this.command = {
-      command: 'sisyphus.status',
+      command: 'noema.status',
       title: '查看会话详情',
       arguments: [session.id],
     };
@@ -246,7 +246,7 @@ class SessionTreeDataProvider implements vscode.TreeDataProvider<SessionTreeItem
 // ── Agent 面板 ────────────────────────────────────
 
 class AgentPanelProvider implements vscode.WebviewViewProvider {
-  public static readonly viewType = 'sisyphus.agentView';
+  public static readonly viewType = 'noema.agentView';
   private view?: vscode.WebviewView;
   private statusTimer: ReturnType<typeof setInterval> | undefined;
 
@@ -393,7 +393,7 @@ class AgentPanelProvider implements vscode.WebviewViewProvider {
 // ── DAG Webview 提供器 ───────────────────────────
 
 class DagWebviewProvider implements vscode.WebviewViewProvider {
-  public static readonly viewType = 'sisyphus.dagView';
+  public static readonly viewType = 'noema.dagView';
   private view?: vscode.WebviewView;
 
   resolveWebviewView(webviewView: vscode.WebviewView) {
@@ -446,7 +446,7 @@ class DagWebviewProvider implements vscode.WebviewViewProvider {
 // ── 扩展激活 ───────────────────────────
 
 export function activate(context: vscode.ExtensionContext) {
-  diagnosticCollection = vscode.languages.createDiagnosticCollection('sisyphus');
+  diagnosticCollection = vscode.languages.createDiagnosticCollection('noema');
   context.subscriptions.push(diagnosticCollection);
 
   // 带连接状态的状态栏
@@ -459,7 +459,7 @@ export function activate(context: vscode.ExtensionContext) {
 
   // 会话树数据提供器
   const sessionProvider = new SessionTreeDataProvider(context);
-  const sessionTreeView = vscode.window.createTreeView('sisyphus.sessionView', {
+  const sessionTreeView = vscode.window.createTreeView('noema.sessionView', {
     treeDataProvider: sessionProvider,
     showCollapseAll: false,
   });
@@ -467,13 +467,13 @@ export function activate(context: vscode.ExtensionContext) {
 
   // 命令注册
   context.subscriptions.push(
-    vscode.commands.registerCommand('sisyphus.status', async () => {
+    vscode.commands.registerCommand('noema.status', async () => {
       try {
         const h = await apiRequest<HealthResponse>('GET', '/health');
         const sessions = await apiRequest<SessionInfo[]>('GET', '/api/sessions');
         const agents = await apiRequest<AgentInfo[]>('GET', '/api/agents');
         const panel = vscode.window.createWebviewPanel(
-          'sisyphusStatus', 'Noema 状态', vscode.ViewColumn.One, {}
+          'noemaStatus', 'Noema 状态', vscode.ViewColumn.One, {}
         );
         const agentCount = Array.isArray(agents) ? agents.length : 0;
         panel.webview.html = `<!DOCTYPE html>
@@ -499,7 +499,7 @@ export function activate(context: vscode.ExtensionContext) {
       }
     }),
 
-    vscode.commands.registerCommand('sisyphus.newSession', async () => {
+    vscode.commands.registerCommand('noema.newSession', async () => {
       const name = await vscode.window.showInputBox({
         prompt: '会话名称',
         placeHolder: 'my-session',
@@ -513,7 +513,7 @@ export function activate(context: vscode.ExtensionContext) {
       } catch (e: any) { vscode.window.showErrorMessage(`创建失败: ${e.message}`); }
     }),
 
-    vscode.commands.registerCommand('sisyphus.searchMemory', async () => {
+    vscode.commands.registerCommand('noema.searchMemory', async () => {
       const query = await vscode.window.showInputBox({
         prompt: '搜索记忆',
         placeHolder: '搜索关键词...',
@@ -539,7 +539,7 @@ export function activate(context: vscode.ExtensionContext) {
       } catch (e: any) { vscode.window.showErrorMessage(`搜索失败: ${e.message}`); }
     }),
 
-    vscode.commands.registerCommand('sisyphus.executeSop', async () => {
+    vscode.commands.registerCommand('noema.executeSop', async () => {
       const sopId = await vscode.window.showInputBox({
         prompt: 'SOP ID',
         placeHolder: 'sop-id',
@@ -556,14 +556,14 @@ export function activate(context: vscode.ExtensionContext) {
       );
     }),
 
-    vscode.commands.registerCommand('sisyphus.showDag', async () => {
+    vscode.commands.registerCommand('noema.showDag', async () => {
       const sopId = await vscode.window.showInputBox({
         prompt: 'DAG 的 SOP ID',
         placeHolder: 'sop-id',
       });
       if (sopId) {
         const panel = vscode.window.createWebviewPanel(
-          'sisyphusDag', `DAG: ${sopId}`, vscode.ViewColumn.One, { enableScripts: true }
+          'noemaDag', `DAG: ${sopId}`, vscode.ViewColumn.One, { enableScripts: true }
         );
         try {
           const graph = await apiRequest<DagGraph>('GET', `/api/sops/${sopId}/dag`);
@@ -581,11 +581,11 @@ export function activate(context: vscode.ExtensionContext) {
       }
     }),
 
-    vscode.commands.registerCommand('sisyphus.refreshSessions', () => {
+    vscode.commands.registerCommand('noema.refreshSessions', () => {
       sessionProvider.refresh();
     }),
 
-    vscode.commands.registerCommand('sisyphus.deleteSession', async (sessionItem?: SessionTreeItem) => {
+    vscode.commands.registerCommand('noema.deleteSession', async (sessionItem?: SessionTreeItem) => {
       let sessionId: string | undefined;
       if (sessionItem && sessionItem.session) {
         sessionId = sessionItem.session.id;
@@ -612,11 +612,11 @@ export function activate(context: vscode.ExtensionContext) {
   // 配置变更监听
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration('sisyphus')) {
+      if (e.affectsConfiguration('noema')) {
         // 使用新配置重新触发状态更新
         // (状态栏监听器通过 createStatusBarItem 的 onDidChangeConfiguration 处理)
         // 若自动刷新配置变更，则刷新会话
-        if (e.affectsConfiguration('sisyphus.autoRefreshSessions')) {
+        if (e.affectsConfiguration('noema.autoRefreshSessions')) {
           const cfg = getConfig();
           if (cfg.autoRefreshSessions) {
             sessionProvider.refresh();

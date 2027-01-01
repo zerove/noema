@@ -10,7 +10,7 @@
 |-----------|-------------|-------|
 | **Rust** | `nightly-2026-08-08`（见 `rust-toolchain.toml`） | 版本由仓库 pin，`rustup` 会自动安装；不要手动装浮动 nightly（rustfmt 输出会漂移）。 |
 | **Go** | 1.21+ | 构建 Go SDK（`ide/go-sdk`）所需。 |
-| **Node.js** | 20+ | TypeScript SDK（`ide/typescript-sdk`）与 MCP 工具服务器（`crates/sisyphus-tools-mcp`）所需。 |
+| **Node.js** | 20+ | TypeScript SDK（`ide/typescript-sdk`）与 MCP 工具服务器（`crates/noema-tools-mcp`）所需。 |
 | **操作系统** | Linux / macOS | Windows 暂不支持 bridge 与 sandbox。 |
 
 安装 Rust（版本由 `rust-toolchain.toml` 决定，进入仓库目录后 `rustup` 会自动安装）：
@@ -43,7 +43,7 @@ make check-all
 make build-all
 ```
 
-> **注意：** 完整 `cargo check --workspace` 在内存低于 16 GB 的机器上可能 OOM，因为 `sisyphus-sandbox` 和 `sisyphus-bridge` 引入了 wasmtime/cranelift。日常开发请使用 `make check-all`（排除重型 crate）。
+> **注意：** 完整 `cargo check --workspace` 在内存低于 16 GB 的机器上可能 OOM，因为 `noema-sandbox` 和 `noema-bridge` 引入了 wasmtime/cranelift。日常开发请使用 `make check-all`（排除重型 crate）。
 
 ### 2. 配置
 
@@ -53,12 +53,12 @@ make build-all
 cp config.example.toml config.toml
 ```
 
-默认配置可直接使用位于 `http://localhost:8000/v1/chat/completions` 的 LLM 端点。设置 `SISYPHUS_LLM_API_KEY` 和 `SISYPHUS_LLM_ENDPOINT` 指向您的 LLM 提供商：
+默认配置可直接使用位于 `http://localhost:8000/v1/chat/completions` 的 LLM 端点。设置 `NOEMA_LLM_API_KEY` 和 `NOEMA_LLM_ENDPOINT` 指向您的 LLM 提供商：
 
 ```bash
-export SISYPHUS_LLM_API_KEY="your-api-key"
-export SISYPHUS_LLM_ENDPOINT="https://api.openai.com/v1/chat/completions"
-export SISYPHUS_LLM_MODEL="gpt-4o"
+export NOEMA_LLM_API_KEY="your-api-key"
+export NOEMA_LLM_ENDPOINT="https://api.openai.com/v1/chat/completions"
+export NOEMA_LLM_MODEL="gpt-4o"
 ```
 
 查看[配置](./configuration.md)页面了解所有可用选项。
@@ -68,20 +68,20 @@ export SISYPHUS_LLM_MODEL="gpt-4o"
 gRPC bridge 是引擎的主要入口，同时暴露 gRPC（端口 50051）与 HTTP REST（端口 8080）API：
 
 ```bash
-cargo run -p sisyphus-bridge
+cargo run -p noema-bridge
 ```
 
 默认情况下 bridge 监听 `http://[::1]:50051`（IPv6，自动回退 IPv4）。可用以下方式覆盖：
 
 ```bash
-cargo run -p sisyphus-bridge -- --address http://127.0.0.1:50051
+cargo run -p noema-bridge -- --address http://127.0.0.1:50051
 ```
 
 您会看到 bridge 已启动的日志输出：
 
 ```
-[2026-07-30T11:40:00Z INFO  sisyphus_bridge] Starting gRPC bridge on [::1]:50051
-[2026-07-30T11:40:00Z INFO  sisyphus_bridge] HTTP REST API on [::1]:8080
+[2026-07-30T11:40:00Z INFO  noema_bridge] Starting gRPC bridge on [::1]:50051
+[2026-07-30T11:40:00Z INFO  noema_bridge] HTTP REST API on [::1]:8080
 ```
 
 ### 4. 连接 TUI
@@ -89,13 +89,13 @@ cargo run -p sisyphus-bridge -- --address http://127.0.0.1:50051
 在另一个终端中启动终端用户界面（Terminal User Interface，TUI）：
 
 ```bash
-cargo run -p sisyphus-cli
+cargo run -p noema-cli
 ```
 
 如果 bridge 运行在非默认地址，通过 `--bridge` 标志指定：
 
 ```bash
-cargo run -p sisyphus-cli -- --bridge http://127.0.0.1:50051
+cargo run -p noema-cli -- --bridge http://127.0.0.1:50051
 ```
 
 TUI 连接 bridge 并显示主控制台。按 `Ctrl+N` 创建新会话，然后用自然语言输入一个目标。
@@ -152,13 +152,13 @@ curl http://[::1]:8080/v1/goals
 如果您将 Noema 作为库集成：
 
 ```rust
-use sisyphus_core::kernel::SisyphusKernel;
-use sisyphus_config::Config;
+use noema_core::kernel::NoemaKernel;
+use noema_config::Config;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config::from_file("config.toml")?;
-    let mut kernel = SisyphusKernel::new(config).await?;
+    let mut kernel = NoemaKernel::new(config).await?;
 
     let result = kernel.execute_goal("Create a file named hello.md").await?;
     println!("Result: {:?}", result);
@@ -173,11 +173,11 @@ Noema 拥有全面的测试套件，按不同范围使用以下命令：
 
 ```bash
 make test-all          # 运行全部测试（CI 等价）
-make test-core         # 完整 sisyphus-core 测试套件（含 wasmtime）
-make test-core-quick   # 仅 lib 的 sisyphus-core 测试（约 2 秒）
+make test-core         # 完整 noema-core 测试套件（含 wasmtime）
+make test-core-quick   # 仅 lib 的 noema-core 测试（约 2 秒）
 make test-tools        # 测试全部 10 个工具子 crate（仅 lib，快速）
-cargo test -p sisyphus-mem  # 存储层测试
-cargo bench -p sisyphus-core  # 认知循环基准测试
+cargo test -p noema-mem  # 存储层测试
+cargo bench -p noema-core  # 认知循环基准测试
 ```
 
 ## 下一步

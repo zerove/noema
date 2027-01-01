@@ -49,7 +49,7 @@ OUTPUT_DIR=/tmp/bench ./scripts/bench-dashboard.sh
 
 ## 贡献新 bench
 
-1. 在 `crates/sisyphus-core/benches/core_benches.rs` 加 bench 函数
+1. 在 `crates/noema-core/benches/core_benches.rs` 加 bench 函数
 2. 用 `#[bench]` 或 `c.bench_function("name", |b| b.iter(|| { ... }))` 标记
 3. 跑 `./scripts/bench-dashboard.sh` 验证 HTML 输出
 4. 提交 PR；CI 会自动跑并与 main baseline 比较

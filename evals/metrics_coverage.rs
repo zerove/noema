@@ -1,4 +1,4 @@
-//! ADR-007 §4 自动化: 量化 sisyphus_metrics 覆盖率, 识别未埋点的关键 crate。
+//! ADR-007 §4 自动化: 量化 noema_metrics 覆盖率, 识别未埋点的关键 crate。
 //!
 //! 输出每个生产 crate 的 metrics 使用情况 (helper 调用 / 内部 macro / tracing span),
 //! 并对没有埋点的 crate 给出警告, 列出值得埋点的关键 operation 类型。
@@ -14,7 +14,7 @@
 //! - 1: 发现应该埋点但未埋点的关键 crate
 //!
 //! ADR-007 §4 要求每个 production crate 至少有一条 metrics 埋点 (counter/gauge/histogram
-//! 或 sisyphus_metrics::* helper), 用于 Prometheus 抓取。
+//! 或 noema_metrics::* helper), 用于 Prometheus 抓取。
 
 use anyhow::Result;
 use serde::Serialize;
@@ -37,35 +37,35 @@ struct CrateReport {
 /// 关键 operation 模式, 每个 crate 至少应该有其中之一的埋点
 const KEY_OPS: &[(&str, &[&str])] = &[
     (
-        "sisyphus-bridge",
+        "noema-bridge",
         &["sop_execution", "bridge_request", "shutdown"],
     ),
     (
-        "sisyphus-core",
+        "noema-core",
         &["cognitive_loop", "dag_execution", "reflection"],
     ),
-    ("sisyphus-intel", &["simulation", "reflection", "evolution"]),
+    ("noema-intel", &["simulation", "reflection", "evolution"]),
     (
-        "sisyphus-mem",
+        "noema-mem",
         &["cache_hit", "cache_miss", "sql_query", "embedding_store"],
     ),
     (
-        "sisyphus-tools-llm",
+        "noema-tools-llm",
         &["llm_request", "token_usage", "error_rate"],
     ),
     (
-        "sisyphus-tools-executor",
+        "noema-tools-executor",
         &["command_execution", "tool_invoke"],
     ),
-    ("sisyphus-tools-mcp", &["mcp_request", "mcp_error"]),
-    ("sisyphus-sandbox", &["wasm_execution", "sandbox_init"]),
-    ("sisyphus-sandboxd", &["daemon_request", "wasm_load"]),
-    ("sisyphus-bridge", &["grpc_request", "auth_check"]),
-    ("sisyphus-knowledge", &["asset_query", "asset_save"]),
-    ("sisyphus-roadmap", &["milestone_update", "goal_complete"]),
-    ("sisyphus-cli", &["tui_event", "command_invoke"]),
-    ("sisyphus-types", &[]),
-    ("sisyphus-metrics", &[]),
+    ("noema-tools-mcp", &["mcp_request", "mcp_error"]),
+    ("noema-sandbox", &["wasm_execution", "sandbox_init"]),
+    ("noema-sandboxd", &["daemon_request", "wasm_load"]),
+    ("noema-bridge", &["grpc_request", "auth_check"]),
+    ("noema-knowledge", &["asset_query", "asset_save"]),
+    ("noema-roadmap", &["milestone_update", "goal_complete"]),
+    ("noema-cli", &["tui_event", "command_invoke"]),
+    ("noema-types", &[]),
+    ("noema-metrics", &[]),
 ];
 
 fn analyze_crate(crate_path: &Path) -> CrateReport {
@@ -82,7 +82,7 @@ fn analyze_crate(crate_path: &Path) -> CrateReport {
         return report;
     }
 
-    let helper_re = regex::Regex::new(r"\bsisyphus_metrics::\w+").unwrap();
+    let helper_re = regex::Regex::new(r"\bnoema_metrics::\w+").unwrap();
     let macro_re = regex::Regex::new(
         r"\b(counter|gauge|histogram|describe_counter|describe_gauge|describe_histogram)!\s*\(",
     )
@@ -166,8 +166,8 @@ fn main() -> Result<()> {
         );
         println!("{}", "-".repeat(78));
         let _total: usize = reports.len();
-        // Test-only crate: sisyphus-tests (#![cfg(test)]) excluded from coverage %
-        let test_only: &[&str] = &["sisyphus-tests"];
+        // Test-only crate: noema-tests (#![cfg(test)]) excluded from coverage %
+        let test_only: &[&str] = &["noema-tests"];
         let countable: Vec<_> =
             reports.values().filter(|r| !test_only.contains(&r.name.as_str())).collect();
         let with: usize = countable.iter().filter(|r| r.has_metrics).count();

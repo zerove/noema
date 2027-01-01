@@ -1,8 +1,8 @@
-# `sisyphus-knowledge` 模块架构分析
+# `noema-knowledge` 模块架构分析
 
 ## 1. 核心架构总结
 
-`sisyphus-knowledge` 模块旨在管理认知循环中产生的“认知资产”（Cognitive Assets，如工具、SOP、洞察、约束），并通过图结构描述它们之间的演进与依赖关系。
+`noema-knowledge` 模块旨在管理认知循环中产生的“认知资产”（Cognitive Assets，如工具、SOP、洞察、约束），并通过图结构描述它们之间的演进与依赖关系。
 
 ### 核心抽象
 *   **KnowledgeGraph (内存图结构)**:
@@ -33,4 +33,4 @@
 
 ---
 todo-audit:
-- [x] knowledge-module-exploration: 已经完成对 `crates/sisyphus-knowledge/src/` 的接口分析、架构总结及增强建议。证据参考本项目文档更新及 `crates/sisyphus-knowledge/src/lib.rs` 源码路径。
+- [x] knowledge-module-exploration: 已经完成对 `crates/noema-knowledge/src/` 的接口分析、架构总结及增强建议。证据参考本项目文档更新及 `crates/noema-knowledge/src/lib.rs` 源码路径。

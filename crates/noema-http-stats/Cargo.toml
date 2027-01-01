@@ -1,0 +1,11 @@
+[package]
+name = "noema-http-stats"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Shared HTTP client runtime stats type for Noema"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]

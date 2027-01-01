@@ -3,9 +3,9 @@
 #
 # 输出 JSON 到 docs/benchmarks/quality-metrics/<YYYY-MM-DD>-<commit>.json
 # 来源：
-#   - bridge /api/metrics（sisyphus_token_budget_usage / sisyphus_http_requests_total），
+#   - bridge /api/metrics（noema_token_budget_usage / noema_http_requests_total），
 #     未运行时记 null（不伪造）。指标名以 /api/metrics 实际 exposition 为准
-#     （旧文档里的 sisyphus_llm_requests_total / sisyphus_llm_tokens_total 并不存在）。
+#     （旧文档里的 noema_llm_requests_total / noema_llm_tokens_total 并不存在）。
 #   - 任务级指标（成功率/修复率/回归率/单任务耗时/token 成本）：由
 #     `noema metrics quality` 从任务记录目录聚合（记录由
 #     `noema verify --record <path>` 或 `noema dev --record <path>` 产生）；
@@ -24,7 +24,7 @@ Args:
 
 Env:
   BRIDGE_HTTP=http://127.0.0.1:15291   # bridge 未运行时采集为 unavailable
-  SISYPHUS_BIN=./target/debug/noema  # 用于聚合任务记录的 CLI
+  NOEMA_BIN=./target/debug/noema  # 用于聚合任务记录的 CLI
 EOF
 }
 
@@ -35,7 +35,7 @@ fi
 
 RECORDS_DIR="${1:-docs/benchmarks/quality-metrics/records}"
 BRIDGE_HTTP="${BRIDGE_HTTP:-http://127.0.0.1:15291}"
-SISYPHUS_BIN="${SISYPHUS_BIN:-./target/debug/noema}"
+NOEMA_BIN="${NOEMA_BIN:-./target/debug/noema}"
 COMMIT="$(git rev-parse --short HEAD)"
 STAMP="$(date -u +%Y-%m-%d)"
 OUT_DIR="docs/benchmarks/quality-metrics"
@@ -52,10 +52,10 @@ if curl -sf --max-time 2 "${BRIDGE_HTTP}/health" >/dev/null 2>&1; then
   # 端点是 /api/metrics（不是 /metrics）；失败时不能中断脚本（set -e）
   METRICS_JSON="$(curl -sf --max-time 5 "${BRIDGE_HTTP}/api/metrics" || true)"
   if [ -n "$METRICS_JSON" ]; then
-    token_budget_usage="$(printf '%s\n' "$METRICS_JSON" | awk '/^sisyphus_token_budget_usage /{print $NF; exit}')"
-    token_budget_capped="$(printf '%s\n' "$METRICS_JSON" | awk '/^sisyphus_token_budget_capped /{print $NF; exit}')"
-    token_budget_exhausted="$(printf '%s\n' "$METRICS_JSON" | awk '/^sisyphus_token_budget_exhausted /{print $NF; exit}')"
-    http_requests_total="$(printf '%s\n' "$METRICS_JSON" | awk '/^sisyphus_http_requests_total /{print $NF; exit}')"
+    token_budget_usage="$(printf '%s\n' "$METRICS_JSON" | awk '/^noema_token_budget_usage /{print $NF; exit}')"
+    token_budget_capped="$(printf '%s\n' "$METRICS_JSON" | awk '/^noema_token_budget_capped /{print $NF; exit}')"
+    token_budget_exhausted="$(printf '%s\n' "$METRICS_JSON" | awk '/^noema_token_budget_exhausted /{print $NF; exit}')"
+    http_requests_total="$(printf '%s\n' "$METRICS_JSON" | awk '/^noema_http_requests_total /{print $NF; exit}')"
     token_budget_usage="${token_budget_usage:-null}"
     token_budget_capped="${token_budget_capped:-null}"
     token_budget_exhausted="${token_budget_exhausted:-null}"
@@ -67,19 +67,19 @@ fi
 # 失败必须可见（ADR-021）：二进制旧于聚合源码时静默产出旧口径结果（轮转前
 # 扁平读取），比直接报错更危险；此处显式警告。
 TASK_METRICS_JSON="null"
-if [ -x "$SISYPHUS_BIN" ]; then
-  SRC_STAMP="$(stat -c %Y crates/sisyphus-cli/src/handle_metrics.rs 2>/dev/null || echo 0)"
-  BIN_STAMP="$(stat -c %Y "$SISYPHUS_BIN" 2>/dev/null || echo 0)"
+if [ -x "$NOEMA_BIN" ]; then
+  SRC_STAMP="$(stat -c %Y crates/noema-cli/src/handle_metrics.rs 2>/dev/null || echo 0)"
+  BIN_STAMP="$(stat -c %Y "$NOEMA_BIN" 2>/dev/null || echo 0)"
   if [ "$BIN_STAMP" -lt "$SRC_STAMP" ]; then
-    echo "warn: ${SISYPHUS_BIN} 旧于 handle_metrics.rs（聚合递归修复未编译进去）；先 cargo build -p sisyphus-cli" >&2
+    echo "warn: ${NOEMA_BIN} 旧于 handle_metrics.rs（聚合递归修复未编译进去）；先 cargo build -p noema-cli" >&2
   fi
-  if TASK_METRICS_JSON="$("$SISYPHUS_BIN" metrics quality --records "$RECORDS_DIR" --json 2>/dev/null)"; then
+  if TASK_METRICS_JSON="$("$NOEMA_BIN" metrics quality --records "$RECORDS_DIR" --json 2>/dev/null)"; then
     :
   else
     TASK_METRICS_JSON="null"
   fi
 else
-  echo "note: ${SISYPHUS_BIN} 不可用，任务级指标记为 null" >&2
+  echo "note: ${NOEMA_BIN} 不可用，任务级指标记为 null" >&2
 fi
 
 python3 - "$BRIDGE_HTTP" "$COMMIT" "$STAMP" "$bridge_up" "$token_budget_usage" \
@@ -134,7 +134,7 @@ metrics = {
     "bridge_http": bridge_http,
     "bridge_metrics_available": bridge_up == "true",
     # 指标名取自 bridge /api/metrics 的真实契约（此前脚本里的
-    # sisyphus_llm_requests_total / sisyphus_llm_tokens_total 并不存在，
+    # noema_llm_requests_total / noema_llm_tokens_total 并不存在，
     # 会导致 bridge 在线时仍恒为 null）。
     "token_budget_usage": as_int(token_budget_usage),
     "token_budget_capped": as_int(token_budget_capped),

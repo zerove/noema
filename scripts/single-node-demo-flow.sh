@@ -30,7 +30,7 @@ hr "2) SOP 发现与详情（REST）"
 echo "-- GET /api/sops --"
 curl -fsS "$BASE/api/sops"; echo
 echo "-- GET /api/sops/$SOP_ID --"
-curl -fsS -H "X-Sisyphus-Workspace-Id: $WS" "$BASE/api/sops/$SOP_ID"; echo
+curl -fsS -H "X-Noema-Workspace-Id: $WS" "$BASE/api/sops/$SOP_ID"; echo
 
 hr "3) SOP 执行（CLI 直接路径，经 gRPC bridge）"
 echo "CLI=$CLI BRIDGE_GRPC=$BRIDGE_GRPC SOP_ID=$SOP_ID"
@@ -50,7 +50,7 @@ if [ "${TEST_GOAL:-0}" = "1" ]; then
   set +e
   RESP=$(curl -sS -X POST "$BASE/api/execute/goal" \
     -H "Content-Type: application/json" \
-    -H "X-Sisyphus-Workspace-Id: $WS" \
+    -H "X-Noema-Workspace-Id: $WS" \
     -d "{\"goal\":\"${GOAL_TEXT}\",\"sop_id\":\"${SOP_ID}\",\"project_id\":\"${WS}\"}")
   GRC=$?
   set -e

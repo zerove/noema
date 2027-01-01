@@ -27,7 +27,7 @@ labels: bug
 - Rust toolchain: <!-- `rustc --version` 输出 -->
 - Noema 版本: <!-- bridge / cli 的 commit hash 或 tag -->
 - LLM provider: <!-- OpenAI / Anthropic / 本地 -->
-- 启动命令: <!-- e.g. `cargo run -p sisyphus-bridge` -->
+- 启动命令: <!-- e.g. `cargo run -p noema-bridge` -->
 
 ## 日志
 

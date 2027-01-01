@@ -11,8 +11,8 @@ env:
   RUSTFLAGS: "-C debuginfo=0"
 
 # ── Rust workspace ──────────────────────────────────────────────────────
-# Heavy crates (wasmtime transitive): sisyphus-sandbox, sisyphus-sandboxd, sisyphus-tests
-# Semi-heavy: sisyphus-bridge (default features enable sandbox)
+# Heavy crates (wasmtime transitive): noema-sandbox, noema-sandboxd, noema-tests
+# Semi-heavy: noema-bridge (default features enable sandbox)
 #
 # Per-crate isolation strategy to avoid CI OOM on 7GB runners:
 #   cargo --workspace --exclude <heavy>  →  lightweight batch
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v5
       # 工具链来自 rust-toolchain.toml（由 setup-rust 读取），不在这里写死版本。
       # 只有一个来源是刻意的：rustfmt 的换行启发式随 nightly 漂移，2026-11 的
-      # nightly 会把 crates/sisyphus-bridge/src/http/mod.rs 里 `.route(...)` 链
+      # nightly 会把 crates/noema-bridge/src/http/mod.rs 里 `.route(...)` 链
       # 改写成多行，而仓库现状（stable 1.99.1 与 nightly-2026-08-08 都判定为
       # 单行）是单行 → 「本地 fmt 绿、CI fmt 红」。升级工具链时改
       # rust-toolchain.toml 一处即可，所有 workflow 自动跟随。
@@ -63,8 +63,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build native audit tool
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
-        run: cargo build -p sisyphus-tools-audit --bin sisyphus-audit && cp target/debug/sisyphus-audit "$AUDIT_BIN"
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
+        run: cargo build -p noema-tools-audit --bin noema-audit && cp target/debug/noema-audit "$AUDIT_BIN"
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -72,7 +72,7 @@ jobs:
       # 是因为末尾的 check-jsonschema 经 pip 安装。
       - name: Scan for source files never referenced by any crate
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" orphans
           "$AUDIT_BIN" orphans --self-check
@@ -81,20 +81,20 @@ jobs:
       # 而 schema 校验与 audit_workflows 都看不出这种「值被截断」。
       - name: "Audit #[ignore] reasons"
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" ignored
           "$AUDIT_BIN" ignored --self-check
       - name: Audit process-global state in tests
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: '"$AUDIT_BIN" test-global-state'
       # 测试固定可写路径门禁：写调用（fs::write/create_dir/remove_dir_all/...）
       # 的路径必须唯一化（tempdir/pid/时间戳）。相对路径会写进 crate 根，
       # 并发实例互踩；断言 panic 时 cleanup 被跳过，文件残留在源码树。
       - name: Audit fixed writable paths in tests
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" test-paths
           "$AUDIT_BIN" test-paths --self-check
@@ -104,7 +104,7 @@ jobs:
       # 无基线：勾选必须附证据，新增勾选无证据即红。
       - name: Audit TODO checkbox evidence
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" todo
           "$AUDIT_BIN" todo --self-check
@@ -114,7 +114,7 @@ jobs:
       # 其余语义相关性仍是人工抽样；脚本 docstring 明确写了它不覆盖什么。
       - name: Audit TODO evidence semantics
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" todo-semantic
           "$AUDIT_BIN" todo-semantic --self-check
@@ -122,7 +122,7 @@ jobs:
       # 的非测试源码内每个 spawn 必须走 scope 原语或带 reason 的 usage-scope marker。
       - name: Audit LLM spawn scope declarations
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" llm-spawns
           "$AUDIT_BIN" llm-spawns --self-check
@@ -132,7 +132,7 @@ jobs:
       # 基线外的新重复组与旧组混入新成员直接拦截。
       - name: Audit duplicated implementations (AST)
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" dup-scan
           "$AUDIT_BIN" dup-scan --self-check
@@ -153,7 +153,7 @@ jobs:
       # 不带版本参数时以当前 workspace 版本为基准；同时跑判别用例自检。
       - name: Audit manifest version consistency
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" bump-version --check
           "$AUDIT_BIN" bump-version --self-check
@@ -162,7 +162,7 @@ jobs:
       # checkout 出来的文本，不需要编译，几秒就能跑完。
       - name: Audit workflow step references
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" workflows
           "$AUDIT_BIN" workflows --self-check
@@ -173,7 +173,7 @@ jobs:
       # 因此静默失败了很久。
       - name: Audit Dockerfile deps layer vs workspace
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" dockerfile
           "$AUDIT_BIN" dockerfile --self-check
@@ -184,7 +184,7 @@ jobs:
       # 只在用户 `docker pull` 那一刻变成 404。
       - name: Audit Docker release contract
         env:
-          AUDIT_BIN: ${{ runner.temp }}/sisyphus-audit
+          AUDIT_BIN: ${{ runner.temp }}/noema-audit
         run: |
           "$AUDIT_BIN" docker-release
           "$AUDIT_BIN" docker-release --self-check
@@ -234,10 +234,10 @@ jobs:
       - run: |
           cargo clippy \
             --workspace \
-            --exclude sisyphus-sandbox \
-            --exclude sisyphus-sandboxd \
-            --exclude sisyphus-tests \
-            --exclude sisyphus-bridge \
+            --exclude noema-sandbox \
+            --exclude noema-sandboxd \
+            --exclude noema-tests \
+            --exclude noema-bridge \
             -- -A clippy::double-must-use -D warnings
 
   # ── Lint: heavy crates (isolated to avoid OOM) ─────────────────────
@@ -252,7 +252,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
-      # eval-runner 传递依赖 sisyphus-bridge-api，后者的 build script 需要 protoc
+      # eval-runner 传递依赖 noema-bridge-api，后者的 build script 需要 protoc
       # 生成 gRPC 桩。缺这一步时 `cargo test -p eval-runner --bin no-panic-check`
       # 在编译阶段就死在 `Could not find protoc`，no-panic 扫描根本没机会跑。
       - uses: ./.github/actions/setup-protoc
@@ -264,7 +264,7 @@ jobs:
           # webui 与 crates 同为生产代码；evals/ 是评测工具链（benchmark/demo
           # 失败时 panic 是期望行为），不在生产路径门禁范围内。
           cargo run -p eval-runner --bin no-panic-check -- \
-            --baseline .sisyphus/quality/panic-baseline.json crates/ webui/
+            --baseline .noema/quality/panic-baseline.json crates/ webui/
 
   # ── T4.3: evals 子集入 CI（稳定 case，无外部 LLM 依赖）────────
   # 选取 criteria 全为 keyword/regex 的稳定 case 子集，在 mock LLM 下运行，
@@ -277,7 +277,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
-      # eval-runner 传递依赖 sisyphus-bridge-api，其 build script 需要 protoc
+      # eval-runner 传递依赖 noema-bridge-api，其 build script 需要 protoc
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - name: P3 schema/contract smoke (read-only)
@@ -319,7 +319,7 @@ jobs:
   lint-sandbox:
     timeout-minutes: 25
     name: Lint Sandbox
-    # 成本观察（ADR-021 后续）：本 job 冷构建含 wasmtime（sisyphus-sandbox
+    # 成本观察（ADR-021 后续）：本 job 冷构建含 wasmtime（noema-sandbox
     # 直接依赖），首跑常 > 10min。先观察 2 个迭代：若持续 > 15min，
     # 拆到 nightly 专用 job，避免拖慢 PR 门禁。
     runs-on: ubuntu-latest
@@ -331,7 +331,7 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo clippy -p sisyphus-sandbox -- -A clippy::double-must-use -D warnings
+      - run: cargo clippy -p noema-sandbox -- -A clippy::double-must-use -D warnings
 
   lint-tests:
     timeout-minutes: 20
@@ -345,7 +345,7 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo clippy -p sisyphus-tests -- -A clippy::double-must-use -D warnings
+      - run: cargo clippy -p noema-tests -- -A clippy::double-must-use -D warnings
 
   lint-sandboxd:
     timeout-minutes: 25
@@ -359,7 +359,7 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo clippy -p sisyphus-sandboxd -- -A clippy::double-must-use -D warnings
+      - run: cargo clippy -p noema-sandboxd -- -A clippy::double-must-use -D warnings
 
   # ── Bridge (no sandbox) — trait abstraction layer, no wasmtime ─────
   # ── CONSTRAINTS 唯一入口本地对齐（make check-all 的 CI 等价段） ─────
@@ -388,10 +388,10 @@ jobs:
       - run: |
           cargo clippy \
             --workspace \
-            --exclude sisyphus-sandbox \
-            --exclude sisyphus-sandboxd \
-            --exclude sisyphus-tests \
-            --exclude sisyphus-bridge \
+            --exclude noema-sandbox \
+            --exclude noema-sandboxd \
+            --exclude noema-tests \
+            --exclude noema-bridge \
             -- -A clippy::double-must-use -D warnings
       - run: cargo deny check
       - run: cargo machete crates webui evals
@@ -408,11 +408,11 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo check -p sisyphus-bridge --no-default-features
-      - run: cargo clippy -p sisyphus-bridge --no-default-features -- -A clippy::double-must-use -D warnings
+      - run: cargo check -p noema-bridge --no-default-features
+      - run: cargo clippy -p noema-bridge --no-default-features -- -A clippy::double-must-use -D warnings
       # 注意：sandboxd_client 的三条端到端契约测试都标了 `#[ignore]`，CI 不传
-      # `--include-ignored`，因此这里**不需要**构建 sisyphus-sandboxd 二进制。
-      - run: cargo test -p sisyphus-bridge --no-default-features --lib
+      # `--include-ignored`，因此这里**不需要**构建 noema-sandboxd 二进制。
+      - run: cargo test -p noema-bridge --no-default-features --lib
 
   # ── Bridge integration tests (no sandbox, --no-default-features) ─────
   bridge-integration-test:
@@ -452,8 +452,8 @@ jobs:
             sse_live_contract \
             strategy_weights_rest_test \
             topology_rest_test; do
-            echo "::group::cargo test -p sisyphus-bridge --no-default-features --test ${t}"
-            cargo test -p sisyphus-bridge --no-default-features --test "${t}"
+            echo "::group::cargo test -p noema-bridge --no-default-features --test ${t}"
+            cargo test -p noema-bridge --no-default-features --test "${t}"
             echo "::endgroup::"
           done
 
@@ -496,21 +496,21 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-rust
         with:
-          # sisyphus-tools-build 的 fmt_check 测试调用 `cargo fmt`，需要 rustfmt；
-          # sisyphus-tools-llm-tools 的 diagnose lint-fix 用例依赖 `cargo clippy --fix`。
+          # noema-tools-build 的 fmt_check 测试调用 `cargo fmt`，需要 rustfmt；
+          # noema-tools-llm-tools 的 diagnose lint-fix 用例依赖 `cargo clippy --fix`。
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      # sisyphus-core 由下面的 test-core job 单独覆盖。这里排除它，否则
+      # noema-core 由下面的 test-core job 单独覆盖。这里排除它，否则
       # 最大的 lib 测试集会整套跑两遍（两个 job 都有 30 分钟预算）。
       - run: |
           cargo test \
             --workspace \
-            --exclude sisyphus-core \
-            --exclude sisyphus-sandbox \
-            --exclude sisyphus-sandboxd \
-            --exclude sisyphus-tests \
-            --exclude sisyphus-bridge
+            --exclude noema-core \
+            --exclude noema-sandbox \
+            --exclude noema-sandboxd \
+            --exclude noema-tests \
+            --exclude noema-bridge
 
   # ── Unit tests: core (many tests, own job for speed) ────────────────
   test-core:
@@ -523,7 +523,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo test -p sisyphus-core
+      - run: cargo test -p noema-core
 
   # ── Unit tests: sandbox (wasmtime, isolated) ────────────────────────
   test-sandbox:
@@ -538,7 +538,7 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       # 同时跑 tests/wasm_test.rs（真实 wasmtime 执行/燃料/故障分类契约）；
       # 之前只跑 --lib，集成文件从未在 CI 执行。
-      - run: cargo test -p sisyphus-sandbox
+      - run: cargo test -p noema-sandbox
 
   # ── Integration tests (wasmtime, isolated) ──────────────────────────
   # PR/push CI 跑 --lib + 两个低成本集成 smoke 文件（跨工作区经验共享、jcode UDS
@@ -554,12 +554,12 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo test -p sisyphus-tests --lib
+      - run: cargo test -p noema-tests --lib
       - name: Run integration smoke subset
         env:
           CARGO_BUILD_JOBS: "1"
         run: |
-          cargo test -p sisyphus-tests --test cross_project_sharing --test jcode_call_chain_test
+          cargo test -p noema-tests --test cross_project_sharing --test jcode_call_chain_test
 
   # ── Sandboxd daemon integration tests (IPC protocol) ───────────────────
   test-sandboxd:
@@ -572,7 +572,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo test -p sisyphus-sandboxd
+      - run: cargo test -p noema-sandboxd
 
   # ── Bridge (full features, with sandboxd) — tests all RPCs via real gRPC ──
   bridge-test-full:
@@ -587,10 +587,10 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo clippy -p sisyphus-bridge -- -A clippy::double-must-use -D warnings
-      - run: cargo test -p sisyphus-bridge --test bridge_integration_test
-      - run: cargo test -p sisyphus-bridge --test skill_market_rest_test
-      - run: cargo build --release -p sisyphus-sandboxd
+      - run: cargo clippy -p noema-bridge -- -A clippy::double-must-use -D warnings
+      - run: cargo test -p noema-bridge --test bridge_integration_test
+      - run: cargo test -p noema-bridge --test skill_market_rest_test
+      - run: cargo build --release -p noema-sandboxd
 
   # ── CLI handler crate tests (clap parsing, output formatting) ──────────
   test-cli-handlers:
@@ -603,7 +603,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo test -p sisyphus-cli
+      - run: cargo test -p noema-cli
 
   # ── 真实工具链 e2e: language_backend_guards (go / python / maven) ─────
   # 单独 job 而非并入 test-light，因为需要装 3 套外部工具链。
@@ -663,7 +663,7 @@ jobs:
         env:
           GOCACHE: ${{ runner.temp }}/gocache
         run: |
-          cargo test -p sisyphus-tools-build \
+          cargo test -p noema-tools-build \
             --test language_backend_guards \
             -- --ignored --test-threads=1
 
@@ -679,7 +679,7 @@ jobs:
           # 取出本文件自身声明的 #[test] ... fn 名字，再看它前面有没有 #[ignore]。
           python3 - <<'PY'
           import re, sys, pathlib
-          p = pathlib.Path("crates/sisyphus-tools-build/tests/rust_backend_test_e2e.rs")
+          p = pathlib.Path("crates/noema-tools-build/tests/rust_backend_test_e2e.rs")
           src = p.read_text()
           # 去掉 r#"..."# / r"..." 探针源码，否则里面的 #[ignore] 会被看到
           stripped = re.sub(r'r#".*?"#', '', src, flags=re.S)
@@ -708,16 +708,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
       # Build both bridge and stress_test binary
-      - run: cargo build -p sisyphus-bridge
-      - run: cargo build -p sisyphus-bridge --bin stress_test
+      - run: cargo build -p noema-bridge
+      - run: cargo build -p noema-bridge --bin stress_test
       # Start bridge in background, wait for it to be ready, run stress_test
       - name: E2E smoke test
         env:
           # CI 无真实 embedding 凭据；允许 dummy client 以完成引擎初始化（仅 smoke/测试场景）。
-          SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY: "true"
+          NOEMA_LLM_EMBEDDING_ALLOW_DUMMY: "true"
         run: |
           # Use pre-built binary directly (avoid cargo run overhead)
-          ./target/debug/sisyphus-bridge &
+          ./target/debug/noema-bridge &
           BRIDGE_PID=$!
           # Give it time to start
           sleep 3
@@ -743,7 +743,7 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       - name: Build bridge with sandboxd
         run: |
-          cargo build -p sisyphus-bridge --bin sisyphus-bridge --bin stress_test
+          cargo build -p noema-bridge --bin noema-bridge --bin stress_test
       - name: Run chaos experiment
         timeout-minutes: 10
         run: |
@@ -752,12 +752,12 @@ jobs:
           # Start bridge in background (LLM endpoint points at a dead port so
           # LLM-dependent phases of the cognitive loop fail fast instead of
           # hanging for the full HTTP timeout)
-          SISYPHUS_LLM_ENDPOINT=http://127.0.0.1:9 \
-          SISYPHUS_LLM_API_KEY=test \
-          SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
-          SISYPHUS_CHAOS_ENABLED=true \
-          SISYPHUS_CHAOS_DEFAULT_FAULT_PROBABILITY=0.5 \
-            ./target/debug/sisyphus-bridge > bridge-chaos.log 2>&1 &
+          NOEMA_LLM_ENDPOINT=http://127.0.0.1:9 \
+          NOEMA_LLM_API_KEY=test \
+          NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true \
+          NOEMA_CHAOS_ENABLED=true \
+          NOEMA_CHAOS_DEFAULT_FAULT_PROBABILITY=0.5 \
+            ./target/debug/noema-bridge > bridge-chaos.log 2>&1 &
           BRIDGE_PID=$!
           sleep 5
 
@@ -815,7 +815,7 @@ jobs:
       # Run benchmarks, saving results as 'current' baseline
       # Filter out mfs_storage/large_100kb to avoid memory issues in CI (regex filter)
       - name: Run benchmarks
-        run: cargo bench -p sisyphus-core --features sandbox --bench core_benches -- --save-baseline current --warm-up-time 1 --measurement-time 2 --sample-size 10 "dag_execution|wasm_execution|mfs_storage/(set_small|get_small|set_medium_10kb|get_medium_10kb)|v2_adaptive_depth|v2_anomaly_detector|v2_branch_predictor"
+        run: cargo bench -p noema-core --features sandbox --bench core_benches -- --save-baseline current --warm-up-time 1 --measurement-time 2 --sample-size 10 "dag_execution|wasm_execution|mfs_storage/(set_small|get_small|set_medium_10kb|get_medium_10kb)|v2_adaptive_depth|v2_anomaly_detector|v2_branch_predictor"
 
       # Compare with cached baseline using critcmp:
       # PR: warn-only；main/master: >5% 回归直接失败，避免回归长期无人处理。
@@ -943,7 +943,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo build --release -p sisyphus-cli
+      - run: cargo build --release -p noema-cli
       - uses: actions/upload-artifact@v6
         with:
           name: noema-cli-linux
@@ -959,11 +959,11 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo build --release -p sisyphus-sandboxd
+      - run: cargo build --release -p noema-sandboxd
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-sandboxd-linux
-          path: target/release/sisyphus-sandboxd
+          name: noema-sandboxd-linux
+          path: target/release/noema-sandboxd
 
   build-macos:
     timeout-minutes: 40
@@ -977,7 +977,7 @@ jobs:
           targets: aarch64-apple-darwin
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo build --release -p sisyphus-cli --target aarch64-apple-darwin
+      - run: cargo build --release -p noema-cli --target aarch64-apple-darwin
       - uses: actions/upload-artifact@v6
         with:
           name: noema-cli-macos-arm64
@@ -993,7 +993,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo build --release -p sisyphus-cli
+      - run: cargo build --release -p noema-cli
       - uses: actions/upload-artifact@v6
         with:
           name: noema-cli-windows
@@ -1051,8 +1051,8 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/setup-protoc
-      - run: cargo check -p sisyphus-webui
-      - run: cargo clippy -p sisyphus-webui -- -A clippy::double-must-use -D warnings
-      - run: cargo test -p sisyphus-webui
+      - run: cargo check -p noema-webui
+      - run: cargo clippy -p noema-webui -- -A clippy::double-must-use -D warnings
+      - run: cargo test -p noema-webui
 
 

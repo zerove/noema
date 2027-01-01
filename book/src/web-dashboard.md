@@ -10,7 +10,7 @@ Web 仪表盘（`webui/`：axum + HTMX + SSE + WebSocket）通过 REST 直连 br
 | `WEBUI_BRIDGE_URL` | Bridge REST API 基础 URL（默认 `http://[::1]:8080`） |
 | `WEBUI_LISTEN_ADDR` | 监听地址（默认 `0.0.0.0:3000`） |
 | `WEBUI_API_KEY` | 可选 bearer token，保护除 events/ws/metrics 外的所有路由 |
-| `WEBUI_WORKSPACE_ID` | 可选工作区标识，`X-Sisyphus-Workspace-Id` 发给 bridge |
+| `WEBUI_WORKSPACE_ID` | 可选工作区标识，`X-Noema-Workspace-Id` 发给 bridge |
 
 ## 端点
 
@@ -44,7 +44,7 @@ WebUI 侧提供集群只读观测入口（与 bridge 只读边界一致，ADR-02
 
 - 页面 `/cluster` 挂载「集群状态」（HTMX 加载 `/htmx/cluster/status`）与
   「控制面租约」（HTMX GET `/htmx/cluster/control-lease?key=...`）两个只读面板；
-- 面板复用 bridge 直连 helper，统一附加 `X-Sisyphus-Workspace-Id`；
+- 面板复用 bridge 直连 helper，统一附加 `X-Noema-Workspace-Id`；
 - bridge 不可达时面板返回渲染默认快照（HTTP 200），不产生写入路径。
 
 ## 已知修复（2026-11-10）

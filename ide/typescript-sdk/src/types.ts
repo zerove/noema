@@ -1,6 +1,6 @@
 // Noema TypeScript SDK — 类型定义
 //
-// 所有类型与 `crates/sisyphus-bridge/src/http/types.rs` 的服务端结构保持
+// 所有类型与 `crates/noema-bridge/src/http/types.rs` 的服务端结构保持
 // 一一对应。新增服务端字段不会破坏解码（TS 侧为结构化子集），但字段名
 // 不一致会导致运行期拿到 `undefined` —— 修改前请对照服务端。
 
@@ -103,7 +103,7 @@ export interface GoalExecuteResult {
  * 工具执行结果（`POST /api/execute`）。
  *
  * 注意：`/api/execute` 是**工具**执行端点（`tool_id`/`args_json`），
- * 不是 SOP 执行 —— SOP 执行请用 {@link SisyphusClient.executeSop}。
+ * 不是 SOP 执行 —— SOP 执行请用 {@link NoemaClient.executeSop}。
  */
 export interface ToolExecuteResult {
   status: string;
@@ -276,7 +276,7 @@ export interface ControlLease {
 }
 
 /** SDK 配置 */
-export interface SisyphusConfig {
+export interface NoemaConfig {
   /** Noema REST API 基础 URL (默认: http://localhost:8080) */
   baseUrl?: string;
   /** 请求超时（毫秒）(默认: 30000) */
@@ -284,7 +284,7 @@ export interface SisyphusConfig {
   /** 认证用 Bearer token */
   authToken?: string;
   /**
-   * 工作区标识，会作为 `X-Sisyphus-Workspace-Id` 请求头发送。
+   * 工作区标识，会作为 `X-Noema-Workspace-Id` 请求头发送。
    *
    * `GET /api/sops/{id}` 等服务端按工作区隔离的端点**要求**该头，
    * 缺失时服务端返回 400。
@@ -292,4 +292,4 @@ export interface SisyphusConfig {
   workspaceId?: string;
 }
 
-export type { SisyphusConfig as Config };
+export type { NoemaConfig as Config };

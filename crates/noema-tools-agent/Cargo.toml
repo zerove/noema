@@ -1,0 +1,41 @@
+[package]
+name = "noema-tools-agent"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Agent registry and delegation tools"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+noema-tools-core = { version = "0.5.1", path = "../noema-tools-core" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-sop-model = { version = "0.5.1", path = "../noema-sop-model" }
+noema-atomic-write = { version = "0.5.1", path = "../noema-atomic-write" }
+noema-llm-traits = { version = "0.5.1", path = "../noema-llm-traits" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+noema-mem = { version = "0.5.1", path = "../noema-mem" }
+tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "macros"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+# serde_yaml 0.9 上游已 deprecated，其 unsafe-libyaml 依赖被标记 unmaintained
+# (RUSTSEC-2024-0449)。serde_norway 是维护中的 fork，API 与 0.9 兼容，
+# 用 package 别名迁移后业务代码无需改动。
+serde_yaml = { package = "serde_norway", version = "0.9" }
+toml = "0.8"
+anyhow = { workspace = true }
+reqwest = { version = "0.12", features = ["json"] }
+tracing = { workspace = true }
+metrics = "0.24"
+async-trait = { workspace = true }
+thiserror = { workspace = true }
+uuid = { version = "1.23.4", features = ["v4"] }
+
+[dev-dependencies]
+noema-tools-llm-dynamic = { version = "0.5.1", path = "../noema-tools-llm-dynamic" }
+noema-config = { version = "0.5.1", path = "../noema-config" }
+tempfile = "3"
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite"] }
+noema-tools-executor = { version = "0.5.1", path = "../noema-tools-executor" }

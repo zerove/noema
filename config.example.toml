@@ -1,78 +1,78 @@
 # Noema 认知执行引擎 — 配置文件
 # ============================================================
 # 此文件可通过 `Config::from_file("config.toml")` 加载。
-# 所有字段都有默认值，可省略；环境变量以 `SISYPHUS_*` 前缀覆盖。
+# 所有字段都有默认值，可省略；环境变量以 `NOEMA_*` 前缀覆盖。
 #
 # 使用方式:
-#   SISYPHUS_CONFIG=/path/to/config.toml cargo run -p sisyphus-bridge
+#   NOEMA_CONFIG=/path/to/config.toml cargo run -p noema-bridge
 # 或直接放置 config.toml 在工作目录下自动加载。
 
 # ── LLM 客户端参数 ──────────────────────────────────────────
 [llm]
-# API key（建议通过 SISYPHUS_LLM_API_KEY 环境变量设置）
-# 环境变量: SISYPHUS_LLM_API_KEY
+# API key（建议通过 NOEMA_LLM_API_KEY 环境变量设置）
+# 环境变量: NOEMA_LLM_API_KEY
 # 类型: string | 默认: ""
 api_key = ""
 
 # LLM API 端点
-# 环境变量: SISYPHUS_LLM_ENDPOINT
+# 环境变量: NOEMA_LLM_ENDPOINT
 # 类型: string | 默认: "http://localhost:8000/v1/chat/completions"
 endpoint = "http://localhost:8000/v1/chat/completions"
 
 # 默认模型名称
-# 环境变量: SISYPHUS_LLM_MODEL
+# 环境变量: NOEMA_LLM_MODEL
 # 类型: string | 默认: "gpt-4o"
 model = "gpt-4o"
 
 # 预算执行模式: "Warning"（仅警告）或 "Strict"（超出即拒绝）
-# 环境变量: SISYPHUS_LLM_BUDGET_MODE
+# 环境变量: NOEMA_LLM_BUDGET_MODE
 # 类型: string | 默认: "Warning"
 # budget_mode = "Warning"
 
 # 快速失败冷却时间（秒）— 连接失败后在此窗口内直接拒绝该模型调用
-# 环境变量: SISYPHUS_LLM_FAST_FAIL_COOLING_SECS
+# 环境变量: NOEMA_LLM_FAST_FAIL_COOLING_SECS
 # 类型: u64 | 默认: 30
 # fast_fail_cooling_secs = 30
 
 # LLM 请求超时（秒）— 默认 [llm] 端点单次请求超时。
-# 实际值取 min(本项, SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS)；provider 路径使用
+# 实际值取 min(本项, NOEMA_HTTP_REQUEST_TIMEOUT_SECS)；provider 路径使用
 # 共享 HTTP 客户端的传输层请求上限。默认 [llm] 端点与 [[llm.providers]]
 # 共用同一 SharedHttpClient（同一连接池/统计/shutdown）。
-# 环境变量: SISYPHUS_LLM_REQUEST_TIMEOUT_SECS
+# 环境变量: NOEMA_LLM_REQUEST_TIMEOUT_SECS
 # 类型: u64 | 默认: 5
 # request_timeout_secs = 5
 
 # LLM 连接超时（秒）— 共享 HTTP 客户端 connect 超时（构造时固定）。
-# 显式 SISYPHUS_HTTP_CONNECT_TIMEOUT_SECS 始终优先；未显式设置时，若配置了
+# 显式 NOEMA_HTTP_CONNECT_TIMEOUT_SECS 始终优先；未显式设置时，若配置了
 # 启用中的 [[llm.providers]] 则保留共享默认 10s（避免钳制云端 provider），
-# 否则沿用本项。连接池/TLS/重定向等其余传输参数见 SISYPHUS_HTTP_*。
-# 环境变量: SISYPHUS_LLM_CONNECT_TIMEOUT_SECS
+# 否则沿用本项。连接池/TLS/重定向等其余传输参数见 NOEMA_HTTP_*。
+# 环境变量: NOEMA_LLM_CONNECT_TIMEOUT_SECS
 # 类型: u64 | 默认: 2
 # connect_timeout_secs = 2
 
 # 嵌入向量配置（用于语义搜索 / 记忆检索）
 # 传输：OpenAI embedding 客户端在桥接中复用 LLM 共享 SharedHttpClient（同一连接池/
-# 统计/shutdown）；单次请求超时 min(30s, SISYPHUS_HTTP_REQUEST_TIMEOUT_SECS)。
-# 独立构造（如注入 llm_client_override 时）仍走 SharedHttpClient 并读取 SISYPHUS_HTTP_*。
+# 统计/shutdown）；单次请求超时 min(30s, NOEMA_HTTP_REQUEST_TIMEOUT_SECS)。
+# 独立构造（如注入 llm_client_override 时）仍走 SharedHttpClient 并读取 NOEMA_HTTP_*。
 [llm.embedding]
 # 嵌入模型名称
-# 环境变量: SISYPHUS_LLM_EMBEDDING_MODEL
+# 环境变量: NOEMA_LLM_EMBEDDING_MODEL
 # 类型: string | 默认: "text-embedding-3-small"
 # model = "text-embedding-3-small"
 
 # 嵌入 API 端点（可选，默认使用 llm.endpoint）
-# 环境变量: SISYPHUS_LLM_EMBEDDING_ENDPOINT
+# 环境变量: NOEMA_LLM_EMBEDDING_ENDPOINT
 # 类型: string | 默认: None
 # endpoint = "http://localhost:8000/v1/embeddings"
 
 # 嵌入 provider（"dummy", "openai" 等）
-# 环境变量: SISYPHUS_LLM_EMBEDDING_PROVIDER
+# 环境变量: NOEMA_LLM_EMBEDDING_PROVIDER
 # 类型: string | 默认: "dummy"
 # provider = "dummy"
 
 # 是否允许使用伪嵌入（仅用于测试/开发）
 # 当 provider 不是 "openai" 时，若为 false，桥接启动会失败
-# 环境变量: SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY
+# 环境变量: NOEMA_LLM_EMBEDDING_ALLOW_DUMMY
 # 类型: bool | 默认: false
 # allow_dummy_embeddings = false
 
@@ -176,62 +176,62 @@ model = "gpt-4o"
 # enabled = true
 
 # 可选的 bearer token，用于保护 bridge HTTP 和 gRPC 接口
-# 环境变量: SISYPHUS_AUTH_TOKEN
+# 环境变量: NOEMA_AUTH_TOKEN
 # 类型: string | 默认: ""（不启用认证）
 auth_token = ""
 
 # 工具轨显式放行的危险工具（默认拒绝 bash_exec 等）
-# 环境变量: SISYPHUS_TOOL_ALLOW_DANGEROUS（逗号分隔）
+# 环境变量: NOEMA_TOOL_ALLOW_DANGEROUS（逗号分隔）
 # 类型: string[] | 默认: []（全部拒绝）
 # tool_allow_dangerous = ["bash_exec"]
 
 # ── JWT 认证（REST API token 认证）─────────────────────────────
 [jwt]
 # 签名密钥（生产环境必须设置；设置后 REST API 启用 JWT 认证）
-# 环境变量: SISYPHUS_JWT_SECRET
+# 环境变量: NOEMA_JWT_SECRET
 # 类型: string | 默认: ""（不启用）
 # secret = ""
 
 # Access token 有效期（秒）
-# 环境变量: SISYPHUS_JWT_ACCESS_TTL_SECS
+# 环境变量: NOEMA_JWT_ACCESS_TTL_SECS
 # 类型: i64 | 默认: 900（15 分钟）
 # access_ttl_secs = 900
 
 # Token 签发者
-# 环境变量: SISYPHUS_JWT_ISSUER
-# 类型: string | 默认: "sisyphus-bridge"
-# issuer = "sisyphus-bridge"
+# 环境变量: NOEMA_JWT_ISSUER
+# 类型: string | 默认: "noema-bridge"
+# issuer = "noema-bridge"
 
 # gRPC bridge 地址（格式: http://[host]:port）
-# 环境变量: SISYPHUS_BRIDGE_ADDRESS
+# 环境变量: NOEMA_BRIDGE_ADDRESS
 # 类型: string | 默认: "http://[::1]:50051"
 bridge_address = "http://[::1]:50051"
 
 # HTTP REST API 地址（格式: http://[host]:port）
-# 环境变量: SISYPHUS_HTTP_ADDRESS
+# 环境变量: NOEMA_HTTP_ADDRESS
 # 类型: string | 默认: "http://[::1]:8080"
 http_address = "http://[::1]:8080"
 
 # SSE 断线重连重放窗口容量（条事件）；0 归一化为 1
-# 环境变量: SISYPHUS_SSE_REPLAY_CAPACITY
+# 环境变量: NOEMA_SSE_REPLAY_CAPACITY
 # 类型: usize | 默认: 256
 # sse_replay_capacity = 256
 
 # ── 认知循环参数 ──────────────────────────────────────────
 [cognitive_loop]
 # 最大认知迭代次数（预测→执行→反思→进化循环上限）
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_MAX_ITERATIONS
+# 环境变量: NOEMA_COGNITIVE_LOOP_MAX_ITERATIONS
 # 类型: u32 | 默认: 10
 max_iterations = 10
 
 # 循环内 LLM 阶段统一超时秒数（反思/演进/逻辑审计/批判）；0 表示禁用对应阶段的 LLM 调用
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_LLM_STAGE_TIMEOUT_SECS
+# 环境变量: NOEMA_COGNITIVE_LOOP_LLM_STAGE_TIMEOUT_SECS
 # 类型: u64 | 默认: 30
 # llm_stage_timeout_secs = 30
 
 # 收敛阈值 — 偏差低于此值时提前停止循环
 # 范围: 0.0 ~ 1.0（越低越严格）
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD
+# 环境变量: NOEMA_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD
 # 类型: f64 | 默认: 0.15
 #
 # 生效方式：实际阈值 = min(自适应档位, 本值)。
@@ -244,34 +244,34 @@ convergence_threshold = 0.15
 # ── 自适应深度控制器参数 (认知循环 v2) ────────────────────
 [cognitive_loop.adaptive_depth]
 # 初始迭代预算倍数
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_INITIAL_BUDGET
+# 环境变量: NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_INITIAL_BUDGET
 # 类型: f64 | 默认: 2.0
 # initial_budget = 2.0
 
 # 每次迭代衰减因子
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_DECAY
+# 环境变量: NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_DECAY
 # 类型: f64 | 默认: 0.3
 # decay = 0.3
 
 # 继续迭代所需的最小改进
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_MIN_IMPROVEMENT
+# 环境变量: NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_MIN_IMPROVEMENT
 # 类型: f64 | 默认: 0.15
 # min_improvement = 0.15
 
 # 基于置信度的收敛阈值
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ADAPTIVE_DEPTH_CONVERGENCE_THRESHOLD
+# 环境变量: NOEMA_COGNITIVE_LOOP_ADAPTIVE_DEPTH_CONVERGENCE_THRESHOLD
 # 类型: f64 | 默认: 0.05
 # convergence_threshold = 0.05
 
 # ── 反思/演进阶段 Token 预算 ──────────────────────────────
 # 硬上限 token 数；为 None 时表示不启用预算（默认 unbounded）
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_TOKEN_BUDGET_CAP (空字符串 = 清除上限)
+# 环境变量: NOEMA_COGNITIVE_LOOP_TOKEN_BUDGET_CAP (空字符串 = 清除上限)
 # 类型: u64 | 默认: None
 [cognitive_loop.token_budget]
 # cap = 100000
 
 # 保留比例 [0.0, 1.0]。当剩余预算 < cap × reserve_ratio 时跳过 LLM 调用
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_TOKEN_BUDGET_RESERVE_RATIO
+# 环境变量: NOEMA_COGNITIVE_LOOP_TOKEN_BUDGET_RESERVE_RATIO
 # 类型: f64 | 默认: 0.1
 # reserve_ratio = 0.1
 
@@ -280,96 +280,96 @@ convergence_threshold = 0.15
 # 类型层 `AnomalyDetectorConfig` 端到端接通。
 [cognitive_loop.anomaly_detector]
 # 燃料倍数阈值：观测值 > expected × fuel_threshold 触发异常
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_FUEL_THRESHOLD
+# 环境变量: NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_FUEL_THRESHOLD
 # 类型: f64 (> 0) | 默认: 2.0
 # fuel_threshold = 2.0
 
 # 耗时倍数阈值：观测值 > expected × duration_threshold 触发异常
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_DURATION_THRESHOLD
+# 环境变量: NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_DURATION_THRESHOLD
 # 类型: f64 (> 0) | 默认: 3.0
 # duration_threshold = 3.0
 
 # 错误率阈值：节点历史错误率 > error_rate_threshold 触发异常
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_ERROR_RATE_THRESHOLD
+# 环境变量: NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_ERROR_RATE_THRESHOLD
 # 类型: f64 [0.0, 1.0] | 默认: 0.3
 # error_rate_threshold = 0.3
 
 # 移动平均的窗口大小（≥ 1；内部若传入 0 会被静默纠正为 1）
-# 环境变量: SISYPHUS_COGNITIVE_LOOP_ANOMALY_DETECTOR_HISTORY_WINDOW
+# 环境变量: NOEMA_COGNITIVE_LOOP_ANOMALY_DETECTOR_HISTORY_WINDOW
 # 类型: usize (≥ 1) | 默认: 20
 # history_window = 20
 
 # ── 混沌工程参数 ──────────────────────────────────────────
 [chaos]
 # 启动时是否启用混沌工程
-# 环境变量: SISYPHUS_CHAOS_ENABLED
+# 环境变量: NOEMA_CHAOS_ENABLED
 # 类型: bool | 默认: false
 # enabled = false
 
 # 默认故障注入概率
-# 环境变量: SISYPHUS_CHAOS_DEFAULT_FAULT_PROBABILITY
+# 环境变量: NOEMA_CHAOS_DEFAULT_FAULT_PROBABILITY
 # 类型: f64 | 默认: 0.1
 # default_fault_probability = 0.1
 
 # 实验自动停止时间（秒）
-# 环境变量: SISYPHUS_CHAOS_DEFAULT_DURATION_SECONDS
+# 环境变量: NOEMA_CHAOS_DEFAULT_DURATION_SECONDS
 # 类型: u64 | 默认: 300
 # default_duration_seconds = 300
 
 # ── 集群 peer 协议（ADR-009 / ADR-016）────────────────────
 [cluster]
 # 是否启用集群 peer 协议（mDNS discovery + 静态 peer fallback）
-# 环境变量: SISYPHUS_CLUSTER_ENABLED
+# 环境变量: NOEMA_CLUSTER_ENABLED
 # 类型: bool | 默认: false
 # enabled = false
 
-# 本节点唯一 ID（留空 = 启动时从 SISYPHUS_CLUSTER_NODE_ID / HOSTNAME 派生）
-# 环境变量: SISYPHUS_CLUSTER_NODE_ID
+# 本节点唯一 ID（留空 = 启动时从 NOEMA_CLUSTER_NODE_ID / HOSTNAME 派生）
+# 环境变量: NOEMA_CLUSTER_NODE_ID
 # 类型: string | 默认: ""
 # node_id = ""
 
 # 集群名（多套集群并存时区分）
-# 环境变量: SISYPHUS_CLUSTER_NAME
-# 类型: string | 默认: "_sisyphus-bridge"
-# cluster_name = "_sisyphus-bridge"
+# 环境变量: NOEMA_CLUSTER_NAME
+# 类型: string | 默认: "_noema-bridge"
+# cluster_name = "_noema-bridge"
 
 # mDNS 服务类型（RFC 6763）
-# 类型: string | 默认: "_sisyphus-bridge._tcp.local"
-# mdns_service_type = "_sisyphus-bridge._tcp.local"
+# 类型: string | 默认: "_noema-bridge._tcp.local"
+# mdns_service_type = "_noema-bridge._tcp.local"
 
 # 静态 peer 列表（K8s 等多播受限环境 fallback）
-# 环境变量: SISYPHUS_CLUSTER_PEERS（逗号分隔，如 "http://node-1:50051,http://node-2:50051"，scheme 必填）
+# 环境变量: NOEMA_CLUSTER_PEERS（逗号分隔，如 "http://node-1:50051,http://node-2:50051"，scheme 必填）
 # 类型: ["http://host:port", ...] | 默认: []
 # peers = ["http://node-1:50051", "http://node-2:50051"]
 
 # Join 超时（秒），须 ≥ 1
-# 环境变量: SISYPHUS_CLUSTER_JOIN_TIMEOUT_SECS
+# 环境变量: NOEMA_CLUSTER_JOIN_TIMEOUT_SECS
 # 类型: u64 | 默认: 10
 # join_timeout_secs = 10
 
 # Peer TTL（秒）：超过此时间无心跳视为离线，须 ≥ 5 且 > join_timeout_secs
-# 环境变量: SISYPHUS_CLUSTER_PEER_TTL_SECS
+# 环境变量: NOEMA_CLUSTER_PEER_TTL_SECS
 # 类型: u64 | 默认: 30
 # peer_ttl_secs = 30
 
 # 策略权重同步周期（秒）。0 = 只消费入站不发布（仅暴露共享视图）。
 # 默认 60：MetaLearner 统计变化率低，分钟级足够让 REST 视图与收敛断言生效。
-# 环境变量: SISYPHUS_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS
+# 环境变量: NOEMA_CLUSTER_STRATEGY_SYNC_INTERVAL_SECS
 # 类型: u64 | 默认: 60
 # strategy_sync_interval_secs = 60
 
 # 执行路径是否消费集群策略权重（v0.4.0 Phase E，ADR-017 Amendment 3）。
 # 默认关闭——关闭时策略提示只依据本地 MetaLearner，与 v0.3.0 行为一致。
-# 环境变量: SISYPHUS_CLUSTER_STRATEGY_SELECTION_ENABLED
-# 环境变量: SISYPHUS_CLUSTER_STRATEGY_SELECTION_MIN_USES
+# 环境变量: NOEMA_CLUSTER_STRATEGY_SELECTION_ENABLED
+# 环境变量: NOEMA_CLUSTER_STRATEGY_SELECTION_MIN_USES
 [cluster.strategy_selection]
 # 是否让执行路径参考集群聚合结果
-# 环境变量: SISYPHUS_CLUSTER_STRATEGY_SELECTION_ENABLED
+# 环境变量: NOEMA_CLUSTER_STRATEGY_SELECTION_ENABLED
 # 类型: bool | 默认: false
 # enabled = false
 
 # 判定「证据充分」所需的最小 uses（本地与集群各自适用）
-# 环境变量: SISYPHUS_CLUSTER_STRATEGY_SELECTION_MIN_USES
+# 环境变量: NOEMA_CLUSTER_STRATEGY_SELECTION_MIN_USES
 # 类型: u64 | 默认: 5
 # min_uses = 5
 
@@ -377,152 +377,152 @@ convergence_threshold = 0.15
 # 默认关闭——关闭时入站经验全量进入 CRDT 合并，行为与 v0.3.0 一致。
 [cluster.federated]
 # 是否启用入站经验质量门槛
-# 环境变量: SISYPHUS_CLUSTER_FEDERATED_ENABLED
+# 环境变量: NOEMA_CLUSTER_FEDERATED_ENABLED
 # 类型: bool | 默认: false
 # enabled = false
 
 # 允许合并的最低质量分（[0.0, 1.0]）；低于此分的远端经验被丢弃并记 warn 日志
-# 环境变量: SISYPHUS_CLUSTER_FEDERATED_MIN_QUALITY_SCORE
+# 环境变量: NOEMA_CLUSTER_FEDERATED_MIN_QUALITY_SCORE
 # 类型: f64 | 默认: 0.2
 # min_quality_score = 0.2
 
 # 成功经验基础权重（≥ 0）
-# 环境变量: SISYPHUS_CLUSTER_FEDERATED_SUCCESS_WEIGHT
+# 环境变量: NOEMA_CLUSTER_FEDERATED_SUCCESS_WEIGHT
 # 类型: f64 | 默认: 0.7
 # success_weight = 0.7
 
 # 偏差扣分权重（≥ 0）
-# 环境变量: SISYPHUS_CLUSTER_FEDERATED_DEVIATION_WEIGHT
+# 环境变量: NOEMA_CLUSTER_FEDERATED_DEVIATION_WEIGHT
 # 类型: f64 | 默认: 0.3
 # deviation_weight = 0.3
 
 # ── Dev 开发闭环默认配置 ─────────────────────────────────────
 [dev]
 # `/dev` / `noema dev` 的默认客观验收命令（空字符串=不设置闸门，保持模型自评）
-# 环境变量: SISYPHUS_DEV_VERIFY_CMD
+# 环境变量: NOEMA_DEV_VERIFY_CMD
 # 类型: string | 默认: ""
-# verify_cmd = "cargo test -p sisyphus-core"
+# verify_cmd = "cargo test -p noema-core"
 
 # 闸门失败后的自动修复次数（>=1 生效；0 表示仅判定不修复）
-# 环境变量: SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS
+# 环境变量: NOEMA_DEV_VERIFY_FIX_ATTEMPTS
 # 类型: usize | 默认: 2
 # verify_fix_attempts = 2
 
 # ── Team 并行团队运行默认配置（M3.2）────────────────────────
 [team]
 # 周期/最终检查点输出路径（空字符串=不启用；CLI --checkpoint 优先）
-# 环境变量: SISYPHUS_TEAM_CHECKPOINT_OUT
+# 环境变量: NOEMA_TEAM_CHECKPOINT_OUT
 # 类型: string | 默认: ""
-# checkpoint_out = ".sisyphus/team-checkpoint.json"
+# checkpoint_out = ".noema/team-checkpoint.json"
 
 # 工作区影响策略：observe / record_affected / fail_affected_pending
-# 环境变量: SISYPHUS_TEAM_IMPACT_POLICY
+# 环境变量: NOEMA_TEAM_IMPACT_POLICY
 # 类型: string | 默认: "record_affected"
 impact_policy = "record_affected"
 
 # 确定性中断注入：N 批次后中断（0 关闭）
-# 环境变量: SISYPHUS_TEAM_INTERRUPT_AFTER_BATCHES
+# 环境变量: NOEMA_TEAM_INTERRUPT_AFTER_BATCHES
 # 类型: usize | 默认: 0
 # interrupt_after_batches = 0
 
 # 工作区影响自动定向重跑轮数（0 关闭）
-# 环境变量: SISYPHUS_TEAM_IMPACT_RETRY_ROUNDS
+# 环境变量: NOEMA_TEAM_IMPACT_RETRY_ROUNDS
 # 类型: usize | 默认: 0
 # impact_retry_rounds = 0
 
 # 编排后 verify-fix 修复命令（空字符串=不启用）
-# 环境变量: SISYPHUS_TEAM_VERIFY_FIX_CMD
+# 环境变量: NOEMA_TEAM_VERIFY_FIX_CMD
 # 类型: string | 默认: ""
 # verify_fix_cmd = "cargo fmt --all"
 
 # 验证失败时是否对可重试失败任务做定向重试
-# 环境变量: SISYPHUS_TEAM_VERIFY_RETRY
+# 环境变量: NOEMA_TEAM_VERIFY_RETRY
 # 类型: bool | 默认: false
 # verify_retry = false
 
 # verify-fix 轮数（0 归一化为 1）
-# 环境变量: SISYPHUS_TEAM_VERIFY_FIX_ROUNDS
+# 环境变量: NOEMA_TEAM_VERIFY_FIX_ROUNDS
 # 类型: usize | 默认: 1
 # verify_fix_rounds = 1
 
 # LLM 驱动诊断/定向重规划轮数（0 关闭）
-# 环境变量: SISYPHUS_TEAM_LLM_REMEDIATION_ROUNDS
+# 环境变量: NOEMA_TEAM_LLM_REMEDIATION_ROUNDS
 # 类型: usize | 默认: 0
 # llm_remediation_rounds = 0
 
 # 团队失败经验记忆文件路径（空字符串=不启用；M2.3）
 # 启用后失败根因按 agent:tool 聚合沉淀，后续执行前回注 _failure_hints
-# 环境变量: SISYPHUS_TEAM_EXPERIENCE_FILE
+# 环境变量: NOEMA_TEAM_EXPERIENCE_FILE
 # 类型: string | 默认: ""
-# experience_file = ".sisyphus/team-memory.json"
+# experience_file = ".noema/team-memory.json"
 
 # ── 视觉感知（VLM）provider（默认模拟/离线）───────────────
 [visual]
 # provider 选择：simulated（默认，离线确定性模拟）/ http（OpenAI-compatible VLM）
-# 环境变量: SISYPHUS_VISUAL_PROVIDER
+# 环境变量: NOEMA_VISUAL_PROVIDER
 # 类型: string | 默认: "simulated"
 provider = "simulated"
 
 # HTTP VLM endpoint（provider=http 时使用）
-# 环境变量: SISYPHUS_VISUAL_ENDPOINT
+# 环境变量: NOEMA_VISUAL_ENDPOINT
 # 类型: string | 默认: "https://api.openai.com/v1/chat/completions"
 # endpoint = "https://api.openai.com/v1/chat/completions"
 
 # VLM 模型名
-# 环境变量: SISYPHUS_VISUAL_MODEL
+# 环境变量: NOEMA_VISUAL_MODEL
 # 类型: string | 默认: "gpt-4o"
 # model = "gpt-4o"
 
 # VLM API key（敏感信息建议用环境变量）
-# 环境变量: SISYPHUS_VISUAL_API_KEY
+# 环境变量: NOEMA_VISUAL_API_KEY
 # 类型: string | 默认: ""
 # api_key = ""
 
 # 请求超时（秒）
-# 环境变量: SISYPHUS_VISUAL_TIMEOUT_SECS
+# 环境变量: NOEMA_VISUAL_TIMEOUT_SECS
 # 类型: u64 | 默认: 30
 # timeout_secs = 30
 
 # 最大重试次数
-# 环境变量: SISYPHUS_VISUAL_MAX_RETRIES
+# 环境变量: NOEMA_VISUAL_MAX_RETRIES
 # 类型: u32 | 默认: 3
 # max_retries = 3
 
 # ── DAG 执行器参数 ────────────────────────────────────────
 [executor]
 # 最大并行任务数（JoinSet 并发上限）
-# 环境变量: SISYPHUS_EXECUTOR_MAX_CONCURRENT_TASKS
+# 环境变量: NOEMA_EXECUTOR_MAX_CONCURRENT_TASKS
 # 类型: usize | 默认: 16
 max_concurrent_tasks = 16
 
 # 默认 fuel 上限（WASM 指令数）
-# 环境变量: SISYPHUS_EXECUTOR_DEFAULT_FUEL
+# 环境变量: NOEMA_EXECUTOR_DEFAULT_FUEL
 # 类型: u64 | 默认: 1000000
 default_fuel = 1_000_000
 
 # ── 两级缓存参数（L1 LRU + L2 SQLite/PostgreSQL）───────
 [cache]
 # L1 内存缓存容量（条目数）
-# 环境变量: SISYPHUS_CACHE_L1_CAPACITY
+# 环境变量: NOEMA_CACHE_L1_CAPACITY
 # 类型: usize | 默认: 10000
 l1_capacity = 10_000
 
 # 数据库连接 URL（支持 sqlite: 或 postgres://）
-# SQLite:  sqlite:data/sisyphus.db
-# PostgreSQL + pgvector:  postgres://user:pass@host/sisyphus
-# 环境变量: SISYPHUS_CACHE_DATABASE_URL
-# 类型: string | 默认: "sqlite:data/sisyphus.db"
-database_url = "sqlite:data/sisyphus.db"
+# SQLite:  sqlite:data/noema.db
+# PostgreSQL + pgvector:  postgres://user:pass@host/noema
+# 环境变量: NOEMA_CACHE_DATABASE_URL
+# 类型: string | 默认: "sqlite:data/noema.db"
+database_url = "sqlite:data/noema.db"
 
 # 启用向量语义搜索（PostgreSQL 需安装 pgvector 扩展）
 # SQLite 模式：全表扫描 + 内存余弦相似度
 # PostgreSQL 模式：pgvector ANN（<-> 算子），自动创建 extension
-# 环境变量: SISYPHUS_CACHE_ENABLE_VECTORS
+# 环境变量: NOEMA_CACHE_ENABLE_VECTORS
 # 类型: bool | 默认: false
 enable_vectors = false
 
 # 向量嵌入维度（仅 enable_vectors=true 时有效）
-# 环境变量: SISYPHUS_CACHE_VECTOR_DIMENSION
+# 环境变量: NOEMA_CACHE_VECTOR_DIMENSION
 # 类型: usize | 默认: 1536
 vector_dimension = 1536
 
@@ -537,60 +537,60 @@ flush_interval_ms = 100
 # ── Prometheus 指标导出 ───────────────────────────────────
 [metrics]
 # Prometheus HTTP 导出端口（监听 0.0.0.0）
-# 环境变量: SISYPHUS_METRICS_PROMETHEUS_PORT
+# 环境变量: NOEMA_METRICS_PROMETHEUS_PORT
 # 类型: u16 | 默认: 9100
 prometheus_port = 9100
 
 # ── OpenTelemetry 分布式追踪 ───────────────────────────────
 [metrics.opentelemetry]
 # 是否启用 OpenTelemetry 导出
-# 环境变量: SISYPHUS_METRICS_OTEL_ENABLED
+# 环境变量: NOEMA_METRICS_OTEL_ENABLED
 # 类型: bool | 默认: false
 # enabled = false
 
 # OTLP 导出端点
-# 环境变量: SISYPHUS_METRICS_OTEL_ENDPOINT
+# 环境变量: NOEMA_METRICS_OTEL_ENDPOINT
 # 类型: string | 默认: "http://localhost:4317"
 # endpoint = "http://localhost:4317"
 
 # 服务名称（用于追踪标识）
-# 环境变量: SISYPHUS_METRICS_OTEL_SERVICE_NAME
-# 类型: string | 默认: "sisyphus-bridge"
-# service_name = "sisyphus-bridge"
+# 环境变量: NOEMA_METRICS_OTEL_SERVICE_NAME
+# 类型: string | 默认: "noema-bridge"
+# service_name = "noema-bridge"
 
 # 采样率 (0.0 ~ 1.0)
-# 环境变量: SISYPHUS_METRICS_OTEL_SAMPLE_RATE
+# 环境变量: NOEMA_METRICS_OTEL_SAMPLE_RATE
 # 类型: f64 | 默认: 1.0
 # sample_rate = 1.0
 
 # ── WASM 沙箱参数 ─────────────────────────────────────────
 [sandbox]
 # WASM 线性内存上限（以 64KB 页为单位）
-# 环境变量: SISYPHUS_SANDBOX_MAX_MEMORY_PAGES
+# 环境变量: NOEMA_SANDBOX_MAX_MEMORY_PAGES
 # 类型: u32 | 默认: 10
 max_memory_pages = 10
 
 # 沙箱默认 fuel 上限（WASM 指令数）
-# 环境变量: SISYPHUS_SANDBOX_DEFAULT_FUEL
+# 环境变量: NOEMA_SANDBOX_DEFAULT_FUEL
 # 类型: u64 | 默认: 1000000
 default_fuel = 1_000_000
 
 # WASM 工具二进制文件目录
-# 环境变量: SISYPHUS_SANDBOX_WASM_TOOLS_DIR
+# 环境变量: NOEMA_SANDBOX_WASM_TOOLS_DIR
 # 类型: string | 默认: "tools"
 wasm_tools_dir = "tools"
 
 # 使用独立进程 sandboxd 替代嵌入式 wasmtime（解决 OOM）
-# 当为 true 时，bridge 启动 sisyphus-sandboxd 子进程执行 WASM
-# 环境变量: SISYPHUS_SANDBOX_USE_SANDBOXD
+# 当为 true 时，bridge 启动 noema-sandboxd 子进程执行 WASM
+# 环境变量: NOEMA_SANDBOX_USE_SANDBOXD
 # 类型: bool | 默认: false
 use_sandboxd = false
 
-# sisyphus-sandboxd 二进制路径（默认在 PATH 中搜索）
+# noema-sandboxd 二进制路径（默认在 PATH 中搜索）
 # 仅 use_sandboxd = true 时有效
-# 环境变量: SISYPHUS_SANDBOX_SANDBOXD_PATH
-# 类型: string | 默认: "sisyphus-sandboxd"（PATH 搜索）
-sandboxd_path = "sisyphus-sandboxd"
+# 环境变量: NOEMA_SANDBOX_SANDBOXD_PATH
+# 类型: string | 默认: "noema-sandboxd"（PATH 搜索）
+sandboxd_path = "noema-sandboxd"
 
 # ── MCP 外部工具服务器 ─────────────────────────────────────
 [mcp]
@@ -611,19 +611,19 @@ sandboxd_path = "sisyphus-sandboxd"
 # ── 远程技能注册表 ──────────────────────────────────────────
 [registry]
 # 远程技能注册表 URL
-# 环境变量: SISYPHUS_REGISTRY_URL
+# 环境变量: NOEMA_REGISTRY_URL
 # 类型: string | 默认: "https://registry.noema.ai"
 registry_url = "https://registry.noema.ai"
 
 # 请求超时秒数
-# 环境变量: SISYPHUS_REGISTRY_TIMEOUT_SECONDS
+# 环境变量: NOEMA_REGISTRY_TIMEOUT_SECONDS
 # 类型: u64 | 默认: 30
 # timeout_seconds = 30
 
 # ── Jcode 调试集成 ──────────────────────────────────────────
 [jcode]
 # Jcode 调试 socket 路径（用于 bridge → jcode IPC）
-# 环境变量: SISYPHUS_JCODE_SOCKET_PATH
+# 环境变量: NOEMA_JCODE_SOCKET_PATH
 # 类型: string | 默认: "/tmp/jcode-debug.sock"
 socket_path = "/tmp/jcode-debug.sock"
 

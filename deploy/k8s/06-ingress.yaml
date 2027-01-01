@@ -1,10 +1,10 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: sisyphus-bridge-http
-  namespace: sisyphus
+  name: noema-bridge-http
+  namespace: noema
   labels:
-    app.kubernetes.io/name: sisyphus-bridge
+    app.kubernetes.io/name: noema-bridge
     app.kubernetes.io/component: ingress
   annotations:
     # cert-manager 自动签发 Let's Encrypt 证书
@@ -16,23 +16,23 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - bridge.sisyphus.example.com
-      secretName: sisyphus-bridge-tls
+        - bridge.noema.example.com
+      secretName: noema-bridge-tls
   rules:
-    - host: bridge.sisyphus.example.com
+    - host: bridge.noema.example.com
       http:
         paths:
           - path: /api
             pathType: Prefix
             backend:
               service:
-                name: sisyphus-bridge-http
+                name: noema-bridge-http
                 port:
                   number: 8080
           - path: /health
             pathType: Prefix
             backend:
               service:
-                name: sisyphus-bridge-http
+                name: noema-bridge-http
                 port:
                   number: 8080

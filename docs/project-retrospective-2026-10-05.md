@@ -10,7 +10,7 @@
 | 维度 | 测量结果 | 判断 |
 |------|---------|------|
 | 生产代码 `unwrap()` | **7 处真代码**（另有 5 处在文档注释里，不算） | 良好 |
-| 生产代码 `expect()` | 6 处（其中 4 处集中在 `sisyphus-tests`） | 可接受 |
+| 生产代码 `expect()` | 6 处（其中 4 处集中在 `noema-tests`） | 可接受 |
 | 生产代码 `panic!` | **0 处** | 优秀 |
 | 生产代码真 `unsafe` | **0 处**（唯一 1 处在 LLM prompt 字符串里） | 优秀 |
 | `todo!()` / `unimplemented!()` | **0 处** | 优秀 |
@@ -76,7 +76,7 @@
 > | `clippy::*` | 47 | **43** | 沿用了含 tests 的旧口径 |
 >
 > **本轮补入汇总表的两个类别**（正文结论汇总里本已记录，此处是让摘要表可求和）：
-> - `clippy::upper_case_acronyms` 2 处（`sisyphus-types/src/asset.rs:9,32`）
+> - `clippy::upper_case_acronyms` 2 处（`noema-types/src/asset.rs:9,32`）
 > - `clippy::type_complexity` 2 处（`core/src/cognitive_loop_v2.rs:55`、
 >   `core/src/kernel/execution.rs:500`）
 >
@@ -92,12 +92,12 @@ AGENTS.md 里那套「不得使用 unwrap()」「不得 panic」的规则，从�
 
 | 位置 | 性质 | 是否真问题 |
 |------|------|-----------|
-| `sisyphus-bridge/src/consensus.rs:68,79` | `all.into_iter().min().unwrap()`，前一行刚 `all.insert(self.node_id.clone())` | **否**，集合必非空，可证明 |
-| `sisyphus-core/src/chaos_testing.rs:368` | 在 `#[cfg(test)]` 里 | 否 |
-| `sisyphus-tests/src/lib.rs:95` | 测试支撑代码 `setup_kernel` | 否 |
+| `noema-bridge/src/consensus.rs:68,79` | `all.into_iter().min().unwrap()`，前一行刚 `all.insert(self.node_id.clone())` | **否**，集合必非空，可证明 |
+| `noema-core/src/chaos_testing.rs:368` | 在 `#[cfg(test)]` 里 | 否 |
+| `noema-tests/src/lib.rs:95` | 测试支撑代码 `setup_kernel` | 否 |
 | `momus/code.rs:154,162` | **字符串字面量**（在检查别人代码里有没有 unwrap） | 否 |
 
-`expect()` 6 处里 4 处是 `sisyphus-tests/src/lib.rs` 的 `setup_kernel`，
+`expect()` 6 处里 4 处是 `noema-tests/src/lib.rs` 的 `setup_kernel`，
 属于测试夹具（fixture），本该 `expect`。
 
 **唯一真实 `unsafe`** 在 `security.rs:73`，是 `SECURITY_SYSTEM_PROMPT` 这个
@@ -110,22 +110,22 @@ prompt 字符串里的一句英文 "Audit `unsafe` blocks for undefined behavior
   单元测试 1420（`src/` 内）+ 集成测试 3668（`tests/` 目录内）。
   另有 `evals/` 19 个、`webui/` 10 个、`ide/` 16 个，不在 `crates/` 内。
 - 测试文件 183 个，生产源文件 364 个。
-- 单个测试文件规模极大：`sisyphus-types/tests/asset_misc.rs` **5435 行**、
+- 单个测试文件规模极大：`noema-types/tests/asset_misc.rs` **5435 行**、
   `types_misc.rs` 4066 行、`asset.rs` 3847 行。这类"巨型 misc 测试文件"通常
   是长期堆积的结果，新用例倾向于往里加而不是新建文件。
 
 ### 3.1 被排除的 crate 不是缺口（我一开始怀疑错了）
 
-`make test-all` 排除了 4 个 crate：`sisyphus-bridge` / `sisyphus-sandbox` /
-`sisyphus-sandboxd` / `sisyphus-tests`。我一度怀疑这是覆盖漏洞，实测 CI：
+`make test-all` 排除了 4 个 crate：`noema-bridge` / `noema-sandbox` /
+`noema-sandboxd` / `noema-tests`。我一度怀疑这是覆盖漏洞，实测 CI：
 
 ```bash
 # .github/workflows/ci.yml
-155:  cargo test -p sisyphus-bridge --no-default-features --lib
-168:  cargo test -p sisyphus-bridge --no-default-features --test bridge_integration_test
-225:  cargo test -p sisyphus-tests --lib
-252:  cargo test -p sisyphus-bridge --test bridge_integration_test
-253:  cargo test -p sisyphus-bridge --test skill_market_rest_test
+155:  cargo test -p noema-bridge --no-default-features --lib
+168:  cargo test -p noema-bridge --no-default-features --test bridge_integration_test
+225:  cargo test -p noema-tests --lib
+252:  cargo test -p noema-bridge --test bridge_integration_test
+253:  cargo test -p noema-bridge --test skill_market_rest_test
 ```
 
 **CI 都有对应 job。** 排除是为了让本地 `test-all` 在受限内存机器上跑得动，
@@ -138,23 +138,23 @@ prompt 字符串里的一句英文 "Audit `unsafe` blocks for undefined behavior
 | `tools-build/tests/language_backend_guards.rs` ×13 | requires real toolchain | **成立**，本会话实跑通过 |
 | `bridge/tests/hook_overhead.rs:152` | 耗时基准，绝对值随机器而变 | **成立（已实跑）**：裸流自身跨运行波动可达 **35%**，任何硬编码门限必然 flaky |
 | `tools-llm/tests/llm_availability.rs` | 需要真实 API key 与网络 | **成立** |
-| `sisyphus-tests/src/lib.rs:147,309` | Requires mock LLM that returns valid SOP JSON | **已修复**（提交 `d80a7ea`）：mock 补齐 schema 后两条测试转正 |
+| `noema-tests/src/lib.rs:147,309` | Requires mock LLM that returns valid SOP JSON | **已修复**（提交 `d80a7ea`）：mock 补齐 schema 后两条测试转正 |
 
 最后一条我原本**强烈怀疑是过期理由**：注释说「需要能返回合法 SOP JSON 的
 mock LLM」，但 `setup_kernel` 里明明已经注入了
-`sisyphus_tools_llm::metis::DummyLlmClient`——理由与代码看起来矛盾。
+`noema_tools_llm::metis::DummyLlmClient`——理由与代码看起来矛盾。
 
-第一轮实测（`cargo test -p sisyphus-tests --lib -- --ignored --test-threads=1`）：
+第一轮实测（`cargo test -p noema-tests --lib -- --ignored --test-threads=1`）：
 
 ```
 test tests::test_concurrent_execution ... FAILED
-  panicked at crates/sisyphus-tests/src/lib.rs:323:
+  panicked at crates/noema-tests/src/lib.rs:323:
   Failed to parse proposal JSON: missing field `nodes` ...
   Response: {"actionable":true,"ambiguities":[],"implicit_requirements":[],
              "summary":"Dummy analysis for: Goal: fetch data ..."}
 
 test tests::test_full_pipeline ... FAILED
-  panicked at crates/sisyphus-tests/src/lib.rs:155:
+  panicked at crates/noema-tests/src/lib.rs:155:
   Failed to parse proposal JSON: missing field `nodes` ...
 test result: FAILED. 0 passed; 2 failed
 ```
@@ -217,7 +217,7 @@ assert_eq!(LanguageBackend::name(&backend), "node");
 **旁证**：同 crate 的 `rust.rs` / `frontend.rs` / `java.rs` 三个 backend
 **早就有同名测试且未被 ignore**，只有 `node` 被跳过了。
 
-验证：`cargo test -p sisyphus-tools-build --lib` → **114 passed; 0 failed; 0 ignored**。
+验证：`cargo test -p noema-tools-build --lib` → **114 passed; 0 failed; 0 ignored**。
 
 > **教训：审计范围要按「问题类型」而非「目录」划定。**
 > 我搜的是 `tests/` 目录，于是「所有 `#[ignore]`」这个说法从一开始就漏了 `src/`。
@@ -279,12 +279,12 @@ assert!(
 
 ```
 rustc-LLVM ERROR: out of memory
-error: could not compile `sisyphus-bridge` (lib)
+error: could not compile `noema-bridge` (lib)
 ```
 
-`sisyphus-tests` 的集成测试目标需要链接 bridge 默认特性（sandbox/wasmtime），
+`noema-tests` 的集成测试目标需要链接 bridge 默认特性（sandbox/wasmtime），
 在本机直接编译 OOM。CI 侧也印证了这一点：
-`ci.yml` 只跑 `cargo test -p sisyphus-tests --lib`，不跑该集成测试目标。
+`ci.yml` 只跑 `cargo test -p noema-tests --lib`，不跑该集成测试目标。
 
 已把理由改为**真实的阻塞原因**，并删除误导性注释（提交随本节一并提交）。
 这与 AGENTS.md「bridge 在 1.96.0 stable 有 ICE / OOM」的记录一致。
@@ -319,7 +319,7 @@ size_t MaxHeapSize = 5247074304   # 5 GB
 
 ```bash
 $ MAVEN_OPTS="-Xmx512m -XX:MaxMetaspaceSize=128m" \
-    cargo test -p sisyphus-tools-build --test language_backend_guards -- --ignored maven
+    cargo test -p noema-tools-build --test language_backend_guards -- --ignored maven
 
 test maven_compile_failure_returns_err ... ok
 test maven_passing_project_counts_passed ... ok
@@ -399,7 +399,7 @@ let orch = make_integration_orchestrator()
 
 | 命令 | 修复前 | 修复后 |
 |------|--------|--------|
-| `cargo test -p sisyphus-tools-agent --test team_integration` | 6 ignored | 6 ignored（不变） |
+| `cargo test -p noema-tools-agent --test team_integration` | 6 ignored | 6 ignored（不变） |
 | `... -- --ignored`（本机无配置） | **6 passed**（假） | **6 failed**（真） |
 
 > **推广**：这类 `let Some(x) = f() else { return }` 守卫在本仓库值得单独排查，
@@ -414,10 +414,10 @@ let orch = make_integration_orchestrator()
 
 | 手段 | 结果 |
 |------|------|
-| 默认并行度编译 `sisyphus-bridge` | `rustc-LLVM ERROR: out of memory`（rustc） |
+| 默认并行度编译 `noema-bridge` | `rustc-LLVM ERROR: out of memory`（rustc） |
 | `CARGO_BUILD_JOBS=1` + `DEBUG=0` | rustc 通过，但 **rust-lld 链接器** OOM（`ld terminated with signal 6`） |
 | 追加 `-Clink-arg=-Wl,--threads=1` | `cranelift-codegen`（wasmtime 依赖）rustc OOM |
-| `cargo test -p sisyphus-bridge --no-default-features --lib`（**CI 实际用的路径**） | `opentelemetry_sdk` rustc OOM |
+| `cargo test -p noema-bridge --no-default-features --lib`（**CI 实际用的路径**） | `opentelemetry_sdk` rustc OOM |
 
 **这不是某个 crate 的问题，而是内存总量不足。** 本机 20 GB 内存、
 当前可用约 10 GB，而长期运行的基础设施已占用约 6 GB：
@@ -451,7 +451,7 @@ let orch = make_integration_orchestrator()
 - 代价：开发者在本地跑 `make test-all` 得到全绿时，
   **恰恰看不到跨组件那一层的任何信号**
 
-`sisyphus-tests` 里最接近端到端的是 `test_full_pipeline` 和
+`noema-tests` 里最接近端到端的是 `test_full_pipeline` 和
 `test_dag_execution`，前者因 schema 不匹配被 ignore（理由已核实成立，见 3.2），
 后者用 `DummyToolExecutor`（全内存假执行器）。在本次复盘能看到的范围内，
 **认知主循环 predict → execute → reflect → evolve 这条主干，
@@ -459,13 +459,13 @@ let orch = make_integration_orchestrator()
 
 作为对照，测试**总量并不少**：实测 `#[test]` 共 **5088** 个
 （单元 1420 + 集成 3668，见第 3 节）。问题不在数量，而在分布——
-集成测试中 **2153 个（58%）** 集中在 `sisyphus-types`(1447) 与
-`sisyphus-intel`(706) 这两个纯计算 crate，它们本就不需要外部依赖；
-真正需要跨组件的 `sisyphus-tests` 只有 81 个（**占 2%**）。
+集成测试中 **2153 个（58%）** 集中在 `noema-types`(1447) 与
+`noema-intel`(706) 这两个纯计算 crate，它们本就不需要外部依赖；
+真正需要跨组件的 `noema-tests` 只有 81 个（**占 2%**）。
 
 跨进程/跨组件边界的证据（实测，`crates/*/tests/` 内**文件数**）：
-`tonic` 7、`sisyphus_bridge::` 7、`TcpListener` 3、`wasmtime` 2、
-`sisyphus_sandbox::` 2——集中在少数几个 bridge/sandbox 测试文件里。
+`tonic` 7、`noema_bridge::` 7、`TcpListener` 3、`wasmtime` 2、
+`noema_sandbox::` 2——集中在少数几个 bridge/sandbox 测试文件里。
 
 `evals/` 有 19 个测试函数，**在 `cargo test --workspace` 默认范围内**
 （`evals` 是 workspace member 且未被 `test-all` 排除）。
@@ -503,8 +503,8 @@ let active_key = sop_id.to_string();   // <- 声明后零引用
 
 **验证（实测，非推断）**：
 ```bash
-cargo check -p sisyphus-core --lib   # Finished，零警告
-cargo test  -p sisyphus-core --lib   # 91 passed; 0 failed; 0 ignored
+cargo check -p noema-core --lib   # Finished，零警告
+cargo test  -p noema-core --lib   # 91 passed; 0 failed; 0 ignored
 ```
 
 其余 `#[allow(unused/clippy)]` 分布在 `experience_bank.rs`(4) 等 8 个文件各 1–2 处，
@@ -520,9 +520,9 @@ cargo test  -p sisyphus-core --lib   # 91 passed; 0 failed; 0 ignored
 
 ```bash
 # 删掉 3 处豁免后
-cargo check  -p sisyphus-core --lib   # 零警告零错误
-cargo clippy -p sisyphus-core --lib   # 零警告
-cargo test   -p sisyphus-core --lib   # 91 passed; 0 failed; 0 ignored
+cargo check  -p noema-core --lib   # 零警告零错误
+cargo clippy -p noema-core --lib   # 零警告
+cargo test   -p noema-core --lib   # 91 passed; 0 failed; 0 ignored
 ```
 
 结果证明 3 处豁免**全部失效**，变量都被真实使用
@@ -553,7 +553,7 @@ cargo test   -p sisyphus-core --lib   # 91 passed; 0 failed; 0 ignored
 |--------|------|------------|
 | `clippy::too_many_arguments` | 13 | **已实测**：属默认组 lint。13 处集中在 5 个 phase 函数与 4 个构造函数，均为依赖注入形态（`Arc<Manager>` + `Config` + `Channel`），改结构体只会搬运参数而无行为收益 |
 | `dead_code` | 14 | **已全部实测裁决**（方法：删属性 → `cargo check --all-targets` → 统计 `never used/never constructed/never read`）。实测分布：crates 非测试 6 处、evals 8 处；另有 3 处在 `tests/` 内不计入本口径。crates 非测试侧 5 处失效已删（`sse_handlers.rs:123/154`、`peer/manager.rs:264`、`peer/service.rs:24/653`）；其余 6 处经逐处移除验证确实触发真实告警（`sandboxd` 1 处 `Notification` never constructed、`cli/app.rs` 2 处 `toggle_todo_status`/`delete_todo` never used、`bridge` 3 处字段 never read） |
-| `clippy::double_must_use` | 8 | **已实测必要**：删掉后 `sisyphus-types` 命中 22 处、`intel` 8、`core` 3、`bridge` 1。根因是 `#[async_trait]` 宏展开自带 `#[must_use]`，无法逐方法挂载 |
+| `clippy::double_must_use` | 8 | **已实测必要**：删掉后 `noema-types` 命中 22 处、`intel` 8、`core` 3、`bridge` 1。根因是 `#[async_trait]` 宏展开自带 `#[must_use]`，无法逐方法挂载 |
 | `clippy::enum_variant_names` | 3 | **已实测必要**：各命中 1 处（`momus/types.rs`、`scaffold.rs`、`cli/cmd_agent.rs`） |
 | `clippy::collapsible_if` | 4 | **已实测必要**：`experience_bank.rs` 命中 4 处。嵌套 `if let` + 过滤条件折叠会损失可读性 |
 | `clippy::result_large_err` | 5 | **已实测必要**：`bridge` 命中 16 处。`tonic::Status` ≥176 字节，框架强制返回类型，无法修改 |
@@ -653,7 +653,7 @@ PROBE SUMMARY ok=20 biz_err=0
 **实测确认的真实机制**：
 
 - 规划器合成的 `tool_id` 来自 `tool_id_for_action`
-  （`sisyphus-intel/src/synthesis.rs:108`），5 种动作
+  （`noema-intel/src/synthesis.rs:108`），5 种动作
   **全部硬编码返回同一个 `"fast_tool"`**（原第 110-114 行）
 - `fast_tool` 在全仓**没有任何注册**：bridge 注册表只有
   `builtin:file_read`/`bash_exec`/`web_fetch` 等 13 个真实工具
@@ -750,7 +750,7 @@ pivot，`pivot_reason` 的预测期分支从未被触发。
 
 ### 新增回归测试（含变异验证）
 
-`sisyphus-core` 新增 3 个直测，覆盖三种语义边界：
+`noema-core` 新增 3 个直测，覆盖三种语义边界：
 
 | 测试 | 覆盖场景 |
 |------|----------|
@@ -770,7 +770,7 @@ pivot，`pivot_reason` 的预测期分支从未被触发。
 
 **测试夹具的两处非显然约束**（均由实测失败暴露，不是推测）：
 
-1. `SisyphusSupervisor` 有快速放行通道：输出被判为健康且
+1. `NoemaSupervisor` 有快速放行通道：输出被判为健康且
    `success_probability >= 0.5` 时直接返回 `Continue{0.05}`，**完全不调用反射器**。
    最初用 `vec![0.5]` 做夹具，脚本化偏差 `0.9` 根本未被读取，测试拿到
    `"mock"` 而非 pivot。须用 `< 0.5` 的概率才能驱动真实路径。
@@ -829,7 +829,7 @@ a successful iteration was replaced by pivot placeholder text:
 
 实现上踩到一个真实的接线事实：`run_cognitive_loop` 执行的是**调用方传入的图**，
 而 `SOPGraph::from_config` 已把执行器绑进每个 `WasmSOPNode`
-（`sisyphus-types/src/graph.rs:263-268`）。因此给 `ExecutionManager` 换
+（`noema-types/src/graph.rs:263-268`）。因此给 `ExecutionManager` 换
 `FailingToolExecutor` **完全无效**——首次运行实测得到 `got Ok: "mock"`，
 证明失败执行器从未进入链路。必须在建图时传入。
 
@@ -853,7 +853,7 @@ a successful iteration was replaced by pivot placeholder text:
 后回退 0.5），`effective = 0.001 / 0.005`，0.1 均大于二者 → 触发
 `StrategicPivot` → 唯一迭代只产占位文本 → `AllIterationsPivoted`。
 
-插桩已移除（`git status` 确认 `sisyphus-intel` 无残留改动）。
+插桩已移除（`git status` 确认 `noema-intel` 无残留改动）。
 
 **注意**：我最初在注释里写「阈值取 Low 档，base = 0.2」，同样是错的——
 实测 base 是 **0.01**。这与上面的 0.8/0.1 误判是同一类错误：
@@ -884,11 +884,11 @@ core lib 测试由 **97 passed 变为 98 passed**（新增本用例）。
 | `cargo fmt --check` | rc=0 |
 | `cargo clippy --workspace --exclude sandbox/sandboxd/tests/bridge --all-targets -- -A clippy::double-must-use -D warnings` | rc=0 |
 | test-light（同上 workspace 范围） | 221 套件 / 4773 passed / 0 failed / 24 ignored |
-| `cargo test -p sisyphus-core`（全目标） | 339 passed / 0 failed |
+| `cargo test -p noema-core`（全目标） | 339 passed / 0 failed |
 
 ### P3 — 巨型 misc 测试文件（**本轮已核查，结论降级**）
 
-`sisyphus-types/tests/` 下 4 个大文件合计 15,879 行：
+`noema-types/tests/` 下 4 个大文件合计 15,879 行：
 `asset_misc.rs` 5435（286 测试）、`types_misc.rs` 4066（244）、
 `asset.rs` 3847（186）、`types_misc_v2.rs` 2531（198）。
 
@@ -918,7 +918,7 @@ core lib 测试由 **97 passed 变为 98 passed**（新增本用例）。
 - 1 个（L1182，28 个测试的大分区）→ `// Unicode / serde 往返混合覆盖`
 
 验证：`git diff` 确认变更行 **100% 为注释**（非注释行数 = 0）；
-`cargo test -p sisyphus-types --test asset_misc` → **286 passed; 0 failed**。
+`cargo test -p noema-types --test asset_misc` → **286 passed; 0 failed**。
 
 **过程中的翻车**：第一次批量替换时脚本匹配到了已剥离 `//` 的裸文本行，
 写回时没有补回前缀，直接把文件改成语法错误（57 个编译错误）。
@@ -944,7 +944,7 @@ core lib 测试由 **97 passed 变为 98 passed**（新增本用例）。
 
 ```bash
 MAVEN_OPTS="-Xmx512m -XX:MaxMetaspaceSize=128m" \
-    cargo test -p sisyphus-tools-build --test language_backend_guards -- --ignored --test-threads=1
+    cargo test -p noema-tools-build --test language_backend_guards -- --ignored --test-threads=1
 # test result: ok. 13 passed; 0 failed; 0 ignored (132.77s)
 ```
 
@@ -958,10 +958,10 @@ MAVEN_OPTS="-Xmx512m -XX:MaxMetaspaceSize=128m" \
 
 | 命令 | 早前结论 | 本轮实测 |
 |------|----------|----------|
-| `cargo check -p sisyphus-bridge --all-targets` | 未测 | **通过**，1m06s |
-| `cargo check -p sisyphus-bridge --no-default-features --lib` | `opentelemetry_sdk` rustc OOM | **通过**，2m15s |
-| `cargo test -p sisyphus-bridge --no-default-features --lib` | 未测 | **85 passed** |
-| `cargo test -p sisyphus-bridge --no-default-features --test bridge_integration_test` | 未测 | **54 passed**（需 `--test-threads=1`，见下） |
+| `cargo check -p noema-bridge --all-targets` | 未测 | **通过**，1m06s |
+| `cargo check -p noema-bridge --no-default-features --lib` | `opentelemetry_sdk` rustc OOM | **通过**，2m15s |
+| `cargo test -p noema-bridge --no-default-features --lib` | 未测 | **85 passed** |
+| `cargo test -p noema-bridge --no-default-features --test bridge_integration_test` | 未测 | **54 passed**（需 `--test-threads=1`，见下） |
 | 带 sandbox（默认 feature，含 wasmtime） | rust-lld OOM | **仍然 OOM**（`memory allocation of 34832 bytes failed`） |
 
 结论修正为：**OOM 与 sandbox 特性（wasmtime）绑定，而非 bridge crate 本身。**
@@ -1137,7 +1137,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
 
 | 想验证的 | 状态 | 阻塞原因 |
 |---------|------|---------|
-| `sisyphus-tests` 两条 `#[ignore]` 是否可通过 | **已完成**（不可通过，理由成立） | — |
+| `noema-tests` 两条 `#[ignore]` 是否可通过 | **已完成**（不可通过，理由成立） | — |
 | `hook_overhead.rs` 的 `#[ignore]` 是否仍合理 | **已实测跑通，ignore 理由成立**：`--no-default-features` 下实跑 `1 passed`（1.48s）。上一轮「本机不可验证」的记录是错的——真实原因是编译慢，不是 OOM 也不是不稳定。保留 ignore 是正确的：它只测量不设门限，绝对值随机器而变 | — |
 | 认知主循环端到端覆盖真相（P1） | **已完成**：方向与原推测相反，见第 4 节 P1 | — |
 | `#[allow(unused*)]` 逐处审计（P2） | **已完成**：用编译器裁决法核实全部 `unused_*` 类，删 3 处失效豁免。`c49b34f` 当时 `91 passed`，`3309edb` 新增 3 个回归测试后为 94 passed，`913ae9d` 再新增 3 个（P0.1）后为 **97 passed** | — |
@@ -1145,7 +1145,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
 | `team_integration` 6 条的真实行为 | **已完成**：静默跳过假绿已修（`d090118`）；本轮另核实真实 LLM 场景，6/6 如实 FAILED，见下一行 | — |
 | `maven_compile_failure_returns_err` | **已完成（已突破环境限制，本轮重跑取证）**：`MAVEN_OPTS="-Xmx512m -XX:MaxMetaspaceSize=128m"` 下实测 `13 passed; 0 failed`（385.12s，rc=0），13 条工具链测试全部跑通，不再依赖 `4dc689d` 的历史声称 | — |
 | `hook_overhead.rs` / `jcode_call_chain_test.rs` 的**编译** | **部分解除**：`--no-default-features` 路径实测可编译（bridge 85 + 54 测试通过）；带 sandbox 仍 OOM | 见 5.2 |
-| `team_integration` 6 条在**真实 LLM 配置下**的运行结果 | **仍缺凭据，但已核实不是代码缺陷**：本轮实跑 `cargo test -p sisyphus-tools-agent --test team_integration -- --ignored`，6/6 **如实 FAILED** 并给出 `LLM not configured; set LLM_API_KEY / LLM_ENDPOINT / LLM_MODEL`。用例用 `panic`（而非 `return`）暴露配置缺失，ignore 理由准确，不存在静默跳过或假绿。本机无任何 LLM 相关环境变量 | **环境限制**（缺凭据，非代码问题） |
+| `team_integration` 6 条在**真实 LLM 配置下**的运行结果 | **仍缺凭据，但已核实不是代码缺陷**：本轮实跑 `cargo test -p noema-tools-agent --test team_integration -- --ignored`，6/6 **如实 FAILED** 并给出 `LLM not configured; set LLM_API_KEY / LLM_ENDPOINT / LLM_MODEL`。用例用 `panic`（而非 `return`）暴露配置缺失，ignore 理由准确，不存在静默跳过或假绿。本机无任何 LLM 相关环境变量 | **环境限制**（缺凭据，非代码问题） |
 | **真实工具 + 真实 LLM API 的完整端到端链路** | **仍未覆盖**：当前通过的是 Dummy LLM（回显合法配置）+ 内存执行器 | **环境限制**，见 P1 |
 | `crates/` 侧 6 处 `#[allow(dead_code)]`（非测试代码） | **已完成**（`c49b34f` + 本轮复核）：原 14 处逐个实测裁决，5 处失效已删；剩余 6 处在 `3309edb` 之后的复核中逐处移除并实跑 clippy，逐一触发真实 `never used/read/constructed` 告警 | — |
 | 2 处 `#[allow(deprecated)]` | **已完成**：删掉后编译器报 `use of deprecated field`（`SyncRequest::offset` / `SyncPageEnd::next_offset`），在 `-D warnings` 下会编译失败，属正当协议兼容 shim | — |
@@ -1153,7 +1153,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
 | bridge 战略目标用例断言过时 | **已修复后又修正**（`d53b88b` → `71b01ac`）：先按「dummy 能回显合法配置」改写为断言成功；随后 P0 修复证明该「成功」本身是假的（工具从未真正执行），再次改写为断言「记录与实际发生的事自洽」，用例重命名为 `..._records_kernel_outcome_with_dummy` | — |
 | `ActionType` 语义标签被当作可执行 `tool_id` | **已修**（`913ae9d`）：机制曾误判——并非标签被当作 `tool_id`，而是 `tool_id_for_action` 5 个分支全部返回未注册的 `"fast_tool"`。已映射到 `builtin:web_fetch`/`web_search`/`bash_exec`，并修掉 3 处绕过映射函数的硬编码；删除固化了占位行为的测试，替换为 3 个断言真实不变量的用例并经双向变异验证 | 已修 |
 | **P2.7 修复的「注册表一致性」验证** | **上一轮结论已推翻并降级**：`913ae9d` 加的测试名声称「maps to registered builtin tools」且注释写「actually exists in the bridge registry」，但断言双方都是**手写字面量**——把 bridge 注册表里的 `builtin:web_search` 改名成 `builtin:web_search_v2`，intel 侧 4 个测试**全部照旧通过**（含名字里写着 registered 的那个），属假绿。**本轮补上真闭环**：在 bridge 侧新增 `tools::tests::planner_tool_ids_exist_in_registry`，走生产 `GoalDrivenSynthesizer` 产出真实 `SOPGraph`，再对真实 registry 断言命中。同名漂移下 intel 仍 4/4 假绿而新测试 FAILED 并指名漂移项，证明闭环有效。同时把 intel 侧测试改名 `test_tool_id_is_stable_per_action` 并加注「不验证注册」，防止再被误读 | 已修 |
-| `team_integration` 6 条在**真实 LLM 配置下**的运行结果 | **仍缺凭据，但已核实不是代码缺陷**：本轮实跑 `cargo test -p sisyphus-tools-agent --test team_integration -- --ignored`，6/6 **如实 FAILED** 并给出 `LLM not configured; set LLM_API_KEY / LLM_ENDPOINT / LLM_MODEL`。用例用 `panic`（而非 `return`）暴露配置缺失，ignore 理由准确，不存在静默跳过或假绿。本机无任何 LLM 相关环境变量 | **环境限制**（缺凭据，非代码问题） |
+| `team_integration` 6 条在**真实 LLM 配置下**的运行结果 | **仍缺凭据，但已核实不是代码缺陷**：本轮实跑 `cargo test -p noema-tools-agent --test team_integration -- --ignored`，6/6 **如实 FAILED** 并给出 `LLM not configured; set LLM_API_KEY / LLM_ENDPOINT / LLM_MODEL`。用例用 `panic`（而非 `return`）暴露配置缺失，ignore 理由准确，不存在静默跳过或假绿。本机无任何 LLM 相关环境变量 | **环境限制**（缺凭据，非代码问题） |
 | `execute_sop` / `execute_tool` 把执行失败报告为 `SUCCESS` | **P0，已修**（`71b01ac`）：新增 `CoreError::AllIterationsPivoted`，全程零真实产出时如实返回 Err。实测 20 路由 20/20 假 SUCCESS 变为 20/20 真 Internal。连带修正 5 个依赖「伪造成成功」的测试 | 已修 |
 
 **本报告不含任何未标注为「实测」的结论。**
@@ -1193,7 +1193,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
 - `config.example.toml:197` 与 `book/src/performance.md:89` 写着
   `convergence_threshold = 0.15  # 偏差低于此值时停止`
 - `book/src/configuration.md:130/269` 将其列为正式配置项与
-  `SISYPHUS_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD` 环境变量，默认 `0.15`
+  `NOEMA_COGNITIVE_LOOP_CONVERGENCE_THRESHOLD` 环境变量，默认 `0.15`
 - 但 `StrategicManager::apply_cognitive_loop_config`
   （`strategic_manager/mod.rs:199-203`）仅把 `cl.convergence_threshold`
   写进 `tracing::info!` 日志，**没有任何代码读取它做判定**
@@ -1211,7 +1211,7 @@ cognitive_loop.rs:118  let (max_iterations, convergence_threshold) = {
 `Low→0.2`、`Medium→0.05`、`High→0.01`、`Ultra→0.005`，
 `final_score` 由 `structural_score*0.4 + rarity_score*0.6` 算出
 （`complexity.rs:80-89`）。该阈值随后传给
-`SisyphusSupervisor::new`（`cognitive_loop.rs:850`），
+`NoemaSupervisor::new`（`cognitive_loop.rs:850`），
 并直接决定 `deviation > threshold * success_probability`
 是否成立（`supervisor.rs:120-122`），即**是否触发 StrategicPivot**。
 

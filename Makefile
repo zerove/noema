@@ -1,21 +1,21 @@
-BRIDGE_DEPS = crates/sisyphus-bridge/src/main.rs crates/sisyphus-bridge/Cargo.toml crates/sisyphus-bridge-api/proto/bridge.proto
+BRIDGE_DEPS = crates/noema-bridge/src/main.rs crates/noema-bridge/Cargo.toml crates/noema-bridge-api/proto/bridge.proto
 # Build targets for crates excluded from workspace commands.
 #
 # Memory notes:
 #   Full `cargo check --workspace` OOMs on <16GB machines due to wasmtime/cranelift deps.
-#   Three crates pull in wasmtime: sisyphus-sandbox (direct), sisyphus-tests (direct),
-#   and sisyphus-bridge (default features enable optional sandbox).
+#   Three crates pull in wasmtime: noema-sandbox (direct), noema-tests (direct),
+#   and noema-bridge (default features enable optional sandbox).
 #
 # Strategy: never use `cargo check --workspace` in CI. Instead:
 #   - Lightweight batch: `--workspace --exclude <3 heavy crates>`
 #   - Heavy crates get per-crate jobs (isolated, no OOM)
 #
-# sisyphus-bridge  — rustc 1.96.0 type-checking ICE (SIGTERM during `cargo check`).
+# noema-bridge  — rustc 1.96.0 type-checking ICE (SIGTERM during `cargo check`).
 #                    RESOLVED in nightly 1.98.0+; ships with 1.97.0 stable on 2026-07-09.
 #                    While on 1.96.0: `make check-bridge-160` uses -C lto=off.
-# sisyphus-sandbox — heavy wasmtime/cranelift deps; rarely needs recompiling.
-# sisyphus-core   — wasmtime transitive dep; full test needs CARGO_BUILD_JOBS=1.
-# sisyphus-tools-* — 10 sub-crates, lightweight, fast to check individually.
+# noema-sandbox — heavy wasmtime/cranelift deps; rarely needs recompiling.
+# noema-core   — wasmtime transitive dep; full test needs CARGO_BUILD_JOBS=1.
+# noema-tools-* — 10 sub-crates, lightweight, fast to check individually.
 #
 # 内存约束（2026-10-02 实测）：在 19.5 GiB 机器上并行链接多个重型测试二进制会
 # OOM，报 `linking with cc failed` 或 `could not exec the linker cc`。因此所有会产生
@@ -34,7 +34,7 @@ BRIDGE_DEPS = crates/sisyphus-bridge/src/main.rs crates/sisyphus-bridge/Cargo.to
 #     cat /proc/sys/vm/overcommit_memory
 #
 # 内存实测（2026-10-08，用 scripts/mem_probe.py 采样，**冷编译**
-#   sisyphus-sandbox 含 cranelift/wasmtime 全套）：
+#   noema-sandbox 含 cranelift/wasmtime 全套）：
 #
 #     并行度   rustc 并发驻留峰值   进程数   冷编译耗时
 #     默认 12        2.22 GB         12      411.9s
@@ -69,23 +69,23 @@ BRIDGE_DEPS = crates/sisyphus-bridge/src/main.rs crates/sisyphus-bridge/Cargo.to
 #   make build-bridge     # build bridge only
 #   make test-bridge      # test bridge only
 #   make test-bridge-dedicated  # manual: ignore 标记的专用 runner 用例 (单任务/串行)
-#   make test-core        # full sisyphus-core test suite
-#   make test-core-quick  # lib-only sisyphus-core tests (~2s)
-#   make test-heavy       # sisyphus-tests integration tests, nextest partitions, serial
+#   make test-core        # full noema-core test suite
+#   make test-core-quick  # lib-only noema-core tests (~2s)
+#   make test-heavy       # noema-tests integration tests, nextest partitions, serial
 #   make test-bridge-heavy # bridge (no-default-features) + sandbox lib, nextest, serial
-#   make test-tools       # test all 11 sisyphus-tools-* sub-crates (lib only, fast)
+#   make test-tools       # test all 11 noema-tools-* sub-crates (lib only, fast)
 #   make check-tools      # check all 11 tools sub-crates
 #   make target-gc        # 预览可回收的磁盘空间（不会删除）
 #   make target-gc-apply  # 真正回收 14 天前的产物
 
 
 TOOLS_PACKAGES = \
-	sisyphus-tools-agent sisyphus-tools-build sisyphus-tools-core \
-	sisyphus-tools-executor sisyphus-tools-llm sisyphus-tools-llm-tools \
-	sisyphus-tools-mcp sisyphus-tools-scm sisyphus-tools-session \
-	sisyphus-tools-system sisyphus-tools-audit
+	noema-tools-agent noema-tools-build noema-tools-core \
+	noema-tools-executor noema-tools-llm noema-tools-llm-tools \
+	noema-tools-mcp noema-tools-scm noema-tools-session \
+	noema-tools-system noema-tools-audit
 
-HEAVY_PACKAGES = sisyphus-sandbox sisyphus-sandboxd sisyphus-tests
+HEAVY_PACKAGES = noema-sandbox noema-sandboxd noema-tests
 
 .PHONY: all check-all build-all test-all test-all-chunk test-all-chunk-reset test-chunk-selfcheck scan-flaky scan-flaky-bridge scan-flaky-sandboxd scan-flaky-tests flaky-replay rustc-abort-forensics
 .PHONY: check-bridge build-bridge test-bridge check-bridge-160
@@ -126,7 +126,7 @@ dev-fmt:
 # make dev-clippy: 全工作区 clippy 严格（排除重型）
 dev-clippy:
 	@echo "━━━ 2/5 clippy ━━━"
-	cargo clippy --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests -- -D warnings
+	cargo clippy --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests -- -D warnings
 
 # make dev-check-targets: 编译全部 target（含 tests/examples/benches）。
 # `cargo test --lib` 与 `cargo clippy`（无 --all-targets）都不编译集成测试，
@@ -139,14 +139,14 @@ dev-check-targets:
 # make dev-test: lib 单元测试
 dev-test:
 	@echo "━━━ 4/5 lib tests ━━━"
-	cargo test --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests --lib
+	cargo test --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests --lib
 
 # make ci-bridge: bridge 单独 clippy（与 CI `Bridge (no sandbox)` 同参数）
 # 必须带 `--no-default-features`：默认 features 会启用 sandbox/wasmtime，
 # 且 CI 是在 no-sandbox 口径下跑 `-A clippy::double-must-use -D warnings`。
 ci-bridge:
 	@echo "━━━ 5/5 bridge clippy (CI: --no-default-features) ━━━"
-	cargo clippy -p sisyphus-bridge --no-default-features -- -A clippy::double-must-use -D warnings
+	cargo clippy -p noema-bridge --no-default-features -- -A clippy::double-must-use -D warnings
 
 # make ci-parity: 本地复现 CI 的“红灯面”（与 .github/workflows/ci.yml 对齐）。
 #
@@ -160,30 +160,30 @@ ci-parity:
 	cargo fmt --all --check
 	$(MAKE) check-all
 	$(MAKE) check-all-targets
-	cargo clippy --workspace --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests --exclude sisyphus-bridge -- -A clippy::double-must-use -D warnings
+	cargo clippy --workspace --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests --exclude noema-bridge -- -A clippy::double-must-use -D warnings
 	@echo "━━━ 1b/5 p3 schema 契约 smoke（只读） ━━━"
 	$(MAKE) p3-schema-smoke
 	@echo "━━━ 2/5 deny + machete + structural audit ━━━"
 	cargo deny check
 	cargo machete crates webui evals
-	cargo build -q -p sisyphus-tools-audit --bin sisyphus-audit
-	$(MAKE) audit AUDIT_BIN=./target/debug/sisyphus-audit
+	cargo build -q -p noema-tools-audit --bin noema-audit
+	$(MAKE) audit AUDIT_BIN=./target/debug/noema-audit
 	@echo "━━━ 3/5 no-panic 扫描 ━━━"
-	cargo run -p eval-runner --bin no-panic-check -- --baseline .sisyphus/quality/panic-baseline.json crates/ webui/
+	cargo run -p eval-runner --bin no-panic-check -- --baseline .noema/quality/panic-baseline.json crates/ webui/
 	@echo "━━━ 4/5 bridge (no sandbox) ━━━"
-	cargo check -p sisyphus-bridge --no-default-features
-	cargo clippy -p sisyphus-bridge --no-default-features -- -A clippy::double-must-use -D warnings
-	cargo test -p sisyphus-bridge --no-default-features --lib
+	cargo check -p noema-bridge --no-default-features
+	cargo clippy -p noema-bridge --no-default-features -- -A clippy::double-must-use -D warnings
+	cargo test -p noema-bridge --no-default-features --lib
 	@echo "━━━ 5/5 webui 契约 + bridge record smoke ━━━"
-	cargo test -p sisyphus-bridge --no-default-features --test webui_contract
+	cargo test -p noema-bridge --no-default-features --test webui_contract
 	CARGO_BUILD_JOBS=1 $(MAKE) smoke-bridge-record
 
-# make examples-smoke: 编译并运行 sisyphus-core 的两条示例（见 TODO 8.5）。
+# make examples-smoke: 编译并运行 noema-core 的两条示例（见 TODO 8.5）。
 # 示例内部带断言（sop_graph 校验拓扑序），失败会以非零退出码返回。
 examples-smoke:
-	@echo "━━━ sisyphus-core examples ━━━"
-	cargo run -q -p sisyphus-core --example config_basic
-	cargo run -q -p sisyphus-core --example sop_graph
+	@echo "━━━ noema-core examples ━━━"
+	cargo run -q -p noema-core --example config_basic
+	cargo run -q -p noema-core --example sop_graph
 
 # — workspace commands (exclude heavy crates) —
 #
@@ -211,12 +211,12 @@ test-all:
 	CARGO_BUILD_JOBS=1 cargo test-all
 	@echo ""
 	@echo "━━━ ⚠️  本次未覆盖的 crate ━━━"
-	@echo "sisyphus-bridge / sisyphus-sandbox / sisyphus-sandboxd / sisyphus-tests"
+	@echo "noema-bridge / noema-sandbox / noema-sandboxd / noema-tests"
 	@echo "因编译开销大被排除。它们是本仓**唯一做跨进程/跨组件验证**的地方"
 	@echo "（tonic / gRPC / wasmtime / TcpListener），本地全绿 ≠ 全量验证。"
 	@echo "这四个 crate 在 CI 中有对应 job："
-	@echo "  .github/workflows/ci.yml — bridge_integration_test / skill_market_rest_test / sisyphus-tests --lib"
-	@echo "本地需单独验证请用： cargo test -p sisyphus-bridge --no-default-features --lib"
+	@echo "  .github/workflows/ci.yml — bridge_integration_test / skill_market_rest_test / noema-tests --lib"
+	@echo "本地需单独验证请用： cargo test -p noema-bridge --no-default-features --lib"
 
 # 逐 crate 跑 test-all 的每个成员，每跑完一个就把「状态 + 耗时」追加到
 # .testall-state（单行 "<crate> <ok|timeout|fail> <秒>"）。
@@ -234,14 +234,14 @@ test-all:
 #
 # 实测耗时（2026-10-09，回收 93.4 GB 磁盘之后）：23 个 crate 全部通过，
 # 0 失败 0 超时。**总计约 2650s（44 分钟）**，而不是早期记的 2405s ——
-# 那个数字只是 22 个 crate 的和：`sisyphus-core` 是在外层 bash 被超时
+# 那个数字只是 22 个 crate 的和：`noema-core` 是在外层 bash 被超时
 # 杀掉后、作为孤儿进程跑完的（32 个 ok 块 / 0 失败，已核验），我随后手动
 # 把它记进了 .testall-progress，因此它没有对应的计时行，累加时被漏掉。
 # 由进程启动时刻与日志最后写入时间反推，core 约 247–274s。
 # 2405s 与「23/23 全过」并不矛盾，但两者不可同时相加使用。
 #
-# 最慢的几个：sisyphus-cli 364s、sisyphus-knowledge 229s、
-# sisyphus-intel 219s、sisyphus-mem 208s。这解释了为什么单次
+# 最慢的几个：noema-cli 364s、noema-knowledge 229s、
+# noema-intel 219s、noema-mem 208s。这解释了为什么单次
 # `make test-all` 必然超时：总耗时是 600s 上限的四倍多。
 #
 # 「记录」为什么交给子进程：父 shell 被外部超时杀掉时，正在跑的 crate
@@ -280,7 +280,7 @@ test-chunk-selfcheck:
 # 所以排除必须写在这里——否则预编译阶段就会被 OOM 杀掉，扫不成。
 scan-flaky:
 	CARGO_BUILD_JOBS=1 cargo test --workspace --lib --no-run \
-		--exclude sisyphus-bridge --exclude sisyphus-sandboxd --exclude sisyphus-sandbox
+		--exclude noema-bridge --exclude noema-sandboxd --exclude noema-sandbox
 	python3 scripts/scan_flaky.py --rounds $(or $(ROUNDS),16)
 
 # bridge 集成测试单独扫描：`--no-default-features` 的 19 个测试文件与 ci.yml
@@ -294,13 +294,13 @@ scan-flaky-bridge:
 		--jobs $(or $(JOBS),2) \
 		--threads $(or $(THREADS),4)
 
-# sisyphus-tests 重型跨 crate 集成测试定向复跑（11 个文件）。
-# 默认 lib 扫描排除 sisyphus-tests，这里提供独立套件供串行复跑。
+# noema-tests 重型跨 crate 集成测试定向复跑（11 个文件）。
+# 默认 lib 扫描排除 noema-tests，这里提供独立套件供串行复跑。
 #
 # 用法：make scan-flaky-tests ROUNDS=4
 scan-flaky-tests:
 	CARGO_BUILD_JOBS=$(or $(BUILD_JOBS),1) \
-	python3 scripts/scan_flaky.py --suite sisyphus-tests \
+	python3 scripts/scan_flaky.py --suite noema-tests \
 		--rounds $(or $(ROUNDS),4) \
 		--jobs $(or $(JOBS),1) \
 		--threads $(or $(THREADS),1)
@@ -329,7 +329,7 @@ flaky-replay:
 #       make rustc-abort-forensics ROUNDS=20  # 加轮次
 #       JOBS=4 make rustc-abort-forensics     # 改变构建并发（默认 1）
 #
-# 原理：每轮 touch 一个 crate 内源文件强制 rustc **真正重编 sisyphus-core**
+# 原理：每轮 touch 一个 crate 内源文件强制 rustc **真正重编 noema-core**
 #       （不加 touch 则 cargo 命中缓存直接返回，循环毫无意义）。
 #       每轮打印提交内存占限比；一旦复现，现场由 systemd-coredump 接管。
 rustc-abort-forensics:
@@ -349,10 +349,10 @@ rustc-abort-forensics:
 	@fail=0; i=0; \
 	while [ $$i -lt $(or $(ROUNDS),5) ]; do \
 		i=$$((i+1)); \
-		touch crates/sisyphus-core/src/lib.rs; \
+		touch crates/noema-core/src/lib.rs; \
 		log="$(or $(FORENSIC_DIR),$$JCODE_SCRATCH_DIR/forensics)/round-$$i.log"; \
 		( ulimit -c unlimited; CARGO_BUILD_JOBS=$${JOBS:-1} \
-			cargo build -p sisyphus-core --tests ) >"$$log" 2>&1 & \
+			cargo build -p noema-core --tests ) >"$$log" 2>&1 & \
 		bpid=$$!; \
 		while kill -0 $$bpid 2>/dev/null; do \
 			c=$$(awk '/Committed_AS/{print $$2}' /proc/meminfo); \
@@ -377,13 +377,13 @@ rustc-abort-forensics:
 	if [ $$fail -eq 0 ]; then \
 		echo "=== $(or $(ROUNDS),5) 轮均未复现 —— 阴性结果，不证明成因 ==="; \
 	fi
-	@touch crates/sisyphus-core/src/lib.rs 2>/dev/null || true
+	@touch crates/noema-core/src/lib.rs 2>/dev/null || true
 
 
 # — 结构审计（不需要编译，纯静态扫描）—
 #
 # 本地目标 vs CI：这些审计在 CI 里**有**强制——ci.yml 的 `audit-sources`
-# job 直接调用对应的审计脚本或 `sisyphus-audit` 二进制；需要编译的已迁移
+# job 直接调用对应的审计脚本或 `noema-audit` 二进制；需要编译的已迁移
 # 审计须先构建该二进制，因此不再是零工具链的纯脚本扫描，但本地提交时
 # 仍不在 .githooks/pre-commit 里，只有手动执行 make 目标才会生效。
 #
@@ -392,12 +392,12 @@ rustc-abort-forensics:
 #
 # 已迁移审计（test-paths / todo / todo-semantic / orphans / ignored /
 # bump-version / llm-spawns）统一由
-# sisyphus-tools-audit 的 `sisyphus-audit` 二进制执行；
+# noema-tools-audit 的 `noema-audit` 二进制执行；
 # AUDIT_BIN 可覆盖路径（持续集成构建到临时目录时使用）。
-AUDIT_BIN ?= cargo run -q -p sisyphus-tools-audit --bin sisyphus-audit --
+AUDIT_BIN ?= cargo run -q -p noema-tools-audit --bin noema-audit --
 
 # 孤儿源文件：src/ 下从未被 mod 引入的文件，不参与编译。
-# 曾出现 crates/sisyphus-mem/src/tests.rs（227 行 7 个用例）从未被引用，
+# 曾出现 crates/noema-mem/src/tests.rs（227 行 7 个用例）从未被引用，
 # 看似有覆盖实则从未运行过。
 audit-orphans:
 	@$(AUDIT_BIN) orphans
@@ -528,23 +528,23 @@ release-check-version:
 # — bridge crate (nightly+, no workaround needed) —
 
 check-bridge: $(BRIDGE_DEPS)
-	cargo check -p sisyphus-bridge
+	cargo check -p noema-bridge
 
 build-bridge: $(BRIDGE_DEPS)
-	cargo build -p sisyphus-bridge
+	cargo build -p noema-bridge
 
 test-bridge: $(BRIDGE_DEPS)
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-bridge
+	CARGO_BUILD_JOBS=1 cargo test -p noema-bridge
 
 check-bridge-nosandbox: $(BRIDGE_DEPS)
-	cargo check -p sisyphus-bridge --no-default-features
+	cargo check -p noema-bridge --no-default-features
 
 test-bridge-nosandbox: $(BRIDGE_DEPS)
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-bridge --no-default-features --lib
+	CARGO_BUILD_JOBS=1 cargo test -p noema-bridge --no-default-features --lib
 
 test-bridge-full: $(BRIDGE_DEPS)
-	cargo clippy -p sisyphus-bridge -- -D warnings
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-bridge --test bridge_integration_test
+	cargo clippy -p noema-bridge -- -D warnings
+	CARGO_BUILD_JOBS=1 cargo test -p noema-bridge --test bridge_integration_test
 
 # Bridge TaskRecord 落盘冒烟（无外部依赖：不可达 LLM + 降级链 → 确定性 pass）。
 # 串行拉起单个 bridge 进程，断言记录落盘、字段契约与聚合（含 scenario_breakdown）。
@@ -554,8 +554,8 @@ smoke-bridge-record:
 
 # 认知 smoke 回归守护（mock LLM，检查调用数/回退信号；不宣称生产性能）
 smoke-cognitive-regression:
-	CARGO_BUILD_JOBS=1 cargo build -p sisyphus-bridge
-	OUT=/tmp/opencode/cognitive-smoke-regression scripts/cognitive-smoke-regression.sh target/debug/sisyphus-bridge
+	CARGO_BUILD_JOBS=1 cargo build -p noema-bridge
+	OUT=/tmp/opencode/cognitive-smoke-regression scripts/cognitive-smoke-regression.sh target/debug/noema-bridge
 
 # — bridge dedicated-runner tests（#[ignore = "requires dedicated runner"] 用例）—
 #
@@ -574,18 +574,18 @@ smoke-cognitive-regression:
 #   所以这里跑 `--lib`。
 
 test-bridge-dedicated: $(BRIDGE_DEPS)
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-bridge --no-default-features --lib -- --include-ignored --test-threads=1 $(if $(FILTER),$(FILTER) --exact,)
+	CARGO_BUILD_JOBS=1 cargo test -p noema-bridge --no-default-features --lib -- --include-ignored --test-threads=1 $(if $(FILTER),$(FILTER) --exact,)
 
 test-cli-handlers:
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-cli --lib
+	CARGO_BUILD_JOBS=1 cargo test -p noema-cli --lib
 
 check-stress-test:
-	cargo check -p sisyphus-bridge --bin stress_test
+	cargo check -p noema-bridge --bin stress_test
 
 # — core benchmarks (isolated, sandbox feature required) —
 
 bench-core:
-	cargo bench -p sisyphus-core --features sandbox
+	cargo bench -p noema-core --features sandbox
 
 # — performance analysis (run benchmarks + critcmp comparison) —
 #
@@ -602,7 +602,7 @@ bench-core:
 
 perf-analyze:
 	@echo "━━━ Running benchmarks (save as current) ━━━"
-	cargo bench -p sisyphus-core --bench core_benches --features sandbox -- --save-baseline current --warm-up-time 1 --measurement-time 2 --sample-size 10
+	cargo bench -p noema-core --bench core_benches --features sandbox -- --save-baseline current --warm-up-time 1 --measurement-time 2 --sample-size 10
 	@BASELINE_NAME="${BASELINE:-main-baseline}"; \
 	if ls target/criterion/*/"$$BASELINE_NAME"/ 2>/dev/null >/dev/null; then \
 		echo "━━━ Comparing current vs $$BASELINE_NAME ━━━"; \
@@ -724,23 +724,23 @@ smoke-single-node-quick:
 
 e2e-smoke:
 	@echo "━━━ Starting bridge in background ━━━"
-	cargo build -p sisyphus-bridge
-	cargo build -p sisyphus-bridge --bin stress_test
+	cargo build -p noema-bridge
+	cargo build -p noema-bridge --bin stress_test
 	@./scripts/e2e-smoke.sh
 
 # — E2E /health/deep smoke test (启动 bridge → curl → 验证 JSON 结构) —
 
 e2e-health: $(BRIDGE_DEPS)
-	cargo build -p sisyphus-bridge
-	cargo build -p sisyphus-bridge --bin stress_test
+	cargo build -p noema-bridge
+	cargo build -p noema-bridge --bin stress_test
 	@./scripts/e2e-health.sh
 
 # — bridge crate, 1.96.0 fallback (RUSTFLAGS bypasses rustc 1.96.0 ICE) —
 
 check-bridge-160: $(BRIDGE_DEPS)
-	RUSTFLAGS="-C lto=off" cargo check -p sisyphus-bridge
+	RUSTFLAGS="-C lto=off" cargo check -p noema-bridge
 
-# — sisyphus-tools-* sub-crates (11 independent, no heavy deps) —
+# — noema-tools-* sub-crates (11 independent, no heavy deps) —
 
 test-tools:
 	for pkg in $(TOOLS_PACKAGES); do \
@@ -754,24 +754,24 @@ check-tools:
 		cargo check -p "$$pkg"; \
 	done
 
-# — sisyphus-core (wasmtime transitive dep needs CARGO_BUILD_JOBS=1) —
+# — noema-core (wasmtime transitive dep needs CARGO_BUILD_JOBS=1) —
 
 test-core:
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-core
+	CARGO_BUILD_JOBS=1 cargo test -p noema-core
 
 test-core-quick:
-	cargo test -p sisyphus-core --lib
+	cargo test -p noema-core --lib
 
 test-core-min:
-	cargo test -p sisyphus-core --lib --no-default-features
+	cargo test -p noema-core --lib --no-default-features
 
 # — CI simulation —
 
 test-ci-core:
 	cargo fmt --all --check
-	cargo clippy -p sisyphus-core
-	cargo test -p sisyphus-core --lib
-	cargo test -p sisyphus-core
+	cargo clippy -p noema-core
+	cargo test -p noema-core --lib
+	cargo test -p noema-core
 
 # — dev workflow for TUI (fast edit → compile → test) —
 #
@@ -782,52 +782,52 @@ test-ci-core:
 #     tmux split-window -h 'make dev-tui'
 #     make run-tui
 
-SISYPHUS_CLI_SRC = crates/sisyphus-cli/src
+NOEMA_CLI_SRC = crates/noema-cli/src
 
-dev-tui: $(SISYPHUS_CLI_SRC)
-	@echo " Watching $(SISYPHUS_CLI_SRC)/ for changes — Ctrl+C to stop"
-	@while inotifywait -q -r -e modify,create,delete,move $(SISYPHUS_CLI_SRC)/; do \
-		echo "━━━ changed → cargo build -p sisyphus-cli"; \
-		cargo build -p sisyphus-cli 2>&1 | tail -5; \
+dev-tui: $(NOEMA_CLI_SRC)
+	@echo " Watching $(NOEMA_CLI_SRC)/ for changes — Ctrl+C to stop"
+	@while inotifywait -q -r -e modify,create,delete,move $(NOEMA_CLI_SRC)/; do \
+		echo "━━━ changed → cargo build -p noema-cli"; \
+		cargo build -p noema-cli 2>&1 | tail -5; \
 		echo ""; \
 	done
 
 run-tui:
-	cargo run -p sisyphus-cli
+	cargo run -p noema-cli
 
-# — sisyphus-sandbox (wasmtime, heavy, isolated) —
+# — noema-sandbox (wasmtime, heavy, isolated) —
 
 check-sandbox:
-	cargo check -p sisyphus-sandbox
+	cargo check -p noema-sandbox
 
 test-sandbox:
 	# lib + tests/wasm_test.rs（真实 wasmtime 执行/燃料/故障分类契约）。
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-sandbox
+	CARGO_BUILD_JOBS=1 cargo test -p noema-sandbox
 
-# — sisyphus-sandboxd (wasmtime via sandbox, heavy, isolated daemon) —
+# — noema-sandboxd (wasmtime via sandbox, heavy, isolated daemon) —
 
 check-sandboxd:
-	cargo check -p sisyphus-sandboxd
+	cargo check -p noema-sandboxd
 
 build-sandboxd:
-	cargo build --release -p sisyphus-sandboxd
+	cargo build --release -p noema-sandboxd
 
 # cranelift-codegen 即使单任务也会把 rustc 撑爆（实测 rustc-LLVM OOM），
 # 关掉调试信息才编得过。代价是该配置下需要全量重编。
 test-sandboxd:
-	CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 cargo test -p sisyphus-sandboxd
+	CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 cargo test -p noema-sandboxd
 
-# — sisyphus-tests (wasmtime via sandbox, heavy, isolated) —
+# — noema-tests (wasmtime via sandbox, heavy, isolated) —
 
 check-tests:
-	cargo check -p sisyphus-tests
+	cargo check -p noema-tests
 
 test-tests:
-	CARGO_BUILD_JOBS=1 cargo test -p sisyphus-tests --lib
+	CARGO_BUILD_JOBS=1 cargo test -p noema-tests --lib
 
 # — 重型分层测试（cargo-nextest 分区 + 串行执行）—
 #
-# 重型 crate（sisyphus-tests / sisyphus-bridge / sisyphus-sandbox）在资源受限
+# 重型 crate（noema-tests / noema-bridge / noema-sandbox）在资源受限
 # 机器上并发跑测试会 OOM。这两个目标用 cargo-nextest 把测试集合分区并压到单
 # 测试进程；CI 不依赖 nextest（仍用 cargo test），这是本地可选入口，需本机
 # 已安装 cargo-nextest：
@@ -835,14 +835,14 @@ test-tests:
 #   - --partition hash:1/2    分区执行，失败可分段重跑，不必全量重来
 #   - --test-threads 1        测试串行，避免多个重测试同时驻留
 test-heavy:
-	@echo "━━━ 分层测试：sisyphus-tests（hash 分区 2 段，串行） ━━━"
-	CARGO_BUILD_JOBS=1 cargo nextest run -p sisyphus-tests --partition hash:1/2 --test-threads 1
-	CARGO_BUILD_JOBS=1 cargo nextest run -p sisyphus-tests --partition hash:2/2 --test-threads 1
+	@echo "━━━ 分层测试：noema-tests（hash 分区 2 段，串行） ━━━"
+	CARGO_BUILD_JOBS=1 cargo nextest run -p noema-tests --partition hash:1/2 --test-threads 1
+	CARGO_BUILD_JOBS=1 cargo nextest run -p noema-tests --partition hash:2/2 --test-threads 1
 
 test-bridge-heavy:
 	@echo "━━━ 分层测试：bridge（no-default-features）与 sandbox（串行） ━━━"
-	CARGO_BUILD_JOBS=1 cargo nextest run -p sisyphus-bridge --no-default-features --test-threads 1
-	CARGO_BUILD_JOBS=1 cargo nextest run -p sisyphus-sandbox --lib --test-threads 1
+	CARGO_BUILD_JOBS=1 cargo nextest run -p noema-bridge --no-default-features --test-threads 1
+	CARGO_BUILD_JOBS=1 cargo nextest run -p noema-sandbox --lib --test-threads 1
 
 # — CI simulation (mirrors .github/workflows/ci.yml) —
 
@@ -850,32 +850,32 @@ test-ci:
 	@echo "━━━ 1/14 Format ━━━"
 	cargo fmt --all --check
 	@echo "━━━ 2/14 Lint Light ━━━"
-	cargo clippy --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests -- -D warnings
+	cargo clippy --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests -- -D warnings
 	@echo "━━━ 3/14 Lint Sandbox ━━━"
-	cargo clippy -p sisyphus-sandbox -- -D warnings
+	cargo clippy -p noema-sandbox -- -D warnings
 	@echo "━━━ 4/14 Lint Sandboxd ━━━"
-	cargo clippy -p sisyphus-sandboxd -- -D warnings
+	cargo clippy -p noema-sandboxd -- -D warnings
 	@echo "━━━ 5/14 Lint Tests ━━━"
-	cargo clippy -p sisyphus-tests -- -D warnings
+	cargo clippy -p noema-tests -- -D warnings
 	@echo "━━━ 6/14 Test Light ━━━"
-	cargo test --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox --exclude sisyphus-sandboxd --exclude sisyphus-tests
+	cargo test --workspace --exclude noema-bridge --exclude noema-sandbox --exclude noema-sandboxd --exclude noema-tests
 	@echo "━━━ 7/14 Test Core ━━━"
-	cargo test -p sisyphus-core
+	cargo test -p noema-core
 	@echo "━━━ 8/14 Test Sandbox ━━━"
-	cargo test -p sisyphus-sandbox --lib
+	cargo test -p noema-sandbox --lib
 	@echo "━━━ 9/14 Test Sandboxd ━━━"
-	cargo test -p sisyphus-sandboxd
+	cargo test -p noema-sandboxd
 	@echo "━━━ 10/14 Bridge Full Test ━━━"
-	cargo clippy -p sisyphus-bridge -- -D warnings
-	cargo test -p sisyphus-bridge --test bridge_integration_test
+	cargo clippy -p noema-bridge -- -D warnings
+	cargo test -p noema-bridge --test bridge_integration_test
 	@echo "━━━ 11/14 Test CLI Handlers ━━━"
-	cargo test -p sisyphus-cli
+	cargo test -p noema-cli
 	@echo "━━━ 12/14 Test Integration ━━━"
-	cargo test -p sisyphus-tests --lib
+	cargo test -p noema-tests --lib
 	@echo "━━━ 13/14 Bench Core ━━━"
-	cargo bench -p sisyphus-core --features sandbox
+	cargo bench -p noema-core --features sandbox
 	@echo "━━━ 14/14 CLI Build ━━━"
-	cargo build --release -p sisyphus-cli
+	cargo build --release -p noema-cli
 	@echo "━━━ CI simulation complete ━━━"
 
 # — convenience —
@@ -949,10 +949,10 @@ p3-schema-smoke: p3-shadow-schema-smoke p3-truth-schema-smoke p3-freeze-schema-s
 .PHONY: sop-embed-eval sop-embed-eval-heldout sop-embed-eval-task-heldout sop-embed-pipeline-smoke p3-shadow-schema-smoke p3-truth-schema-smoke p3-freeze-schema-smoke p3-audit-bundle-schema-smoke p3-schema-smoke cognitive-stage-snapshot
 
 # — T3.2 provider 引导端到端验收（真实 provider + mock 失败路径） —
-# 默认打本机 ollama；用 SISYPHUS_LLM_ENDPOINT/SISYPHUS_LLM_MODEL（兼容
+# 默认打本机 ollama；用 NOEMA_LLM_ENDPOINT/NOEMA_LLM_MODEL（兼容
 # LLM_ENDPOINT/LLM_MODEL）指向其它 OpenAI 兼容服务。
 provider-acceptance:
-	cargo build -p sisyphus-cli
+	cargo build -p noema-cli
 	./scripts/t3-2-provider-onboarding.sh
 
 clean:
@@ -976,15 +976,15 @@ target-size:
 
 # 内存探针：包裹一条命令并采样期间的内存。
 #
-# 默认用 sisyphus-types 只是为了让命令短。它是轻量 crate，**不能代表**
+# 默认用 noema-types 只是为了让命令短。它是轻量 crate，**不能代表**
 # 重型冷编译的内存峰值——之前就是拿它得出「峰值 326 MB、内存合理」
 # 的错误结论。测真实峰值请用 sandbox / bridge 这类带 wasmtime、
 # tonic 的 crate，并且必须用独立 CARGO_TARGET_DIR 保证是冷编译。
 #
 #   make mem-probe                          # 默认（轻量，仅冒烟）
-#   make mem-probe PKG=sisyphus-sandbox JOBS=2 COLD=1   # 真冷编译 -j 2
+#   make mem-probe PKG=noema-sandbox JOBS=2 COLD=1   # 真冷编译 -j 2
 #
-# 本机（i7-8750H 6C12T / 19 GiB）冷编译 `cargo check -p sisyphus-sandbox`，
+# 本机（i7-8750H 6C12T / 19 GiB）冷编译 `cargo check -p noema-sandbox`，
 # 独立 CARGO_TARGET_DIR + 全冷依赖树，2026-10-09：
 #
 #   并行度   rustc RSS 峰值   进程数   耗时
@@ -1007,12 +1007,12 @@ target-size:
 # 会让 CI 与高性能机器也无条件变慢。真正受限的只有这台机器的重型命令，
 # 而 `make check-all` / `test-all` 等已自带 `CARGO_BUILD_JOBS=1`，
 # 裸跑 cargo 才会落到 12 并行——那正是需要手动传 `JOBS=2` 的场景。
-MEM_PROBE_PKG ?= sisyphus-types
+MEM_PROBE_PKG ?= noema-types
 MEM_PROBE_JOBS ?= 1
 mem-probe:
 	@if [ "$(COLD)" = "1" ]; then \
 	    echo "冷编译模式：独立 target 目录（不影响主缓存）"; \
-	    d=$$(mktemp -d /home/zeron/.cache/sisyphus-memprobe.XXXXXX); \
+	    d=$$(mktemp -d /home/zeron/.cache/noema-memprobe.XXXXXX); \
 	    CARGO_TARGET_DIR="$$d" python3 scripts/mem_probe.py --jobs $(MEM_PROBE_JOBS) -- cargo check -p $(MEM_PROBE_PKG); \
 	    rc=$$?; \
 	    du -sh "$$d" 2>/dev/null | sed 's/^/本次冷编译占用: /'; \

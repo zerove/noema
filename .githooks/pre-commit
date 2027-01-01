@@ -12,7 +12,7 @@ fi
 
 # Clippy (workspace, excluding bridge/sandbox which require nightly)
 echo "→ cargo clippy"
-if ! cargo clippy --workspace --exclude sisyphus-bridge --exclude sisyphus-sandbox -- -D warnings 2>&1; then
+if ! cargo clippy --workspace --exclude noema-bridge --exclude noema-sandbox -- -D warnings 2>&1; then
     echo "❌ Clippy check failed."
     exit 1
 fi

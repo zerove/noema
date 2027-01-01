@@ -15,10 +15,10 @@
 //!
 //! ```bash
 //! cargo run -p eval-runner --bin no-panic-check -- crates/
-//! cargo run -p eval-runner --bin no-panic-check -- crates/sisyphus-tools-llm/
+//! cargo run -p eval-runner --bin no-panic-check -- crates/noema-tools-llm/
 //! cargo run -p eval-runner --bin no-panic-check -- --json crates/
-//! cargo run -p eval-runner --bin no-panic-check -- --write-baseline .sisyphus/quality/panic-baseline.json crates/
-//! cargo run -p eval-runner --bin no-panic-check -- --baseline .sisyphus/quality/panic-baseline.json crates/
+//! cargo run -p eval-runner --bin no-panic-check -- --write-baseline .noema/quality/panic-baseline.json crates/
+//! cargo run -p eval-runner --bin no-panic-check -- --baseline .noema/quality/panic-baseline.json crates/
 //! ```
 //!
 //! ## 退出码
@@ -108,7 +108,7 @@ fn comment_or_allow_re() -> &'static Regex {
 /// 排除的目录名（按 Rust 约定）。
 ///
 /// 只在 `crates/` 子树内生效（见 `collect_rs_files` 的 `in_crate_tree`）：
-/// 否则 `crates/sisyphus-tests` 这种**名为 tests 的 crate** 会被整棵排除。
+/// 否则 `crates/noema-tests` 这种**名为 tests 的 crate** 会被整棵排除。
 /// 这里不要加 `momus` —— `evals/momus/` 只有 `cases.json`，没有 .rs 文件，
 /// 曾经的 `"momus"` 是一条永不可能命中的死配置，却让 docstring 声称
 /// 「momus 已被排除」，掩盖了「evals/ 是否该扫」这个真问题。
@@ -149,7 +149,7 @@ fn find_production_panics(path: &Path) -> Vec<Hit> {
         return Vec::new();
     };
 
-    // 文件级 #![cfg(test)] (如 sisyphus-tests crate) 整个文件都是测试代码,
+    // 文件级 #![cfg(test)] (如 noema-tests crate) 整个文件都是测试代码,
     // 跳过整个文件 (cargo 编译时整 crate 也不会被纳入)
     if text.lines().take(10).any(|l| l.trim() == "#![cfg(test)]") {
         return Vec::new();
@@ -361,7 +361,7 @@ fn walkdir_skipping(root: &Path) -> Vec<PathBuf> {
 
             // 目录排除
             if path.is_dir() {
-                // 仅在 crates 子树内排除 (防止误把名为 sisyphus-tests 的 crate 排除)
+                // 仅在 crates 子树内排除 (防止误把名为 noema-tests 的 crate 排除)
                 let in_crate_tree =
                     path.ancestors().any(|p| p.file_name().map(|n| n == "crates").unwrap_or(false));
                 if in_crate_tree && EXCLUDE_DIRS.contains(&name.as_str()) {

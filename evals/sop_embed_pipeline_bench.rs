@@ -50,15 +50,15 @@ mod p3_truth_gate;
 
 use anyhow::{bail, Context, Result};
 use async_trait::async_trait;
+use noema_config::CacheConfig;
+use noema_llm_traits::EmbeddingClient;
+use noema_mem::experience_bank::VectorExperienceBank;
+use noema_mem::store::MfsStore;
+use noema_mem::vector_memory::VectorMemoryStore;
+use noema_types::experience::{ExperienceBank, ExperienceQuery, ExperienceTuple};
+use noema_types::TypesError;
 use p3_truth_gate::require_real_heldout_truth;
 use serde_json::Value;
-use sisyphus_config::CacheConfig;
-use sisyphus_llm_traits::EmbeddingClient;
-use sisyphus_mem::experience_bank::VectorExperienceBank;
-use sisyphus_mem::store::MfsStore;
-use sisyphus_mem::vector_memory::VectorMemoryStore;
-use sisyphus_types::experience::{ExperienceBank, ExperienceQuery, ExperienceTuple};
-use sisyphus_types::TypesError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Workload {

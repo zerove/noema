@@ -9,7 +9,7 @@
 >
 > 保留原文仅作历史参照。
 
-# Sisyphus 项目全面深度分析报告
+# Noema 项目全面深度分析报告
 
 **分析时间**: 2026-08-05  
 **分析版本**: 基于 master 分支最新代码  
@@ -19,7 +19,7 @@
 
 ## 执行摘要
 
-Sisyphus 是一个基于 DAG 的认知执行引擎，实现了预测→执行→反思→演进的认知循环。项目架构成熟，模块化程度高，具备生产级特性（gRPC/REST API、TUI、WebUI、多 SDK、混沌工程、基准测试等）。但作为快速演进的项目，存在**技术债、文档滞后、测试覆盖不均、部分生产代码使用 `unwrap()`** 等问题。
+Noema 是一个基于 DAG 的认知执行引擎，实现了预测→执行→反思→演进的认知循环。项目架构成熟，模块化程度高，具备生产级特性（gRPC/REST API、TUI、WebUI、多 SDK、混沌工程、基准测试等）。但作为快速演进的项目，存在**技术债、文档滞后、测试覆盖不均、部分生产代码使用 `unwrap()`** 等问题。
 
 ---
 
@@ -32,15 +32,15 @@ Sisyphus 是一个基于 DAG 的认知执行引擎，实现了预测→执行→
 
 | 文件 | 行数/位置 | 问题描述 |
 |------|----------|----------|
-| `sisyphus-roadmap/src/strategic_reflection.rs` | 多处 | 测试辅助代码混入生产模块，使用 `.unwrap()` |
-| `sisyphus-roadmap/src/resource_optimizer.rs` | `find().unwrap()` | 迭代器查找未处理 None 情况 |
-| `sisyphus-tools-executor/src/executor/mod.rs` | 多处 | `serde_json::to_vec().unwrap()`、`tempfile::new().unwrap()` 等 |
-| `sisyphus-tools-executor/src/executor_mcp.rs` | 大量 | 错误传播缺失，直接 `.unwrap()` |
-| `sisyphus-tools-build/src/*.rs` | 多处 | 构建工具链中的 `.unwrap()` |
-| `sisyphus-bridge/src/auth_jwt.rs` | token 创建/验证 | 认证关键路径使用 `.unwrap()` |
-| `sisyphus-bridge/src/main.rs` | 启动流程 | 服务初始化关键路径 |
-| `sisyphus-bridge/src/http/sse_handlers.rs` | 序列化 | `serde_json::to_string().unwrap()` |
-| `sisyphus-core/src/chaos_testing.rs` | 多处 | 混沌测试工具代码（可接受，但建议隔离） |
+| `noema-roadmap/src/strategic_reflection.rs` | 多处 | 测试辅助代码混入生产模块，使用 `.unwrap()` |
+| `noema-roadmap/src/resource_optimizer.rs` | `find().unwrap()` | 迭代器查找未处理 None 情况 |
+| `noema-tools-executor/src/executor/mod.rs` | 多处 | `serde_json::to_vec().unwrap()`、`tempfile::new().unwrap()` 等 |
+| `noema-tools-executor/src/executor_mcp.rs` | 大量 | 错误传播缺失，直接 `.unwrap()` |
+| `noema-tools-build/src/*.rs` | 多处 | 构建工具链中的 `.unwrap()` |
+| `noema-bridge/src/auth_jwt.rs` | token 创建/验证 | 认证关键路径使用 `.unwrap()` |
+| `noema-bridge/src/main.rs` | 启动流程 | 服务初始化关键路径 |
+| `noema-bridge/src/http/sse_handlers.rs` | 序列化 | `serde_json::to_string().unwrap()` |
+| `noema-core/src/chaos_testing.rs` | 多处 | 混沌测试工具代码（可接受，但建议隔离） |
 
 **修复建议**:
 - 使用 `thiserror` 定义具体错误类型
@@ -51,7 +51,7 @@ Sisyphus 是一个基于 DAG 的认知执行引擎，实现了预测→执行→
 ### 1.2 核心引擎潜在竞态条件
 
 **严重程度**: 中  
-**位置**: `sisyphus-core/src/strategic_manager/cognitive_loop.rs`
+**位置**: `noema-core/src/strategic_manager/cognitive_loop.rs`
 
 ```rust
 // 第 340-349 行：current_ref 更新存在竞态
@@ -75,7 +75,7 @@ if let Some(eg) = final_evolved_graph {
 ### 1.4 gRPC 健康检查未标准化
 
 **严重程度**: 低  
-**现状**: `sisyphus-bridge` 仅有 `/health` HTTP 端点，缺少 gRPC 标准健康检查（`grpc.health.v1.Health`）
+**现状**: `noema-bridge` 仅有 `/health` HTTP 端点，缺少 gRPC 标准健康检查（`grpc.health.v1.Health`）
 
 ---
 
@@ -85,7 +85,7 @@ if let Some(eg) = final_evolved_graph {
 
 | 功能 | 优先级 | 说明 |
 |------|--------|------|
-| **多租户/工作区隔离的持久化配额** | 高 | 当前 `sisyphus-mem` 无存储配额限制，多租户场景风险大 |
+| **多租户/工作区隔离的持久化配额** | 高 | 当前 `noema-mem` 无存储配额限制，多租户场景风险大 |
 | **认知循环的断点续跑** | 高 | 长循环中断后无法从中间迭代恢复 |
 | **SOP 版本管理与回滚** | 中 | 演进后的 SOP 无版本历史，无法回滚 |
 | **分布式追踪集成** | 中 | OpenTelemetry 配置已有但未在核心循环中埋点 |
@@ -95,8 +95,8 @@ if let Some(eg) = final_evolved_graph {
 
 | 测试类型 | 缺失模块 | 建议 |
 |----------|----------|------|
-| **集成测试** | `sisyphus-knowledge`、`sisyphus-roadmap`、`sisyphus-visual` | 添加 `tests/` 目录 |
-| **混沌工程测试** | `sisyphus-core` 认知循环 | 注入网络/存储/计算故障验证鲁棒性 |
+| **集成测试** | `noema-knowledge`、`noema-roadmap`、`noema-visual` | 添加 `tests/` 目录 |
+| **混沌工程测试** | `noema-core` 认知循环 | 注入网络/存储/计算故障验证鲁棒性 |
 | **契约测试** | gRPC/REST API | 使用 `pact` 或类似工具验证 API 兼容性 |
 | **负载测试** | Bridge 并发执行 | 现有 `stress_test` 仅基础验证 |
 
@@ -151,9 +151,9 @@ if let Some(eg) = final_evolved_graph {
 
 | 耦合点 | 问题 | 建议 |
 |--------|------|------|
-| `sisyphus-core` → `sisyphus-intel` | 直接依赖具体实现 | 引入 trait 抽象，支持多实现 |
-| `sisyphus-core` → `sisyphus-tools-llm` | 硬编码 LLM client | 已有 `LlmClient` trait，但创建逻辑耦合 |
-| `sisyphus-bridge` → `sisyphus-core` | 直接构建 Kernel | 改为依赖注入，便于测试和替换 |
+| `noema-core` → `noema-intel` | 直接依赖具体实现 | 引入 trait 抽象，支持多实现 |
+| `noema-core` → `noema-tools-llm` | 硬编码 LLM client | 已有 `LlmClient` trait，但创建逻辑耦合 |
+| `noema-bridge` → `noema-core` | 直接构建 Kernel | 改为依赖注入，便于测试和替换 |
 
 #### 3.2.2 认知循环 v2 成熟度
 
@@ -186,7 +186,7 @@ if let Some(eg) = final_evolved_graph {
 #[derive(Error, Debug)]
 pub enum CoreError {
     #[error("Simulation failed: {0}")]
-    Simulation(#[from] sisyphus_intel::SimulationError),
+    Simulation(#[from] noema_intel::SimulationError),
     
     #[error("Execution failed at node {node}: {reason}")]
     Execution { node: String, reason: String },
@@ -237,27 +237,27 @@ pub enum CoreError {
 
 ## 五、 技术债清单（按模块）
 
-### sisyphus-core
+### noema-core
 - [ ] `chaos_testing.rs` 移至 `tests/` 或独立 crate
 - [ ] `CognitiveReport::to_mermaid()` 分配过多 String，可用 `fmt::Write`
 - [ ] `spawn_trace_recorder` 闭包捕获过多上下文，考虑结构化
 
-### sisyphus-bridge
+### noema-bridge
 - [ ] `main.rs` 启动逻辑过长，拆分为 `ServerBuilder`
 - [ ] HTTP 和 gRPC 共享状态锁竞争（`RestApiState` 含 `Arc<RwLock<...>>`）
 - [ ] SSE 连接无上限，需限流
 
-### sisyphus-cli (TUI)
+### noema-cli (TUI)
 - [ ] `App` 结构体 400+ 行，拆分为子状态机
 - [ ] 硬编码快捷键，建议配置化
 - [ ] 无单元测试（仅 `mod_tests.rs` 少量）
 
-### sisyphus-tools-*
-- [ ] 10 个子 crate 重复导出 `ToolError`，可提取到 `sisyphus-tools-core`
+### noema-tools-*
+- [ ] 10 个子 crate 重复导出 `ToolError`，可提取到 `noema-tools-core`
 - [ ] `executor_mcp.rs` 过大（1500+ 行），拆分
 - [ ] 缺少基准测试
 
-### sisyphus-mem
+### noema-mem
 - [ ] `MfsStore` 无写入批量化
 - [ ] `VectorMemoryStore` SQLite 回退路径性能差
 - [ ] 无迁移工具（schema 变更）
@@ -269,7 +269,7 @@ pub enum CoreError {
 ### Sprint 1 (1-2 周): 基础稳固
 1. **全量消除生产代码 `unwrap()`** - 最高优先级
 2. **修复认知循环竞态条件**
-3. **为 `sisyphus-knowledge`、`sisyphus-roadmap` 添加集成测试**
+3. **为 `noema-knowledge`、`noema-roadmap` 添加集成测试**
 4. **配置热重载 MVP**
 
 ### Sprint 2 (2-3 周): 可观测与文档
@@ -294,7 +294,7 @@ pub enum CoreError {
 
 ## 七、 总结
 
-Sisyphus 项目**架构先进、功能丰富、工程化程度高**，是同类认知引擎中的佼佼者。主要短板集中在：
+Noema 项目**架构先进、功能丰富、工程化程度高**，是同类认知引擎中的佼佼者。主要短板集中在：
 
 1. **工程规范执行不力**（`unwrap()` 滥用、错误处理不统一）
 2. **测试金字塔倒挂**（单元测试多、集成测试少、E2E 测试弱）

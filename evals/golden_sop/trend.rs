@@ -1,6 +1,6 @@
 //! Golden SOP 库评测历史趋势聚合 (P3-10 第二步辅助工具)
 //!
-//! 读取 `.sisyphus/eval-history/` 下所有 JSONL 文件（结构 `golden-sop-*.jsonl`
+//! 读取 `.noema/eval-history/` 下所有 JSONL 文件（结构 `golden-sop-*.jsonl`
 //! 与执行 `golden-sop-exec-*.jsonl`），按时间排序并打印趋势。
 //!
 //! 用途：nightly 跑完 `golden-sop-eval` + `golden-sop-exec` 后，
@@ -171,7 +171,7 @@ fn days_to_ymd(days: u64) -> (u32, u32, u32) {
 }
 
 fn main() -> anyhow::Result<()> {
-    let history_dir = Path::new(".sisyphus/eval-history");
+    let history_dir = Path::new(".noema/eval-history");
     if !history_dir.exists() {
         println!("No eval-history dir at {}", history_dir.display());
         return Ok(());

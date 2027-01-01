@@ -1,15 +1,15 @@
-# sisyphus-cli — 命令行界面
+# noema-cli — 命令行界面
 
 CLI 二进制提供了从终端直接访问 Noema 工具与代理的能力，支持一次性命令与交互式 TUI 模式。
 
 ## 安装
 
 ```bash
-cargo build --release -p sisyphus-cli
+cargo build --release -p noema-cli
 ./target/release/noema --help
 ```
 
-> 注意：crate 名是 `sisyphus-cli`，产物二进制名是 `noema`。
+> 注意：crate 名是 `noema-cli`，产物二进制名是 `noema`。
 
 ## 命令结构
 
@@ -22,9 +22,9 @@ noema [OPTIONS] <COMMAND>
 | 标志 | 环境变量 | 说明 |
 |------|-----|-------------|
 | `-i`, `--interactive` | | 启动交互式 TUI 模式 |
-| `-b`, `--bridge` | `SISYPHUS_BRIDGE_ADDRESS` | Bridge gRPC 地址（默认：`http://[::1]:50051`） |
-| `--data-dir` | `SISYPHUS_DATA_DIR` | 待办/会话存储的数据目录 |
-| `--config` | `SISYPHUS_CONFIG` | TOML 配置文件路径 |
+| `-b`, `--bridge` | `NOEMA_BRIDGE_ADDRESS` | Bridge gRPC 地址（默认：`http://[::1]:50051`） |
+| `--data-dir` | `NOEMA_DATA_DIR` | 待办/会话存储的数据目录 |
+| `--config` | `NOEMA_CONFIG` | TOML 配置文件路径 |
 
 ## 文件工具
 
@@ -50,22 +50,22 @@ noema search "Rust async/await" -n 10
 
 | 变量 | 说明 |
 |------|------|
-| `SISYPHUS_POST_EDIT_VERIFY` | 验证命令模板。含 `{files}` 时替换为改动文件列表（shell 安全引用）；`auto` 表示按类型推断：`.rs` → 在最近的 Cargo 包根目录执行 `cargo check --quiet`；未设置或空串表示关闭 |
-| `SISYPHUS_POST_EDIT_VERIFY_TIMEOUT_SECS` | 超时秒数，默认 `120`；非法值或 `0` 回落默认 |
-| `SISYPHUS_POST_EDIT_VERIFY_STRICT` | `1`/`true`/`yes`/`on` 时验证失败返回非零退出（阻断“成功”）；默认仅告警 |
+| `NOEMA_POST_EDIT_VERIFY` | 验证命令模板。含 `{files}` 时替换为改动文件列表（shell 安全引用）；`auto` 表示按类型推断：`.rs` → 在最近的 Cargo 包根目录执行 `cargo check --quiet`；未设置或空串表示关闭 |
+| `NOEMA_POST_EDIT_VERIFY_TIMEOUT_SECS` | 超时秒数，默认 `120`；非法值或 `0` 回落默认 |
+| `NOEMA_POST_EDIT_VERIFY_STRICT` | `1`/`true`/`yes`/`on` 时验证失败返回非零退出（阻断“成功”）；默认仅告警 |
 
 ```bash
 # 对改动的 Rust 文件执行 cargo check（按文件定位包根目录）
-SISYPHUS_POST_EDIT_VERIFY=auto noema edit src/lib.rs "old" "new"
+NOEMA_POST_EDIT_VERIFY=auto noema edit src/lib.rs "old" "new"
 
 # 自定义模板 + 严格模式：验证失败即命令失败
-SISYPHUS_POST_EDIT_VERIFY='rustfmt --check {files}' \
-SISYPHUS_POST_EDIT_VERIFY_STRICT=1 \
+NOEMA_POST_EDIT_VERIFY='rustfmt --check {files}' \
+NOEMA_POST_EDIT_VERIFY_STRICT=1 \
   noema write src/main.rs "$(cat src/main.rs)"
 
 # 限制超时
-SISYPHUS_POST_EDIT_VERIFY='cargo clippy --quiet' \
-SISYPHUS_POST_EDIT_VERIFY_TIMEOUT_SECS=60 \
+NOEMA_POST_EDIT_VERIFY='cargo clippy --quiet' \
+NOEMA_POST_EDIT_VERIFY_TIMEOUT_SECS=60 \
   noema apply-patch src/lib.rs -i fix.patch
 ```
 
@@ -141,7 +141,7 @@ token 维度只在 provider 上报了 usage 的记录上统计（`dev` 链路自
 
 ### 规则文件
 
-规则文件按以下顺序解析（兼容优先）：**显式参数**（开发/测试入口的 `Some(path)` 传参）≥ **数据目录** `<data-dir>/.sisyphus-permissions.json`（存在时；`data-dir` 由 `--data-dir`/`SISYPHUS_DATA_DIR` 或配置推导，TUI 与非交互 CLI 两条路径一致）≥ **当前工作目录** `./.sisyphus-permissions.json`。规则文件专用的环境变量此前不存在，故不新造；`SISYPHUS_PERMISSION_AUDIT` 仍只管审计日志文件。最后一级为旧口径兼容回退：`scripts/l3-dev-permission-check.sh` 等在工作目录写规则文件的脚本不受影响；但若数据目录与当前工作目录**同时**存在规则文件，数据目录优先。
+规则文件按以下顺序解析（兼容优先）：**显式参数**（开发/测试入口的 `Some(path)` 传参）≥ **数据目录** `<data-dir>/.noema-permissions.json`（存在时；`data-dir` 由 `--data-dir`/`NOEMA_DATA_DIR` 或配置推导，TUI 与非交互 CLI 两条路径一致）≥ **当前工作目录** `./.noema-permissions.json`。规则文件专用的环境变量此前不存在，故不新造；`NOEMA_PERMISSION_AUDIT` 仍只管审计日志文件。最后一级为旧口径兼容回退：`scripts/l3-dev-permission-check.sh` 等在工作目录写规则文件的脚本不受影响；但若数据目录与当前工作目录**同时**存在规则文件，数据目录优先。
 
 ```json
 [
@@ -184,15 +184,15 @@ noema permission audit --json
 
 审计覆盖 `allowed` / `denied` / `asked-approved` / `asked-denied` / `asked-proceeded-tui`
 （TUI 内执行不弹窗，按既有约定记录为 `asked-proceeded-tui`）。
-审计路径优先级：`SISYPHUS_PERMISSION_AUDIT` > `<data-dir>/audit/permissions.jsonl`。
+审计路径优先级：`NOEMA_PERMISSION_AUDIT` > `<data-dir>/audit/permissions.jsonl`。
 写入失败只告警，不阻断主命令。
 
 ## 自定义开发命令
 
 项目里放一个 markdown 就能得到一条命令，不需要改 Rust 代码。加载目录：
 
-- 用户级：`~/.config/sisyphus/commands/*.md`
-- 项目级：`<project>/.sisyphus/commands/*.md`（同名命令覆盖用户级）
+- 用户级：`~/.config/noema/commands/*.md`
+- 项目级：`<project>/.noema/commands/*.md`（同名命令覆盖用户级）
 
 文件由 YAML frontmatter + 正文组成，正文即模板，支持 `{{arg}}` 占位符：
 
@@ -255,7 +255,7 @@ TUI 内输入 `/commands` 可列出当前目录可发现的命令（补全列表
 
 ### 并行编码模板（M3.4）
 
-仓库内置了 3 个可复用的并行编码 prompt 模板（位于 `.sisyphus/commands/`，可通过 `noema command list/show/run` 发现与渲染）：
+仓库内置了 3 个可复用的并行编码 prompt 模板（位于 `.noema/commands/`，可通过 `noema command list/show/run` 发现与渲染）：
 
 | 命令 | 用途 | 关键参数 |
 |---|---|---|
@@ -268,7 +268,7 @@ TUI 内输入 `/commands` 可列出当前目录可发现的命令（补全列表
 ```bash
 noema command show parallel-split-module
 noema command run parallel-split-module --arg goal="拆分支付模块并补测试" --arg scope="crates/foo,crates/bar"
-noema command run parallel-fix-test --arg failure="cargo test -p sisyphus-core xxx 失败" --arg verify_cmd="cargo test -p sisyphus-core --lib xxx"
+noema command run parallel-fix-test --arg failure="cargo test -p noema-core xxx 失败" --arg verify_cmd="cargo test -p noema-core --lib xxx"
 noema command run parallel-doc-code-sync --arg change="新增 team.experience_file 配置" --arg docs_scope="config.example.toml,book/src/configuration.md,CHANGELOG.md"
 ```
 
@@ -354,7 +354,7 @@ noema session list
 ### 会话回放页（HTML 导出）
 
 ```bash
-noema --data-dir ./.sisyphus-data session export <id> replay.html --format html
+noema --data-dir ./.noema-data session export <id> replay.html --format html
 ```
 
 导出的页面是**离线单文件**（不引用外部 CSS/JS/字体），可直接发给他人或用浏览器打开回看：
@@ -427,15 +427,15 @@ noema dev "<目标>" \
 | `--parallel` | 并行执行步骤（最多 4 并发，写冲突由编排层串行化） |
 | `--resume` | 从 checkpoint 恢复，跳过已完成步骤 |
 | `--timeout-secs` | 整体超时（默认 300s）；本地/慢速模型需调大 |
-| `--verify-cmd` | **客观验收命令**。通过才判定目标达成；未通过则自动修复，仍失败则整体判失败。未指定时读取 `[dev].verify_cmd`（可通过 `SISYPHUS_DEV_VERIFY_CMD` 覆盖） |
-| `--verify-fix-attempts` | 闸门失败后的自动修复次数（`0` 表示只判定不修复）。未指定时读取 `[dev].verify_fix_attempts`（默认 2，可通过 `SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS` 覆盖） |
+| `--verify-cmd` | **客观验收命令**。通过才判定目标达成；未通过则自动修复，仍失败则整体判失败。未指定时读取 `[dev].verify_cmd`（可通过 `NOEMA_DEV_VERIFY_CMD` 覆盖） |
+| `--verify-fix-attempts` | 闸门失败后的自动修复次数（`0` 表示只判定不修复）。未指定时读取 `[dev].verify_fix_attempts`（默认 2，可通过 `NOEMA_DEV_VERIFY_FIX_ATTEMPTS` 覆盖） |
 | `--record` | 把本次闭环写成一条任务级质量记录（JSON）；**必须同时指定 `--verify-cmd`**，否则直接拒绝 |
 | `--scenario` | 记录里的场景标签（默认 `dev-closed-loop`），如 `diagnose-fix` / `quality-gate` / `feature` |
 | `--yes` | 自动放行「需要人工确认」的命令。默认：交互式终端问 `[Y/n]`，**非交互环境直接拒绝**（fail-safe） |
 
-> **TUI `/dev` 闸门**：`/dev` 对话框提供 `VerifyCmd` / `FixAttempts` 输入项（本次运行使用 UI 值；空命令表示模型自评）。字段默认值来自配置 `[dev]`（并应用 `SISYPHUS_DEV_VERIFY_CMD` / `SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS` 环境变量覆盖）；UI 输入优先于配置/环境默认值。CLI `noema dev` 的显式参数（`--verify-cmd` / `--verify-fix-attempts`）优先于配置默认值。
+> **TUI `/dev` 闸门**：`/dev` 对话框提供 `VerifyCmd` / `FixAttempts` 输入项（本次运行使用 UI 值；空命令表示模型自评）。字段默认值来自配置 `[dev]`（并应用 `NOEMA_DEV_VERIFY_CMD` / `NOEMA_DEV_VERIFY_FIX_ATTEMPTS` 环境变量覆盖）；UI 输入优先于配置/环境默认值。CLI `noema dev` 的显式参数（`--verify-cmd` / `--verify-fix-attempts`）优先于配置默认值。
 > - 配置：`[dev].verify_cmd`、`[dev].verify_fix_attempts`（见 `book/src/configuration.md`）
-> - 环境变量：`SISYPHUS_DEV_VERIFY_CMD`、`SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS`
+> - 环境变量：`NOEMA_DEV_VERIFY_CMD`、`NOEMA_DEV_VERIFY_FIX_ATTEMPTS`
 
 ### 为什么需要 `--verify-cmd`
 
@@ -468,7 +468,7 @@ fi
 ### 权限闸：模型提出的命令要先过权限体系
 
 `dev` 的计划里可能有 `RunCommand`（任意 shell）。执行前会走**统一权限体系**
-（与 TUI 的 dev 路径同一口径，规则文件 `.sisyphus-permissions.json`）：
+（与 TUI 的 dev 路径同一口径，规则文件 `.noema-permissions.json`）：
 
 | 判定 | 行为 |
 |---|---|

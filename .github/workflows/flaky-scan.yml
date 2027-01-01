@@ -66,9 +66,9 @@ jobs:
       - name: Build lib test binaries
         run: |
           cargo test --workspace --lib --no-run \
-            --exclude sisyphus-bridge \
-            --exclude sisyphus-sandboxd \
-            --exclude sisyphus-sandbox
+            --exclude noema-bridge \
+            --exclude noema-sandboxd \
+            --exclude noema-sandbox
 
       # 失败现场默认写到 $JCODE_SCRATCH_DIR/flaky-reports——那是本地开发者的
       # 目录，CI 上不会设置，会退回 /tmp/flaky-reports，而 upload-artifact

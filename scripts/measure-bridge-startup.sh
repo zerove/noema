@@ -22,7 +22,7 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
-BIN="${1:-./target/debug/sisyphus-bridge}"
+BIN="${1:-./target/debug/noema-bridge}"
 N="${N:-60}"
 CFG="${CFG:-${TMPDIR:-/tmp}/opencode/sn-bench-bridge.toml}"
 HTTP="${HTTP:-http://127.0.0.1:15291}"
@@ -83,7 +83,7 @@ enabled = false
 TOML
 
 : > "$READY_MS_FILE"
-SISYPHUS_CONFIG="$CFG" SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true "$BIN" > "$LOG" 2>&1 &
+NOEMA_CONFIG="$CFG" NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true "$BIN" > "$LOG" 2>&1 &
 BPID=$!
 START_MS=$(date +%s%3N)
 

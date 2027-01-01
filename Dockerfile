@@ -16,13 +16,13 @@ FROM rust:1.99.1-slim-bookworm AS builder
 
 # Install build dependencies (pkg-config for openssl-sys, libssl-dev for tonic)
 #
-# protobuf-compiler 是**必需**的：`sisyphus-bridge-api` 的 build script 用
+# protobuf-compiler 是**必需**的：`noema-bridge-api` 的 build script 用
 # tonic-build 从 bridge.proto 生成代码，缺 protoc 时镜像里报
 #
-#   error: failed to run custom build command for `sisyphus-bridge-api`
+#   error: failed to run custom build command for `noema-bridge-api`
 #   Error: Custom { kind: NotFound, error: "Could not find `protoc`" }
 #
-# 而 `cargo build --release -p sisyphus-bridge` 在本地主机上不会暴露它——
+# 而 `cargo build --release -p noema-bridge` 在本地主机上不会暴露它——
 # 本机早就装了 protoc（也因为 CI 各 job 是显式 setup-protoc 装的）。
 # scripts/audit_dockerfile.py 会校验：只要有成员在 build-dependencies 里用
 # tonic-build，这里就必须装 protobuf-compiler。
@@ -47,122 +47,122 @@ RUN rustup toolchain install \
 
 # workspace 的**每个**成员 manifest 都必须在这里：cargo 加载 workspace
 # 时任何成员缺失都会整体失败（`error: failed to load manifest for
-# workspace member`），`-p sisyphus-bridge` 也不例外。
+# workspace member`），`-p noema-bridge` 也不例外。
 COPY Cargo.toml Cargo.lock ./
-COPY crates/sisyphus-benchmark/Cargo.toml crates/sisyphus-benchmark/
-COPY crates/sisyphus-circuit-breaker/Cargo.toml crates/sisyphus-circuit-breaker/
-COPY crates/sisyphus-bridge/Cargo.toml crates/sisyphus-bridge/
-COPY crates/sisyphus-bridge-api/Cargo.toml crates/sisyphus-bridge-api/
-COPY crates/sisyphus-cli/Cargo.toml crates/sisyphus-cli/
-COPY crates/sisyphus-config/Cargo.toml crates/sisyphus-config/
-COPY crates/sisyphus-core/Cargo.toml crates/sisyphus-core/
-COPY crates/sisyphus-dag-renderer/Cargo.toml crates/sisyphus-dag-renderer/
-COPY crates/sisyphus-env-guard/Cargo.toml crates/sisyphus-env-guard/
-COPY crates/sisyphus-http-stats/Cargo.toml crates/sisyphus-http-stats/
-COPY crates/sisyphus-intel/Cargo.toml crates/sisyphus-intel/
-COPY crates/sisyphus-knowledge/Cargo.toml crates/sisyphus-knowledge/
-COPY crates/sisyphus-mem/Cargo.toml crates/sisyphus-mem/
-COPY crates/sisyphus-metrics/Cargo.toml crates/sisyphus-metrics/
-COPY crates/sisyphus-roadmap/Cargo.toml crates/sisyphus-roadmap/
-COPY crates/sisyphus-sandbox/Cargo.toml crates/sisyphus-sandbox/
-COPY crates/sisyphus-sandboxd/Cargo.toml crates/sisyphus-sandboxd/
-COPY crates/sisyphus-tests/Cargo.toml crates/sisyphus-tests/
-COPY crates/sisyphus-tools-agent/Cargo.toml crates/sisyphus-tools-agent/
-COPY crates/sisyphus-tools-audit/Cargo.toml crates/sisyphus-tools-audit/
-COPY crates/sisyphus-tools-build/Cargo.toml crates/sisyphus-tools-build/
-COPY crates/sisyphus-tools-core/Cargo.toml crates/sisyphus-tools-core/
-COPY crates/sisyphus-tools-developer/Cargo.toml crates/sisyphus-tools-developer/
-COPY crates/sisyphus-tools-executor/Cargo.toml crates/sisyphus-tools-executor/
-COPY crates/sisyphus-tools-http/Cargo.toml crates/sisyphus-tools-http/
-COPY crates/sisyphus-tools-llm-contract/Cargo.toml crates/sisyphus-tools-llm-contract/
-COPY crates/sisyphus-tools-llm-provider/Cargo.toml crates/sisyphus-tools-llm-provider/
-COPY crates/sisyphus-tools-llm-dynamic/Cargo.toml crates/sisyphus-tools-llm-dynamic/
-COPY crates/sisyphus-tools-llm/Cargo.toml crates/sisyphus-tools-llm/
-COPY crates/sisyphus-tools-llm-tools/Cargo.toml crates/sisyphus-tools-llm-tools/
-COPY crates/sisyphus-tools-mcp/Cargo.toml crates/sisyphus-tools-mcp/
-COPY crates/sisyphus-tools-openai/Cargo.toml crates/sisyphus-tools-openai/
-COPY crates/sisyphus-tools-scm/Cargo.toml crates/sisyphus-tools-scm/
-COPY crates/sisyphus-tools-session/Cargo.toml crates/sisyphus-tools-session/
-COPY crates/sisyphus-tools-system/Cargo.toml crates/sisyphus-tools-system/
-COPY crates/sisyphus-trace/Cargo.toml crates/sisyphus-trace/
-COPY crates/sisyphus-types-error/Cargo.toml crates/sisyphus-types-error/
-COPY crates/sisyphus-llm-traits/Cargo.toml crates/sisyphus-llm-traits/
-COPY crates/sisyphus-time/Cargo.toml crates/sisyphus-time/
-COPY crates/sisyphus-dirs/Cargo.toml crates/sisyphus-dirs/
-COPY crates/sisyphus-atomic-write/Cargo.toml crates/sisyphus-atomic-write/
-COPY crates/sisyphus-roadmap-types/Cargo.toml crates/sisyphus-roadmap-types/
-COPY crates/sisyphus-tool-spec/Cargo.toml crates/sisyphus-tool-spec/
-COPY crates/sisyphus-sop-model/Cargo.toml crates/sisyphus-sop-model/
-COPY crates/sisyphus-experience/Cargo.toml crates/sisyphus-experience/
-COPY crates/sisyphus-learning-types/Cargo.toml crates/sisyphus-learning-types/
-COPY crates/sisyphus-meta-learner/Cargo.toml crates/sisyphus-meta-learner/
-COPY crates/sisyphus-strategy-weights/Cargo.toml crates/sisyphus-strategy-weights/
-COPY crates/sisyphus-types/Cargo.toml crates/sisyphus-types/
-COPY crates/sisyphus-visual/Cargo.toml crates/sisyphus-visual/
-COPY crates/sisyphus-wasm-sdk/Cargo.toml crates/sisyphus-wasm-sdk/
+COPY crates/noema-benchmark/Cargo.toml crates/noema-benchmark/
+COPY crates/noema-circuit-breaker/Cargo.toml crates/noema-circuit-breaker/
+COPY crates/noema-bridge/Cargo.toml crates/noema-bridge/
+COPY crates/noema-bridge-api/Cargo.toml crates/noema-bridge-api/
+COPY crates/noema-cli/Cargo.toml crates/noema-cli/
+COPY crates/noema-config/Cargo.toml crates/noema-config/
+COPY crates/noema-core/Cargo.toml crates/noema-core/
+COPY crates/noema-dag-renderer/Cargo.toml crates/noema-dag-renderer/
+COPY crates/noema-env-guard/Cargo.toml crates/noema-env-guard/
+COPY crates/noema-http-stats/Cargo.toml crates/noema-http-stats/
+COPY crates/noema-intel/Cargo.toml crates/noema-intel/
+COPY crates/noema-knowledge/Cargo.toml crates/noema-knowledge/
+COPY crates/noema-mem/Cargo.toml crates/noema-mem/
+COPY crates/noema-metrics/Cargo.toml crates/noema-metrics/
+COPY crates/noema-roadmap/Cargo.toml crates/noema-roadmap/
+COPY crates/noema-sandbox/Cargo.toml crates/noema-sandbox/
+COPY crates/noema-sandboxd/Cargo.toml crates/noema-sandboxd/
+COPY crates/noema-tests/Cargo.toml crates/noema-tests/
+COPY crates/noema-tools-agent/Cargo.toml crates/noema-tools-agent/
+COPY crates/noema-tools-audit/Cargo.toml crates/noema-tools-audit/
+COPY crates/noema-tools-build/Cargo.toml crates/noema-tools-build/
+COPY crates/noema-tools-core/Cargo.toml crates/noema-tools-core/
+COPY crates/noema-tools-developer/Cargo.toml crates/noema-tools-developer/
+COPY crates/noema-tools-executor/Cargo.toml crates/noema-tools-executor/
+COPY crates/noema-tools-http/Cargo.toml crates/noema-tools-http/
+COPY crates/noema-tools-llm-contract/Cargo.toml crates/noema-tools-llm-contract/
+COPY crates/noema-tools-llm-provider/Cargo.toml crates/noema-tools-llm-provider/
+COPY crates/noema-tools-llm-dynamic/Cargo.toml crates/noema-tools-llm-dynamic/
+COPY crates/noema-tools-llm/Cargo.toml crates/noema-tools-llm/
+COPY crates/noema-tools-llm-tools/Cargo.toml crates/noema-tools-llm-tools/
+COPY crates/noema-tools-mcp/Cargo.toml crates/noema-tools-mcp/
+COPY crates/noema-tools-openai/Cargo.toml crates/noema-tools-openai/
+COPY crates/noema-tools-scm/Cargo.toml crates/noema-tools-scm/
+COPY crates/noema-tools-session/Cargo.toml crates/noema-tools-session/
+COPY crates/noema-tools-system/Cargo.toml crates/noema-tools-system/
+COPY crates/noema-trace/Cargo.toml crates/noema-trace/
+COPY crates/noema-types-error/Cargo.toml crates/noema-types-error/
+COPY crates/noema-llm-traits/Cargo.toml crates/noema-llm-traits/
+COPY crates/noema-time/Cargo.toml crates/noema-time/
+COPY crates/noema-dirs/Cargo.toml crates/noema-dirs/
+COPY crates/noema-atomic-write/Cargo.toml crates/noema-atomic-write/
+COPY crates/noema-roadmap-types/Cargo.toml crates/noema-roadmap-types/
+COPY crates/noema-tool-spec/Cargo.toml crates/noema-tool-spec/
+COPY crates/noema-sop-model/Cargo.toml crates/noema-sop-model/
+COPY crates/noema-experience/Cargo.toml crates/noema-experience/
+COPY crates/noema-learning-types/Cargo.toml crates/noema-learning-types/
+COPY crates/noema-meta-learner/Cargo.toml crates/noema-meta-learner/
+COPY crates/noema-strategy-weights/Cargo.toml crates/noema-strategy-weights/
+COPY crates/noema-types/Cargo.toml crates/noema-types/
+COPY crates/noema-visual/Cargo.toml crates/noema-visual/
+COPY crates/noema-wasm-sdk/Cargo.toml crates/noema-wasm-sdk/
 COPY evals/Cargo.toml evals/
 COPY webui/Cargo.toml webui/
 
 # 显式声明了 path 的 target 文件同样必须在场，否则 cargo 连 metadata
 # 都不给（`can't find ... bin at ...`）。这里只造空壳，用来把**外部
 # 依赖**编进本层缓存；下一层 `COPY . .` 会用真实代码覆盖。
-RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmark/src/lib.rs && \
-    mkdir -p crates/sisyphus-bridge-api/src && echo "" > crates/sisyphus-bridge-api/src/lib.rs && \
-    mkdir -p crates/sisyphus-circuit-breaker/src && echo "" > crates/sisyphus-circuit-breaker/src/lib.rs && \
-    mkdir -p crates/sisyphus-bridge/src && echo "" > crates/sisyphus-bridge/src/lib.rs && \
-    mkdir -p crates/sisyphus-cli/src && echo "" > crates/sisyphus-cli/src/lib.rs && \
-    mkdir -p crates/sisyphus-cli/src && echo "fn main() {}" > crates/sisyphus-cli/src/main.rs && \
-    mkdir -p crates/sisyphus-config/src && echo "" > crates/sisyphus-config/src/lib.rs && \
-    mkdir -p crates/sisyphus-core/benches && echo "fn main() {}" > crates/sisyphus-core/benches/core_benches.rs && \
-    mkdir -p crates/sisyphus-core/benches && echo "fn main() {}" > crates/sisyphus-core/benches/lightweight_benches.rs && \
-    mkdir -p crates/sisyphus-core/src/bin && echo "fn main() {}" > crates/sisyphus-core/src/bin/integration_stress.rs && \
-    mkdir -p crates/sisyphus-core/src && echo "" > crates/sisyphus-core/src/lib.rs && \
-    mkdir -p crates/sisyphus-dag-renderer/src && echo "" > crates/sisyphus-dag-renderer/src/lib.rs && \
-    mkdir -p crates/sisyphus-env-guard/src && echo "" > crates/sisyphus-env-guard/src/lib.rs && \
-    mkdir -p crates/sisyphus-http-stats/src && echo "" > crates/sisyphus-http-stats/src/lib.rs && \
-    mkdir -p crates/sisyphus-intel/benches && echo "fn main() {}" > crates/sisyphus-intel/benches/cognitive_benches.rs && \
-    mkdir -p crates/sisyphus-intel/src && echo "" > crates/sisyphus-intel/src/lib.rs && \
-    mkdir -p crates/sisyphus-knowledge/src && echo "" > crates/sisyphus-knowledge/src/lib.rs && \
-    mkdir -p crates/sisyphus-mem/src && echo "" > crates/sisyphus-mem/src/lib.rs && \
-    mkdir -p crates/sisyphus-metrics/src && echo "" > crates/sisyphus-metrics/src/lib.rs && \
-    mkdir -p crates/sisyphus-roadmap/src && echo "" > crates/sisyphus-roadmap/src/lib.rs && \
-    mkdir -p crates/sisyphus-sandbox/src && echo "" > crates/sisyphus-sandbox/src/lib.rs && \
-    mkdir -p crates/sisyphus-sandboxd/src && echo "" > crates/sisyphus-sandboxd/src/lib.rs && \
-    mkdir -p crates/sisyphus-tests/src && echo "" > crates/sisyphus-tests/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-agent/src && echo "" > crates/sisyphus-tools-agent/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-audit/src && echo "" > crates/sisyphus-tools-audit/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-audit/src && echo "fn main() {}" > crates/sisyphus-tools-audit/src/main.rs && \
-    mkdir -p crates/sisyphus-tools-build/src && echo "" > crates/sisyphus-tools-build/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-core/src && echo "" > crates/sisyphus-tools-core/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-developer/src && echo "" > crates/sisyphus-tools-developer/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-executor/src && echo "" > crates/sisyphus-tools-executor/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-http/src && echo "" > crates/sisyphus-tools-http/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-llm-contract/src && echo "" > crates/sisyphus-tools-llm-contract/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-llm-provider/src && echo "" > crates/sisyphus-tools-llm-provider/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-llm-dynamic/src && echo "" > crates/sisyphus-tools-llm-dynamic/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-llm-tools/src && echo "" > crates/sisyphus-tools-llm-tools/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-llm/src && echo "" > crates/sisyphus-tools-llm/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-mcp/src && echo "" > crates/sisyphus-tools-mcp/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-openai/src && echo "" > crates/sisyphus-tools-openai/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-scm/src && echo "" > crates/sisyphus-tools-scm/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-session/src && echo "" > crates/sisyphus-tools-session/src/lib.rs && \
-    mkdir -p crates/sisyphus-tools-system/src && echo "" > crates/sisyphus-tools-system/src/lib.rs && \
-    mkdir -p crates/sisyphus-trace/src && echo "" > crates/sisyphus-trace/src/lib.rs && \
-    mkdir -p crates/sisyphus-types-error/src && echo "" > crates/sisyphus-types-error/src/lib.rs && \
-    mkdir -p crates/sisyphus-llm-traits/src && echo "" > crates/sisyphus-llm-traits/src/lib.rs && \
-    mkdir -p crates/sisyphus-time/src && echo "" > crates/sisyphus-time/src/lib.rs && \
-    mkdir -p crates/sisyphus-dirs/src && echo "" > crates/sisyphus-dirs/src/lib.rs && \
-    mkdir -p crates/sisyphus-atomic-write/src && echo "" > crates/sisyphus-atomic-write/src/lib.rs && \
-    mkdir -p crates/sisyphus-roadmap-types/src && echo "" > crates/sisyphus-roadmap-types/src/lib.rs && \
-    mkdir -p crates/sisyphus-tool-spec/src && echo "" > crates/sisyphus-tool-spec/src/lib.rs && \
-    mkdir -p crates/sisyphus-sop-model/src && echo "" > crates/sisyphus-sop-model/src/lib.rs && \
-    mkdir -p crates/sisyphus-experience/src && echo "" > crates/sisyphus-experience/src/lib.rs && \
-    mkdir -p crates/sisyphus-learning-types/src && echo "" > crates/sisyphus-learning-types/src/lib.rs && \
-    mkdir -p crates/sisyphus-meta-learner/src && echo "" > crates/sisyphus-meta-learner/src/lib.rs && \
-    mkdir -p crates/sisyphus-strategy-weights/src && echo "" > crates/sisyphus-strategy-weights/src/lib.rs && \
-    mkdir -p crates/sisyphus-types/src && echo "" > crates/sisyphus-types/src/lib.rs && \
-    mkdir -p crates/sisyphus-visual/src && echo "" > crates/sisyphus-visual/src/lib.rs && \
-    mkdir -p crates/sisyphus-wasm-sdk/src && echo "" > crates/sisyphus-wasm-sdk/src/lib.rs && \
+RUN mkdir -p crates/noema-benchmark/src && echo "" > crates/noema-benchmark/src/lib.rs && \
+    mkdir -p crates/noema-bridge-api/src && echo "" > crates/noema-bridge-api/src/lib.rs && \
+    mkdir -p crates/noema-circuit-breaker/src && echo "" > crates/noema-circuit-breaker/src/lib.rs && \
+    mkdir -p crates/noema-bridge/src && echo "" > crates/noema-bridge/src/lib.rs && \
+    mkdir -p crates/noema-cli/src && echo "" > crates/noema-cli/src/lib.rs && \
+    mkdir -p crates/noema-cli/src && echo "fn main() {}" > crates/noema-cli/src/main.rs && \
+    mkdir -p crates/noema-config/src && echo "" > crates/noema-config/src/lib.rs && \
+    mkdir -p crates/noema-core/benches && echo "fn main() {}" > crates/noema-core/benches/core_benches.rs && \
+    mkdir -p crates/noema-core/benches && echo "fn main() {}" > crates/noema-core/benches/lightweight_benches.rs && \
+    mkdir -p crates/noema-core/src/bin && echo "fn main() {}" > crates/noema-core/src/bin/integration_stress.rs && \
+    mkdir -p crates/noema-core/src && echo "" > crates/noema-core/src/lib.rs && \
+    mkdir -p crates/noema-dag-renderer/src && echo "" > crates/noema-dag-renderer/src/lib.rs && \
+    mkdir -p crates/noema-env-guard/src && echo "" > crates/noema-env-guard/src/lib.rs && \
+    mkdir -p crates/noema-http-stats/src && echo "" > crates/noema-http-stats/src/lib.rs && \
+    mkdir -p crates/noema-intel/benches && echo "fn main() {}" > crates/noema-intel/benches/cognitive_benches.rs && \
+    mkdir -p crates/noema-intel/src && echo "" > crates/noema-intel/src/lib.rs && \
+    mkdir -p crates/noema-knowledge/src && echo "" > crates/noema-knowledge/src/lib.rs && \
+    mkdir -p crates/noema-mem/src && echo "" > crates/noema-mem/src/lib.rs && \
+    mkdir -p crates/noema-metrics/src && echo "" > crates/noema-metrics/src/lib.rs && \
+    mkdir -p crates/noema-roadmap/src && echo "" > crates/noema-roadmap/src/lib.rs && \
+    mkdir -p crates/noema-sandbox/src && echo "" > crates/noema-sandbox/src/lib.rs && \
+    mkdir -p crates/noema-sandboxd/src && echo "" > crates/noema-sandboxd/src/lib.rs && \
+    mkdir -p crates/noema-tests/src && echo "" > crates/noema-tests/src/lib.rs && \
+    mkdir -p crates/noema-tools-agent/src && echo "" > crates/noema-tools-agent/src/lib.rs && \
+    mkdir -p crates/noema-tools-audit/src && echo "" > crates/noema-tools-audit/src/lib.rs && \
+    mkdir -p crates/noema-tools-audit/src && echo "fn main() {}" > crates/noema-tools-audit/src/main.rs && \
+    mkdir -p crates/noema-tools-build/src && echo "" > crates/noema-tools-build/src/lib.rs && \
+    mkdir -p crates/noema-tools-core/src && echo "" > crates/noema-tools-core/src/lib.rs && \
+    mkdir -p crates/noema-tools-developer/src && echo "" > crates/noema-tools-developer/src/lib.rs && \
+    mkdir -p crates/noema-tools-executor/src && echo "" > crates/noema-tools-executor/src/lib.rs && \
+    mkdir -p crates/noema-tools-http/src && echo "" > crates/noema-tools-http/src/lib.rs && \
+    mkdir -p crates/noema-tools-llm-contract/src && echo "" > crates/noema-tools-llm-contract/src/lib.rs && \
+    mkdir -p crates/noema-tools-llm-provider/src && echo "" > crates/noema-tools-llm-provider/src/lib.rs && \
+    mkdir -p crates/noema-tools-llm-dynamic/src && echo "" > crates/noema-tools-llm-dynamic/src/lib.rs && \
+    mkdir -p crates/noema-tools-llm-tools/src && echo "" > crates/noema-tools-llm-tools/src/lib.rs && \
+    mkdir -p crates/noema-tools-llm/src && echo "" > crates/noema-tools-llm/src/lib.rs && \
+    mkdir -p crates/noema-tools-mcp/src && echo "" > crates/noema-tools-mcp/src/lib.rs && \
+    mkdir -p crates/noema-tools-openai/src && echo "" > crates/noema-tools-openai/src/lib.rs && \
+    mkdir -p crates/noema-tools-scm/src && echo "" > crates/noema-tools-scm/src/lib.rs && \
+    mkdir -p crates/noema-tools-session/src && echo "" > crates/noema-tools-session/src/lib.rs && \
+    mkdir -p crates/noema-tools-system/src && echo "" > crates/noema-tools-system/src/lib.rs && \
+    mkdir -p crates/noema-trace/src && echo "" > crates/noema-trace/src/lib.rs && \
+    mkdir -p crates/noema-types-error/src && echo "" > crates/noema-types-error/src/lib.rs && \
+    mkdir -p crates/noema-llm-traits/src && echo "" > crates/noema-llm-traits/src/lib.rs && \
+    mkdir -p crates/noema-time/src && echo "" > crates/noema-time/src/lib.rs && \
+    mkdir -p crates/noema-dirs/src && echo "" > crates/noema-dirs/src/lib.rs && \
+    mkdir -p crates/noema-atomic-write/src && echo "" > crates/noema-atomic-write/src/lib.rs && \
+    mkdir -p crates/noema-roadmap-types/src && echo "" > crates/noema-roadmap-types/src/lib.rs && \
+    mkdir -p crates/noema-tool-spec/src && echo "" > crates/noema-tool-spec/src/lib.rs && \
+    mkdir -p crates/noema-sop-model/src && echo "" > crates/noema-sop-model/src/lib.rs && \
+    mkdir -p crates/noema-experience/src && echo "" > crates/noema-experience/src/lib.rs && \
+    mkdir -p crates/noema-learning-types/src && echo "" > crates/noema-learning-types/src/lib.rs && \
+    mkdir -p crates/noema-meta-learner/src && echo "" > crates/noema-meta-learner/src/lib.rs && \
+    mkdir -p crates/noema-strategy-weights/src && echo "" > crates/noema-strategy-weights/src/lib.rs && \
+    mkdir -p crates/noema-types/src && echo "" > crates/noema-types/src/lib.rs && \
+    mkdir -p crates/noema-visual/src && echo "" > crates/noema-visual/src/lib.rs && \
+    mkdir -p crates/noema-wasm-sdk/src && echo "" > crates/noema-wasm-sdk/src/lib.rs && \
     mkdir -p evals/golden_sop && echo "fn main() {}" > evals/golden_sop/eval.rs && \
     mkdir -p evals/golden_sop && echo "fn main() {}" > evals/golden_sop/exec_eval.rs && \
     mkdir -p evals/golden_sop && echo "fn main() {}" > evals/golden_sop/recall_benchmark.rs && \
@@ -187,7 +187,7 @@ RUN mkdir -p crates/sisyphus-benchmark/src && echo "" > crates/sisyphus-benchmar
 # 配置写错了。这里一度写着 `2>/dev/null || true`——它把「workspace 加载
 # 失败」吞成成功，于是本层从未缓存过任何依赖，还顺带掩盖了 evals 被
 # .dockerignore 排掉的缺陷。不要加回任何形式的容错。
-RUN cargo build --release -p sisyphus-bridge
+RUN cargo build --release -p noema-bridge
 
 # <<< deps-layer <<<
 
@@ -201,17 +201,17 @@ COPY . .
 # 于是真实源码看起来比缓存指纹更旧 → 一个 workspace crate 都不重编，直接
 # 链接空壳的 rlib，最后 73 个错误：
 #
-#   error[E0432]: unresolved import `sisyphus_types::ToolError`
-#   error[E0405]: cannot find trait `ToolExecutor` in crate `sisyphus_types`
+#   error[E0432]: unresolved import `noema_types::ToolError`
+#   error[E0405]: cannot find trait `ToolExecutor` in crate `noema_types`
 #
-# 证据：失败日志里 `Compiling sisyphus-types` 出现 0 次。touch 之后外部依赖
+# 证据：失败日志里 `Compiling noema-types` 出现 0 次。touch 之后外部依赖
 # （~/.cargo/registry）的指纹不受影响，仍然命中缓存，只有 workspace 源码重编。
 RUN find . -path ./target -prune -o \
         \( -name '*.rs' -o -name 'Cargo.toml' -o -name 'Cargo.lock' -o -name '*.proto' \) \
         -print0 | xargs -0 touch
 
 # Build the bridge service in release mode
-RUN cargo build --release -p sisyphus-bridge
+RUN cargo build --release -p noema-bridge
 
 # Stage 2: Runtime
 FROM debian:bookworm-slim
@@ -228,14 +228,14 @@ WORKDIR /app
 RUN mkdir -p /app/data
 
 # Copy the compiled binary from the builder stage
-COPY --from=builder /app/target/release/sisyphus-bridge /app/sisyphus-bridge
+COPY --from=builder /app/target/release/noema-bridge /app/noema-bridge
 
 # Copy default config
 COPY --from=builder /app/config.example.toml /app/config.toml
 
 # Set environment variables
-ENV SISYPHUS_CONFIG=/app/config.toml
-ENV SISYPHUS_DATA_DIR=/app/data
+ENV NOEMA_CONFIG=/app/config.toml
+ENV NOEMA_DATA_DIR=/app/data
 
 # Expose gRPC and HTTP ports
 EXPOSE 50051 8080
@@ -244,4 +244,4 @@ EXPOSE 50051 8080
 # HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 #   CMD grpc_health_probe -addr=localhost:50051 || exit 1
 
-ENTRYPOINT ["/app/sisyphus-bridge"]
+ENTRYPOINT ["/app/noema-bridge"]

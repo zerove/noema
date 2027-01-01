@@ -16,8 +16,8 @@ noema grep "Noema" .
 noema exec "echo ok"
 
 # 2) 本地会话（--data-dir 指定存储目录）
-noema --data-dir ./.sisyphus-data session create "demo"
-noema --data-dir ./.sisyphus-data session list
+noema --data-dir ./.noema-data session create "demo"
+noema --data-dir ./.noema-data session list
 # 继续：add-message / get / export 等（见 noema session --help）
 ```
 
@@ -29,8 +29,8 @@ noema --data-dir ./.sisyphus-data session list
 
 ```bash
 # 1) 启动 bridge（示例：自定义端口，注意 bridge_address/http_address 为顶层字段）
-# SISYPHUS_CONFIG=./config.toml SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
-#   cargo run -p sisyphus-bridge --bin sisyphus-bridge
+# NOEMA_CONFIG=./config.toml NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=true \
+#   cargo run -p noema-bridge --bin noema-bridge
 
 # 2) 健康与发现
 curl -s http://127.0.0.1:8080/health
@@ -48,7 +48,7 @@ curl -s http://127.0.0.1:8080/api/cluster/status
 curl -s http://127.0.0.1:8080/api/cluster/control/leases/lease:demo
 
 # 5) WebUI（可选）
-# WEBUI_BRIDGE_URL=http://127.0.0.1:8080 cargo run -p sisyphus-webui --bin sisyphus-webui
+# WEBUI_BRIDGE_URL=http://127.0.0.1:8080 cargo run -p noema-webui --bin noema-webui
 # 浏览器访问 http://127.0.0.1:3000 与 /cluster
 ```
 

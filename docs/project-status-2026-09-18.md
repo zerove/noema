@@ -11,23 +11,23 @@
   - `.cargo/config.toml` 别名 `check-all`/`build-all`/`test-all` 排除 bridge、sandbox、sandboxd、tests 四包。
   - CI（`.github/workflows/ci.yml`）覆盖更广：桥接无默认功能（`:126-153`）、桥接全功能集成测试与 REST 测试（`:224-239`）、沙箱守护进程（`:212-222`）、Web UI（`:563`）等 14+ 独立作业。
   - `make test-ci`（`Makefile` 的 `test-ci` 目标）自述"镜像 CI"，但缺 `skill_market_rest_test`，且桥接步骤仅两项，未含无默认功能单元测试。
-- 桥接测试 target 由 Cargo 自动发现（`crates/sisyphus-bridge/Cargo.toml` 无显式 `[[test]]` 段）。
+- 桥接测试 target 由 Cargo 自动发现（`crates/noema-bridge/Cargo.toml` 无显式 `[[test]]` 段）。
 
 ### 1.2 桥接专项（ignore 标记）测试缺执行入口（本次改进前）
 
-- `crates/sisyphus-bridge/tests/bridge_integration_test.rs:282、320` 两个战略内核用例带 `#[ignore = "requires dedicated runner"]`。
+- `crates/noema-bridge/tests/bridge_integration_test.rs:282、320` 两个战略内核用例带 `#[ignore = "requires dedicated runner"]`。
 - 改进前，`test-bridge`、`test-bridge-full`（`Makefile:109-120`）、`make test-ci`（`:294-296`）与 CI 全部作业均不含 `--include-ignored`，这些用例在任何默认流程中都不会执行。
 - **本次改进**：新增 `make test-bridge-dedicated`（`Makefile` 的同名目标）与 `just test-bridge-dedicated`（`justfile:64-65`）。特性：单编译任务（`CARGO_BUILD_JOBS=1`）、无默认功能、`--include-ignored --test-threads=1` 串行执行全部用例；Makefile 支持 `FILTER=<test_name>`，任务镜像支持测试名位置参数，均自动追加 `--exact` 精确筛选单用例。未并入 `make dev`/`make test-ci`/CI，默认排除边界不变。
 
 ### 1.3 阶段 9 节点同步（peer sync）实际状态
 
 - 已实现（文件证据）：
-  - 发送端 `broadcast_experience`（`crates/sisyphus-bridge/src/peer/experience_sync.rs:26-47`）与接收端 `ExperienceSyncHandler`（`:49-163`）。
+  - 发送端 `broadcast_experience`（`crates/noema-bridge/src/peer/experience_sync.rs:26-47`）与接收端 `ExperienceSyncHandler`（`:49-163`）。
   - 对等协议（peer protocol）骨架与静态拨号、TTL 清理（`peer/manager.rs`、`peer/fallback.rs`）。
-  - 桥接启动仅接入节点管理与静态拨号（`crates/sisyphus-bridge/src/main.rs:218-258`）。
+  - 桥接启动仅接入节点管理与静态拨号（`crates/noema-bridge/src/main.rs:218-258`）。
 - 待验/缺口（文件证据）：
   - 生产代码无 `broadcast_experience`/`ExperienceSyncHandler` 调用点（全库搜索仅测试引用），经验同步链路未接入生产。
-  - 接收端将远程版本清零后走本地 `record()`（`experience_sync.rs:143-150`），未调用已有 CRDT 合并路径（`sisyphus-mem/src/store.rs:595-634` 的 `merge_crdt`/`apply_remote` 逻辑）。
+  - 接收端将远程版本清零后走本地 `record()`（`experience_sync.rs:143-150`），未调用已有 CRDT 合并路径（`noema-mem/src/store.rs:595-634` 的 `merge_crdt`/`apply_remote` 逻辑）。
   - "端到端"测试 `tests/cluster_integration.rs:141-219` 仅单管理器广播 + 订阅断言，无双节点、无落库验证、无冲突/重连场景。
 - TODO 状态对照：`TODO.md:344-348` 前三项勾选，"启动时全量 sync"与"运行时增量 sync"未勾选，与代码状态一致；但"发送端调用"勾选表述强于实际（仅框架，无生产调用点）。
 

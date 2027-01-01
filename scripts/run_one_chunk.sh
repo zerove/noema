@@ -3,7 +3,7 @@
 #
 # 存在的理由：run_test_chunks.sh 的父 shell 被外部超时杀掉时，
 # 正在跑的 crate 会成为孤儿进程继续跑完并通过，但**没有任何人记录它的耗时**。
-# 实测踩过：2405s 少算了 sisyphus-core（它作为孤儿跑完，✅ 行随 stdout 丢了）。
+# 实测踩过：2405s 少算了 noema-core（它作为孤儿跑完，✅ 行随 stdout 丢了）。
 # 把「执行 + 记录」整体挪进这个独立 wrapper，并用 setsid 把它甩出父进程的
 # 进程组，父 shell 被杀也照样记录。
 #

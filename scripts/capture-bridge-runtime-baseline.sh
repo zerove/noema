@@ -56,7 +56,7 @@ metrics_code=$(curl -sS -o /tmp/opencode/bridge-metrics.txt -w '%{http_code}' --
   echo "## cognitive_stage metrics (from /api/metrics)"
   echo '```text'
   if [ "$metrics_code" = "200" ]; then
-    rg "sisyphus_cognitive_stage_" /tmp/opencode/bridge-metrics.txt || echo "(no cognitive_stage metrics observed)"
+    rg "noema_cognitive_stage_" /tmp/opencode/bridge-metrics.txt || echo "(no cognitive_stage metrics observed)"
   else
     echo "(metrics unavailable: http_${metrics_code})"
   fi
@@ -64,7 +64,7 @@ metrics_code=$(curl -sS -o /tmp/opencode/bridge-metrics.txt -w '%{http_code}' --
   echo
   echo "## Notes"
   echo "- 本脚本只采集运行中 bridge 的真实运行时快照，不触发认知负载，不修改默认策略。"
-  echo "- Prometheus `/api/metrics` 的认知阶段指标名为 `sisyphus_cognitive_stage_*`（全局快照，无 sop_id 标签）；JSON 口径见 `/api/cognitive/stage-metrics`。"
+  echo "- Prometheus `/api/metrics` 的认知阶段指标名为 `noema_cognitive_stage_*`（全局快照，无 sop_id 标签）；JSON 口径见 `/api/cognitive/stage-metrics`。"
   echo "- 若要 ADR-022 P1 真实 workload 基线，需在可用 LLM 配置下执行固定认知任务后再采集对比。"
 } > "$OUT"
 

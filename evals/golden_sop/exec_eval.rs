@@ -13,7 +13,7 @@
 //!
 //! 输出：
 //! - 终端：分类别/难度的通过率与平均相似度
-//! - `.sisyphus/eval-history/golden-sop-exec-{timestamp}.jsonl`
+//! - `.noema/eval-history/golden-sop-exec-{timestamp}.jsonl`
 //!   字段：timestamp、total、passed、failed、pass_rate、avg_node_jaccard、
 //!   avg_edge_jaccard、avg_synth_latency_ms、by_category、by_difficulty
 
@@ -282,7 +282,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     // JSONL 历史
-    let history_dir = std::path::Path::new(".sisyphus/eval-history");
+    let history_dir = std::path::Path::new(".noema/eval-history");
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())

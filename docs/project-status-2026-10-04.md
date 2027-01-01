@@ -1,12 +1,12 @@
 # 项目状态报告 2026-10-04
 
-> 范围：`sisyphus-tools-build` 的多语言 `LanguageBackend::test()` 链路。
+> 范围：`noema-tools-build` 的多语言 `LanguageBackend::test()` 链路。
 > 起点是上一轮遗留的 vitest 解析器重写，过程中用真实工具链又挖出四个更严重的问题。
 > 结论：**六个缺陷全部修复并有端到端验证**，根因判定式本身也已修复。
 
 ## 0. 一句话结论
 
-`sisyphus-cli` 用 `if r.failed == 0 { "ok" }` 判断测试成功，
+`noema-cli` 用 `if r.failed == 0 { "ok" }` 判断测试成功，
 所以**任何解析器只要报 0 失败，构建期失败就会被显示成「测试全部通过」**。
 这不是某个解析器的 bug，而是判定式本身缺一个「测试是否真的跑过」的维度。
 
@@ -144,19 +144,19 @@ $ mvn -q test
 
 | 层级 | 命令 | 结果 |
 |------|------|------|
-| crate 单测 | `cargo test -p sisyphus-tools-build` | 110 passed / 0 failed |
-| Java 单测 | `cargo test -p sisyphus-tools-build --lib java` | 5 passed / 0 failed |
-| CLI 判定单测 | `cargo test -p sisyphus-cli --lib build::` | **9 passed / 0 failed**（6 条判定 + 3 条提示语） |
+| crate 单测 | `cargo test -p noema-tools-build` | 110 passed / 0 failed |
+| Java 单测 | `cargo test -p noema-tools-build --lib java` | 5 passed / 0 failed |
+| CLI 判定单测 | `cargo test -p noema-cli --lib build::` | **9 passed / 0 failed**（6 条判定 + 3 条提示语） |
 | 真实工具链 e2e | `... --test language_backend_guards -- --ignored` | **13 passed / 0 failed**（原 11 + 新增 2 条 Maven；**无 Node**，见第 0 节说明） |
-| 严格 clippy | `cargo clippy -p sisyphus-tools-build -p sisyphus-cli --all-targets -- -D warnings` | 无告警 |
+| 严格 clippy | `cargo clippy -p noema-tools-build -p noema-cli --all-targets -- -D warnings` | 无告警 |
 | 格式 | `cargo fmt --all --check` | 通过 |
 | 全工作区 | `make test-all` | **4763 passed / 0 failed / 25 ignored**（MAKE_EXIT=0，无 OOM/SIGABRT） |
 | 嵌套 cargo 闸门 | `... --test rust_backend_test_e2e -- --test-threads=8`，**修复前**对照 | 10 轮失败 1（`LLVM ERROR: out of memory`） |
 | 嵌套 cargo 闸门 | 同上，**修复后** | 26 轮 **0 失败**（不声明已根治，见 5.4.2） |
-| 认知追踪 flush | `cargo test -p sisyphus-core --test cognitive_trace_persist_test` | 4 passed / 0 failed |
+| 认知追踪 flush | `cargo test -p noema-core --test cognitive_trace_persist_test` | 4 passed / 0 failed |
 | 追踪竞态探针（修复前） | 30 轮不 flush 直接 drop | **5/30 轮丢失** |
 | 追踪竞态探针（修复后） | 30 轮 flush 后 drop | **0/30 丢失** |
-| CI job 确切命令 | `cargo test -p sisyphus-tools-build --test language_backend_guards -- --ignored --test-threads=1` | 13 passed / 0 failed |
+| CI job 确切命令 | `cargo test -p noema-tools-build --test language_backend_guards -- --ignored --test-threads=1` | 13 passed / 0 failed |
 | `audit_ignored.py` | `python3 scripts/audit_ignored.py` | **exit 0**（修复前 exit 1，`audit-sources` 长期红） |
 
 全工作区计数可完整对账：相对上轮基线 4750/23，
@@ -172,14 +172,14 @@ e2e 覆盖的场景（均真实拉起 `go` / `python3 -m pytest` / `mvn` 子进�
 ### 4.1 CLI 判定的真实 CLI 验证
 
 ```
-$ sisyphus build test --lang python -C <空目录>
+$ noema build test --lang python -C <空目录>
 Test result: no tests ran. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 提示：零用例。可能是空工程、没有测试文件，或过滤器（如 -k/-Dtest）没命中任何用例。
 
-$ sisyphus build test --lang python -C <2 个通过>
+$ noema build test --lang python -C <2 个通过>
 Test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
-$ sisyphus build test --lang python -C <1 通过 1 失败>
+$ noema build test --lang python -C <1 通过 1 失败>
 Test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 Failures:
     test_bad.py::test_b - AssertionError: boom
@@ -195,7 +195,7 @@ Error: 1 test(s) failed          # 退出码 1
 实测 `--lang fe` 后发现这是**错的**：
 
 ```
-$ sisyphus build test --lang fe -C <有 index.html 的目录>
+$ noema build test --lang fe -C <有 index.html 的目录>
 Test result: no tests ran. 0 passed; 0 failed; ...
 提示：零用例。可能是空工程、没有测试文件，或过滤器（如 -k/-Dtest）没命中任何用例。
 ```
@@ -204,11 +204,11 @@ Test result: no tests ran. 0 passed; 0 failed; ...
 对它说「过滤器没命中」是凭空给建议。修法：提示语按 `backend.name()` 分流。
 
 ```
-$ sisyphus build test --lang fe -C <同上>
+$ noema build test --lang fe -C <同上>
 Test result: no tests ran. 0 passed; 0 failed; ...
 提示：`frontend` 后端没有测试步骤，HTML/CSS 不做单元测试。
 
-$ sisyphus build test --lang python -C <空目录>
+$ noema build test --lang python -C <空目录>
 Test result: no tests ran. 0 passed; 0 failed; ...
 提示：零用例（后端 `python`）。可能是空工程、没有测试文件，或过滤器没命中任何用例。
 ```
@@ -258,7 +258,7 @@ error: linking with `cc` failed: exit status: 1
   0.  Program arguments: .../bin/rust-lld -flavor gnu -plugin ...
   ...  rust-lld  ...
   collect2: fatal error: ld terminated with signal 6 [Aborted]
-error: could not compile `sisyphus-core` (test "enhanced_dashboard")
+error: could not compile `noema-core` (test "enhanced_dashboard")
 ```
 
 ### 5.2 三个被我写错的地方（初版推论）
@@ -493,8 +493,8 @@ round=3 MAKE_EXIT=0 passed/failed=4763/0 abort_hits=0
 **这个结论是错的。** `test-light` 用的是：
 
 ```
-cargo test --workspace --exclude sisyphus-sandbox --exclude sisyphus-sandboxd \
-  --exclude sisyphus-tests --exclude sisyphus-bridge
+cargo test --workspace --exclude noema-sandbox --exclude noema-sandboxd \
+  --exclude noema-tests --exclude noema-bridge
 ```
 
 `--workspace` 隐式包含**所有成员 crate 的所有测试 target**。用真实构建产物证实：
@@ -554,7 +554,7 @@ make: *** [Makefile:123: test-all] Error 101
 它们和集成测试是**不同进程**，闸门互不约束——这就是我漏掉的边界。
 
 > 根因是**闸门加在了文件级**，而正确的作用域是**所有会拉起嵌套 cargo 的测试
-> 进程**。`sisyphus-bridge` 里 `service.rs` 的 `with_gate` 注释已经点出这个坑：
+> 进程**。`noema-bridge` 里 `service.rs` 的 `with_gate` 注释已经点出这个坑：
 > 用 `#[cfg(test)]` 门控会让集成测试根本找不到构造函数。同类问题，同一个教训。
 
 **修复**：给 `rust_tests.rs` 也加进程级闸门，并把 **8 处**嵌套 cargo 调用
@@ -599,7 +599,7 @@ cargo fmt --all / clippy --all-targets  → 通过
 
 ```text
 thread 'test_persist_survives_buffer_recreation' panicked at
-  crates/sisyphus-core/tests/cognitive_trace_persist_test.rs:194:5:
+  crates/noema-core/tests/cognitive_trace_persist_test.rs:194:5:
 assertion `left == right` failed
   left: 0
  right: 1
@@ -636,7 +636,7 @@ enum TracePersistCmd {
 
 `Flush` 指令与 writer 串行处理构成 FIFO 屏障——轮到它时，
 前面的 `Record` 必然已落盘；`flush_cognitive_traces()` 等回执，
-返回即代表“已持久化”。同时接入 `MySisyphusBridge::shutdown()`，
+返回即代表“已持久化”。同时接入 `MyNoemaBridge::shutdown()`，
 让 SIGINT/SIGTERM 真实关闭路径也排空队列。
 
 **过程中的两个插曲**：
@@ -733,7 +733,7 @@ Node 侧的 3 个缺陷由 `src/build/node.rs` 的解析器单测覆盖，
 教训：后端测试失败时，**先 `git stash` 做基线对照**，
 再怀疑代码；否则会把环境问题写成「回归」。
 
-### 5.10 `sisyphus-bridge` 的 7 个既有 clippy 错误（**已修**）
+### 5.10 `noema-bridge` 的 7 个既有 clippy 错误（**已修**）
 
 `git stash` 对照确认它们是基线已有的、与本轮改动无关。
 既然本轮就在动这个 crate 的邻近代码，一并清掉：
@@ -786,9 +786,9 @@ pub enum TestOutcome {
 
 让调用方不再需要「靠 failed==0 反推有没有跑过」。
 
-**（2026-11-04 实施完毕）**：`sisyphus-tools-build` 新增
+**（2026-11-04 实施完毕）**：`noema-tools-build` 新增
 `TestOutcome` 枚举 + `TestResults::outcome()` 判定方法；
-`sisyphus-cli` 的 `test_status_label()` 改走 `outcome()` 判定。
+`noema-cli` 的 `test_status_label()` 改走 `outcome()` 判定。
 `outcome()` 对「Ran / NoTests」有显式实现；`NotExecuted` 由后端
 错误路径语义承载（成功结果不会进入结构体）。
 
@@ -884,7 +884,7 @@ pub enum TestOutcome {
 
 本轮启动 `improve-codebase-architecture` 深化审计，三项候选结论与处置：
 
-- **C1（双认知循环实现）→ 已实施**：`SisyphusKernel::execute_with_cognition`
+- **C1（双认知循环实现）→ 已实施**：`NoemaKernel::execute_with_cognition`
   （facade）与 `StrategicManager::run_cognitive_loop`（引擎）的「双实现」
   问题，经 CognitiveEngine seam 深化正式收口 —— 新增
   `strategic_manager::CognitiveEngine` trait（async `run<F>`），
@@ -893,11 +893,11 @@ pub enum TestOutcome {
   `F: Fn(&str, ExecutionEvent) + Send + Sync` 写法（`impl Fn` 直接写在
   async fn 参数位置不兼容 async_trait 的 desugaring）。
   → commit `38e0518`，check/clippy/core-test/full-test 全绿。
-- **C2（`SisyphusKernel` god-object）→ 已解决**：orchestration 方法已下沉至
+- **C2（`NoemaKernel` god-object）→ 已解决**：orchestration 方法已下沉至
   `kernel/{execution,feedback,construction,project}.rs` 子模块，
   `lib.rs` impl 区块仅剩小而窄的热重载方法。
 - **C3（Backend trait + runner seam）→ 已解决**：外部命令执行已内聚于
-  `sisyphus-tools-core::process`（`run_command` + `CommandOpts`：
+  `noema-tools-core::process`（`run_command` + `CommandOpts`：
   timeout / max_output_bytes / workdir / envs）。
 
 深化系列结论：**C1 实施 / C2 核实 / C3 核实，全部闭环。**

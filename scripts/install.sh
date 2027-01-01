@@ -7,7 +7,7 @@ set -euo pipefail
 
 PREFIX="${PREFIX:-$HOME/.local}"
 BIN_DIR="$PREFIX/bin"
-CONFIG_DIR="$HOME/.sisyphus"
+CONFIG_DIR="$HOME/.noema"
 SKIP_BUILD="false"
 
 while [[ $# -gt 0 ]]; do
@@ -37,8 +37,8 @@ cargo --version
 
 echo "==> [2/4] 构建 Noema 核心组件..."
 if [ "$SKIP_BUILD" = "false" ]; then
-    echo "正在以 release 模式构建 sisyphus-cli, sisyphus-bridge, sisyphus-sandboxd..."
-    cargo build --release -p sisyphus-cli -p sisyphus-bridge -p sisyphus-sandboxd
+    echo "正在以 release 模式构建 noema-cli, noema-bridge, noema-sandboxd..."
+    cargo build --release -p noema-cli -p noema-bridge -p noema-sandboxd
 else
     echo "跳过编译 (--skip-build)"
 fi
@@ -55,16 +55,16 @@ else
     echo "警告: 未找到 target/release/noema，请确认是否已成功构建。"
 fi
 
-if [ -f "target/release/sisyphus-bridge" ]; then
-    cp target/release/sisyphus-bridge "$BIN_DIR/sisyphus-bridge"
-    chmod +x "$BIN_DIR/sisyphus-bridge"
-    echo "已安装: $BIN_DIR/sisyphus-bridge"
+if [ -f "target/release/noema-bridge" ]; then
+    cp target/release/noema-bridge "$BIN_DIR/noema-bridge"
+    chmod +x "$BIN_DIR/noema-bridge"
+    echo "已安装: $BIN_DIR/noema-bridge"
 fi
 
-if [ -f "target/release/sisyphus-sandboxd" ]; then
-    cp target/release/sisyphus-sandboxd "$BIN_DIR/sisyphus-sandboxd"
-    chmod +x "$BIN_DIR/sisyphus-sandboxd"
-    echo "已安装: $BIN_DIR/sisyphus-sandboxd"
+if [ -f "target/release/noema-sandboxd" ]; then
+    cp target/release/noema-sandboxd "$BIN_DIR/noema-sandboxd"
+    chmod +x "$BIN_DIR/noema-sandboxd"
+    echo "已安装: $BIN_DIR/noema-sandboxd"
 fi
 
 echo "==> [4/4] 初始化默认配置文件..."
@@ -88,6 +88,6 @@ if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
   echo ""
 fi
 echo "快速开始："
-echo "  1. 启动桥接服务: sisyphus-bridge"
+echo "  1. 启动桥接服务: noema-bridge"
 echo "  2. 启动 TUI 客户端: noema"
 echo "=============================================================="

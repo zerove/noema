@@ -153,7 +153,7 @@ pub(crate) async fn sop_page() -> Html<String> {
 <div class="card">
   <h2>目标</h2>
   <p class="muted">执行 SOP 时作为 <code>goal</code> 发送（留空则使用「执行 SOP: &lt;id&gt;」）。</p>
-  <textarea id="exec-goal" name="goal" rows="2" placeholder="例如：分析 crates/sisyphus-core 的执行路径" style="width:100%"></textarea>
+  <textarea id="exec-goal" name="goal" rows="2" placeholder="例如：分析 crates/noema-core 的执行路径" style="width:100%"></textarea>
 </div>
 <div class="card">
   <h2>可用 SOP</h2>

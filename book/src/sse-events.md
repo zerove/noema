@@ -138,7 +138,7 @@ id = (boot_epoch << 32) | sequence
 
 所有发布路径都经过同一个发布器（先记录到重放缓冲，再广播同一条 `{ id, event }`），因此同一条事件对所有订阅者和重连补发使用同一个 ID。
 
-服务端维护有界重放缓冲（容量由配置 `sse_replay_capacity` 决定，默认 `256`，环境变量 `SISYPHUS_SSE_REPLAY_CAPACITY`，`0` 归一化为 `1`），只保留最近 `capacity` 条事件；超出窗口的旧事件无法补发。
+服务端维护有界重放缓冲（容量由配置 `sse_replay_capacity` 决定，默认 `256`，环境变量 `NOEMA_SSE_REPLAY_CAPACITY`，`0` 归一化为 `1`），只保留最近 `capacity` 条事件；超出窗口的旧事件无法补发。
 
 重连时：
 

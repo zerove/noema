@@ -1,11 +1,11 @@
 # TypeScript SDK
 
-包名 `@sisyphus/sdk`，源码位于 `ide/typescript-sdk/`。
+包名 `@noema/sdk`，源码位于 `ide/typescript-sdk/`。
 
 ## 安装
 
 ```bash
-npm install @sisyphus/sdk
+npm install @noema/sdk
 ```
 
 （本仓库 `ide/typescript-sdk/` 是开发源。）
@@ -13,9 +13,9 @@ npm install @sisyphus/sdk
 ## 快速开始
 
 ```typescript
-import { SisyphusClient } from '@sisyphus/sdk';
+import { NoemaClient } from '@noema/sdk';
 
-const client = new SisyphusClient({
+const client = new NoemaClient({
   baseUrl: 'http://localhost:8080',
   authToken: 'your-api-key',
   workspaceId: 'my-project',
@@ -59,7 +59,7 @@ REST 写入=否）。控制面未启用 / 租约不存在时，HTTP 状态仍为
 
 ## 错误
 
-桥接返回非 2xx 时抛出 `SisyphusApiError`（含 `status`、可选 `hint` 与原始 `body`）。当服务端返回 `{ "error": "...", "hint": "..." }` 时，SDK 会在异常消息中附带 hint 并暴露结构化字段。`getState`/`getSession` 在 404 时返回 `null`。
+桥接返回非 2xx 时抛出 `NoemaApiError`（含 `status`、可选 `hint` 与原始 `body`）。当服务端返回 `{ "error": "...", "hint": "..." }` 时，SDK 会在异常消息中附带 hint 并暴露结构化字段。`getState`/`getSession` 在 404 时返回 `null`。
 
 ## 测试
 

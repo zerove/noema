@@ -1,7 +1,7 @@
 // Go SDK 单元测试
 // 使用 httptest 模拟 HTTP 服务器，验证每个客户端方法
 
-package sisyphus
+package noema
 
 import (
 	"encoding/json"
@@ -664,10 +664,10 @@ func TestAuthHeader(t *testing.T) {
 }
 
 func TestWorkspaceHeader(t *testing.T) {
-	// GET /api/sops/{id} 要求 X-Sisyphus-Workspace-Id；验证 Client.WorkspaceID 生效
+	// GET /api/sops/{id} 要求 X-Noema-Workspace-Id；验证 Client.WorkspaceID 生效
 	var receivedWorkspace string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		receivedWorkspace = r.Header.Get("X-Sisyphus-Workspace-Id")
+		receivedWorkspace = r.Header.Get("X-Noema-Workspace-Id")
 		json.NewEncoder(w).Encode(SopDetail{ID: "sop1", Name: "SOP 1"})
 	}))
 	defer srv.Close()
@@ -678,6 +678,6 @@ func TestWorkspaceHeader(t *testing.T) {
 		t.Fatalf("GetSOP() 返回错误: %v", err)
 	}
 	if receivedWorkspace != "proj1" {
-		t.Errorf("期望 X-Sisyphus-Workspace-Id=proj1，得到 %q", receivedWorkspace)
+		t.Errorf("期望 X-Noema-Workspace-Id=proj1，得到 %q", receivedWorkspace)
 	}
 }

@@ -30,7 +30,7 @@ LOG=".testall-chunk.log"
 # 单个状态的原子记录：每行 "<crate> <status> <秒>"，status ∈ ok|timeout|fail。
 # 它同时回答「哪些跑过了」和「总共要多久」，所以 progress 与 timings 没必要
 # 分成两个文件——分成两个就会出现「已通过但耗时丢了」或反过来的不一致
-# （实测踩过：2405s 少算了 sisyphus-core）。一行同时记两件事，写一次就一致。
+# （实测踩过：2405s 少算了 noema-core）。一行同时记两件事，写一次就一致。
 # 写入由 scripts/run_one_chunk.sh 用 O_APPEND 单行追加完成，父 shell 被杀也照写。
 STATE=".testall-state"
 CRATE_TIMEOUT="${CRATE_TIMEOUT:-600}"

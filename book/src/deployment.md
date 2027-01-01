@@ -4,14 +4,14 @@ Noema 支持多种部署方式：从源码 `cargo run`、预编译二进制、Do
 
 ## Docker 镜像
 
-官方镜像发布到 [GitHub Container Registry](https://github.com/zerove/noema/pkgs/container/sisyphus-bridge)：
+官方镜像发布到 [GitHub Container Registry](https://github.com/zerove/noema/pkgs/container/noema-bridge)：
 
 ```bash
 # 拉取最新稳定版（v0.2.0+ 后）
-docker pull ghcr.io/zerove/sisyphus-bridge:latest
+docker pull ghcr.io/zerove/noema-bridge:latest
 
 # 拉取特定版本
-docker pull ghcr.io/zerove/sisyphus-bridge:v0.3.0
+docker pull ghcr.io/zerove/noema-bridge:v0.3.0
 
 # 多平台：linux/amd64 + linux/arm64（Apple Silicon / Raspberry Pi / Graviton）
 ```
@@ -28,13 +28,13 @@ docker pull ghcr.io/zerove/sisyphus-bridge:v0.3.0
 ```bash
 # 直接启动
 docker run -d \
-  --name sisyphus-bridge \
+  --name noema-bridge \
   -p 50051:50051 \
   -p 8080:8080 \
-  -e SISYPHUS_LLM_API_KEY="your-api-key" \
-  -e SISYPHUS_LLM_ENDPOINT="https://api.openai.com/v1/chat/completions" \
-  -v sisyphus-data:/app/data \
-  ghcr.io/zerove/sisyphus-bridge:latest
+  -e NOEMA_LLM_API_KEY="your-api-key" \
+  -e NOEMA_LLM_ENDPOINT="https://api.openai.com/v1/chat/completions" \
+  -v noema-data:/app/data \
+  ghcr.io/zerove/noema-bridge:latest
 
 # 用 docker-compose（含 PostgreSQL profile）
 docker compose --profile db up -d
@@ -46,7 +46,7 @@ docker compose --profile db up -d
 
 1. 分平台原生构建（`linux/amd64` @ `ubuntu-latest`、`linux/arm64` @ `ubuntu-24.04-arm`，
    不再用 QEMU 模拟）：每个平台各自推送镜像 digest，最后合并为多平台 manifest list
-2. 推送至 `ghcr.io/zerove/sisyphus-bridge`，tags（以 `v0.3.0` 为例）：
+2. 推送至 `ghcr.io/zerove/noema-bridge`，tags（以 `v0.3.0` 为例）：
    - 稳定版 → `:v0.3.0`（原样 tag）、`:0.3.0`、`:0.3`、`:0`、`:latest`
    - 预发布 `v0.3.0-rc.1` → `:v0.3.0-rc.1`、`:0.3.0-rc.1`（**不打** `:latest`）
    - `:latest` 只由稳定发布写入；nightly 流水线只推 `:nightly` /
@@ -66,8 +66,8 @@ kubectl apply -f k8s/bridge-deployment.yaml
 kubectl apply -f k8s/bridge-service.yaml
 
 # 查看状态
-kubectl get pods -l app=sisyphus-bridge
-kubectl logs -f deployment/sisyphus-bridge
+kubectl get pods -l app=noema-bridge
+kubectl logs -f deployment/noema-bridge
 ```
 
 详细字段见各 manifest 顶部注释。
@@ -78,10 +78,10 @@ kubectl logs -f deployment/sisyphus-bridge
 
 ```bash
 # 本地运行
-cargo run -p sisyphus-bridge
+cargo run -p noema-bridge
 
 # 自定义 Docker 构建
-docker build -t my-sisyphus:latest .
+docker build -t my-noema:latest .
 ```
 
 ## 健康度端点
@@ -102,7 +102,7 @@ v0.2.0 → v0.3.0 升级时注意：
 1. **Trait 变更**：`ExperienceBank` 新增 `export_version_vector()`；若你有本仓库外的
    实现，需补该方法（仓库内实现均已更新）
 2. **配置 schema**：无变化，`v0.2.0` 的 `config.toml` 可直接使用
-3. **依赖镜像 tag 升级**：`docker pull ghcr.io/zerove/sisyphus-bridge:v0.3.0` 后重启
+3. **依赖镜像 tag 升级**：`docker pull ghcr.io/zerove/noema-bridge:v0.3.0` 后重启
 4. **经验主键**：无需迁移。`v0.2.0` 之前的旧格式主键（`exp:{timestamp}`）仍可读，
    只是不参与序号恢复
 
@@ -110,5 +110,5 @@ v0.1.0 → v0.2.0 升级时注意：
 
 1. **配置 schema 变化**：见 `CHANGELOG.md [v0.2.0]` 段（如有破坏性变更）
 2. **数据迁移**：SQLite → PostgreSQL 用 `scripts/migrate.sh`（待实现）
-3. **依赖镜像 tag 升级**：`docker pull ghcr.io/zerove/sisyphus-bridge:v0.2.0` 后重启
+3. **依赖镜像 tag 升级**：`docker pull ghcr.io/zerove/noema-bridge:v0.2.0` 后重启
 4. **健康度端点**：K8s `livenessProbe` / `readinessProbe` 配置更新（若 path 改变）

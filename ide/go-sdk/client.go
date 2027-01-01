@@ -1,5 +1,5 @@
-// Package sisyphus 提供 Noema 认知引擎 REST API 的 Go 客户端。
-package sisyphus
+// Package noema 提供 Noema 认知引擎 REST API 的 Go 客户端。
+package noema
 
 import (
 	"bytes"
@@ -15,7 +15,7 @@ import (
 type Client struct {
 	BaseURL   string
 	AuthToken string
-	// WorkspaceID 作为 X-Sisyphus-Workspace-Id 头发送。
+	// WorkspaceID 作为 X-Noema-Workspace-Id 头发送。
 	//
 	// GET /api/sops/{id} 等服务端按工作区隔离的端点要求该头，缺失时 400。
 	WorkspaceID string
@@ -379,7 +379,7 @@ func (c *Client) ListSOPs() ([]string, error) {
 
 // GetSOP 返回单个 SOP 的配置（GET /api/sops/{id}）。
 //
-// 该端点按工作区隔离：服务端要求 X-Sisyphus-Workspace-Id 头，
+// 该端点按工作区隔离：服务端要求 X-Noema-Workspace-Id 头，
 // 因此需设置 Client.WorkspaceID，否则服务端返回 400。
 func (c *Client) GetSOP(sopID string) (*SopDetail, error) {
 	var s SopDetail
@@ -523,7 +523,7 @@ func (c *Client) do(req *http.Request, result interface{}) error {
 		req.Header.Set("Authorization", "Bearer "+c.AuthToken)
 	}
 	if c.WorkspaceID != "" {
-		req.Header.Set("X-Sisyphus-Workspace-Id", c.WorkspaceID)
+		req.Header.Set("X-Noema-Workspace-Id", c.WorkspaceID)
 	}
 
 	resp, err := c.HTTP.Do(req)

@@ -46,7 +46,7 @@ validate the self-programming auto-repair pipeline.
 
 ### 1. Bridge-level Fault Injection (`bridge_service.rs`)
 
-The `MySisyphusBridge` has a `maybe_inject_chaos_fault()` method that:
+The `MyNoemaBridge` has a `maybe_inject_chaos_fault()` method that:
 
 - Checks if chaos is enabled (`chaos.enabled = true` in Config)
 - Uses a probability gate (`chaos.default_fault_probability`)
@@ -68,13 +68,13 @@ When the bridge injects a CHAOS_ERROR fault:
 
 ### 2. Core-level ChaosRunner (`chaos_testing.rs`)
 
-The `sisyphus_core::ChaosRunner` provides DAG-level fault injection:
+The `noema_core::ChaosRunner` provides DAG-level fault injection:
 
 - `start_experiment(experiment)` — begins a chaos experiment
 - `maybe_inject(op_name)` — returns `CoreError` if a fault should occur
 - `stop_experiment()` — ends the experiment and returns results
 
-See [`crates/sisyphus-core/src/chaos_testing.rs`](../crates/sisyphus-core/src/chaos_testing.rs).
+See [`crates/noema-core/src/chaos_testing.rs`](../crates/noema-core/src/chaos_testing.rs).
 
 ### 3. Fault Types
 
@@ -102,7 +102,7 @@ default_fault_probability = 0.1
 
 ### Integration Tests
 
-Located in `crates/sisyphus-bridge/tests/bridge_integration_test.rs`:
+Located in `crates/noema-bridge/tests/bridge_integration_test.rs`:
 
 | Test | Description |
 |------|-------------|
@@ -113,7 +113,7 @@ Located in `crates/sisyphus-bridge/tests/bridge_integration_test.rs`:
 
 ### ChaosRunner Tests
 
-Located in `crates/sisyphus-core/src/chaos_testing.rs`:
+Located in `crates/noema-core/src/chaos_testing.rs`:
 
 | Test | Description |
 |------|-------------|
@@ -153,8 +153,8 @@ assert!(bridge.chaos_auto_fix_was_triggered(),
 
 ## References
 
-- `crates/sisyphus-bridge/src/bridge_service.rs` — Bridge-level injection + auto-fix
-- `crates/sisyphus-bridge/src/grpc_handlers.rs` — gRPC handler calling `maybe_inject_chaos_fault`
-- `crates/sisyphus-bridge/tests/bridge_integration_test.rs` — Integration tests
-- `crates/sisyphus-core/src/chaos_testing.rs` — Core ChaosRunner + FaultType
-- `crates/sisyphus-core/src/self_programming_manager.rs` — SelfProgrammingManager
+- `crates/noema-bridge/src/bridge_service.rs` — Bridge-level injection + auto-fix
+- `crates/noema-bridge/src/grpc_handlers.rs` — gRPC handler calling `maybe_inject_chaos_fault`
+- `crates/noema-bridge/tests/bridge_integration_test.rs` — Integration tests
+- `crates/noema-core/src/chaos_testing.rs` — Core ChaosRunner + FaultType
+- `crates/noema-core/src/self_programming_manager.rs` — SelfProgrammingManager

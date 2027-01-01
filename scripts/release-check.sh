@@ -15,7 +15,7 @@
 #   7. cargo metadata 可解析（manifest 语法有效）
 #
 # 已知限制（非本脚本可解）：内部 crate 未发布到 crates.io，`cargo package`
-# 会因 `sisyphus-bridge-api` / `sisyphus-metrics` 等无法解析而失败。
+# 会因 `noema-bridge-api` / `noema-metrics` 等无法解析而失败。
 # 因此本脚本用 `cargo package --list --allow-dirty` 之外的 metadata 检查替代，
 # 不把该限制当作失败项。
 #

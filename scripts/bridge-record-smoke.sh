@@ -12,15 +12,15 @@
 #
 # 用法：
 #   scripts/bridge-record-smoke.sh            # 自动构建 debug 二进制
-#   BRIDGE_BIN=... SISYPHUS_BIN=... scripts/bridge-record-smoke.sh
+#   BRIDGE_BIN=... NOEMA_BIN=... scripts/bridge-record-smoke.sh
 #
 # 约定（与仓库 CI 策略一致）：本脚本串行启动单个 bridge 进程，不接入
 # `cargo test --workspace`（bridge 测试因 OOM 约束默认排除）。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BRIDGE_BIN="${BRIDGE_BIN:-$ROOT/target/debug/sisyphus-bridge}"
-SISYPHUS_BIN="${SISYPHUS_BIN:-$ROOT/target/debug/noema}"
+BRIDGE_BIN="${BRIDGE_BIN:-$ROOT/target/debug/noema-bridge}"
+NOEMA_BIN="${NOEMA_BIN:-$ROOT/target/debug/noema}"
 
 # 脚本可从任意 cwd 调用（CI/本地均可能），构建与二进制路径以仓库根为准。
 cd "$ROOT"
@@ -38,8 +38,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "[smoke] building debug binaries (sisyphus-cli + sisyphus-bridge)..."
-cargo build -p sisyphus-cli -p sisyphus-bridge
+echo "[smoke] building debug binaries (noema-cli + noema-bridge)..."
+cargo build -p noema-cli -p noema-bridge
 
 cat > "$WORK/config.toml" <<'EOF'
 # 确定性冒烟路径会合成 builtin:bash_exec；工具轨默认拒绝危险工具，
@@ -60,10 +60,10 @@ allow_dummy_embeddings = true
 EOF
 
 echo "[smoke] starting bridge on 127.0.0.1:$PORT ..."
-SISYPHUS_CONFIG="$WORK/config.toml" \
-SISYPHUS_HTTP_ADDRESS="http://127.0.0.1:$PORT" \
-SISYPHUS_BRIDGE_ADDRESS="$GRPC_ADDR" \
-SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR="$WORK/records" \
+NOEMA_CONFIG="$WORK/config.toml" \
+NOEMA_HTTP_ADDRESS="http://127.0.0.1:$PORT" \
+NOEMA_BRIDGE_ADDRESS="$GRPC_ADDR" \
+NOEMA_BRIDGE_QUALITY_RECORDS_DIR="$WORK/records" \
   "$BRIDGE_BIN" > "$WORK/bridge.log" 2>&1 &
 BRIDGE_PID=$!
 
@@ -116,7 +116,7 @@ print(f"[smoke] record OK: task_id={r['task_id']} duration_ms={r['duration_ms']}
 PY
 
 echo "[smoke] asserting aggregation ..."
-"$SISYPHUS_BIN" metrics quality --records "$RECORDS" --json > "$WORK/aggregate.json"
+"$NOEMA_BIN" metrics quality --records "$RECORDS" --json > "$WORK/aggregate.json"
 python3 - "$WORK/aggregate.json" <<'PY'
 import json, sys
 agg = json.load(open(sys.argv[1]))

@@ -4,7 +4,7 @@ set -euo pipefail
 # 本地/CI 可选回归守护：固定 mock 认知 smoke，检查调用数与关键回退信号。
 # 不宣称生产性能；用于防止 logical_predict_node / embed 重复和 prepare 伪影回归。
 
-BIN="${1:-$(pwd)/target/debug/sisyphus-bridge}"
+BIN="${1:-$(pwd)/target/debug/noema-bridge}"
 case "$BIN" in
   /*) ;;
   *) BIN="$(pwd)/$BIN" ;;
@@ -18,7 +18,7 @@ MOCK_LOG="${OUT}/mock_requests.jsonl"
 mkdir -p "$OUT"
 : > "$MOCK_LOG"
 
-CONFIG="${SISYPHUS_CONFIG:-/tmp/opencode/smoke-config.toml}"
+CONFIG="${NOEMA_CONFIG:-/tmp/opencode/smoke-config.toml}"
 if [ ! -f "$CONFIG" ]; then
   mkdir -p "$(dirname "$CONFIG")"
   cat > "$CONFIG" <<TOML
@@ -64,17 +64,17 @@ fi
 
 cd "$OUT"
 env \
-  SISYPHUS_CONFIG="$CONFIG" \
-  SISYPHUS_BRIDGE_ADDRESS="http://[::1]:${GRPC_PORT}" \
-  SISYPHUS_HTTP_ADDRESS="http://[::1]:${HTTP_PORT}" \
-  SISYPHUS_LLM_API_KEY=mock \
-  SISYPHUS_LLM_ENDPOINT="http://127.0.0.1:${MOCK_PORT}/v1/chat/completions" \
-  SISYPHUS_LLM_MODEL=mock-tailored \
-  SISYPHUS_LLM_EMBEDDING_PROVIDER=openai \
-  SISYPHUS_LLM_EMBEDDING_ENDPOINT="http://127.0.0.1:${MOCK_PORT}/v1" \
-  SISYPHUS_LLM_EMBEDDING_MODEL=mock-embed \
-  SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=false \
-  RUST_LOG="info,sisyphus_core=debug,sisyphus_intel=debug,sisyphus_tools_llm=debug,sisyphus_mem=debug,sisyphus_bridge=debug" \
+  NOEMA_CONFIG="$CONFIG" \
+  NOEMA_BRIDGE_ADDRESS="http://[::1]:${GRPC_PORT}" \
+  NOEMA_HTTP_ADDRESS="http://[::1]:${HTTP_PORT}" \
+  NOEMA_LLM_API_KEY=mock \
+  NOEMA_LLM_ENDPOINT="http://127.0.0.1:${MOCK_PORT}/v1/chat/completions" \
+  NOEMA_LLM_MODEL=mock-tailored \
+  NOEMA_LLM_EMBEDDING_PROVIDER=openai \
+  NOEMA_LLM_EMBEDDING_ENDPOINT="http://127.0.0.1:${MOCK_PORT}/v1" \
+  NOEMA_LLM_EMBEDDING_MODEL=mock-embed \
+  NOEMA_LLM_EMBEDDING_ALLOW_DUMMY=false \
+  RUST_LOG="info,noema_core=debug,noema_intel=debug,noema_tools_llm=debug,noema_mem=debug,noema_bridge=debug" \
   "$BIN" > "$OUT/bridge.log" 2>&1 &
 BRIDGE_PID=$!
 

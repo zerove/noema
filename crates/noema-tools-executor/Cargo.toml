@@ -1,0 +1,31 @@
+[package]
+name = "noema-tools-executor"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "Task execution and scheduling tools"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+noema-tools-core = { version = "0.5.1", path = "../noema-tools-core" }
+noema-tools-mcp = { version = "0.5.1", path = "../noema-tools-mcp" }
+noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
+noema-tools-llm-tools = { version = "0.5.1", path = "../noema-tools-llm-tools" }
+noema-tools-system = { version = "0.5.1", path = "../noema-tools-system" }
+noema-types = { version = "0.5.1", path = "../noema-types" }
+noema-sop-model = { version = "0.5.1", path = "../noema-sop-model" }
+noema-circuit-breaker = { version = "0.5.1", path = "../noema-circuit-breaker" }
+tokio = { version = "1.0", features = ["process", "fs", "io-util", "time", "rt", "macros"] }
+serde_json = { workspace = true }
+async-trait = { workspace = true }
+base64 = "0.22"
+jiff = { workspace = true }
+urlencoding = "2.1"
+
+metrics = "0.24"
+
+[dev-dependencies]
+tempfile = "3"
+noema-tools-session = { version = "0.5.1", path = "../noema-tools-session" }

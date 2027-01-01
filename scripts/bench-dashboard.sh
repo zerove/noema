@@ -33,8 +33,8 @@ if ! command -v cargo >/dev/null 2>&1; then
     exit 1
 fi
 
-if [[ ! -d "$PROJECT_ROOT/crates/sisyphus-core/benches" ]]; then
-    err "sisyphus-core benches not found at $PROJECT_ROOT/crates/sisyphus-core/benches"
+if [[ ! -d "$PROJECT_ROOT/crates/noema-core/benches" ]]; then
+    err "noema-core benches not found at $PROJECT_ROOT/crates/noema-core/benches"
     exit 1
 fi
 
@@ -50,7 +50,7 @@ if [[ "${SKIP_BENCH_RUN:-0}" == "1" ]]; then
 else
     log "running benchmarks (this may take several minutes)..."
 
-    BENCH_CMD="cargo bench -p sisyphus-core --features sandbox --bench core_benches"
+    BENCH_CMD="cargo bench -p noema-core --features sandbox --bench core_benches"
     if [[ -n "$BENCH_FILTER" ]]; then
         BENCH_CMD="$BENCH_CMD -- --bench $BENCH_FILTER"
     fi

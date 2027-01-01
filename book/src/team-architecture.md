@@ -6,14 +6,14 @@
 
 ## 1. 架构概述
 
-在复杂工程任务中，单一智能体往往难以兼顾全局规划、代码实现、测试验证和安全审计。Noema 引入了分布式团队协作框架（位于 `crates/sisyphus-tools-agent/src/team/`），通过结构化 DAG 任务计划、原子化上下文同步、冲突检测与智能重试机制，实现了多代理的并行协同与错误自愈。
+在复杂工程任务中，单一智能体往往难以兼顾全局规划、代码实现、测试验证和安全审计。Noema 引入了分布式团队协作框架（位于 `crates/noema-tools-agent/src/team/`），通过结构化 DAG 任务计划、原子化上下文同步、冲突检测与智能重试机制，实现了多代理的并行协同与错误自愈。
 
 ### 核心组件
 
 ```
 ┌────────────────────────────────────────────────────────┐
 │                   TeamOrchestrator                     │
-│  (crates/sisyphus-tools-agent/src/team/orchestrator.rs)│
+│  (crates/noema-tools-agent/src/team/orchestrator.rs)│
 └───────────┬────────────────────────────────┬───────────┘
             │                                │
             ▼                                ▼

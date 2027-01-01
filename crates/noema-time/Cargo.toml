@@ -1,0 +1,12 @@
+[package]
+name = "noema-time"
+version = "0.5.1"
+publish = false
+edition = "2021"
+repository.workspace = true
+description = "UTC timestamp helpers for Noema"
+authors.workspace = true
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+jiff = { workspace = true }

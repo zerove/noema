@@ -28,11 +28,11 @@
 | crate 数 | 25 |
 | 源文件数 | 372 |
 | 非空行数 | 105,234 |
-| 生产代码 `unwrap()/expect()/panic!` | 19 处命中 / 6 文件，**人工核对后全部位于非生产路径**（`#[cfg(test)]` 测试模块、doc example、`sisyphus-tests` 测试支撑 crate、momus 的自扫描字符串） |
-| `unsafe` | 13 处，全部在 `sisyphus-types`（环境变量守卫，等） |
+| 生产代码 `unwrap()/expect()/panic!` | 19 处命中 / 6 文件，**人工核对后全部位于非生产路径**（`#[cfg(test)]` 测试模块、doc example、`noema-tests` 测试支撑 crate、momus 的自扫描字符串） |
+| `unsafe` | 13 处，全部在 `noema-types`（环境变量守卫，等） |
 | TODO/FIXME/XXX/HACK 注释 | 63 处 |
 | `#[allow(dead_code)]` | 4 处（sandboxd 2、bridge 2） |
-| 最大源文件 | `sisyphus-core/src/tests.rs` 2847 行（测试）、`bridge/src/http_openapi.rs` 2189 行（含 OpenAPI 文档表） |
+| 最大源文件 | `noema-core/src/tests.rs` 2847 行（测试）、`bridge/src/http_openapi.rs` 2189 行（含 OpenAPI 文档表） |
 
 结论：门禁与类型/错误处理纪律良好；**风险集中在「最近两轮新增的摘要缓存」与「反熵分页路径的可扩展性」**，而不是存量代码风格。
 
@@ -42,22 +42,22 @@
 
 | ID | 位置 | 问题 | 影响 |
 |----|------|------|------|
-| O-01 | `sisyphus-mem/src/experience_bank.rs` `record_with_id` / `apply_remote` | 摘要缓存失效写在**函数末尾**：DB 落库成功后若向量索引写入失败并提前返回，缓存保留旧摘要 | 节点向对端少报自己持有的经验 → 反复冗余补齐；若旧摘要更大则可能少拉。属「失败路径上的静默不一致」 |
-| O-02 | `sisyphus-mem/src/store.rs` `load_experiences_by_keys` | `row.try_get("id").unwrap_or_default()` 把读取失败折叠成空串 | 列名/类型漂移时静默产出 `""` 键，行被当作不存在而丢掉，既不报错也不告警 |
+| O-01 | `noema-mem/src/experience_bank.rs` `record_with_id` / `apply_remote` | 摘要缓存失效写在**函数末尾**：DB 落库成功后若向量索引写入失败并提前返回，缓存保留旧摘要 | 节点向对端少报自己持有的经验 → 反复冗余补齐；若旧摘要更大则可能少拉。属「失败路径上的静默不一致」 |
+| O-02 | `noema-mem/src/store.rs` `load_experiences_by_keys` | `row.try_get("id").unwrap_or_default()` 把读取失败折叠成空串 | 列名/类型漂移时静默产出 `""` 键，行被当作不存在而丢掉，既不报错也不告警 |
 | O-03 | 同上两个路径 | 摘要缓存**没有回归测试**：命中、写入后失效、远程应用后失效均无断言 | 缓存是纯性能优化，但一旦失效逻辑被改坏，反熵会「看起来通了」却漏数据，正是 ADR-011 记录过的那类缺陷 |
 
 ### P1 — 性能 / 可扩展性
 
 | ID | 位置 | 问题 | 影响 |
 |----|------|------|------|
-| O-04 | `sisyphus-bridge/src/peer/anti_entropy.rs` `serve_sync_request` | 每页都调用 `experience_bank.keys()` **全表取键**，再在内存里排序、二分、切片 | 翻 P 页 = O(P × N)。经验库 10 万行、差量 1 万条（约 79 页）时，每页都扫 10 万键；ADR-012 的游标本就是主键，完全可以在 SQL 层做 keyset 区间扫描 |
+| O-04 | `noema-bridge/src/peer/anti_entropy.rs` `serve_sync_request` | 每页都调用 `experience_bank.keys()` **全表取键**，再在内存里排序、二分、切片 | 翻 P 页 = O(P × N)。经验库 10 万行、差量 1 万条（约 79 页）时，每页都扫 10 万键；ADR-012 的游标本就是主键，完全可以在 SQL 层做 keyset 区间扫描 |
 | O-05 | 同文件 `build_sync_page` | 对每个差量键在 `remote_rows` 里线性 `find` | O(n²)；页大小 128 时约 1.6 万次字符串比较，随页大小上调而恶化 |
 
 ### P2 — 可维护性 / 供应链 / 文档
 
 | ID | 位置 | 问题 | 影响 |
 |----|------|------|------|
-| O-06 | `sisyphus-mem/src/store.rs` `max_local_counter` | 启动时 `SELECT id FROM experiences` 全表读入再过滤本节点 | 仅启动一次，10 万行约数十 ms；可改为 SQL 侧 `LIKE` 预过滤。收益有限，列后续批次 |
+| O-06 | `noema-mem/src/store.rs` `max_local_counter` | 启动时 `SELECT id FROM experiences` 全表读入再过滤本节点 | 仅启动一次，10 万行约数十 ms；可改为 SQL 侧 `LIKE` 预过滤。收益有限，列后续批次 |
 | O-07 | `experience_bank.rs` `query_similar` 主路径 + `lexical_fallback` | 项目/动作过滤逻辑复制两份，已出现注释「与主路径语义一致」 | 两处分别演化就会产生「向量检索与词法回退结果不同」的隐蔽漂移 |
 | O-08 | 同上 | 4 处 `#[allow(clippy::collapsible_if)]` | 可直接用 let-chain 表达，减少无谓豁免 |
 | O-09 | `deny.toml` | `metrics 0.21/0.22` 的 skip 已过期（实际只有 0.24.6）；`clipboard-win 5.4.1` 被 yanked | `cargo deny` 持续告警；yanked 依赖不该留在锁文件 |
@@ -72,7 +72,7 @@
 |----|------|------|
 | O-01 | 失效动作**紧跟 DB 写入成功**；抽出 `invalidate_digest_cache()` | 新增回归测试：向量写入失败时摘要仍失效（用可失败的 embedding client 或直接断言写入成功后失效） |
 | O-02 | 改为 `try_get(...).context(...)?`，读取失败向上传播 | `cargo check` + 既有反熵集成测试 |
-| O-03 | 新增 `sisyphus-mem/tests/experience_digest_cache.rs`：首次导出 → 本地写入后导出变化 → 远程应用到新 origin 后导出覆盖该 origin | `cargo test -p sisyphus-mem --test experience_digest_cache` |
+| O-03 | 新增 `noema-mem/tests/experience_digest_cache.rs`：首次导出 → 本地写入后导出变化 → 远程应用到新 origin 后导出覆盖该 origin | `cargo test -p noema-mem --test experience_digest_cache` |
 | O-04 | `MfsStore::experience_keys_after(cursor, limit)` + `VectorExperienceBank::keys_after`；`serve_sync_request` 改为 keyset 扫描（批大小 512），收集 `page_size + 1` 条判定 `more`；`page_size = 0` 显式收尾（否则 `more` 恒真 + 游标不动 = 拨号器死循环） | 既有 10 个反熵集成测试全绿；新增「游标前有大量已持有键」用例（600 行 / 只缺尾部 50 条）恰好补齐 50 条；新增零页大小收敛用例 |
 | O-05 | `build_sync_page` 内建 `HashMap` 索引 | 既有纯函数单元测试 + 集成测试 |
 | O-07 | 抽出 `matches_query_filters(exp, query)` 供两条检索路径共用 | 既有检索/过滤测试全绿 |
@@ -94,10 +94,10 @@
 
 | 文件 | 变更 |
 |------|------|
-| `crates/sisyphus-mem/src/experience_bank.rs` | 新增 `invalidate_digest_cache()`（O-01）；`record_with_id` / `apply_remote` 在**落库成功后立即**失效；删除函数末尾的重复失效；新增 `keys_after()`（O-04）；抽出 `matches_query_filters()` 供两条检索路径共用（O-07）；删除 4 处 `#[allow(clippy::collapsible_if)]`，改 let-chain（O-08） |
-| `crates/sisyphus-mem/src/store.rs` | `load_experiences_by_keys` 的 `try_get("id").unwrap_or_default()` → `.context(...)?`（O-02）；新增 `experience_keys_after(cursor, limit)`，`id > ? ORDER BY id LIMIT ?` 走主键区间扫描（O-04） |
-| `crates/sisyphus-types/src/experience.rs` | 抽出 `is_key_missing()`，`missing_keys()` 改为它的批量包装——差量判定保持**单点**（O-04 配套）；新增 2 个单元测试（单键/批量一致性、旧格式行不请求） |
-| `crates/sisyphus-bridge/src/peer/anti_entropy.rs` | `serve_sync_request` 由「每页全表取键 → 内存排序切片」改为 keyset 扫描（`KEY_SCAN_BATCH = 512`，多收 1 条判定 `more`）；`page_size = 0` 返回空页收尾（避免「`more` 恒真 + 游标不动」的死循环）（O-04）；`build_sync_page` 内建 `HashMap` 索引，消除 O(page²) 线性查找（O-05） |
+| `crates/noema-mem/src/experience_bank.rs` | 新增 `invalidate_digest_cache()`（O-01）；`record_with_id` / `apply_remote` 在**落库成功后立即**失效；删除函数末尾的重复失效；新增 `keys_after()`（O-04）；抽出 `matches_query_filters()` 供两条检索路径共用（O-07）；删除 4 处 `#[allow(clippy::collapsible_if)]`，改 let-chain（O-08） |
+| `crates/noema-mem/src/store.rs` | `load_experiences_by_keys` 的 `try_get("id").unwrap_or_default()` → `.context(...)?`（O-02）；新增 `experience_keys_after(cursor, limit)`，`id > ? ORDER BY id LIMIT ?` 走主键区间扫描（O-04） |
+| `crates/noema-types/src/experience.rs` | 抽出 `is_key_missing()`，`missing_keys()` 改为它的批量包装——差量判定保持**单点**（O-04 配套）；新增 2 个单元测试（单键/批量一致性、旧格式行不请求） |
+| `crates/noema-bridge/src/peer/anti_entropy.rs` | `serve_sync_request` 由「每页全表取键 → 内存排序切片」改为 keyset 扫描（`KEY_SCAN_BATCH = 512`，多收 1 条判定 `more`）；`page_size = 0` 返回空页收尾（避免「`more` 恒真 + 游标不动」的死循环）（O-04）；`build_sync_page` 内建 `HashMap` 索引，消除 O(page²) 线性查找（O-05） |
 | `deny.toml` | 删除过期的 `metrics 0.21/0.22` skip（实际只有 0.24.6）（O-09） |
 | `evals/Cargo.toml` | 6 个 `path` 依赖补 `version = "0.2.0"`，消除 `wildcard` 告警（O-09） |
 | `Cargo.lock` | `clipboard-win 5.4.1`（yanked）→ `5.4.3`（O-09） |
@@ -109,18 +109,18 @@
 
 | 测试 | 覆盖 |
 |------|------|
-| `crates/sisyphus-mem/tests/experience_digest_cache.rs`（3 例，新增文件） | 空库导出→本地写入后摘要变化；远程 `apply_remote` 后摘要含远端 origin；**向量索引写入失败时摘要仍失效** |
-| `crates/sisyphus-mem/tests/mfs_store_test.rs::experience_keys_after_is_keyset_ordered_and_bounded` | keyset 三要素：严格大于游标、主键升序、受 limit 约束；含 `limit = 0` 与尾部空页 |
-| `crates/sisyphus-types/src/experience.rs::single_key_missing_matches_batch_delta` | `is_key_missing` 与 `missing_keys` 在空洞 / 超 max / 未知 origin / 旧格式四类键上逐一一致 |
-| `crates/sisyphus-bridge/tests/anti_entropy_integration.rs::keyset_scan_skips_held_prefix_and_delivers_tail` | 600 行、对端持有前 550 条：扫描必须跨过完整 512 键批次，恰好补齐尾部 50 条 |
-| `crates/sisyphus-bridge/tests/anti_entropy_integration.rs::zero_page_size_terminates_without_looping` | `page_size = 0` 必须回送空页且 `more = false`（否则拨号器按 `more` 无限重发同一页，属实现过程中发现的死循环风险） |
+| `crates/noema-mem/tests/experience_digest_cache.rs`（3 例，新增文件） | 空库导出→本地写入后摘要变化；远程 `apply_remote` 后摘要含远端 origin；**向量索引写入失败时摘要仍失效** |
+| `crates/noema-mem/tests/mfs_store_test.rs::experience_keys_after_is_keyset_ordered_and_bounded` | keyset 三要素：严格大于游标、主键升序、受 limit 约束；含 `limit = 0` 与尾部空页 |
+| `crates/noema-types/src/experience.rs::single_key_missing_matches_batch_delta` | `is_key_missing` 与 `missing_keys` 在空洞 / 超 max / 未知 origin / 旧格式四类键上逐一一致 |
+| `crates/noema-bridge/tests/anti_entropy_integration.rs::keyset_scan_skips_held_prefix_and_delivers_tail` | 600 行、对端持有前 550 条：扫描必须跨过完整 512 键批次，恰好补齐尾部 50 条 |
+| `crates/noema-bridge/tests/anti_entropy_integration.rs::zero_page_size_terminates_without_looping` | `page_size = 0` 必须回送空页且 `more = false`（否则拨号器按 `more` 无限重发同一页，属实现过程中发现的死循环风险） |
 
 ### 5.3 变异验证（证明测试不是「看起来通过」）
 
 O-03 的第三例是本轮唯一针对**失效时机**的断言，因此做了变异验证：
 
 1. 把 `invalidate_digest_cache()` 从落库后移回 `record_with_id` 函数末尾；
-2. `cargo test -p sisyphus-mem --test experience_digest_cache digest_invalidated_even_when_vector_index_write_fails`
+2. `cargo test -p noema-mem --test experience_digest_cache digest_invalidated_even_when_vector_index_write_fails`
    → **稳定失败**，报「经验行已落库但摘要仍是旧值 —— 失效被写在函数末尾，失败路径跳过了它」；
 3. 还原源码后 3 例全绿。
 
@@ -142,16 +142,16 @@ O-03 的第三例是本轮唯一针对**失效时机**的断言，因此做了�
 
 | 命令 | 结果 |
 |------|------|
-| `cargo test -p sisyphus-types --lib` | 128 passed |
-| `cargo test -p sisyphus-mem --test experience_digest_cache` | 3 passed |
-| `cargo test -p sisyphus-mem --test mfs_store_test` | 6 passed |
-| `cargo test -p sisyphus-bridge --lib` | 139 passed |
-| `cargo test -p sisyphus-bridge --test anti_entropy_integration` | 12 passed（原 10 + 新增 2） |
-| `cargo test -p sisyphus-bridge --test anti_entropy_partition_convergence` | 1 passed |
-| `cargo test -p sisyphus-bridge --test chaos_partition_convergence` | 1 passed（全连接双侧反复分区，3 轮 × 双侧 4 条写入） |
-| `cargo test -p sisyphus-bridge --test chaos_one_sided_reverse_pull` | 1 passed（单侧拨号 + 反复分区，反向反熵拉取收敛，变异验证已闭环） |
-| `cargo test -p sisyphus-bridge --test webui_contract` | 2 passed（webui 10 个调用点逐条对齐路由表与 OpenAPI） |
-| `cargo test -p sisyphus-mem --test lexical_fallback --test jaccard_similarity --test experience_id_collision` | 17 + 6 + 3 passed（O-07 重构后两条检索路径语义未漂移） |
+| `cargo test -p noema-types --lib` | 128 passed |
+| `cargo test -p noema-mem --test experience_digest_cache` | 3 passed |
+| `cargo test -p noema-mem --test mfs_store_test` | 6 passed |
+| `cargo test -p noema-bridge --lib` | 139 passed |
+| `cargo test -p noema-bridge --test anti_entropy_integration` | 12 passed（原 10 + 新增 2） |
+| `cargo test -p noema-bridge --test anti_entropy_partition_convergence` | 1 passed |
+| `cargo test -p noema-bridge --test chaos_partition_convergence` | 1 passed（全连接双侧反复分区，3 轮 × 双侧 4 条写入） |
+| `cargo test -p noema-bridge --test chaos_one_sided_reverse_pull` | 1 passed（单侧拨号 + 反复分区，反向反熵拉取收敛，变异验证已闭环） |
+| `cargo test -p noema-bridge --test webui_contract` | 2 passed（webui 10 个调用点逐条对齐路由表与 OpenAPI） |
+| `cargo test -p noema-mem --test lexical_fallback --test jaccard_similarity --test experience_id_collision` | 17 + 6 + 3 passed（O-07 重构后两条检索路径语义未漂移） |
 
 ### 5.6 未闭环项
 
@@ -159,4 +159,4 @@ O-03 的第三例是本轮唯一针对**失效时机**的断言，因此做了�
 |----|------|
 | O-11 3 节点 Docker Compose | **代码侧已由 `chaos_partition_convergence.rs` 覆盖**：全连接 + 双侧反复断流，断言两个方向都发起反熵拉取并收敛到并集（无丢失/无重复/主键逐条一致）。容器编排版仍是可选部署验证，需 Docker 运行时；本机已确认容器运行时可用，但仓库内没有 3 节点 compose 编排，价值低于同等的 in-process 真实 gRPC 用例 |
 | O-06、摘要 SQL 下推、`http_openapi.rs` 拆分、联邦学习 | 见 §4，本轮不做，理由已记录 |
-| 单侧拨号拓扑的收敛边界 | **已闭合（2026-11-05，ADR-015）**：服务端流建立后主动发起反向反熵拉取，被 dial 方断连期间的写入随重连后的反向拉取带回。新增 `crates/sisyphus-bridge/tests/chaos_one_sided_reverse_pull.rs::one_sided_dialer_reverse_pull_converges_after_partition`（单侧拨号 + 反复分区，变异验证：禁用反向拉取 → 用例稳定失败；还原 → 全绿） |
+| 单侧拨号拓扑的收敛边界 | **已闭合（2026-11-05，ADR-015）**：服务端流建立后主动发起反向反熵拉取，被 dial 方断连期间的写入随重连后的反向拉取带回。新增 `crates/noema-bridge/tests/chaos_one_sided_reverse_pull.rs::one_sided_dialer_reverse_pull_converges_after_partition`（单侧拨号 + 反复分区，变异验证：禁用反向拉取 → 用例稳定失败；还原 → 全绿） |

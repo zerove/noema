@@ -1,15 +1,15 @@
-# sisyphus-wasm-sdk — WASM 工具 SDK
+# noema-wasm-sdk — WASM 工具 SDK
 
-WASM SDK 提供开发在 Noema WASM 沙箱内运行的工具的接口。工具作者实现 `SisyphusTool` trait 并注册工具以供运行时发现。
+WASM SDK 提供开发在 Noema WASM 沙箱内运行的工具的接口。工具作者实现 `NoemaTool` trait 并注册工具以供运行时发现。
 
 ## 核心类型
 
-### SisyphusTool
+### NoemaTool
 
 每个 WASM 工具都必须实现的 trait：
 
 ```rust
-pub trait SisyphusTool: Send + Sync {
+pub trait NoemaTool: Send + Sync {
     fn execute(&self, ctx: &ToolContext) -> Result<ToolOutput, String>;
 }
 ```
@@ -46,11 +46,11 @@ impl ToolOutput {
 工具在线程安全的全局注册表中注册：
 
 ```rust
-use sisyphus_wasm_sdk::{register_tool_as, list_tools, tool_count};
+use noema_wasm_sdk::{register_tool_as, list_tools, tool_count};
 
 // 使用显式 ID 注册工具
 struct MyTool;
-impl SisyphusTool for MyTool {
+impl NoemaTool for MyTool {
     fn execute(&self, ctx: &ToolContext) -> Result<ToolOutput, String> {
         Ok(ToolOutput::json(serde_json::json!({"status": "ok"})))
     }
@@ -76,12 +76,12 @@ assert_eq!(tool_count(), 1);
 ## 示例：实现一个工具
 
 ```rust
-use sisyphus_wasm_sdk::{SisyphusTool, ToolContext, ToolOutput};
+use noema_wasm_sdk::{NoemaTool, ToolContext, ToolOutput};
 use serde_json::json;
 
 struct FileReader;
 
-impl SisyphusTool for FileReader {
+impl NoemaTool for FileReader {
     fn execute(&self, ctx: &ToolContext) -> Result<ToolOutput, String> {
         let path = ctx.input["path"]
             .as_str()
@@ -106,7 +106,7 @@ register_tool_as("file_read", FileReader);
 工具通过 `ToolContext.state` 与 `ToolOutput.state_update` 通信状态：
 
 ```rust
-impl SisyphusTool for Counter {
+impl NoemaTool for Counter {
     fn execute(&self, ctx: &ToolContext) -> Result<ToolOutput, String> {
         let current = ctx.state["count"].as_u64().unwrap_or(0);
         Ok(ToolOutput {
@@ -120,9 +120,9 @@ impl SisyphusTool for Counter {
 ## 集成
 
 WASM SDK 被以下 crate 使用：
-- **sisyphus-intel** — 工具代码生成引用 SDK 类型
-- **sisyphus-tests** — E2E 测试测试工具注册
-- **sisyphus-core** — 运行时发现并执行已注册工具
+- **noema-intel** — 工具代码生成引用 SDK 类型
+- **noema-tests** — E2E 测试测试工具注册
+- **noema-core** — 运行时发现并执行已注册工具
 
 ## 测试
 

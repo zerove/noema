@@ -28,7 +28,7 @@ BASE=http://127.0.0.1:8080 ./scripts/single-node-readiness-check.sh
 - 并行审查汇聚：`docs/examples/sop-templates/scenario-code-review-gate.json`、`parallel-triple-review.json`
 
 **流程**：
-1. 发现/保存模板：`POST /api/sops`（`X-Sisyphus-Workspace-Id`）或复用内置 SOP。
+1. 发现/保存模板：`POST /api/sops`（`X-Noema-Workspace-Id`）或复用内置 SOP。
 2. 查看详情：`noema sop show <id> --http <http_base>` / `GET /api/sops/{id}`。
 3. 执行：`noema --bridge <grpc_addr> sop run <id>`（直接 SOP 路径）。
 4. 观测：执行输出与 `CognitionReport`；按需查询 `/api/execute/goal/{id}/status|trace|stream`（目标驱动路径）与 `/api/cluster/status`（只读）。
@@ -82,7 +82,7 @@ BASE=http://127.0.0.1:8080 BRIDGE_GRPC=http://127.0.0.1:50051 SOP_ID=verify_sop 
 | 现象 | 归类 | 处理建议 |
 |---|---|---|
 | bridge 连接失败 / 超时 | 连通性 | `noema doctor --http ...`；确认 `bridge_address`/`http_address`（顶层）、端口与进程 |
-| 404/400（SOP/工作区/契约） | 契约/参数 | 核对 SOP ID、`X-Sisyphus-Workspace-Id`、请求体与 `docs/runbooks/single-node-contract-guard.md` |
+| 404/400（SOP/工作区/契约） | 契约/参数 | 核对 SOP ID、`X-Noema-Workspace-Id`、请求体与 `docs/runbooks/single-node-contract-guard.md` |
 | `execute/goal` 报模型/LLM 不可用 | 依赖缺失 | 改用 `sop run` 验证 DAG 执行；或补齐 LLM 配置后重试目标驱动路径 |
 | `AllIterationsPivoted` / StrategicPivot（无真实执行结果） | 认知/执行判定 | 确认节点命令可成功退出且 `Test` 输出含显式成功状态；先用 `sop run` + 确定性模板定位；再检查 LLM/反思与阈值配置 |
 | MCP/工具调用失败 | 依赖/鉴权/参数 | `noema mcp info -- <connect...>` 先发现；检查凭据、网络与参数 JSON |

@@ -1,6 +1,6 @@
-# sisyphus-config — 配置类型与加载
+# noema-config — 配置类型与加载
 
-从 `sisyphus-types` 拆出的配置 crate：集中定义 `Config` 及其子配置类型，以及 TOML 加载、校验、写回与环境变量覆盖。仅依赖 `sisyphus-types`。
+从 `noema-types` 拆出的配置 crate：集中定义 `Config` 及其子配置类型，以及 TOML 加载、校验、写回与环境变量覆盖。仅依赖 `noema-types`。
 
 ## 关键类型
 
@@ -18,17 +18,17 @@
 ## 加载与覆盖
 
 ```rust
-use sisyphus_config::Config;
+use noema_config::Config;
 
 let mut config = Config::from_file("config.toml")?;
 config.apply_env_overrides();
 config.validate()?;
 ```
 
-环境变量采用 `SISYPHUS_<SECTION>__<FIELD>` 约定（例如 `SISYPHUS_METRICS__PROMETHEUS_PORT=9090`），完整键名与含义见 [配置](../configuration.md)。
+环境变量采用 `NOEMA_<SECTION>__<FIELD>` 约定（例如 `NOEMA_METRICS__PROMETHEUS_PORT=9090`），完整键名与含义见 [配置](../configuration.md)。
 
 ## 测试
 
 ```bash
-justrust test -p sisyphus-config
+justrust test -p noema-config
 ```

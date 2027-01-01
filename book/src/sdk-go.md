@@ -1,11 +1,11 @@
 # Go SDK
 
-模块 `github.com/sisyphus/sdk-go`（包名 `sisyphus`），源码位于 `ide/go-sdk/`。
+模块 `github.com/noema/sdk-go`（包名 `noema`），源码位于 `ide/go-sdk/`。
 
 ## 安装
 
 ```bash
-go get github.com/sisyphus/sdk-go
+go get github.com/noema/sdk-go
 ```
 
 ## 快速开始
@@ -17,11 +17,11 @@ import (
     "fmt"
     "log"
 
-    sisyphus "github.com/sisyphus/sdk-go"
+    noema "github.com/noema/sdk-go"
 )
 
 func main() {
-    client := sisyphus.NewClient("http://localhost:8080", "your-api-key")
+    client := noema.NewClient("http://localhost:8080", "your-api-key")
     client.WorkspaceID = "my-project" // GET /api/sops/{id} 要求该头
 
     health, err := client.Health()
@@ -60,7 +60,7 @@ fmt.Println(status.Enabled, status.ControlPlane.Security.EffectiveArmed)
 
 lease, err := client.GetControlLease("lease:demo")
 if err != nil { log.Fatal(err) }
-if lease.StatusCode == sisyphus.LeaseStatusDisabled { fmt.Println(lease.StatusMessage) }
+if lease.StatusCode == noema.LeaseStatusDisabled { fmt.Println(lease.StatusMessage) }
 ```
 
 租约查询是只读端点（ADR-020）。控制面未启用时仍返回 200，`Found=false`、
@@ -68,7 +68,7 @@ if lease.StatusCode == sisyphus.LeaseStatusDisabled { fmt.Println(lease.StatusMe
 
 ## 错误
 
-HTTP 4xx/5xx 时返回 `*sisyphus.APIError`（含 `Status`、`Message`、可选 `Hint`、`Raw`）；网络错误返回普通 `error`。当服务端返回 `{ "error": "...", "hint": "..." }` 时，`Error()` 会附带 hint，调用方也可通过类型断言读取结构化字段。控制面租约查询在未启用/未找到等场景下仍返回 200，请按 `StatusCode` 判定。
+HTTP 4xx/5xx 时返回 `*noema.APIError`（含 `Status`、`Message`、可选 `Hint`、`Raw`）；网络错误返回普通 `error`。当服务端返回 `{ "error": "...", "hint": "..." }` 时，`Error()` 会附带 hint，调用方也可通过类型断言读取结构化字段。控制面租约查询在未启用/未找到等场景下仍返回 200，请按 `StatusCode` 判定。
 
 ## 测试
 

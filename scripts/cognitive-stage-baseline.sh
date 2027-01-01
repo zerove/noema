@@ -33,59 +33,59 @@ mkdir -p "$(dirname "$OUT")"
   echo "- captured_at_utc: ${STAMP}"
   echo "- commit: ${COMMIT}"
   echo "- branch: $(git branch --show-current)"
-  echo "- command: justrust test -p sisyphus-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_records_stage_cost_metrics"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture"
-  echo "- command: justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture"
-  echo "- command: justrust test -p sisyphus-tools-llm --lib http_client::tests::test_http_client_retry_timeout_baseline_report -- --ignored --nocapture"
+  echo "- command: justrust test -p noema-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_records_stage_cost_metrics"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture"
+  echo "- command: justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture"
+  echo "- command: justrust test -p noema-tools-llm --lib http_client::tests::test_http_client_retry_timeout_baseline_report -- --ignored --nocapture"
   echo
-  echo "## Metrics smoke (sisyphus-metrics)"
+  echo "## Metrics smoke (noema-metrics)"
   echo '```text'
-  justrust test -p sisyphus-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values 2>&1 | tail -20
+  justrust test -p noema-metrics --lib test_record_cognitive_stage_emits_stage_label_and_values 2>&1 | tail -20
   echo '```'
   echo
-  echo "## Cognitive loop stage guard baseline (sisyphus-core)"
+  echo "## Cognitive loop stage guard baseline (noema-core)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_records_stage_cost_metrics 2>&1 | tail -20
+  justrust test -p noema-core --lib tests::test_cognitive_loop_records_stage_cost_metrics 2>&1 | tail -20
   echo '```'
   echo
-  echo "## Fixed-sample baseline report (sisyphus-core)"
+  echo "## Fixed-sample baseline report (noema-core)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture 2>&1 | tail -30
+  justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_sample_report -- --nocapture 2>&1 | tail -30
   echo '```'
   echo
-  echo "## Fixed-sample multi-baseline report (sisyphus-core)"
+  echo "## Fixed-sample multi-baseline report (noema-core)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture 2>&1 | tail -40
+  justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report -- --nocapture 2>&1 | tail -40
   echo '```'
   echo
-  echo "## Fixed-sample static-cap control group (sisyphus-core, experimental cap)"
+  echo "## Fixed-sample static-cap control group (noema-core, experimental cap)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture 2>&1 | tail -40
+  justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_static_cap -- --nocapture 2>&1 | tail -40
   echo '```'
   echo
-  echo "## Fixed-sample candidate-cap comparison (sisyphus-core, experimental caps)"
+  echo "## Fixed-sample candidate-cap comparison (noema-core, experimental caps)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture 2>&1 | tail -60
+  justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps -- --nocapture 2>&1 | tail -60
   echo '```'
   echo
-  echo "## Fixed-sample graph-size baseline (sisyphus-core)"
+  echo "## Fixed-sample graph-size baseline (noema-core)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture 2>&1 | tail -40
+  justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_graph_size_report -- --nocapture 2>&1 | tail -40
   echo '```'
   echo
-  echo "## Fixed-sample failure-mode baseline (sisyphus-core)"
+  echo "## Fixed-sample failure-mode baseline (noema-core)"
   echo '```text'
-  justrust test -p sisyphus-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture 2>&1 | tail -40
+  justrust test -p noema-core --lib tests::test_cognitive_loop_baseline_failure_mode_report -- --nocapture 2>&1 | tail -40
   echo '```'
   echo
-  echo "## HTTP retry/timeout failure-path baseline (sisyphus-tools-llm, mock)"
+  echo "## HTTP retry/timeout failure-path baseline (noema-tools-llm, mock)"
   echo '```text'
-  justrust test -p sisyphus-tools-llm --lib http_client::tests::test_http_client_retry_timeout_baseline_report -- --ignored --nocapture 2>&1 | tail -40
+  justrust test -p noema-tools-llm --lib http_client::tests::test_http_client_retry_timeout_baseline_report -- --ignored --nocapture 2>&1 | tail -40
   echo '```'
   echo
   echo "## Notes"

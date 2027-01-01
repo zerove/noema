@@ -36,7 +36,7 @@ Noema 包含多项性能优化。
 ## 基准测试
 
 ```bash
-cargo bench -p sisyphus-core
+cargo bench -p noema-core
 ```
 
 基准结果存储在 `target/criterion/`，包含以下 benchmark 组：
@@ -101,7 +101,7 @@ DAG 节点级并发由 `[executor] max_concurrent_tasks` 控制。
   按复杂度给出（Low 0.2 / Medium 0.05 / High 0.01 / Ultra 0.005）。
   因此**本值只能收紧、不能放宽**：设为 `0.0` 表示完全采用自适应档位。
 
-使用 `RUST_LOG=sisyphus_core=info` 通过 tracing spans（`predict`、`execute`、`reflect`、`evolve`）监控认知循环性能。
+使用 `RUST_LOG=noema_core=info` 通过 tracing spans（`predict`、`execute`、`reflect`、`evolve`）监控认知循环性能。
 ## 单机测量与回归门禁
 
 | 脚本 | 用途 | 产物 | CI 接线 |
@@ -136,7 +136,7 @@ make eval-ci              # evals 稳定子集
 | Job | 命令 / 脚本 | 失败条件 |
 |---|---|---|
 | `perf-regression` | `scripts/perf-regression-check.sh cli` / `bridge` | 任一指标超过 `docs/benchmarks/perf-regression-baseline-2026-11-10.json` 的 `thresholds` → 非零退出 |
-| `http-client-bench` | `cargo run --release -p eval-runner --bin http-client-bench` | 共享 client 加速比 < 1.5x，或相对上次基线 < 0.8x；历史 `.sisyphus/eval-history/*.jsonl` 经 actions/cache 在 nightly 间传递（不入库） |
+| `http-client-bench` | `cargo run --release -p eval-runner --bin http-client-bench` | 共享 client 加速比 < 1.5x，或相对上次基线 < 0.8x；历史 `.noema/eval-history/*.jsonl` 经 actions/cache 在 nightly 间传递（不入库） |
 
 同属 nightly 的 `tui-first-frame`（`docs/benchmarks/tui-first-frame/*.json`）与
 `long-run-stability`（`docs/benchmarks/long-run/<date>-<commit>/`）是**测量归档**：
@@ -144,7 +144,7 @@ make eval-ci              # evals 稳定子集
 
 ### 观察项（ci.yml，非阻塞）
 
-- `bench-core` 在每次 push/PR 运行 `cargo bench -p sisyphus-core --features sandbox`，
+- `bench-core` 在每次 push/PR 运行 `cargo bench -p noema-core --features sandbox`，
   与缓存的默认分支基线 `main-baseline` 做 `critcmp` 对比。
 - 超过 5% 只输出 `::warning::`，**不使 job 失败**；无缓存基线（cache miss）时跳过对比步骤。
 - 本地复现：`make bench-core`（输出 `target/criterion/`）或 `make perf-analyze`。

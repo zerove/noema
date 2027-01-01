@@ -6,7 +6,7 @@
 
 - bridge 已启动且 HTTP/gRPC 可达（见 `single-node-operation-and-verification.md`）。
 - 目标执行（`/api/execute/goal`）通常依赖 LLM/引擎配置；无配置时应返回可解释错误。
-- 需要工作区隔离的端点需附加 `X-Sisyphus-Workspace-Id`（SDK/WebUI 已支持配置）。
+- 需要工作区隔离的端点需附加 `X-Noema-Workspace-Id`（SDK/WebUI 已支持配置）。
 
 ## 2. 发现与查看
 
@@ -17,7 +17,7 @@
 curl -s http://127.0.0.1:8080/api/sops
 
 # SOP 详情（含配置/图定义，按实现）
-curl -s -H 'X-Sisyphus-Workspace-Id: <ws>' \
+curl -s -H 'X-Noema-Workspace-Id: <ws>' \
   http://127.0.0.1:8080/api/sops/<sop-id>
 
 # DAG（WebUI/可视化用途）
@@ -80,7 +80,7 @@ curl -s -X POST http://127.0.0.1:8080/api/execute/goal \
 
 ## 5. 常见问题
 
-- **400（缺工作区头）**：对需要工作区上下文的端点附加 `X-Sisyphus-Workspace-Id`。
+- **400（缺工作区头）**：对需要工作区上下文的端点附加 `X-Noema-Workspace-Id`。
 - **执行失败但契约正确**：检查 LLM 配置、模型可用性、工具/MCP 依赖与权限。
 - **事件未收到**：确认订阅使用正确的 `sop_id` / `sse_sop_id`，并检查 SSE 连接与过滤条件。
 - **`AllIterationsPivoted without any real execution result` / StrategicPivot**：认知循环各轮均未产出可接受的真实执行结果。排查：节点命令/工具是否真实成功、`Test` 节点输出是否含显式 `status/success/exit_code`、预测/反思与 LLM 可用性、收敛阈值与监督策略。可先用 `noema sop run <id>`（直接路径）与确定性命令模板验证执行链路，再排查目标驱动 `execute/goal` 依赖。

@@ -1,11 +1,11 @@
 # Python SDK
 
-包名 `sisyphus-sdk`，源码位于 `ide/python-sdk/`。
+包名 `noema-sdk`，源码位于 `ide/python-sdk/`。
 
 ## 安装
 
 ```bash
-pip install sisyphus-sdk
+pip install noema-sdk
 ```
 
 （本仓库 `ide/python-sdk/` 是开发源。生产发布待 PyPI 上线。）
@@ -13,9 +13,9 @@ pip install sisyphus-sdk
 ## 快速开始
 
 ```python
-from sisyphus_sdk import SisyphusClient
+from noema_sdk import NoemaClient
 
-client = SisyphusClient(
+client = NoemaClient(
     base_url="http://localhost:8080",
     auth_token="...",
     workspace_id="my-project",  # GET /api/sops/{id} 等端点要求该头
@@ -57,7 +57,7 @@ if lease.status_code == "DISABLED":
 
 ## 错误
 
-HTTP 4xx/5xx 会抛出 `SisyphusError`（含 `status`、可选 `hint` 与 `body`）。当服务端返回 `{ "error": "...", "hint": "..." }` 时，SDK 会在异常消息中附带 hint 并暴露结构化字段，便于恢复引导。`get_session` 在未找到时返回 `None`。
+HTTP 4xx/5xx 会抛出 `NoemaError`（含 `status`、可选 `hint` 与 `body`）。当服务端返回 `{ "error": "...", "hint": "..." }` 时，SDK 会在异常消息中附带 hint 并暴露结构化字段，便于恢复引导。`get_session` 在未找到时返回 `None`。
 
 ## 测试
 

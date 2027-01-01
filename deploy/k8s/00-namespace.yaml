@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: sisyphus
+  name: noema
   labels:
-    name: sisyphus
-    app.kubernetes.io/part-of: sisyphus
+    name: noema
+    app.kubernetes.io/part-of: noema
