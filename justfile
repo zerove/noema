@@ -1,4 +1,4 @@
-# Sisyphus justfile — 跨平台开发命令镜像
+# Noema justfile — 跨平台开发命令镜像
 # 用法: `just <recipe>` (需先 `cargo install just`)
 # 镜像 Makefile，目标是 Windows / macOS / Linux 一致体验。
 # 当 make 的 tab 缩进 / shell 差异成为瓶颈时优先用 just。

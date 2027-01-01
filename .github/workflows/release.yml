@@ -29,11 +29,11 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-cli
-      - run: cp target/release/sisyphus sisyphus-cli-linux-x86_64
+      - run: cp target/release/noema noema-cli-linux-x86_64
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-cli-linux
-          path: sisyphus-cli-linux-x86_64
+          name: noema-cli-linux
+          path: noema-cli-linux-x86_64
 
   build-cli-macos:
     timeout-minutes: 40
@@ -47,11 +47,11 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-cli --target aarch64-apple-darwin
-      - run: cp target/aarch64-apple-darwin/release/sisyphus sisyphus-cli-macos-arm64
+      - run: cp target/aarch64-apple-darwin/release/noema noema-cli-macos-arm64
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-cli-macos
-          path: sisyphus-cli-macos-arm64
+          name: noema-cli-macos
+          path: noema-cli-macos-arm64
 
   build-cli-windows:
     timeout-minutes: 40
@@ -63,11 +63,11 @@ jobs:
       - uses: ./.github/actions/setup-protoc
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p sisyphus-cli
-      - run: cp target/release/sisyphus.exe sisyphus-cli-windows-x86_64.exe
+      - run: cp target/release/noema.exe noema-cli-windows-x86_64.exe
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-cli-windows
-          path: sisyphus-cli-windows-x86_64.exe
+          name: noema-cli-windows
+          path: noema-cli-windows-x86_64.exe
 
   build-sandboxd:
     timeout-minutes: 40
@@ -120,11 +120,10 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v7
         with:
-          pattern: sisyphus-*
           path: release-assets/
       - uses: softprops/action-gh-release@v2
         with:
-          name: Sisyphus ${{ github.ref_name }}
+          name: Noema ${{ github.ref_name }}
           body: ${{ steps.changelog.outputs.CHANGELOG }}
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}

@@ -1,8 +1,8 @@
-# Chaos Engineering in Sisyphus
+# Chaos Engineering in Noema
 
 ## Overview
 
-Sisyphus includes a built-in chaos engineering framework that injects controlled
+Noema includes a built-in chaos engineering framework that injects controlled
 faults into the system to test resilience, verify error-handling paths, and
 validate the self-programming auto-repair pipeline.
 

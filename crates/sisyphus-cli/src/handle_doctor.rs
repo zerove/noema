@@ -198,7 +198,7 @@ pub async fn handle_doctor(
     skip_llm: bool,
     llm_timeout_secs: Option<u64>,
 ) -> Result<()> {
-    println!("Sisyphus doctor（单机诊断）\n");
+    println!("Noema doctor（单机诊断）\n");
 
     println!("== 本地环境 ==");
     println!("  bridge(gRPC): {bridge_addr}");
@@ -320,7 +320,7 @@ pub async fn handle_doctor(
             Err(e) => warn(format!("HTTP 客户端初始化失败: {e}")),
         }
     } else {
-        println!("  跳过（未提供 --http）。示例: sisyphus doctor --http http://127.0.0.1:8080");
+        println!("  跳过（未提供 --http）。示例: noema doctor --http http://127.0.0.1:8080");
     }
 
     println!("\n== LLM 端点 ==");
@@ -348,7 +348,7 @@ pub async fn handle_doctor(
     }
 
     println!("\n== 建议 ==");
-    println!("  - 快速上手: sisyphus quickstart");
+    println!("  - 快速上手: noema quickstart");
     println!("  - 端到端演示: ./scripts/single-node-demo-flow.sh（需 bridge HTTP+gRPC 可达）");
     println!("  - 就绪检查:   ./scripts/single-node-readiness-check.sh");
     println!(

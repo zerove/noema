@@ -1,6 +1,6 @@
 # 评测套件
 
-Sisyphus 通过 `evals/` 目录对专业代理（Metis、Momus、Librarian、Scribe、SecurityOracle）进行量化能力评测。评测以 JSON 用例驱动，运行结果输出得分表。
+Noema 通过 `evals/` 目录对专业代理（Metis、Momus、Librarian、Scribe、SecurityOracle）进行量化能力评测。评测以 JSON 用例驱动，运行结果输出得分表。
 
 ## 运行方式
 

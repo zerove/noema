@@ -1,4 +1,4 @@
-# Sisyphus rustfmt configuration.
+# Noema rustfmt configuration.
 #
 # The whole workspace is formatted against this config today: CI runs
 # `cargo fmt --check` as a blocking job and it passes. (It previously

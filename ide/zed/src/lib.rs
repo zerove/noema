@@ -1,11 +1,11 @@
-// Sisyphus Zed 扩展
+// Noema Zed 扩展
 // 提供: 通过 language_server_command 的 LSP 诊断桥接、
 // 状态/执行的斜杠命令，以及详细的安装指引。
 
 use std::collections::HashMap;
 use zed_extension_api::{self as zed, lsp, Command, Result};
 
-/// Sisyphus 认知引擎 REST API 的桥接 URL。
+/// Noema 认知引擎 REST API 的桥接 URL。
 const DEFAULT_BRIDGE_URL: &str = "http://localhost:8080";
 const BRIDGE_TIMEOUT_SECS: u64 = 10;
 
@@ -16,7 +16,7 @@ impl SisyphusExtension {
         Self
     }
 
-    /// 从 Sisyphus bridge 获取 JSON 并反序列化。
+    /// 从 Noema bridge 获取 JSON 并反序列化。
     fn fetch_bridge<T: serde::de::DeserializeOwned>(path: &str) -> Result<T> {
         let url = format!("{}{}", DEFAULT_BRIDGE_URL, path);
         let resp = zed::http_client::fetch(
@@ -40,7 +40,7 @@ impl SisyphusExtension {
             .map_err(|e| format!("JSON decode failed: {}", e))
     }
 
-    /// 向 Sisyphus bridge 发送 JSON 并反序列化响应。
+    /// 向 Noema bridge 发送 JSON 并反序列化响应。
     fn post_bridge<T: serde::de::DeserializeOwned>(path: &str, body: &str) -> Result<T> {
         let url = format!("{}{}", DEFAULT_BRIDGE_URL, path);
         let resp = zed::http_client::fetch(
@@ -70,13 +70,13 @@ impl zed::Extension for SisyphusExtension {
     }
 
     fn label(&self) -> &str {
-        "Sisyphus"
+        "Noema"
     }
 
     // ── LSP 诊断桥接 ──────────────────────
     //
     // `language_server_command` 配置一个 LSP 服务器，代理来自
-    // Sisyphus bridge 的诊断。由于 Sisyphus 不附带原生 LSP 二进制，
+    // Noema bridge 的诊断。由于 Noema 不附带原生 LSP 二进制，
     // 我们在此提供命令规格，Zed 可在可用时启动它（或使用用户提供的
     // shim）。
     //
@@ -91,11 +91,11 @@ impl zed::Extension for SisyphusExtension {
     ) -> Result<Command> {
         let sisyphus_bin = worktree
             .which("sisyphus-lsp")
-            .or_else(|| worktree.which("sisyphus"))
+            .or_else(|| worktree.which("noema"))
             .ok_or_else(|| {
                 format!(
-                    "Sisyphus LSP not found. Install via:\n  cargo install sisyphus-bridge\n\
-                     Then symlink or alias to `sisyphus-lsp` or ensure `sisyphus` is on PATH."
+                    "Noema LSP not found. Install via:\n  cargo install sisyphus-bridge\n\
+                     Then symlink or alias to `sisyphus-lsp` or ensure `noema` is on PATH."
                 )
             })?;
 
@@ -143,12 +143,12 @@ impl zed::Extension for SisyphusExtension {
         completion: lsp::Completion,
     ) -> Option<zed::CodeLabel> {
         // 透传 LSP 补全并使用默认渲染。
-        // Sisyphus 专属补全带有 [S] 前缀。
+        // Noema 专属补全带有 [S] 前缀。
         let label = completion.label;
         if label.starts_with("[S]") {
             Some(zed::CodeLabel {
                 code: label,
-                tooltip: Some("Sisyphus completion".into()),
+                tooltip: Some("Noema completion".into()),
                 filter_range: (0, label.len()).into(),
             })
         } else {
@@ -211,7 +211,7 @@ impl zed::Extension for SisyphusExtension {
             text: output_text,
             sections: vec![zed::SlashCommandOutputSection {
                 range: (0, output_text.len()).into(),
-                label: "Sisyphus".into(),
+                label: "Noema".into(),
             }],
         })
     }
@@ -220,10 +220,10 @@ impl zed::Extension for SisyphusExtension {
 
     fn installation_message(&self) -> Option<zed::InstallationMessage> {
         Some(zed::InstallationMessage {
-            heading: "安装 Sisyphus 认知引擎".into(),
+            heading: "安装 Noema 认知引擎".into(),
             message: format!(
                 "\
-Sisyphus 需要运行中的认知引擎 bridge 实例。
+Noema 需要运行中的认知引擎 bridge 实例。
 
 ## 快速开始
 
@@ -254,19 +254,19 @@ zed
 |---|---|
 | `/sisyphus-status` | 显示 bridge 健康状态、版本、会话数 |
 | `/sisyphus-exec <sop-id>` | 按 ID 执行一个 SOP |
-| `/sisyphus-search <query>` | 搜索 Sisyphus 记忆 |
+| `/sisyphus-search <query>` | 搜索 Noema 记忆 |
 
 ## LSP 诊断
 
-如果 `sisyphus-lsp`（或 `sisyphus`）在您的 PATH 中，Zed 会将其作为
-语言服务器启动，并将 Sisyphus 引擎的诊断内联显示在编辑器中。",
+如果 `sisyphus-lsp`（或 `noema`）在您的 PATH 中，Zed 会将其作为
+语言服务器启动，并将 Noema 引擎的诊断内联显示在编辑器中。",
 
                 DEFAULT_BRIDGE_URL,
             )
             .into(),
             check: Box::new(|| {
-                // 检查 `sisyphus` 或 `sisyphus-lsp` 是否可用
-                std::process::Command::new("sisyphus")
+                // 检查 `noema` 或 `sisyphus-lsp` 是否可用
+                std::process::Command::new("noema")
                     .arg("--version")
                     .output()
                     .map(|o| o.status.success())
@@ -304,7 +304,7 @@ impl SisyphusExtension {
 
         let active = sessions.iter().filter(|s| s.status == "active").count();
         Ok(format!(
-            "## Sisyphus 状态\n\n\
+            "## Noema 状态\n\n\
              - **版本**: {}\n\
              - **状态**: {}\n\
              - **运行时长**: {:.0}s\n\
@@ -347,7 +347,7 @@ impl SisyphusExtension {
         ))
     }
 
-    /// `/sisyphus-search <query>`: 搜索 Sisyphus 记忆。
+    /// `/sisyphus-search <query>`: 搜索 Noema 记忆。
     fn cmd_search(&self, query: &str) -> Result<String, String> {
         if query.is_empty() {
             return Err("Usage: /sisyphus-search <query>".into());

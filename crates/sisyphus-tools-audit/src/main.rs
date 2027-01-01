@@ -10,7 +10,7 @@ use std::path::PathBuf;
 #[command(
     name = "sisyphus-audit",
     version,
-    about = "Sisyphus governance audit tools — native Rust reimplementation of Python audit scripts",
+    about = "Noema governance audit tools — native Rust reimplementation of Python audit scripts",
     long_about = None
 )]
 struct Cli {

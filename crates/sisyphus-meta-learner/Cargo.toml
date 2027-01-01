@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "Meta-learner for Sisyphus strategy selection"
+description = "Meta-learner for Noema strategy selection"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 

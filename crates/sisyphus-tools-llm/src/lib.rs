@@ -1,7 +1,7 @@
-//! LLM abstraction layer for the Sisyphus tool ecosystem.
+//! LLM abstraction layer for the Noema tool ecosystem.
 //!
 //! Provides LLM client traits, providers, model routing, and circuit breaker
-//! for managing LLM interactions across the Sisyphus toolbelt.
+//! for managing LLM interactions across the Noema toolbelt.
 
 // `double_must_use`：`#[async_trait]` 会给 trait 的 async 方法加 `#[must_use]`，
 // 而其返回类型（boxed Future）本身已带 `#[must_use]`，clippy 1.99.0 起判为冗余。

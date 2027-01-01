@@ -1,6 +1,6 @@
 # 配置
 
-Sisyphus 通过 TOML 文件配置，反序列化为 `sisyphus_config::Config` 结构体。
+Noema 通过 TOML 文件配置，反序列化为 `sisyphus_config::Config` 结构体。
 
 项目根目录提供了示例配置文件 `config.example.toml`。
 
@@ -180,7 +180,7 @@ sample_rate = 1.0
 | `SISYPHUS_LLM_EMBEDDING_ENDPOINT` | `llm.embedding.endpoint` | string | `None` |
 | `SISYPHUS_LLM_EMBEDDING_PROVIDER` | `llm.embedding.provider` | string | `"dummy"` |
 | `SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY` | `llm.embedding.allow_dummy_embeddings` | bool | `false` |
-| `SISYPHUS_REGISTRY_URL` | `registry.registry_url` | string | `"https://registry.sisyphus.ai"` |
+| `SISYPHUS_REGISTRY_URL` | `registry.registry_url` | string | `"https://registry.noema.ai"` |
 | `SISYPHUS_REGISTRY_TIMEOUT_SECONDS` | `registry.timeout_seconds` | u64 | `30` |
 | `SISYPHUS_JCODE_SOCKET_PATH` | `jcode.socket_path` | string | `"/tmp/jcode-debug.sock"` |
 | `SISYPHUS_AUTH_TOKEN` | `auth_token` | string | `""` |
@@ -229,18 +229,18 @@ sample_rate = 1.0
 
 ```bash
 # 交互式（TTY 下逐项提问，API key 建议填 env:VAR）
-sisyphus provider login
+noema provider login
 
 # 非交互（CI / 脚本）
-sisyphus provider login \
+noema provider login \
   --name ollama-local --kind openai \
   --endpoint http://127.0.0.1:11434/v1/chat/completions \
   --model qwen2.5-coder:3b --api-key ollama \
   --yes --timeout-secs 180
 
-sisyphus provider test ollama-local     # 真实调用，失败给出可执行 hint
-sisyphus provider list                  # 查看 fallback 顺序
-sisyphus provider remove ollama-local
+noema provider test ollama-local     # 真实调用，失败给出可执行 hint
+noema provider list                  # 查看 fallback 顺序
+noema provider remove ollama-local
 ```
 
 - 写入前会备份原文件为 `<config>.bak`；`Config::save_to_file` 会**丢失注释**，备份是找回途径。
@@ -258,14 +258,14 @@ sisyphus provider remove ollama-local
 
 OpenRouter 透传 OpenAI 协议；客户端在 provider 声明为 `openrouter` 时自动注入两个推荐 header：
 
-- `HTTP-Referer`：归因站点，默认 `https://sisyphus.dev`，可通过 `base_url` 字段覆盖
-- `X-Title`：固定为 `Sisyphus Cognitive Engine`
+- `HTTP-Referer`：归因站点，默认 `https://noema.dev`，可通过 `base_url` 字段覆盖
+- `X-Title`：固定为 `Noema Cognitive Engine`
 
 完整模型列表：<https://openrouter.ai/models>。使用 OpenAI 兼容协议但上游是不同的 provider，因此需要把 `kind` 显式声明为 `openrouter` 而非 `openai`，否则归因 header 不会被注入。
 
 ## HTTP 客户端调优（共享连接池）
 
-默认 `[llm]` 端点（`DynamicLlmClient`）与所有 `[[llm.providers]]` provider 共享同一 [`SharedHttpClient`](https://github.com/zerove/opencodepro/blob/master/crates/sisyphus-tools-llm/src/http_client.rs)（生产级 reqwest 包装）：`DynamicLlmClient` 在启动时构造一次并注入 `ProviderRegistry`，两路流量共用同一连接池、统计计数与 shutdown 生命周期。
+默认 `[llm]` 端点（`DynamicLlmClient`）与所有 `[[llm.providers]]` provider 共享同一 [`SharedHttpClient`](https://github.com/zerove/noema/blob/master/crates/sisyphus-tools-llm/src/http_client.rs)（生产级 reqwest 包装）：`DynamicLlmClient` 在启动时构造一次并注入 `ProviderRegistry`，两路流量共用同一连接池、统计计数与 shutdown 生命周期。
 
 ### 环境变量
 
@@ -292,7 +292,7 @@ OpenRouter 透传 OpenAI 协议；客户端在 provider 声明为 `openrouter` �
 加速比:               5.11x
 ```
 
-详见 ADR-008（[`docs/adr/008-shared-http-client.md`](https://github.com/zerove/opencodepro/blob/master/docs/adr/008-shared-http-client.md)）和 [ADR-007：最终产品开发标准](https://github.com/zerove/opencodepro/blob/master/docs/adr/007-production-grade-standards.md)。
+详见 ADR-008（[`docs/adr/008-shared-http-client.md`](https://github.com/zerove/noema/blob/master/docs/adr/008-shared-http-client.md)）和 [ADR-007：最终产品开发标准](https://github.com/zerove/noema/blob/master/docs/adr/007-production-grade-standards.md)。
 
 ### 启动期错误处理
 
@@ -385,7 +385,7 @@ quality = clamp(
 
 ### `[dev]` 字段
 
-开发闭环（`sisyphus dev` / TUI `/dev`）默认客观验收闸门配置。CLI 显式参数与 TUI UI 输入优先于此处默认值；环境变量通过 `apply_env_overrides()` 覆盖同名字段。
+开发闭环（`noema dev` / TUI `/dev`）默认客观验收闸门配置。CLI 显式参数与 TUI UI 输入优先于此处默认值；环境变量通过 `apply_env_overrides()` 覆盖同名字段。
 
 | 字段 | 环境变量 | 类型 | 默认 | 说明 |
 |------|----------|------|------|------|
@@ -394,7 +394,7 @@ quality = clamp(
 
 ### `[team]` 字段（M3.2）
 
-并行团队（`sisyphus team run`）运行策略与恢复/验证开关；原先散落的 `SISYPHUS_TEAM_*` 环境变量统一经 `apply_env_overrides()` 收敛到 `Config.team`。显式 CLI 参数（如 `--checkpoint`）优先于此处配置。
+并行团队（`noema team run`）运行策略与恢复/验证开关；原先散落的 `SISYPHUS_TEAM_*` 环境变量统一经 `apply_env_overrides()` 收敛到 `Config.team`。显式 CLI 参数（如 `--checkpoint`）优先于此处配置。
 
 | 字段 | 环境变量 | 类型 | 默认 | 说明 |
 |------|----------|------|------|------|

@@ -4,7 +4,7 @@
 T1.4 要求 L3 证据包含「请求/响应/trace/耗时/成本」。直接问模型或看服务端日志都拿不到
 完整的 prompt 与 completion，因此在客户端与 provider 之间插一层记录代理：
 
-    sisyphus --config <cfg pointing at this proxy>  →  proxy  →  upstream LLM
+    noema --config <cfg pointing at this proxy>  →  proxy  →  upstream LLM
 
 用法：
     scripts/l3-llm-proxy.py --port 11500 --upstream http://127.0.0.1:11434/v1/chat/completions \

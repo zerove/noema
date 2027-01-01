@@ -1,6 +1,6 @@
 # 单机自动化开发场景手册（D-A）
 
-> 目标：以 Sisyphus 当前实现（SOP/DAG + 认知循环 + bridge/CLI/WebUI/SDK）落地可复现的自动化开发场景，兼顾**高质量（可审计、可回归）**与**可感知性能**。  
+> 目标：以 Noema 当前实现（SOP/DAG + 认知循环 + bridge/CLI/WebUI/SDK）落地可复现的自动化开发场景，兼顾**高质量（可审计、可回归）**与**可感知性能**。
 > 原则：单机优先；`cluster.control_plane.enabled=false`；ADR-020（控制面 REST 写入=否）不变；依赖缺失时返回可解释错误，不伪造证据。
 
 ## 0. 前置与分层
@@ -14,8 +14,8 @@
 
 **诊断入口**：
 ```bash
-sisyphus doctor --http http://127.0.0.1:8080
-sisyphus quickstart
+noema doctor --http http://127.0.0.1:8080
+noema quickstart
 BASE=http://127.0.0.1:8080 ./scripts/single-node-readiness-check.sh
 ```
 
@@ -29,8 +29,8 @@ BASE=http://127.0.0.1:8080 ./scripts/single-node-readiness-check.sh
 
 **流程**：
 1. 发现/保存模板：`POST /api/sops`（`X-Sisyphus-Workspace-Id`）或复用内置 SOP。
-2. 查看详情：`sisyphus sop show <id> --http <http_base>` / `GET /api/sops/{id}`。
-3. 执行：`sisyphus --bridge <grpc_addr> sop run <id>`（直接 SOP 路径）。
+2. 查看详情：`noema sop show <id> --http <http_base>` / `GET /api/sops/{id}`。
+3. 执行：`noema --bridge <grpc_addr> sop run <id>`（直接 SOP 路径）。
 4. 观测：执行输出与 `CognitionReport`；按需查询 `/api/execute/goal/{id}/status|trace|stream`（目标驱动路径）与 `/api/cluster/status`（只读）。
 
 **验收**：节点步骤与边关系可追踪；失败节点/命令原因可定位；替换占位命令为项目真实门禁后可复用。
@@ -61,7 +61,7 @@ BASE=http://127.0.0.1:8080 BRIDGE_GRPC=http://127.0.0.1:50051 SOP_ID=verify_sop 
 ```
 
 **执行路径选择**：
-- `sisyphus --bridge <grpc> sop run <sop-id>`：直接 SOP 执行，适合已定义 DAG/模板与确定性步骤。
+- `noema --bridge <grpc> sop run <sop-id>`：直接 SOP 执行，适合已定义 DAG/模板与确定性步骤。
 - `POST /api/execute/goal` / SDK `executeSop`：目标驱动，可能触发 LLM 审计与推理，需相应配置与凭据。
 
 **验收**：就绪、发现、执行、观测四步可脚本化复现；路径差异与依赖在输出/文档中明确。
@@ -81,11 +81,11 @@ BASE=http://127.0.0.1:8080 BRIDGE_GRPC=http://127.0.0.1:50051 SOP_ID=verify_sop 
 
 | 现象 | 归类 | 处理建议 |
 |---|---|---|
-| bridge 连接失败 / 超时 | 连通性 | `sisyphus doctor --http ...`；确认 `bridge_address`/`http_address`（顶层）、端口与进程 |
+| bridge 连接失败 / 超时 | 连通性 | `noema doctor --http ...`；确认 `bridge_address`/`http_address`（顶层）、端口与进程 |
 | 404/400（SOP/工作区/契约） | 契约/参数 | 核对 SOP ID、`X-Sisyphus-Workspace-Id`、请求体与 `docs/runbooks/single-node-contract-guard.md` |
 | `execute/goal` 报模型/LLM 不可用 | 依赖缺失 | 改用 `sop run` 验证 DAG 执行；或补齐 LLM 配置后重试目标驱动路径 |
 | `AllIterationsPivoted` / StrategicPivot（无真实执行结果） | 认知/执行判定 | 确认节点命令可成功退出且 `Test` 输出含显式成功状态；先用 `sop run` + 确定性模板定位；再检查 LLM/反思与阈值配置 |
-| MCP/工具调用失败 | 依赖/鉴权/参数 | `sisyphus mcp info -- <connect...>` 先发现；检查凭据、网络与参数 JSON |
+| MCP/工具调用失败 | 依赖/鉴权/参数 | `noema mcp info -- <connect...>` 先发现；检查凭据、网络与参数 JSON |
 | 权限/沙箱限制 | 环境 | 按 runbook 分层降级；在允许环境执行对应步骤 |
 
 ## 6. 质量与性能回归

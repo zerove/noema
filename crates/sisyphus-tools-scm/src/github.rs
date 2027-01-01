@@ -123,7 +123,7 @@ on:
 
 jobs:
   review:
-    name: Sisyphus PR Review
+    name: Noema PR Review
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -153,7 +153,7 @@ jobs:
           git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
           echo "diff_lines=$(wc -l < /tmp/pr.diff)" >> $GITHUB_OUTPUT
 
-      - name: Run Sisyphus PR review
+      - name: Run Noema PR review
         id: review
         env:
           SISYPHUS_CI: "1"
@@ -170,7 +170,7 @@ jobs:
             await github.rest.issues.createComment({
               ...context.repo,
               issue_number: context.issue.number,
-              body: `## Sisyphus PR Review\n\n${review.substring(0, 60000)}`
+              body: `## Noema PR Review\n\n${review.substring(0, 60000)}`
             });
 "#
     .to_string()
@@ -205,7 +205,7 @@ jobs:
       - name: Generate checksums
         run: |
           sha256sum target/release/sisyphus-bridge > target/release/sisyphus-bridge.sha256
-          sha256sum target/release/sisyphus-cli > target/release/sisyphus-cli.sha256
+          sha256sum target/release/noema > target/release/noema.sha256
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -213,8 +213,8 @@ jobs:
           files: |
             target/release/sisyphus-bridge
             target/release/sisyphus-bridge.sha256
-            target/release/sisyphus-cli
-            target/release/sisyphus-cli.sha256
+            target/release/noema
+            target/release/noema.sha256
           body_path: CHANGELOG.md
           draft: true
 "#

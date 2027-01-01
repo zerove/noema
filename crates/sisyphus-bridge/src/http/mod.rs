@@ -1,4 +1,4 @@
-//! REST API for Sisyphus Bridge (axum HTTP layer alongside gRPC).
+//! REST API for Noema Bridge (axum HTTP layer alongside gRPC).
 //!
 //! 模块结构：
 //! - `types`：请求/响应 DTO 与共享状态（`RestApiState`）

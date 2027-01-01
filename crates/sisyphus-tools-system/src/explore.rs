@@ -203,7 +203,7 @@ pub fn helper() -> u32 {
         )
         .unwrap();
 
-        std::fs::write(dir.path().join("README.md"), "# Sisyphus Project").unwrap();
+        std::fs::write(dir.path().join("README.md"), "# Noema Project").unwrap();
 
         dir
     }
@@ -234,9 +234,9 @@ pub fn helper() -> u32 {
     #[test]
     fn test_search_patterns_no_filter() {
         let dir = setup_test_dir();
-        let result = search_patterns(&["Sisyphus"], dir.path(), None, 0).unwrap();
+        let result = search_patterns(&["Noema"], dir.path(), None, 0).unwrap();
         assert_eq!(result.total_matches, 1);
-        assert_eq!(result.matches[0].content, "# Sisyphus Project");
+        assert_eq!(result.matches[0].content, "# Noema Project");
     }
 
     #[test]

@@ -1,4 +1,4 @@
-// Package sisyphus 提供 Sisyphus 认知引擎 REST API 的 Go 客户端。
+// Package sisyphus 提供 Noema 认知引擎 REST API 的 Go 客户端。
 package sisyphus
 
 import (
@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// Client 是 Sisyphus REST API 客户端。
+// Client 是 Noema REST API 客户端。
 type Client struct {
 	BaseURL   string
 	AuthToken string
@@ -22,7 +22,7 @@ type Client struct {
 	HTTP        *http.Client
 }
 
-// NewClient 创建新的 Sisyphus 客户端。
+// NewClient 创建新的 Noema 客户端。
 func NewClient(baseURL, authToken string) *Client {
 	return &Client{
 		BaseURL:   baseURL,

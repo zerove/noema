@@ -478,7 +478,7 @@ pub struct SkillDetailResponse {
 #[derive(Deserialize)]
 /// Publish Skill Request.
 pub struct PublishSkillRequest {
-    /// Remote registry base URL, e.g. "https://registry.sisyphus.ai".
+    /// Remote registry base URL, e.g. "https://registry.noema.ai".
     pub registry_url: String,
     /// ID of the locally installed skill to publish.
     pub skill_id: String,
@@ -497,7 +497,7 @@ pub struct SkillSearchResponse {
     pub results: Vec<sisyphus_mem::skill_market::SkillRegistryEntry>,
 }
 
-/// Response for the peer protocol used by other Sisyphus instances.
+/// Response for the peer protocol used by other Noema instances.
 #[derive(Serialize)]
 pub struct PeerSkillListResponse {
     pub skills: Vec<sisyphus_sop_model::skill::SkillMetadata>,

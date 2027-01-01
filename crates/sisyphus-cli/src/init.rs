@@ -14,7 +14,7 @@ pub fn run_list() -> Result<()> {
 pub fn run_generate(template_name: &str, name: &str, dir: &std::path::Path) -> Result<()> {
     let template = crate::tools::TemplateType::from_str_opt(template_name).ok_or_else(|| {
         anyhow::anyhow!(
-            "Unknown template '{}'. Use 'sisyphus init list' to see available templates.",
+            "Unknown template '{}'. Use 'noema init list' to see available templates.",
             template_name
         )
     })?;

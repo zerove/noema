@@ -30,7 +30,7 @@ pub(crate) fn page_shell(title: &str, nav_active: &str, body: &str) -> String {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title} — Sisyphus</title>
+<title>{title} — Noema</title>
 <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 <script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
 <style>
@@ -81,7 +81,7 @@ textarea {{ resize:vertical; min-height:60px; font-family:monospace; }}
 </head>
 <body>
 <nav>
-<div class="brand">&#9889; Sisyphus</div>
+<div class="brand">&#9889; Noema</div>
 {nav_html}
 </nav>
 <main>

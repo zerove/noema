@@ -1,4 +1,4 @@
-//! Shared error types for Sisyphus.
+//! Shared error types for Noema.
 
 pub mod errors;
 pub mod sandbox_error;

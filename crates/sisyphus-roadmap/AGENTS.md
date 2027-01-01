@@ -1,4 +1,4 @@
-# Sisyphus Roadmap Agent Knowledge Base
+# Noema Roadmap Agent Knowledge Base
 
 ## OVERVIEW
 Strategic planning and governance: RoadmapManager, milestone tracking, autonomous goal generation, resource optimization.

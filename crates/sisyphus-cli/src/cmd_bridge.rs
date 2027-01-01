@@ -235,7 +235,7 @@ pub enum McpCommands {
         // `resolve_client` 给出明确报错。
         connect: Vec<String>,
     },
-    /// 启动通过 stdio 暴露 Sisyphus 代理工具的 MCP 服务器
+    /// 启动通过 stdio 暴露 Noema 代理工具的 MCP 服务器
     Serve,
     /// 列出 MCP 服务器暴露的资源
     Resources {
@@ -369,7 +369,7 @@ mod workspace_command_parse_tests {
     use clap::Parser;
 
     fn parse(args: &[&str]) -> Commands {
-        let full: Vec<&str> = std::iter::once("sisyphus").chain(args.iter().copied()).collect();
+        let full: Vec<&str> = std::iter::once("noema").chain(args.iter().copied()).collect();
         Cli::try_parse_from(full)
             .expect("workspace command should parse")
             .command
@@ -433,7 +433,7 @@ mod workspace_command_parse_tests {
 
     #[test]
     fn test_workspace_commands_reject_missing_id() {
-        assert!(Cli::try_parse_from(["sisyphus", "workspace", "switch"]).is_err());
-        assert!(Cli::try_parse_from(["sisyphus", "workspace", "delete"]).is_err());
+        assert!(Cli::try_parse_from(["noema", "workspace", "switch"]).is_err());
+        assert!(Cli::try_parse_from(["noema", "workspace", "delete"]).is_err());
     }
 }

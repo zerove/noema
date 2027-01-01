@@ -11,7 +11,7 @@
 //! ## 用法
 //!
 //! ```no_run
-//! use sisyphus_tools_llm::http_client::{SharedHttpClient, SharedHttpClientConfig};
+//! use sisyphus_tools_http::{SharedHttpClient, SharedHttpClientConfig};
 //! use std::sync::Arc;
 //! use std::time::Duration;
 //!
@@ -109,7 +109,7 @@ impl Default for SharedHttpClientConfig {
             tcp_keepalive: Duration::from_secs(60),
             pool_max_per_host: 16,
             redirect_limit: 3,
-            user_agent: format!("Sisyphus/{}", env!("CARGO_PKG_VERSION")),
+            user_agent: format!("Noema/{}", env!("CARGO_PKG_VERSION")),
             gzip: true,
             tls_roots: TlsRoots::Webpki,
             retry: RetryPolicy::Disabled,
@@ -493,7 +493,7 @@ mod tests {
         assert!(cfg.pool_idle_timeout > Duration::from_secs(0));
         assert!(cfg.pool_max_per_host > 0);
         assert!(cfg.redirect_limit <= 10);
-        assert!(cfg.user_agent.starts_with("Sisyphus/"));
+        assert!(cfg.user_agent.starts_with("Noema/"));
         // TLS 默认值应为 Webpki（生产首选）
         assert_eq!(cfg.tls_roots, TlsRoots::Webpki);
     }

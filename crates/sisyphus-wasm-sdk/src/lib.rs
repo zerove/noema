@@ -1,7 +1,7 @@
-//! Sisyphus WASM SDK - Tool development interface for WASM-based SOP nodes.
+//! Noema WASM SDK - Tool development interface for WASM-based SOP nodes.
 //!
 //! This crate provides the types and registration mechanism for tools that
-//! run inside the Sisyphus WASM sandbox. Tool authors implement [`SisyphusTool`]
+//! run inside the Noema WASM sandbox. Tool authors implement [`SisyphusTool`]
 //! and register their tools via [`register_tool`] so the runtime can discover
 //! and execute them.
 

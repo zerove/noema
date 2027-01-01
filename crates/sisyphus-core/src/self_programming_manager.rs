@@ -1,4 +1,4 @@
-//! Sisyphus 自编程循环的编排器。
+//! Noema 自编程循环的编排器。
 //!
 //! ## 能力
 //! - **工具缺口解决**：生成 → 真实编译 → 静态/语义验证 → 行为探针 → 部署 → 回归 → 注册
@@ -756,7 +756,7 @@ impl SelfProgrammingManager {
     // 技能注册
     // ---------------------------------------------------------------
 
-    /// 自动将已部署工具注册为 Sisyphus 技能。
+    /// 自动将已部署工具注册为 Noema 技能。
     /// 创建 SkillBundle 并通过 SkillStore 安装。
     pub async fn register_skill(&self, gap: &ToolGap, quality: &QualityReport) {
         info!(

@@ -1,4 +1,4 @@
-//! Structured storage for Sisyphus SOPs.
+//! Structured storage for Noema SOPs.
 //! Handles the relational mapping of SOPs, their nodes, and their topology.
 
 use anyhow::{Context, Result};

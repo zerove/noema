@@ -1,4 +1,4 @@
-//! Source Control Management tools for the Sisyphus tool ecosystem.
+//! Source Control Management tools for the Noema tool ecosystem.
 //!
 //! Provides git operations, GitHub integration, hashline tracking, and patch management.
 

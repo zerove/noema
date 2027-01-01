@@ -1,6 +1,6 @@
 # sisyphus-wasm-sdk — WASM 工具 SDK
 
-WASM SDK 提供开发在 Sisyphus WASM 沙箱内运行的工具的接口。工具作者实现 `SisyphusTool` trait 并注册工具以供运行时发现。
+WASM SDK 提供开发在 Noema WASM 沙箱内运行的工具的接口。工具作者实现 `SisyphusTool` trait 并注册工具以供运行时发现。
 
 ## 核心类型
 

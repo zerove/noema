@@ -1,4 +1,4 @@
-//! Sisyphus Types — 共享类型与核心 trait 定义。
+//! Noema Types — 共享类型与核心 trait 定义。
 //!
 //! 定义 ExecutionContext、SOPGraph、ToolExecutor 等核心类型，
 //! 以及错误类型与跨 crate 通用 trait。配置类型位于 `sisyphus-config`，

@@ -266,7 +266,7 @@ const COMMAND_PALETTE: &[CmdPalEntry] = &[
     },
     CmdPalEntry {
         label: "Exit",
-        desc: "Exit Sisyphus",
+        desc: "Exit Noema",
         command: "exit",
         shortcut: "Ctrl+Q",
     },
@@ -602,8 +602,7 @@ impl App {
                 "Try Ctrl+U/W/A/E for input editing".into(),
             ],
             log: vec![LogEntry::Info(
-                "Sisyphus — Ctrl+K: Palette | /help: shortcuts | Type / in input for commands"
-                    .into(),
+                "Noema — Ctrl+K: Palette | /help: shortcuts | Type / in input for commands".into(),
             )],
             scroll: 0,
             history: Vec::new(),

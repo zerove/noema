@@ -6,7 +6,7 @@ publish = false
 repository.workspace = true
 authors.workspace = true
 license = "MIT"
-description = "Sisyphus governance audit tools — native Rust reimplementation of Python audit scripts"
+description = "Noema governance audit tools — native Rust reimplementation of Python audit scripts"
 
 [dependencies]
 # Shared dependencies matching workspace versions

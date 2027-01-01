@@ -1,4 +1,4 @@
-name: Sisyphus PR Review
+name: Noema PR Review
 
 on:
   pull_request:
@@ -43,7 +43,7 @@ jobs:
           git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
           echo "diff_lines=$(wc -l < /tmp/pr.diff)" >> $GITHUB_OUTPUT
 
-      - name: Run Sisyphus PR review
+      - name: Run Noema PR review
         id: sisyphus_review
         env:
           SISYPHUS_CI: "1"
@@ -64,5 +64,5 @@ jobs:
             await github.rest.issues.createComment({
               ...context.repo,
               issue_number: context.issue.number,
-              body: `## Sisyphus PR Review\n\n${reviewBody}`
+              body: `## Noema PR Review\n\n${reviewBody}`
             });

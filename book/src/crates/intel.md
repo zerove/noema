@@ -1,6 +1,6 @@
 # sisyphus-intel — 认知与模拟
 
-Sisyphus 的"大脑" — 四项核心认知能力：**流程合成**（flow synthesis）、**模拟**（simulation）、**反思**（reflection）与**演进**（evolution）。
+Noema 的"大脑" — 四项核心认知能力：**流程合成**（flow synthesis）、**模拟**（simulation）、**反思**（reflection）与**演进**（evolution）。
 
 ## 四个认知 traits
 

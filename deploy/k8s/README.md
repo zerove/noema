@@ -1,4 +1,4 @@
-# ── Sisyphus Bridge 部署到 Kubernetes ───────────────────────────────
+# ── Noema Bridge 部署到 Kubernetes ──────────────────────────────────
 # 部署步骤：
 #   1. 构建并推送镜像：
 #      docker build -t ghcr.io/zerove/sisyphus-bridge:v0.x.0 .

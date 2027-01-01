@@ -1,6 +1,6 @@
 [Unit]
-Description=Sisyphus WASM Sandbox Daemon
-Documentation=https://github.com/sisyphus/sisyphus
+Description=Noema WASM Sandbox Daemon
+Documentation=https://github.com/zerove/noema
 After=network.target
 StartLimitIntervalSec=0
 

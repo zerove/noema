@@ -148,7 +148,7 @@ pub enum Commands {
     Mcp(McpCommands),
 
     // ── 引擎 ──────────────────────────────────────────
-    ///通过 gRPC 桥接与 Sisyphus 认知引擎交互
+    ///通过 gRPC 桥接与 Noema 认知引擎交互
     #[command(subcommand)]
     Sop(SopCommands),
     ///插件管理（列出、加载、监视、卸载）
@@ -267,7 +267,7 @@ pub enum Commands {
         ///输出机器可读 JSON
         #[arg(long = "json")]
         json: bool,
-        ///把本次执行落成一条任务级质量记录（T4.1，供 `sisyphus metrics quality` 聚合）
+        ///把本次执行落成一条任务级质量记录（T4.1，供 `noema metrics quality` 聚合）
         #[arg(long = "record")]
         record: Option<PathBuf>,
         ///工作目录（默认：当前目录）

@@ -1,6 +1,6 @@
-# OpenCodePro 单机客户端自编程实战 Cookbook
+# Noema 单机客户端自编程实战 Cookbook
 
-本 Cookbook 提供单机环境下的端到端自编程（Self-Programming）实战案例，演示 Sisyphus 如何在本地识别工具缺口、自主生成代码、编译、测试并注册为可用技能。
+本 Cookbook 提供单机环境下的端到端自编程（Self-Programming）实战案例，演示 Noema 如何在本地识别工具缺口、自主生成代码、编译、测试并注册为可用技能。
 
 ---
 

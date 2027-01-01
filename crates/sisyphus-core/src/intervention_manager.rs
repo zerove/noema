@@ -1,4 +1,4 @@
-//! Sisyphus 的人在回路（human-in-the-loop）干预管理。
+//! Noema 的人在回路（human-in-the-loop）干预管理。
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

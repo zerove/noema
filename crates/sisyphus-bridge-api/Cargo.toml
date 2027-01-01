@@ -6,7 +6,7 @@ edition = "2021"
 repository.workspace = true
 authors.workspace = true
 license = "MIT"
-description = "Shared gRPC types, client wrapper, and server trait for the Sisyphus Bridge protocol"
+description = "Shared gRPC types, client wrapper, and server trait for the Noema Bridge protocol"
 
 [dependencies]
 metrics = "0.24"

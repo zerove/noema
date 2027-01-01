@@ -2,7 +2,7 @@
 # T3.3：TUI 首帧 PTY 测量（进程启动 → 首帧可见的端到端耗时）。
 #
 # 用法: ./scripts/measure-tui-first-frame.sh [bin] [samples]
-#   bin      TUI 二进制路径（默认 ./target/debug/sisyphus）
+#   bin      TUI 二进制路径（默认 ./target/debug/noema）
 #   samples  采样次数（默认 3）
 #
 # 输出: docs/benchmarks/tui-first-frame/<YYYY-MM-DD>-<commit>.json
@@ -14,7 +14,7 @@ usage() {
 Usage: scripts/measure-tui-first-frame.sh [bin] [samples]
 
 Measures TUI time-to-first-frame in a pseudo-terminal (headless).
-Default bin: ./target/debug/sisyphus   Default samples: 3
+Default bin: ./target/debug/noema   Default samples: 3
 EOF
 }
 
@@ -23,7 +23,7 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
-BIN="${1:-./target/debug/sisyphus}"
+BIN="${1:-./target/debug/noema}"
 SAMPLES="${2:-3}"
 DATA_DIR="${DATA_DIR:-/tmp/opencode/tui-first-frame-data}"
 

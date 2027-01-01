@@ -34,7 +34,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLI="$REPO_ROOT/target/debug/sisyphus"
+CLI="$REPO_ROOT/target/debug/noema"
 MODEL="qwen2.5-coder:3b"
 UPSTREAM="http://127.0.0.1:11434/v1/chat/completions"
 TIMEOUT_SECS=900

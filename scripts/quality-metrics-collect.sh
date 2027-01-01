@@ -7,8 +7,8 @@
 #     未运行时记 null（不伪造）。指标名以 /api/metrics 实际 exposition 为准
 #     （旧文档里的 sisyphus_llm_requests_total / sisyphus_llm_tokens_total 并不存在）。
 #   - 任务级指标（成功率/修复率/回归率/单任务耗时/token 成本）：由
-#     `sisyphus metrics quality` 从任务记录目录聚合（记录由
-#     `sisyphus verify --record <path>` 或 `sisyphus dev --record <path>` 产生）；
+#     `noema metrics quality` 从任务记录目录聚合（记录由
+#     `noema verify --record <path>` 或 `noema dev --record <path>` 产生）；
 #     无记录时各比率为 null（不伪造 0）
 set -euo pipefail
 
@@ -24,7 +24,7 @@ Args:
 
 Env:
   BRIDGE_HTTP=http://127.0.0.1:15291   # bridge 未运行时采集为 unavailable
-  SISYPHUS_BIN=./target/debug/sisyphus  # 用于聚合任务记录的 CLI
+  SISYPHUS_BIN=./target/debug/noema  # 用于聚合任务记录的 CLI
 EOF
 }
 
@@ -35,7 +35,7 @@ fi
 
 RECORDS_DIR="${1:-docs/benchmarks/quality-metrics/records}"
 BRIDGE_HTTP="${BRIDGE_HTTP:-http://127.0.0.1:15291}"
-SISYPHUS_BIN="${SISYPHUS_BIN:-./target/debug/sisyphus}"
+SISYPHUS_BIN="${SISYPHUS_BIN:-./target/debug/noema}"
 COMMIT="$(git rev-parse --short HEAD)"
 STAMP="$(date -u +%Y-%m-%d)"
 OUT_DIR="docs/benchmarks/quality-metrics"

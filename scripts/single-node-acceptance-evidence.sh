@@ -60,7 +60,7 @@ write_if_missing "$DIR/meta.md" <<EOF
 - operator: 
 - environment: 
 - rustc/cargo: 
-- binaries (sisyphus/sisyphus-bridge): 
+- binaries (noema/sisyphus-bridge):
 - config (bridge/http/cluster/llm, 脱敏): 
 
 ## 备注

@@ -1,4 +1,4 @@
-// Sisyphus TypeScript SDK — REST API 客户端
+// Noema TypeScript SDK — REST API 客户端
 //
 // 端点契约以 `crates/sisyphus-bridge/src/http/` 为准。特别注意：
 //   POST /api/execute      → 工具执行（tool_id / args_json）
@@ -97,8 +97,8 @@ export class SisyphusClient {
           }
         }
         const message = hint
-          ? `Sisyphus API error ${resp.status}: ${errMsg} (hint: ${hint})`
-          : `Sisyphus API error ${resp.status}: ${errMsg}`;
+          ? `Noema API error ${resp.status}: ${errMsg} (hint: ${hint})`
+          : `Noema API error ${resp.status}: ${errMsg}`;
         throw new SisyphusApiError(resp.status, message, hint, parsed ?? text);
       }
 

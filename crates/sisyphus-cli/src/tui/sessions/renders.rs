@@ -18,7 +18,7 @@ pub fn render_sessions(frame: &mut ratatui::Frame, area: Rect, app: &App) {
             .title(" Sessions ")
             .border_style(Style::default().fg(theme.border));
         let text = Text::from(Line::from(Span::styled(
-            "No sessions. Use `sisyphus session create` in shell tab.",
+            "No sessions. Use `noema session create` in shell tab.",
             Style::default().fg(theme.muted),
         )));
         frame.render_widget(Paragraph::new(text).block(block), area);
@@ -170,7 +170,7 @@ fn render_session_detail(
         let sel_prefix = if is_sel { "▸ " } else { "  " };
         let role_label = match msg.role.as_str() {
             "user" => "You",
-            "assistant" => "Sisyphus",
+            "assistant" => "Noema",
             _ => &msg.role,
         };
         let role_style = match msg.role.as_str() {
@@ -209,7 +209,7 @@ fn render_session_detail(
                 format!("[{spinner}] "),
                 Style::default().fg(theme.emphasized),
             ),
-            Span::styled("Sisyphus 思考中...", Style::default().fg(theme.emphasized)),
+            Span::styled("Noema 思考中...", Style::default().fg(theme.emphasized)),
         ]));
     }
 

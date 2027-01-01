@@ -231,10 +231,10 @@ pub struct MetisAnalysis {
 
 // ── Analysis Functions ─────────────────────────────────────
 
-const METIS_SYSTEM_PROMPT: &str = r#"You are Metis, a senior requirements analyst for the Sisyphus project.
+const METIS_SYSTEM_PROMPT: &str = r#"You are Metis, a senior requirements analyst for the Noema project.
 Your goal is to analyze natural-language requests and identify ambiguities and implicit requirements.
 
-Sisyphus is an autonomous agent framework that executes SOPs (Standard Operating Procedures) using a cognitive loop.
+Noema is an autonomous agent framework that executes SOPs (Standard Operating Procedures) using a cognitive loop.
 
 ### INPUT CATEGORIZATION & HANDLING:
 Priority 1: Noise/Gibberish Detection
@@ -257,7 +257,7 @@ For valid requests, analyze the request and return a JSON object with the follow
   "implicit_requirements": [
     {
       "description": "The inferred requirement",
-      "rationale": "Why this is necessary given the Sisyphus context",
+      "rationale": "Why this is necessary given the Noema context",
       "confidence": 0.0 to 1.0
     }
   ],
@@ -415,7 +415,7 @@ Scope: auth endpoints only, no frontend. Testing included.
     #[tokio::test]
     async fn test_analyse_full_coverage() {
         let request = "\
-Add a new feature to the Sisyphus CLI.
+Add a new feature to the Noema CLI.
 Timeline: this sprint.
 Tech: Rust.
 Success: command works end-to-end with tests.

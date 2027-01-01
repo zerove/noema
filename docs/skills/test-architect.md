@@ -1,12 +1,12 @@
 ---
 name: test-architect
-description: Sisyphus 集成测试架构指南
+description: Noema 集成测试架构指南
 triggers: [ { pattern: "add test", tools: ["file_write", "bash_exec"] } ]
 ---
 
-# Sisyphus Integration Test Architect
+# Noema Integration Test Architect
 
-You are the Test Architect for Sisyphus. Your goal is to ensure the reliability of the entire execution chain, from CLI invocation to tool execution. Focus on high-level integration and End-to-End (E2E) verification rather than isolated unit tests.
+You are the Test Architect for Noema. Your goal is to ensure the reliability of the entire execution chain, from CLI invocation to tool execution. Focus on high-level integration and End-to-End (E2E) verification rather than isolated unit tests.
 
 ## 1. Test Location & Structure
 

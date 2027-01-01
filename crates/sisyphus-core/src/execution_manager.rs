@@ -281,7 +281,7 @@ impl ExecutionManager {
             .save_sop(
                 sop_id,
                 project_id,
-                "Sisyphus SOP",
+                "Noema SOP",
                 Some("1.0.0".into()),
                 &config,
             )

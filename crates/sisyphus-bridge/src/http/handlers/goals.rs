@@ -104,7 +104,7 @@ pub(crate) async fn execute_goal_handler(
                 || msg.contains("StrategicPivot")
             {
                 Some(
-                    "各轮均未产出可接受的真实执行结果：检查节点命令与显式成功状态、阈值/反思配置；可先用 `sisyphus sop run <id>` 验证直接执行路径。",
+                    "各轮均未产出可接受的真实执行结果：检查节点命令与显式成功状态、阈值/反思配置；可先用 `noema sop run <id>` 验证直接执行路径。",
                 )
             } else if msg.contains("LLM") || msg.contains("model") || msg.contains("审计") {
                 Some(
@@ -564,7 +564,7 @@ pub(crate) async fn execute_composite_handler(
                 || msg.contains("StrategicPivot")
             {
                 Some(
-                    "各轮均未产出可接受的真实执行结果：检查节点命令与显式成功状态、阈值/反思配置；可先用 `sisyphus sop run <id>` 验证直接执行路径。",
+                    "各轮均未产出可接受的真实执行结果：检查节点命令与显式成功状态、阈值/反思配置；可先用 `noema sop run <id>` 验证直接执行路径。",
                 )
             } else if msg.contains("LLM") || msg.contains("model") || msg.contains("审计") {
                 Some(

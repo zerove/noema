@@ -1,4 +1,4 @@
-//! REST API for Sisyphus Bridge (axum HTTP layer alongside gRPC).
+//! REST API for Noema Bridge (axum HTTP layer alongside gRPC).
 use async_trait::async_trait;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -32,7 +32,7 @@ pub(crate) struct McpServerCatalog {
     pub prompts: Vec<sisyphus_tools_mcp::mcp::McpPrompt>,
 }
 
-/// My Sisyphus Bridge.
+/// My Noema Bridge.
 pub struct MySisyphusBridge {
     pub(crate) kernel: Arc<SisyphusKernel>,
     pub(crate) event_bus: tokio::sync::broadcast::Sender<sisyphus_bridge_api::BridgeEvent>,

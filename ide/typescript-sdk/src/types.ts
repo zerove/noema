@@ -1,4 +1,4 @@
-// Sisyphus TypeScript SDK — 类型定义
+// Noema TypeScript SDK — 类型定义
 //
 // 所有类型与 `crates/sisyphus-bridge/src/http/types.rs` 的服务端结构保持
 // 一一对应。新增服务端字段不会破坏解码（TS 侧为结构化子集），但字段名
@@ -277,7 +277,7 @@ export interface ControlLease {
 
 /** SDK 配置 */
 export interface SisyphusConfig {
-  /** Sisyphus REST API 基础 URL (默认: http://localhost:8080) */
+  /** Noema REST API 基础 URL (默认: http://localhost:8080) */
   baseUrl?: string;
   /** 请求超时（毫秒）(默认: 30000) */
   timeoutMs?: number;

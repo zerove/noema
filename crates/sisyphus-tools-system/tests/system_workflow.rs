@@ -13,7 +13,7 @@ async fn test_system_integration_workflow() {
     let file3_path = sub_dir.join("main.rs");
 
     // 2. File Operations: Write files
-    file::write(&file1_path, "Hello Sisyphus!\n").expect("failed to write file1");
+    file::write(&file1_path, "Hello Noema!\n").expect("failed to write file1");
     file::write(&file2_path, "Welcome to the cognitive engine.\n").expect("failed to write file2");
     file::write(&file3_path, "fn main() {\n    println!(\"hello\");\n}\n")
         .expect("failed to write file3");
@@ -25,12 +25,12 @@ async fn test_system_integration_workflow() {
     assert!(txt_files.iter().any(|p| p.ends_with("world.txt")));
 
     // 4. Explore: Grep
-    let matches = file::grep("Sisyphus", root, None).expect("grep failed");
+    let matches = file::grep("Noema", root, None).expect("grep failed");
     assert_eq!(matches.len(), 1);
-    assert!(matches[0].content.contains("Hello Sisyphus!"));
+    assert!(matches[0].content.contains("Hello Noema!"));
 
     // 5. File Operations: Edit
-    file::edit(&file1_path, "Sisyphus", "Jcode").expect("edit failed");
+    file::edit(&file1_path, "Noema", "Jcode").expect("edit failed");
     let content = file::read(&file1_path).expect("read failed");
     assert_eq!(content, "Hello Jcode!\n");
 

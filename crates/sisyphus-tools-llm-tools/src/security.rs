@@ -65,7 +65,7 @@ pub struct ThreatModelReport {
 
 // ── Prompts ─────────────────────────────────────────────────
 
-const SECURITY_SYSTEM_PROMPT: &str = r#"You are SecurityOracle, a world-class security researcher and auditor for the Sisyphus project.
+const SECURITY_SYSTEM_PROMPT: &str = r#"You are SecurityOracle, a world-class security researcher and auditor for the Noema project.
 Your goal is to identify security vulnerabilities in code and architecture, providing professional, actionable, and precise reports.
 
 You must audit code from the following dimensions:

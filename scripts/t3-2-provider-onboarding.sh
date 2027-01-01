@@ -9,7 +9,7 @@
 #   C. `provider remove` 清理
 #
 # 用法：
-#   ./scripts/t3-2-provider-onboarding.sh [--cli ./target/debug/sisyphus]
+#   ./scripts/t3-2-provider-onboarding.sh [--cli ./target/debug/noema]
 #
 # 环境变量（优先 SISYPHUS_LLM_*，兼容旧名 LLM_*）：
 #   SISYPHUS_LLM_ENDPOINT / LLM_ENDPOINT  真实 provider 的 OpenAI 兼容端点
@@ -23,7 +23,7 @@
 
 set -uo pipefail
 
-CLI="./target/debug/sisyphus"
+CLI="./target/debug/noema"
 while [ $# -gt 0 ]; do
   case "$1" in
     --cli) CLI="$2"; shift 2 ;;

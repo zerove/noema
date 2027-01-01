@@ -1,8 +1,8 @@
 [book]
-authors = ["Sisyphus Team"]
+authors = ["Noema Team"]
 language = "en"
 src = "src"
-title = "Sisyphus Documentation"
+title = "Noema Documentation"
 
 [build]
 build-dir = "book"

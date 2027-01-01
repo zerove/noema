@@ -65,11 +65,11 @@ pub struct Config {
     #[serde(default)]
     pub jwt: JwtConfig,
 
-    /// Development loop defaults (`sisyphus dev` / TUI `/dev`).
+    /// Development loop defaults (`noema dev` / TUI `/dev`).
     #[serde(default)]
     pub dev: DevConfig,
 
-    /// Parallel team run defaults (`sisyphus team run`, M3.2).
+    /// Parallel team run defaults (`noema team run`, M3.2).
     #[serde(default)]
     pub team: TeamRunConfig,
 

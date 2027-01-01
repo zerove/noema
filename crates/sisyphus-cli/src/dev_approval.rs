@@ -1,4 +1,4 @@
-//! CLI 侧 `sisyphus dev` 的审批闸（T2.2 一致性）。
+//! CLI 侧 `noema dev` 的审批闸（T2.2 一致性）。
 //!
 //! TUI 的 dev 路径通过 `DevAskApprover` 走统一权限体系；**CLI 的 `dev` 此前
 //! 完全没有 approver** —— 计划里的 `RunCommand`（任意 shell）直接执行，既不

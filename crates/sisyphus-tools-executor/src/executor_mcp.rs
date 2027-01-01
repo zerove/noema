@@ -39,7 +39,7 @@ impl MCPToolExecutor {
     /// Runs the MCP `initialize` handshake automatically.
     pub async fn from_transport(transport: Box<dyn McpTransport>) -> ToolResult<Self> {
         let mut client = McpClient::new(transport);
-        client.initialize("sisyphus", "0.1.0").await?;
+        client.initialize("noema", "0.1.0").await?;
         Ok(Self {
             client: tokio::sync::Mutex::new(client),
             tool_map: HashMap::new(),

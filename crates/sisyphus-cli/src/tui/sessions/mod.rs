@@ -227,7 +227,7 @@ pub fn handle_sessions_key(key: KeyEvent, app: &mut App) {
                         for msg in &detail.messages {
                             let role = match msg.role.as_str() {
                                 "user" => "You",
-                                "assistant" => "Sisyphus",
+                                "assistant" => "Noema",
                                 r => r,
                             };
                             all_text.push_str(&format!(

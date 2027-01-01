@@ -1,4 +1,4 @@
-# Sisyphus Mem Agent Knowledge Base
+# Noema Mem Agent Knowledge Base
 
 ## OVERVIEW
 Tiered storage layer: L1 (LRU in-memory cache) + L2 (SQLite persistent store) with snapshot/restore.

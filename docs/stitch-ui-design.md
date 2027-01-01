@@ -1,7 +1,7 @@
-# Sisyphus Cognitive Engine — Stitch AI UI Design Spec
+# Noema Cognitive Engine — Stitch AI UI Design Spec
 
 ## 1. Project Metadata
-- **Project Name:** Sisyphus & Stitch Cognitive TUI & Web Dashboard
+- **Project Name:** Noema & Stitch Cognitive TUI & Web Dashboard
 - **Target Platform:** Web (Axum + HTMX + SSE) & Terminal (Ratatui)
 - **Primary Color Palette:**
   - Background: `#0A0E17` (Deep Obsidian)

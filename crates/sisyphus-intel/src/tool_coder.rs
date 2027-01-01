@@ -1,4 +1,4 @@
-//! Sisyphus 的自主工具编码代理。
+//! Noema 的自主工具编码代理。
 
 use sisyphus_tool_spec::ToolSpec;
 use sisyphus_tools_llm_contract::LlmClient;
@@ -25,7 +25,7 @@ impl ToolCoder {
         feedback: Option<String>,
     ) -> Result<String, crate::IntelError> {
         let prompt = format!(
-            "You are a Senior Rust Engineer writing a WebAssembly tool for the Sisyphus \
+            "You are a Senior Rust Engineer writing a WebAssembly tool for the Noema \
              cognitive engine.\n\n\
              SPECIFICATION\n\
              ID: {}\n\
@@ -69,7 +69,7 @@ impl ToolCoder {
             .llm_client
             .chat(
                 "You are a Senior Rust Engineer specializing in WebAssembly (WASM) for the \
-                 Sisyphus cognitive engine.",
+                 Noema cognitive engine.",
                 &prompt,
                 false,
             )

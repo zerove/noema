@@ -1,7 +1,7 @@
 //! Integration tests for sisyphus-types Config I/O.
 //!
 //! Exercises the critical `from_file` -> `apply_env_overrides` -> `validate`
-//! -> `save_to_file` round-trip used by every Sisyphus entry point (CLI,
+//! -> `save_to_file` round-trip used by every Noema entry point (CLI,
 //! bridge, daemon). Lives in `tests/` so the public API is exercised exactly
 //! as an external consumer would.
 

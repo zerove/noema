@@ -1,6 +1,6 @@
 # sisyphus-metrics — 可观测性
 
-所有 Sisyphus 操作的 Prometheus 指标 + `tracing` 结构化日志。
+所有 Noema 操作的 Prometheus 指标 + `tracing` 结构化日志。
 
 ## 初始化
 

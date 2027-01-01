@@ -13,7 +13,7 @@ pub struct IntentGate;
 impl IntentGate {
     pub async fn analyze(goal: &str, llm: &Arc<dyn sisyphus_llm_traits::LlmClient>) -> WorkMode {
         let prompt = format!(
-            "You are the Intent Gate of Sisyphus, a high-rigor AI orchestration engine. 
+            "You are the Intent Gate of Noema, a high-rigor AI orchestration engine.
             Your task is to classify the user's goal into one of two execution modes: 'Standard' or 'UltraWork'.
 
             ### Criteria for 'UltraWork' (High-Rigor Mode):

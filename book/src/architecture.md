@@ -1,6 +1,6 @@
 # 架构总览
 
-Sisyphus 以 **Rust 工作区** 组织，包含 **35 个成员**：`crates/` 下的 **33 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate），加上 `webui` 和 `evals`，每个成员负责一个明确的关注点：
+Noema 以 **Rust 工作区** 组织，包含 **35 个成员**：`crates/` 下的 **33 个 crate**（含 14 个 `sisyphus-tools-*` 子 crate），加上 `webui` 和 `evals`，每个成员负责一个明确的关注点：
 
 - `sisyphus-bridge` — 入口点（HTTP/gRPC/REST API；独立 sisyphus-api 已归档至 ide/api）
 - `sisyphus-core` — 内核：DAG 执行器、编排、认知循环
@@ -129,33 +129,33 @@ Bridge 启动时生成 `sisyphus-sandboxd` 作为受管子进程，优雅关闭�
 ## 架构决策记录
 
 重要的架构决策以 ADR 形式记录在 `docs/adr/`。完整索引（含状态、日期、编号说明
-与反熵链路阅读顺序）见 [`docs/adr/README.md`](https://github.com/zerove/opencodepro/blob/master/docs/adr/README.md)。
+与反熵链路阅读顺序）见 [`docs/adr/README.md`](https://github.com/zerove/noema/blob/master/docs/adr/README.md)。
 
 | ADR | 标题 | 状态 |
 |-----|-------|--------|
-| [002](https://github.com/zerove/opencodepro/blob/master/docs/adr/002-phase-3b-agent-team-architecture.md) | 阶段 3b 多代理团队架构 | 提案 |
-| [003](https://github.com/zerove/opencodepro/blob/master/docs/adr/003-modular-restructure.md) | 单体到模块化重构 | 已接受 |
-| [004](https://github.com/zerove/opencodepro/blob/master/docs/adr/004-workspace-isolation.md) | 多租户工作区隔离 | 已接受 |
-| [005](https://github.com/zerove/opencodepro/blob/master/docs/adr/005-sandboxd-daemon-architecture.md) | Sandboxd 守护进程架构 | 已接受 |
-| [0005](https://github.com/zerove/opencodepro/blob/master/docs/adr/0005-cognitive-loop-v2.md) | 认知循环 v2（自适应深度 / 分支评估 / 异常检测） | 已修订（分支预测器已移除） |
-| [006](https://github.com/zerove/opencodepro/blob/master/docs/adr/006-configuration-system.md) | 配置系统 | 已接受 |
-| [007](https://github.com/zerove/opencodepro/blob/master/docs/adr/007-production-grade-standards.md) | 最终产品开发标准 | 已接受 |
-| [008](https://github.com/zerove/opencodepro/blob/master/docs/adr/008-shared-http-client.md) | 生产级共享 HTTP 客户端 | 已接受 |
-| [009](https://github.com/zerove/opencodepro/blob/master/docs/adr/009-distributed-v2-architecture.md) | 分布式 v2 架构（peer 协议 + CRDT + 共识） | 已实施 |
-| [010](https://github.com/zerove/opencodepro/blob/master/docs/adr/010-experience-anti-entropy.md) | 跨节点经验的反熵补偿 | 已实施 |
-| [011](https://github.com/zerove/opencodepro/blob/master/docs/adr/011-lagged-catchup-and-digest-holes.md) | 广播 Lagged 的闭合与摘要空洞 | 已实施 |
-| [012](https://github.com/zerove/opencodepro/blob/master/docs/adr/012-keyset-pagination-cursor.md) | 反熵分页改用主键游标 | 已接受 |
-| [013](https://github.com/zerove/opencodepro/blob/master/docs/adr/013-reuse-catchup-receiver-across-reconnect.md) | 补齐信号跨重连复用接收器 | 已实施 |
-| [014](https://github.com/zerove/opencodepro/blob/master/docs/adr/014-break-core-tools-dependency.md) | 解除 core 对 tools-\* 的反向依赖 | 已接受 |
-| [015](https://github.com/zerove/opencodepro/blob/master/docs/adr/015-reverse-anti-entropy-pull.md) | 反向反熵拉取（服务端流建立后主动拉 dialer） | 已实施 |
-| [016](https://github.com/zerove/opencodepro/blob/master/docs/adr/016-federated-experience-aggregation.md) | 联邦经验聚合（入站经验质量门槛） | 已实施 |
-| [017](https://github.com/zerove/opencodepro/blob/master/docs/adr/017-strategy-weights-consensus.md) | 集群策略权重同步（快照 + generation） | 已实施 |
-| [018](https://github.com/zerove/opencodepro/blob/master/docs/adr/018-multi-instance-coordination-and-experience-aggregation.md) | 多实例协调与经验聚合范围（v0.4.x 收口） | 已接受 |
-| [019](https://github.com/zerove/opencodepro/blob/master/docs/adr/019-cluster-consensus-control-plane.md) | ClusterConsensus 控制面准入条件 | 已取代（2026-12-16 减法删除分布式控制面） |
-| [020](https://github.com/zerove/opencodepro/blob/master/docs/adr/020-cluster-control-plane-rest-scheduler-integration.md) | Cluster control plane — REST 写入 / scheduler lease 集成 | 已取代（同上） |
-| [021](https://github.com/zerove/opencodepro/blob/master/docs/adr/021-quality-gate-degradation-audit.md) | 质量门禁退化审计 | 已接受 |
-| [022](https://github.com/zerove/opencodepro/blob/master/docs/adr/022-cognitive-loop-v3-problem-statement.md) | 认知循环 v3 问题陈述与分阶段决策 | 已接受（分阶段决策） |
-| [023](https://github.com/zerove/opencodepro/blob/master/docs/adr/023-sop-mutation-governance.md) | SOP Mutation — 失败模式驱动的候选突变与治理门禁 | 提案（设计稿，未实现） |
+| [002](https://github.com/zerove/noema/blob/master/docs/adr/002-phase-3b-agent-team-architecture.md) | 阶段 3b 多代理团队架构 | 提案 |
+| [003](https://github.com/zerove/noema/blob/master/docs/adr/003-modular-restructure.md) | 单体到模块化重构 | 已接受 |
+| [004](https://github.com/zerove/noema/blob/master/docs/adr/004-workspace-isolation.md) | 多租户工作区隔离 | 已接受 |
+| [005](https://github.com/zerove/noema/blob/master/docs/adr/005-sandboxd-daemon-architecture.md) | Sandboxd 守护进程架构 | 已接受 |
+| [0005](https://github.com/zerove/noema/blob/master/docs/adr/0005-cognitive-loop-v2.md) | 认知循环 v2（自适应深度 / 分支评估 / 异常检测） | 已修订（分支预测器已移除） |
+| [006](https://github.com/zerove/noema/blob/master/docs/adr/006-configuration-system.md) | 配置系统 | 已接受 |
+| [007](https://github.com/zerove/noema/blob/master/docs/adr/007-production-grade-standards.md) | 最终产品开发标准 | 已接受 |
+| [008](https://github.com/zerove/noema/blob/master/docs/adr/008-shared-http-client.md) | 生产级共享 HTTP 客户端 | 已接受 |
+| [009](https://github.com/zerove/noema/blob/master/docs/adr/009-distributed-v2-architecture.md) | 分布式 v2 架构（peer 协议 + CRDT + 共识） | 已实施 |
+| [010](https://github.com/zerove/noema/blob/master/docs/adr/010-experience-anti-entropy.md) | 跨节点经验的反熵补偿 | 已实施 |
+| [011](https://github.com/zerove/noema/blob/master/docs/adr/011-lagged-catchup-and-digest-holes.md) | 广播 Lagged 的闭合与摘要空洞 | 已实施 |
+| [012](https://github.com/zerove/noema/blob/master/docs/adr/012-keyset-pagination-cursor.md) | 反熵分页改用主键游标 | 已接受 |
+| [013](https://github.com/zerove/noema/blob/master/docs/adr/013-reuse-catchup-receiver-across-reconnect.md) | 补齐信号跨重连复用接收器 | 已实施 |
+| [014](https://github.com/zerove/noema/blob/master/docs/adr/014-break-core-tools-dependency.md) | 解除 core 对 tools-\* 的反向依赖 | 已接受 |
+| [015](https://github.com/zerove/noema/blob/master/docs/adr/015-reverse-anti-entropy-pull.md) | 反向反熵拉取（服务端流建立后主动拉 dialer） | 已实施 |
+| [016](https://github.com/zerove/noema/blob/master/docs/adr/016-federated-experience-aggregation.md) | 联邦经验聚合（入站经验质量门槛） | 已实施 |
+| [017](https://github.com/zerove/noema/blob/master/docs/adr/017-strategy-weights-consensus.md) | 集群策略权重同步（快照 + generation） | 已实施 |
+| [018](https://github.com/zerove/noema/blob/master/docs/adr/018-multi-instance-coordination-and-experience-aggregation.md) | 多实例协调与经验聚合范围（v0.4.x 收口） | 已接受 |
+| [019](https://github.com/zerove/noema/blob/master/docs/adr/019-cluster-consensus-control-plane.md) | ClusterConsensus 控制面准入条件 | 已取代（2026-12-16 减法删除分布式控制面） |
+| [020](https://github.com/zerove/noema/blob/master/docs/adr/020-cluster-control-plane-rest-scheduler-integration.md) | Cluster control plane — REST 写入 / scheduler lease 集成 | 已取代（同上） |
+| [021](https://github.com/zerove/noema/blob/master/docs/adr/021-quality-gate-degradation-audit.md) | 质量门禁退化审计 | 已接受 |
+| [022](https://github.com/zerove/noema/blob/master/docs/adr/022-cognitive-loop-v3-problem-statement.md) | 认知循环 v3 问题陈述与分阶段决策 | 已接受（分阶段决策） |
+| [023](https://github.com/zerove/noema/blob/master/docs/adr/023-sop-mutation-governance.md) | SOP Mutation — 失败模式驱动的候选突变与治理门禁 | 提案（设计稿，未实现） |
 
 > 编号说明：`0005` 与 `005` 是两份**不同**决策，历史上出现过四位补零写法。
 > 为避免已发布链接失效，不重命名；新 ADR 从 `015` 起按三位编号。

@@ -1,6 +1,6 @@
 # SDK 参考
 
-Sisyphus 提供 TypeScript、Python 与 Go 官方 SDK。三者都直接对接 bridge 的 REST API，
+Noema 提供 TypeScript、Python 与 Go 官方 SDK。三者都直接对接 bridge 的 REST API，
 端点契约以 [`rest-api.md`](rest-api.md) 为准。
 
 ## 端点速查（易混淆的两组）

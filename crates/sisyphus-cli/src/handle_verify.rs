@@ -1,4 +1,4 @@
-//! `sisyphus verify`：有界验证-修复循环的 CLI 入口。
+//! `noema verify`：有界验证-修复循环的 CLI 入口。
 //!
 //! 复用 `sisyphus_tools_llm_tools::diagnose::verify_fix_loop_with`：
 //! 每轮先验证（check + 可选 lint），未达门禁且仍有轮次时执行一次修复，
@@ -46,7 +46,7 @@ pub fn handle_verify(
         print_human(backend.name(), &report, max_warnings);
     }
 
-    // T4.1：可选落一条任务级质量记录，供 `sisyphus metrics quality` 聚合
+    // T4.1：可选落一条任务级质量记录，供 `noema metrics quality` 聚合
     if let Some(path) = &record {
         write_task_record(path, &report)?;
     }

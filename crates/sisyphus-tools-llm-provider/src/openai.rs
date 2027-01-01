@@ -19,7 +19,7 @@ fn openrouter_referer(cfg: &ProviderConfig) -> Option<String> {
     }
     // 优先用 config.base_url 作为 referer（若配置者设置了一个站点），
     // 否则使用 OpenRouter 推荐的默认占位。
-    Some(cfg.base_url.clone().unwrap_or_else(|| "https://sisyphus.dev".to_string()))
+    Some(cfg.base_url.clone().unwrap_or_else(|| "https://noema.dev".to_string()))
 }
 
 /// OpenRouter 归因 header：站点/应用名。
@@ -27,7 +27,7 @@ fn openrouter_title(cfg: &ProviderConfig) -> Option<String> {
     if cfg.kind != ProviderKind::OpenRouter {
         return None;
     }
-    Some("Sisyphus Cognitive Engine".to_string())
+    Some("Noema Cognitive Engine".to_string())
 }
 
 /// Provider that speaks the OpenAI chat completions protocol.

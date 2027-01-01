@@ -73,7 +73,7 @@ fn list(config: &Config) {
             "  Using model '{}' at {}",
             config.llm.model, config.llm.endpoint,
         );
-        println!("  Add one with: sisyphus provider login");
+        println!("  Add one with: noema provider login");
         return;
     }
     println!("Registered providers (fallback order):");
@@ -557,7 +557,7 @@ async fn login(_config: &Config, config_path: Option<&Path>, mut input: LoginInp
         provider.name,
         path.display()
     );
-    println!("Next: `sisyphus provider test {}`", provider.name);
+    println!("Next: `noema provider test {}`", provider.name);
     Ok(())
 }
 

@@ -47,7 +47,7 @@ pub(crate) async fn get_sop_handler(
                 StatusCode::OK,
                 Json(SopDetailResponse {
                     id,
-                    name: "Sisyphus SOP".into(), // Name is not currently in SOPGraph
+                    name: "Noema SOP".into(), // Name is not currently in SOPGraph
                     version: Some("1.0.0".into()),
                     config,
                 }),

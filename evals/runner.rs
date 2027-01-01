@@ -107,7 +107,7 @@ impl LlmClient for MockLlmClient {
     ) -> Result<String, sisyphus_types::TypesError> {
         // ── Librarian synthesis: must return 3-section structure, no input echo ──
         if system.contains("[Core Conclusions]")
-            || system.contains("Librarian, Sisyphus's knowledge synthesis")
+            || system.contains("Librarian, Noema's knowledge synthesis")
         {
             // Single-line to satisfy regex criteria that use '.' without (?s).
             let response = "[Core Conclusions] - The provided findings have been synthesized into key takeaways. [Detailed Evidence] - Evidence is grouped from the supplied sources with attribution preserved. [Comprehensive Recommendations] - Validate findings against primary sources before acting. Prioritize high-relevance evidence in follow-up work.";

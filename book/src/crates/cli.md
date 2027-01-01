@@ -1,20 +1,20 @@
 # sisyphus-cli — 命令行界面
 
-CLI 二进制提供了从终端直接访问 Sisyphus 工具与代理的能力，支持一次性命令与交互式 TUI 模式。
+CLI 二进制提供了从终端直接访问 Noema 工具与代理的能力，支持一次性命令与交互式 TUI 模式。
 
 ## 安装
 
 ```bash
 cargo build --release -p sisyphus-cli
-./target/release/sisyphus --help
+./target/release/noema --help
 ```
 
-> 注意：crate 名是 `sisyphus-cli`，产物二进制名是 `sisyphus`。
+> 注意：crate 名是 `sisyphus-cli`，产物二进制名是 `noema`。
 
 ## 命令结构
 
 ```
-sisyphus [OPTIONS] <COMMAND>
+noema [OPTIONS] <COMMAND>
 ```
 
 ### 全局选项
@@ -30,17 +30,17 @@ sisyphus [OPTIONS] <COMMAND>
 
 ```bash
 # 读取文件
-sisyphus read path/to/file.txt
+noema read path/to/file.txt
 
 # 写入内容到文件
-sisyphus write path/to/output.txt "file content"
+noema write path/to/output.txt "file content"
 
 # 执行 shell 命令（危险命令默认需人工确认；非交互环境用 --yes 显式放行）
-sisyphus exec "cargo test" --dir /path/to/project
-sisyphus exec "cargo test" --yes        # 脚本 / CI 里显式放行
+noema exec "cargo test" --dir /path/to/project
+noema exec "cargo test" --yes        # 脚本 / CI 里显式放行
 
 # 网络搜索
-sisyphus search "Rust async/await" -n 10
+noema search "Rust async/await" -n 10
 ```
 
 ### 编辑后自动验证（post-edit verify）
@@ -56,17 +56,17 @@ sisyphus search "Rust async/await" -n 10
 
 ```bash
 # 对改动的 Rust 文件执行 cargo check（按文件定位包根目录）
-SISYPHUS_POST_EDIT_VERIFY=auto sisyphus edit src/lib.rs "old" "new"
+SISYPHUS_POST_EDIT_VERIFY=auto noema edit src/lib.rs "old" "new"
 
 # 自定义模板 + 严格模式：验证失败即命令失败
 SISYPHUS_POST_EDIT_VERIFY='rustfmt --check {files}' \
 SISYPHUS_POST_EDIT_VERIFY_STRICT=1 \
-  sisyphus write src/main.rs "$(cat src/main.rs)"
+  noema write src/main.rs "$(cat src/main.rs)"
 
 # 限制超时
 SISYPHUS_POST_EDIT_VERIFY='cargo clippy --quiet' \
 SISYPHUS_POST_EDIT_VERIFY_TIMEOUT_SECS=60 \
-  sisyphus apply-patch src/lib.rs -i fix.patch
+  noema apply-patch src/lib.rs -i fix.patch
 ```
 
 输出为单行摘要（`✓/✗/-` + 耗时 + 命令）；失败时附带输出尾部 20 行。
@@ -80,16 +80,16 @@ SISYPHUS_POST_EDIT_VERIFY_TIMEOUT_SECS=60 \
 
 ```bash
 # 只验证（等价于一次 check + lint）
-sisyphus verify
+noema verify
 
 # 零警告门禁 + 最多 3 轮自动修复
-sisyphus verify --max-warnings 0 --fix --attempts 3
+noema verify --max-warnings 0 --fix --attempts 3
 
 # 修复时同时应用 lint 修复；输出机器可读 JSON
-sisyphus verify --fix --lint-fixes --json
+noema verify --fix --lint-fixes --json
 
 # 指定后端/包/工作目录
-sisyphus verify --lang node -p web -C ./frontend
+noema verify --lang node -p web -C ./frontend
 ```
 
 | 选项 | 说明 |
@@ -103,7 +103,7 @@ sisyphus verify --lang node -p web -C ./frontend
 | `--attempts N` | 最大验证轮数（默认 3，仅 `--fix` 时生效；上限保证终止） |
 | `--max-warnings N` | 允许的最大警告数，`0` 表示零警告门禁；省略表示不限制 |
 | `--json` | 输出结构化结果（轮次、耗时、修复记录、最终计数） |
-| `--record <path>` | 把本次执行落成一条任务级质量记录（JSON），供 `sisyphus metrics quality` 聚合 |
+| `--record <path>` | 把本次执行落成一条任务级质量记录（JSON），供 `noema metrics quality` 聚合 |
 | `-C` | 工作目录 |
 
 门禁判定：`errors == 0` 且 `warnings <= max_warnings`（未设置时不限制）。未通过时命令以非零退出，
@@ -112,15 +112,15 @@ sisyphus verify --lang node -p web -C ./frontend
 ### metrics — 任务级质量指标聚合
 
 从任务记录目录汇总成功率 / 修复率 / 回归率 / 平均单任务耗时 / 平均单任务 token。记录由
-`sisyphus verify --record <path>` 或 `sisyphus dev --record <path>` 产生；
+`noema verify --record <path>` 或 `noema dev --record <path>` 产生；
 无记录时各比率为 `null`（不伪造 0 值）。
 
 ```bash
 # 聚合查看（人类可读）
-sisyphus metrics quality --records docs/benchmarks/quality-metrics/records
+noema metrics quality --records docs/benchmarks/quality-metrics/records
 
 # 机器可读
-sisyphus metrics quality --records docs/benchmarks/quality-metrics/records --json
+noema metrics quality --records docs/benchmarks/quality-metrics/records --json
 ```
 
 | 选项 | 说明 |
@@ -160,26 +160,26 @@ token 维度只在 provider 上报了 usage 的记录上统计（`dev` 链路自
 
 | 入口 | 危险动作 | 非交互环境的默认行为 |
 |---|---|---|
-| `sisyphus exec` | shell 命令 | 拒绝（`--yes` 显式放行） |
-| `sisyphus command run --exec` | Shell 命令模板 | 拒绝（`--yes` 显式放行） |
-| `sisyphus delegate inline/run` | 任务里的每条命令 | 拒绝（`--yes` 显式放行） |
-| `sisyphus dev` | 计划里的 `RunCommand` | 拒绝（`--yes` 显式放行） |
+| `noema exec` | shell 命令 | 拒绝（`--yes` 显式放行） |
+| `noema command run --exec` | Shell 命令模板 | 拒绝（`--yes` 显式放行） |
+| `noema delegate inline/run` | 任务里的每条命令 | 拒绝（`--yes` 显式放行） |
+| `noema dev` | 计划里的 `RunCommand` | 拒绝（`--yes` 显式放行） |
 
 stdin 已 EOF（`< /dev/null`、CI 里没有 tty）时视为「无法确认」→ 拒绝；显式
-`echo y | sisyphus exec ...` 仍可用。显式 `deny` 规则**永远优先**，`--yes` 不会绕过它。
+`echo y | noema exec ...` 仍可用。显式 `deny` 规则**永远优先**，`--yes` 不会绕过它。
 
 ### 检查与审计
 
 ```bash
 # 查看某个工具此刻的判定与来源
-sisyphus permission check exec
+noema permission check exec
 # exec: ask (source: dangerous-default)
 
-sisyphus permission check builtin:file_read --json
+noema permission check builtin:file_read --json
 
 # 查看最近的审批/判定记录（JSONL 追加写入 <data-dir>/audit/permissions.jsonl）
-sisyphus permission audit -n 20
-sisyphus permission audit --json
+noema permission audit -n 20
+noema permission audit --json
 ```
 
 审计覆盖 `allowed` / `denied` / `asked-approved` / `asked-denied` / `asked-proceeded-tui`
@@ -227,19 +227,19 @@ run: "wc -l {{file}}"
 
 ```bash
 # 发现（CLI 表格 / JSON）
-sisyphus command list
-sisyphus command list --json
+noema command list
+noema command list --json
 
 # 查看参数与模板
-sisyphus command show review
+noema command show review
 
 # 渲染提示词（不执行）
-sisyphus command run review --arg path=src/lib.rs
+noema command run review --arg path=src/lib.rs
 # 请审查 src/lib.rs，重点关注 correctness。
 
 # Shell 命令：默认只打印渲染结果，加 --exec 才执行
-sisyphus command run count --arg file=src/lib.rs
-sisyphus command run count --arg file=src/lib.rs --exec
+noema command run count --arg file=src/lib.rs
+noema command run count --arg file=src/lib.rs --exec
 ```
 
 规则：
@@ -247,7 +247,7 @@ sisyphus command run count --arg file=src/lib.rs --exec
 - `required` 缺省时，带 `default` 的参数视为可选，否则必填；
 - 必填参数缺失会拒绝渲染并打印用法（不会用空串蒙混）；
 - 未声明的 `{{...}}` 原样保留，模板里可安全写 `${{ github.ref }}`；
-- `--exec` 仅对 Shell 命令有效，并走与 `sisyphus exec` **相同**的权限规则、
+- `--exec` 仅对 Shell 命令有效，并走与 `noema exec` **相同**的权限规则、
   交互审批与 JSONL 审计；
 - 非法 YAML 或空模板文件会被跳过，不影响其他命令加载。
 
@@ -255,7 +255,7 @@ TUI 内输入 `/commands` 可列出当前目录可发现的命令（补全列表
 
 ### 并行编码模板（M3.4）
 
-仓库内置了 3 个可复用的并行编码 prompt 模板（位于 `.sisyphus/commands/`，可通过 `sisyphus command list/show/run` 发现与渲染）：
+仓库内置了 3 个可复用的并行编码 prompt 模板（位于 `.sisyphus/commands/`，可通过 `noema command list/show/run` 发现与渲染）：
 
 | 命令 | 用途 | 关键参数 |
 |---|---|---|
@@ -266,10 +266,10 @@ TUI 内输入 `/commands` 可列出当前目录可发现的命令（补全列表
 示例：
 
 ```bash
-sisyphus command show parallel-split-module
-sisyphus command run parallel-split-module --arg goal="拆分支付模块并补测试" --arg scope="crates/foo,crates/bar"
-sisyphus command run parallel-fix-test --arg failure="cargo test -p sisyphus-core xxx 失败" --arg verify_cmd="cargo test -p sisyphus-core --lib xxx"
-sisyphus command run parallel-doc-code-sync --arg change="新增 team.experience_file 配置" --arg docs_scope="config.example.toml,book/src/configuration.md,CHANGELOG.md"
+noema command show parallel-split-module
+noema command run parallel-split-module --arg goal="拆分支付模块并补测试" --arg scope="crates/foo,crates/bar"
+noema command run parallel-fix-test --arg failure="cargo test -p sisyphus-core xxx 失败" --arg verify_cmd="cargo test -p sisyphus-core --lib xxx"
+noema command run parallel-doc-code-sync --arg change="新增 team.experience_file 配置" --arg docs_scope="config.example.toml,book/src/configuration.md,CHANGELOG.md"
 ```
 
 这些模板输出的是执行计划/检查清单（prompt 命令），用于约束并行拆分、冲突处理与验证证据；实际执行仍需按仓库门禁命令复现验证。
@@ -282,16 +282,16 @@ sisyphus command run parallel-doc-code-sync --arg change="新增 team.experience
 
 ```bash
 # 调研主题（web、docs、code 或全部）
-sisyphus librarian research "Rust async" --scope all -n 5
+noema librarian research "Rust async" --scope all -n 5
 
 # 从 URL 获取并展示文档
-sisyphus librarian fetch-docs https://doc.rust-lang.org/std/fmt/
+noema librarian fetch-docs https://doc.rust-lang.org/std/fmt/
 
 # 查找库或 API 的代码示例
-sisyphus librarian examples "serde_json::from_str" -l rust
+noema librarian examples "serde_json::from_str" -l rust
 
 # 从 JSON 调研报告综合发现
-sisyphus librarian synthesise findings.json
+noema librarian synthesise findings.json
 ```
 
 `librarian research` 通过 `--scope` 支持以下范围：
@@ -306,10 +306,10 @@ sisyphus librarian synthesise findings.json
 
 ```bash
 # 分析内联请求文本
-sisyphus metis analyse "Add user authentication with OAuth2 support"
+noema metis analyse "Add user authentication with OAuth2 support"
 
 # 从文件分析请求
-sisyphus metis analyse --file request.txt
+noema metis analyse --file request.txt
 ```
 
 分析输出包括：
@@ -323,38 +323,38 @@ sisyphus metis analyse --file request.txt
 
 ```bash
 # 审查计划文件
-sisyphus momus review-plan plan.md
+noema momus review-plan plan.md
 
 # 审查源代码文件
-sisyphus momus review-code src/main.rs
+noema momus review-code src/main.rs
 
 # 内联审查架构文档
-sisyphus momus review-arch "The system uses microservices with message queues"
+noema momus review-arch "The system uses microservices with message queues"
 
 # 审查目录下所有 Rust 文件
-sisyphus momus review-dir src/
+noema momus review-dir src/
 ```
 
 ## 任务与会话管理
 
 ```bash
 # 添加待办项
-sisyphus todo add "Fix login bug" -p high
+noema todo add "Fix login bug" -p high
 
 # 列出待办事项
-sisyphus todo list --status pending
+noema todo list --status pending
 
 # 创建新会话
-sisyphus session create "Refactoring session"
+noema session create "Refactoring session"
 
 # 列出可用会话
-sisyphus session list
+noema session list
 ```
 
 ### 会话回放页（HTML 导出）
 
 ```bash
-sisyphus --data-dir ./.sisyphus-data session export <id> replay.html --format html
+noema --data-dir ./.sisyphus-data session export <id> replay.html --format html
 ```
 
 导出的页面是**离线单文件**（不引用外部 CSS/JS/字体），可直接发给他人或用浏览器打开回看：
@@ -371,13 +371,13 @@ sisyphus --data-dir ./.sisyphus-data session export <id> replay.html --format ht
 
 ```bash
 # 通过 bridge gRPC 执行标准操作程序
-sisyphus sop run goal:deploy_to_staging
+noema sop run goal:deploy_to_staging
 
 # 列出可用 SOP
-sisyphus sop list
+noema sop list
 
 # 检查 bridge 健康状态
-sisyphus health
+noema health
 ```
 
 ## 工作区管理
@@ -386,22 +386,22 @@ sisyphus health
 
 ```bash
 # 创建新工作区
-sisyphus workspace create "My Project" --project-id proj_alpha --root-dir /path/to/project
+noema workspace create "My Project" --project-id proj_alpha --root-dir /path/to/project
 
 # 列出所有工作区
-sisyphus workspace list
+noema workspace list
 
 # 切换到工作区
-sisyphus workspace switch <workspace-id>
+noema workspace switch <workspace-id>
 
 # 显示当前工作区
-sisyphus workspace current
+noema workspace current
 
 # 删除工作区（带确认提示）
-sisyphus workspace delete <workspace-id>
+noema workspace delete <workspace-id>
 
 # 删除工作区（跳过确认）
-sisyphus workspace delete <workspace-id> -y
+noema workspace delete <workspace-id> -y
 ```
 
 工作区内持久化的所有数据（SOPs、会话、待办、经验）通过 `project_id` 隔离。切换工作区会改变活动的项目上下文，使后续命令在该项目的存储命名空间内操作。
@@ -411,7 +411,7 @@ sisyphus workspace delete <workspace-id> -y
 `dev` 让 LLM 规划并执行一个开发目标（建文件 / 编辑 / 跑命令），再按步骤验证。
 
 ```bash
-sisyphus dev "<目标>" \
+noema dev "<目标>" \
   --context "<当前状态/约束>" \
   [--parallel] [--resume] \
   [--timeout-secs 300] \
@@ -433,7 +433,7 @@ sisyphus dev "<目标>" \
 | `--scenario` | 记录里的场景标签（默认 `dev-closed-loop`），如 `diagnose-fix` / `quality-gate` / `feature` |
 | `--yes` | 自动放行「需要人工确认」的命令。默认：交互式终端问 `[Y/n]`，**非交互环境直接拒绝**（fail-safe） |
 
-> **TUI `/dev` 闸门**：`/dev` 对话框提供 `VerifyCmd` / `FixAttempts` 输入项（本次运行使用 UI 值；空命令表示模型自评）。字段默认值来自配置 `[dev]`（并应用 `SISYPHUS_DEV_VERIFY_CMD` / `SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS` 环境变量覆盖）；UI 输入优先于配置/环境默认值。CLI `sisyphus dev` 的显式参数（`--verify-cmd` / `--verify-fix-attempts`）优先于配置默认值。
+> **TUI `/dev` 闸门**：`/dev` 对话框提供 `VerifyCmd` / `FixAttempts` 输入项（本次运行使用 UI 值；空命令表示模型自评）。字段默认值来自配置 `[dev]`（并应用 `SISYPHUS_DEV_VERIFY_CMD` / `SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS` 环境变量覆盖）；UI 输入优先于配置/环境默认值。CLI `noema dev` 的显式参数（`--verify-cmd` / `--verify-fix-attempts`）优先于配置默认值。
 > - 配置：`[dev].verify_cmd`、`[dev].verify_fix_attempts`（见 `book/src/configuration.md`）
 > - 环境变量：`SISYPHUS_DEV_VERIFY_CMD`、`SISYPHUS_DEV_VERIFY_FIX_ATTEMPTS`
 
@@ -455,12 +455,12 @@ sisyphus dev "<目标>" \
 
 ```bash
 # 质量门示例：clippy 告警必须以错误级别清零
-sisyphus dev "消除 src/lib.rs 的 clippy 告警" \
+noema dev "消除 src/lib.rs 的 clippy 告警" \
   --context "$(cat src/lib.rs)" \
   --verify-cmd "cargo clippy -- -D warnings"
 
 # 脚本里据此判断成败（闸门失败 → 非零退出）
-if ! sisyphus dev "实现 tests/feature.rs 引用的 API" --verify-cmd "cargo test"; then
+if ! noema dev "实现 tests/feature.rs 引用的 API" --verify-cmd "cargo test"; then
   echo "目标未达成" >&2
 fi
 ```
@@ -480,7 +480,7 @@ fi
 （`allowed` / `denied` / `asked-approved` / `asked-denied` / `asked-unanswered`）。
 
 stdin **已 EOF**（`< /dev/null`、CI 里没有 tty）时判为「无法确认」并**拒绝** ——
-不会把「没读到输入」当成同意；要显式放行请加 `--yes`（或 `echo y | sisyphus exec ...`）。
+不会把「没读到输入」当成同意；要显式放行请加 `--yes`（或 `echo y | noema exec ...`）。
 
 自动化场景（脚本 / CI）必须显式 `--yes`，否则模型无法执行命令 —— 这是刻意的
 fail-safe：静默执行模型提出的任意命令是自动化入口最危险的行为。
@@ -498,14 +498,14 @@ fail-safe：静默执行模型提出的任意命令是自动化入口最危险�
 
 ### `--record`：把闭环结果接入质量指标
 
-`sisyphus metrics quality` 聚合的是任务级记录（成功率 / 修复率 / 回归率 / 平均耗时 /
+`noema metrics quality` 聚合的是任务级记录（成功率 / 修复率 / 回归率 / 平均耗时 /
 平均 token / 引擎版本归因）。输出还包含 `scenario_breakdown`：按 `scenario`
 分组的计数与成功率。混用不同来源的记录（如 CLI 的 `dev-closed-loop` 与 bridge 的
 `bridge-goal-execute`）时，**比率必须按 scenario 分组解读**，顶层混合比率只作总览。
 `dev --record` 把一次闭环落成同样的 `TaskRecord`：
 
 ```bash
-sisyphus dev "修复 src/lib.rs 的编译错误" \
+noema dev "修复 src/lib.rs 的编译错误" \
   --verify-cmd "cargo check" \
   --record docs/benchmarks/quality-metrics/records/l3-s1-diagnose-fix.json \
   --scenario diagnose-fix
@@ -527,5 +527,5 @@ sisyphus dev "修复 src/lib.rs 的编译错误" \
 启动交互式终端界面：
 
 ```bash
-sisyphus --interactive
+noema --interactive
 ```

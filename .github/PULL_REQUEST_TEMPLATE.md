@@ -1,5 +1,5 @@
 <!--
-Sisyphus Pull Request 模板。
+Noema Pull Request 模板。
 填写后保留不相关的小节用 `<!-- N/A -->`。
 -->
 

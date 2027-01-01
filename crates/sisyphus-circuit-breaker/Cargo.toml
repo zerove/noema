@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "Circuit breaker state and implementation for Sisyphus"
+description = "Circuit breaker state and implementation for Noema"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 

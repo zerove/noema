@@ -1,10 +1,10 @@
 # 部署
 
-Sisyphus 支持多种部署方式：从源码 `cargo run`、预编译二进制、Docker 镜像、Kubernetes manifests。
+Noema 支持多种部署方式：从源码 `cargo run`、预编译二进制、Docker 镜像、Kubernetes manifests。
 
 ## Docker 镜像
 
-官方镜像发布到 [GitHub Container Registry](https://github.com/zerove/opencodepro/pkgs/container/sisyphus-bridge)：
+官方镜像发布到 [GitHub Container Registry](https://github.com/zerove/noema/pkgs/container/sisyphus-bridge)：
 
 ```bash
 # 拉取最新稳定版（v0.2.0+ 后）

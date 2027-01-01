@@ -100,7 +100,7 @@ pub enum CognitiveEvent {
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
-/// Sisyphus Notepad.
+/// Noema Notepad.
 pub struct SisyphusNotepad {
     /// Structural sections of the working memory.
     /// Key: Section ID (e.g., "plan.architecture"), Value: Content.

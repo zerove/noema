@@ -83,7 +83,7 @@ pub async fn webfetch(url: &str) -> ToolResult<FetchResult> {
     };
     let fallback = async {
         let client = reqwest::Client::builder()
-            .user_agent("Sisyphus/0.1")
+            .user_agent("Noema/0.1")
             .timeout(std::time::Duration::from_secs(10))
             .build()
             .map_err(|e| ToolError::WebError(format!("failed to build client: {e}")))?;

@@ -9,7 +9,7 @@ metadata:
 data:
   # 基础桥接配置（生产请通过 Kustomize overlay 或 sealed-secrets 覆盖）
   config.toml: |
-    # ── Sisyphus Cognitive Bridge ──
+    # ── Noema Cognitive Bridge ──
     # 部署目标：Kubernetes 集群（多副本 + Service + ConfigMap）
     #
     # 关键环境变量覆盖（避免硬编码到 ConfigMap）：

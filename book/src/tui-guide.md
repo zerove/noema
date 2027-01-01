@@ -1,6 +1,6 @@
 # TUI 指南
 
-Sisyphus 包含基于 ratatui 构建的全功能终端用户界面（Terminal User Interface，TUI）。
+Noema 包含基于 ratatui 构建的全功能终端用户界面（Terminal User Interface，TUI）。
 
 ## 导航
 
@@ -33,7 +33,7 @@ Sisyphus 包含基于 ratatui 构建的全功能终端用户界面（Terminal Us
 | 命令 | 说明 |
 |---------|-------------|
 | `/help` | 显示按键绑定与帮助 |
-| `/exit` | 退出 Sisyphus |
+| `/exit` | 退出 Noema |
 | `/clear` | 清空日志 |
 | `/theme` | 切换深色/浅色主题 |
 | `/sessions` | 切换或管理会话 |

@@ -10,7 +10,7 @@ TIMEOUT="${TIMEOUT:-5}"
 pass() { printf '[PASS] %s\n' "$*"; }
 fail() {
   printf '[FAIL] %s\n' "$*" >&2
-  printf 'hint: 检查 bridge HTTP 是否可达、配置(http_address/bridge_address)、以及 sisyphus doctor/readiness 输出。\n' >&2
+  printf 'hint: 检查 bridge HTTP 是否可达、配置(http_address/bridge_address)、以及 noema doctor/readiness 输出。\n' >&2
   exit 1
 }
 

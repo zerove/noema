@@ -1,4 +1,4 @@
-# Sisyphus Core Agent Knowledge Base
+# Noema Core Agent Knowledge Base
 
 ## OVERVIEW
 Core cognitive engine: DAG execution, cognitive loop, SOP orchestration.

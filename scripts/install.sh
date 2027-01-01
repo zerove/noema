@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Sisyphus 一键构建与引导安装脚本
+# Noema 一键构建与引导安装脚本
 # 用法: ./scripts/install.sh [--prefix /path/to/install] [--skip-build]
 # ==============================================================================
 set -euo pipefail
@@ -35,7 +35,7 @@ if ! command -v cargo &> /dev/null; then
 fi
 cargo --version
 
-echo "==> [2/4] 构建 Sisyphus 核心组件..."
+echo "==> [2/4] 构建 Noema 核心组件..."
 if [ "$SKIP_BUILD" = "false" ]; then
     echo "正在以 release 模式构建 sisyphus-cli, sisyphus-bridge, sisyphus-sandboxd..."
     cargo build --release -p sisyphus-cli -p sisyphus-bridge -p sisyphus-sandboxd
@@ -47,12 +47,12 @@ echo "==> [3/4] 安装二进制文件到 $BIN_DIR..."
 mkdir -p "$BIN_DIR"
 mkdir -p "$CONFIG_DIR"
 
-if [ -f "target/release/sisyphus" ]; then
-    cp target/release/sisyphus "$BIN_DIR/sisyphus"
-    chmod +x "$BIN_DIR/sisyphus"
-    echo "已安装: $BIN_DIR/sisyphus"
+if [ -f "target/release/noema" ]; then
+    cp target/release/noema "$BIN_DIR/noema"
+    chmod +x "$BIN_DIR/noema"
+    echo "已安装: $BIN_DIR/noema"
 else
-    echo "警告: 未找到 target/release/sisyphus，请确认是否已成功构建。"
+    echo "警告: 未找到 target/release/noema，请确认是否已成功构建。"
 fi
 
 if [ -f "target/release/sisyphus-bridge" ]; then
@@ -77,7 +77,7 @@ fi
 
 echo ""
 echo "=============================================================="
-echo "✨ Sisyphus 安装成功！"
+echo "✨ Noema 安装成功！"
 echo "=============================================================="
 echo "二进制路径: $BIN_DIR"
 echo "配置文件路径: $CONFIG_DIR/config.toml"
@@ -89,5 +89,5 @@ if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
 fi
 echo "快速开始："
 echo "  1. 启动桥接服务: sisyphus-bridge"
-echo "  2. 启动 TUI 客户端: sisyphus"
+echo "  2. 启动 TUI 客户端: noema"
 echo "=============================================================="

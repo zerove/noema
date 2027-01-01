@@ -22,7 +22,7 @@
 # 到底拿到稳定版还是某个 nightly 快照，取决于哪条流水线最后跑完。
 #
 # 镜像名是 `${{ github.repository_owner }}/sisyphus-bridge`，不能写成
-# `${{ github.repository }}`：后者展开成 `zerove/opencodepro`，推上去的包名与
+# `${{ github.repository }}`：后者展开成 `zerove/noema`，推上去的包名与
 # README / book / docker-compose 里所有 `docker pull
 # ghcr.io/zerove/sisyphus-bridge:<tag>` 都不是同一个包。产品名必须是字面量
 # （owner 用表达式是为了 fork 后仍推自己的 registry）。
@@ -120,9 +120,9 @@ jobs:
           flavor: |
             latest=auto
           labels: |
-            org.opencontainers.image.title=Sisyphus Bridge
+            org.opencontainers.image.title=Noema Bridge
             org.opencontainers.image.description=Cognitive execution engine with gRPC + REST API
-            org.opencontainers.image.source=https://github.com/zerove/opencodepro
+            org.opencontainers.image.source=https://github.com/zerove/noema
             org.opencontainers.image.licenses=MIT
 
       - name: Resolve tags and labels

@@ -1,6 +1,6 @@
 # 快速开始
 
-本指南将带你完成 Sisyphus 的安装设置、认知引擎的运行，以及第一个 SOP 的执行。
+本指南将带你完成 Noema 的安装设置、认知引擎的运行，以及第一个 SOP 的执行。
 
 ## 环境要求
 
@@ -33,8 +33,8 @@ cargo --version
 ### 1. 克隆并构建
 
 ```bash
-git clone https://github.com/zerove/opencodepro.git
-cd opencodepro
+git clone https://github.com/zerove/noema.git
+cd noema
 
 # 检查工作区（为提速排除重型 bridge/sandbox crate）
 make check-all
@@ -123,7 +123,7 @@ bridge 运行且 TUI 已连接后，按以下步骤操作：
 1. **新建会话** — 在 TUI 中按 `Ctrl+N`。
 2. **输入目标** — 输入自然语言目标，例如：
    ```
-   Create a Markdown file named "hello-sisyphus.md" with the content "# Hello, Sisyphus!"
+   Create a Markdown file named "hello-noema.md" with the content "# Hello, Noema!"
    ```
 3. **观察认知循环** — 引擎将：
    - 合成 SOP（子步骤 DAG）
@@ -138,7 +138,7 @@ bridge 运行且 TUI 已连接后，按以下步骤操作：
 # 提交目标
 curl -X POST http://[::1]:8080/v1/goals \
   -H "Content-Type: application/json" \
-  -d '{"goal": "Create a Markdown file named hello-sisyphus.md with content: # Hello, Sisyphus!"}'
+  -d '{"goal": "Create a Markdown file named hello-noema.md with content: # Hello, Noema!"}'
 
 # 查询目标状态（将 {id} 替换为返回的目标 ID）
 curl http://[::1]:8080/v1/goals/{id}
@@ -149,7 +149,7 @@ curl http://[::1]:8080/v1/goals
 
 ### 以库方式运行 SOP（Rust）
 
-如果您将 Sisyphus 作为库集成：
+如果您将 Noema 作为库集成：
 
 ```rust
 use sisyphus_core::kernel::SisyphusKernel;
@@ -169,7 +169,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## 运行测试
 
-Sisyphus 拥有全面的测试套件，按不同范围使用以下命令：
+Noema 拥有全面的测试套件，按不同范围使用以下命令：
 
 ```bash
 make test-all          # 运行全部测试（CI 等价）

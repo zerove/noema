@@ -65,10 +65,10 @@ fn test_render_instructions() {
         source_path: None,
     };
     let mut vars = HashMap::new();
-    vars.insert("name".into(), "Sisyphus".into());
+    vars.insert("name".into(), "Noema".into());
     vars.insert("tool".into(), "metis".into());
     let result = render_instructions(&skill, &vars);
-    assert_eq!(result, "Hello Sisyphus, your tool is metis");
+    assert_eq!(result, "Hello Noema, your tool is metis");
 }
 
 #[test]

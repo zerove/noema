@@ -1,6 +1,6 @@
-# Sisyphus 领域统一语言 (UBIQUITOUS_LANGUAGE.md)
+# Noema 领域统一语言 (UBIQUITOUS_LANGUAGE.md)
 
-本文件定义了 Sisyphus 项目在开发、讨论和认知建模中使用的统一术语。所有参与者（包括人类工程师和 AI 代理）应严格遵守此定义，以避免沟通歧义。
+本文件定义了 Noema 项目在开发、讨论和认知建模中使用的统一术语。所有参与者（包括人类工程师和 AI 代理）应严格遵守此定义，以避免沟通歧义。
 
 ## 1. 核心认知模型术语
 
@@ -28,7 +28,7 @@
 | :--- | :--- | :--- | :--- |
 | **桥接** | **Bridge** | 基于 gRPC 的服务层，负责将核心认知引擎的能力解耦并暴露给外部客户端。 | `sisyphus-bridge` |
 | **工具集** | **Tool-set** | 封装了具体能力的模块（如文件操作、LLM 调用），由认知循环在执行阶段调用。 | `sisyphus-tools-*` |
-| **TUI** | **Terminal User Interface** | 基于 `ratatui` 的终端界面，是目前 Sisyphus 的主要用户交互端。 | `sisyphus-cli` |
+| **TUI** | **Terminal User Interface** | 基于 `ratatui` 的终端界面，是目前 Noema 的主要用户交互端。 | `sisyphus-cli` |
 
 ## 4. 代理角色术语
 

@@ -1,4 +1,4 @@
-//! Sisyphus Web 仪表盘 —— 独立服务器入口点。
+//! Noema Web 仪表盘 —— 独立服务器入口点。
 //!
 //! 提供 axum + HTMX + SSE 仪表盘，将 API 调用代理到 gRPC bridge 的 REST API。
 //!
@@ -30,7 +30,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let router = app(bridge_url.clone());
     let listener = tokio::net::TcpListener::bind(listen_addr).await?;
 
-    info!("Sisyphus Web Dashboard listening on http://{listen_addr}");
+    info!("Noema Web Dashboard listening on http://{listen_addr}");
     info!("Proxying to bridge REST API at {bridge_url}");
     info!(
         "Auth: {}",

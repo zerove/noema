@@ -49,7 +49,7 @@ pub enum BudgetMode {
     Strict,
 }
 
-/// Deserializable TOML configuration for all Sisyphus components.
+/// Deserializable TOML configuration for all Noema components.
 ///
 /// Use `Config::from_file(path)` or `Config::default()` and override
 /// individual fields via environment variables.

@@ -8,41 +8,41 @@
 
 ```bash
 # 技能
-sisyphus skill list
-sisyphus skill show <name>
-sisyphus skill install <path-to-skill.md>
-sisyphus skill remove <name>
+noema skill list
+noema skill show <name>
+noema skill install <path-to-skill.md>
+noema skill remove <name>
 
 # 工具注册/列表/自举（按本地实现与配置）
-sisyphus tool list
-sisyphus tool register-mcp ...
-sisyphus tool bootstrap
-sisyphus tool --help
+noema tool list
+noema tool register-mcp ...
+noema tool bootstrap
+noema tool --help
 ```
 
 ### 1.2 MCP
 
 ```bash
 # 连接并查看 MCP 服务器信息与工具
-sisyphus mcp info <...>
+noema mcp info <...>
 
 # 调用 MCP 工具
-sisyphus mcp call <...>
+noema mcp call <...>
 
 # 以 stdio 方式暴露本地代理工具（作为 MCP server）
-sisyphus mcp serve
+noema mcp serve
 ```
 
-> 具体参数与子命令以 `sisyphus mcp <subcommand> --help`、`sisyphus tool <subcommand> --help` 为准；不同子命令可能需要服务器地址、配置文件或环境变量。
+> 具体参数与子命令以 `noema mcp <subcommand> --help`、`noema tool <subcommand> --help` 为准；不同子命令可能需要服务器地址、配置文件或环境变量。
 
 可直接跑通的例子（仓库内自带一个按 MCP 规范实现的测试服务器）：
 
 ```bash
 # 查看服务器信息与工具
-sisyphus mcp info python3 scripts/l3-mcp-server.py
+noema mcp info python3 scripts/l3-mcp-server.py
 
 # 调用工具（位置参数：工具名 → JSON 参数 → 连接方式）
-sisyphus mcp call sum '{"a":2,"b":3}' python3 scripts/l3-mcp-server.py
+noema mcp call sum '{"a":2,"b":3}' python3 scripts/l3-mcp-server.py
 # → { "content": [ { "type": "text", "text": "5" } ], "isError": false }
 ```
 
@@ -50,8 +50,8 @@ HTTP（Streamable HTTP）传输同理：
 
 ```bash
 python3 scripts/l3-mcp-http-server.py --port 11520 &   # 本地测试服务器
-sisyphus mcp info http://127.0.0.1:11520/mcp
-sisyphus mcp call sum '{"a":20,"b":22}' http://127.0.0.1:11520/mcp
+noema mcp info http://127.0.0.1:11520/mcp
+noema mcp call sum '{"a":20,"b":22}' http://127.0.0.1:11520/mcp
 ```
 
 一条命令跑完整验收（CLI 级 + bridge 引擎级）：

@@ -1,6 +1,6 @@
 # Bench Dashboard
 
-Sisyphus 使用 [Criterion](https://github.com/bheisler/criterion.rs) 做 benchmark。每个 bench 生成详细 HTML 报告（分布、回归检测、对比图表）。
+Noema 使用 [Criterion](https://github.com/bheisler/criterion.rs) 做 benchmark。每个 bench 生成详细 HTML 报告（分布、回归检测、对比图表）。
 
 ## 本地生成
 
@@ -45,7 +45,7 @@ OUTPUT_DIR=/tmp/bench ./scripts/bench-dashboard.sh
 | `v2_anomaly_detector` | 异常检测器 | 检测延迟 |
 | `v2_branch_predictor` | 分支预测 | 准确率 |
 
-完整列表 + 历史基线见 [`docs/benchmarks/`](https://github.com/zerove/opencodepro/tree/master/docs/benchmarks)。
+完整列表 + 历史基线见 [`docs/benchmarks/`](https://github.com/zerove/noema/tree/master/docs/benchmarks)。
 
 ## 贡献新 bench
 

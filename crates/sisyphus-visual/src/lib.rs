@@ -1,4 +1,4 @@
-//! Sisyphus Visual Perception system for multi-modal cognitive synergy.
+//! Noema Visual Perception system for multi-modal cognitive synergy.
 //!
 //! Provides [`VisualPerceptionProvider`] trait for image analysis and
 //! embedding, with concrete implementations for HTTP-based VLM APIs
@@ -382,7 +382,7 @@ fn parse_visual_content(content: &str) -> VisualAnalysisResult {
 
 // ── Mock provider (for testing) ─────────────────────────────────────────
 
-/// Sisyphus Visual Provider.
+/// Noema Visual Provider.
 pub struct SisyphusVisualProvider {
     _llm_client: Arc<dyn LlmClient>,
 }

@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 pub(crate) fn handle_daemon() -> Result<()> {
-    println!("Starting Sisyphus bridge daemon...");
+    println!("Starting Noema bridge daemon...");
     let target_dir = Path::new("target");
     let binary = if cfg!(debug_assertions) {
         target_dir.join("debug").join("sisyphus-bridge")

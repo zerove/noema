@@ -15,7 +15,7 @@ use sisyphus_tools_system::web::{webfetch, websearch};
 
 // ── Research Functions ─────────────────────────────────────
 
-const SYNTHESIS_SYSTEM_PROMPT: &str = r#"You are the Librarian, Sisyphus's knowledge synthesis expert.
+const SYNTHESIS_SYSTEM_PROMPT: &str = r#"You are the Librarian, Noema's knowledge synthesis expert.
 Your goal is to transform a collection of raw research findings into a high-density, professional research report.
 
 ### MANDATORY STRUCTURE:

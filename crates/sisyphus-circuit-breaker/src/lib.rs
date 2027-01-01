@@ -1,4 +1,4 @@
-//! Circuit breaker primitives for Sisyphus.
+//! Circuit breaker primitives for Noema.
 
 use serde::{Deserialize, Serialize};
 

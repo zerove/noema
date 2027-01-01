@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ── Sisyphus Bridge 安装脚本 (systemd) ─────────────────────────────
+# ── Noema Bridge 安装脚本 (systemd) ─────────────────────────────────
 # 自动化部署：构建 → 安装二进制 → 配置 systemd → 启动服务
 # 使用：
 #   ./deploy/systemd/install.sh

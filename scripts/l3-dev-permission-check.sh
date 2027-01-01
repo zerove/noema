@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# L3「dev 权限闸」验收：CLI 的 `sisyphus dev` 必须在执行模型提出的命令前
+# L3「dev 权限闸」验收：CLI 的 `noema dev` 必须在执行模型提出的命令前
 # 走统一权限体系（与 TUI 的 dev 路径同一口径）。
 #
 # 背景：CLI 的 dev 路径此前**完全没有 approver** —— 计划里的 `RunCommand`
@@ -19,7 +19,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLI="${SISYPHUS_BIN:-$REPO_ROOT/target/debug/sisyphus}"
+CLI="${SISYPHUS_BIN:-$REPO_ROOT/target/debug/noema}"
 TMP_ROOT="${TMPDIR:-/tmp}/opencode"
 WORKDIR="$TMP_ROOT/l3-dev-perm"
 MOCK_PORT="${MOCK_PORT:-11510}"

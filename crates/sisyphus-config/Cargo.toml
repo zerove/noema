@@ -4,8 +4,8 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-authors = ["Sisyphus Team"]
-description = "Configuration types, loading, validation and env overrides for Sisyphus cognitive engine"
+authors = ["Noema Team"]
+description = "Configuration types, loading, validation and env overrides for Noema cognitive engine"
 license = "MIT"
 
 [dependencies]

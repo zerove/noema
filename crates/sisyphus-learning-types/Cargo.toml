@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "Learning/meta-learning shared types for Sisyphus"
+description = "Learning/meta-learning shared types for Noema"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 

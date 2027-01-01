@@ -3,7 +3,7 @@
 
 这是 L3「MCP 场景」的**真实服务端**，不是 mock：它按 MCP 协议实现
 `initialize` / `notifications/initialized` / `tools/list` / `tools/call`，
-用来验证 sisyphus 的 MCP 客户端能连上一个**独立实现**的服务器并正确调用工具。
+用来验证 noema 的 MCP 客户端能连上一个**独立实现**的服务器并正确调用工具。
 
 用法：
     python3 scripts/l3-mcp-server.py            # 从 stdin 读 JSON-RPC，写 stdout

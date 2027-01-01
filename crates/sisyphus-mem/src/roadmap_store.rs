@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use sisyphus_roadmap_types::{GoalRef, Milestone, MilestoneStatus, Phase, Project};
 
-/// Structured storage for the Sisyphus Roadmap.
+/// Structured storage for the Noema Roadmap.
 /// Handles relational mapping of Project -> Milestone -> Phase -> Goal.
 pub struct RoadmapSqlStore {
     pool: SqlitePool,

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # P1-C/P1-E/P2-C: 单机端到端演示流程（发现 -> 详情 -> 执行 -> 观测）
-# 适配 Sisyphus 现有契约：优先展示可审计 SOP/DAG 路径与可观测端点。
+# 适配 Noema 现有契约：优先展示可审计 SOP/DAG 路径与可观测端点。
 #
 # 用法:
 #   BASE=http://127.0.0.1:8080 BRIDGE_GRPC=http://127.0.0.1:50051 SOP_ID=verify_sop \
 #     ./scripts/single-node-demo-flow.sh
 #
-# 前提: bridge HTTP/gRPC 已启动且可达；CLI 可用（默认 target/debug/sisyphus 或 PATH 中 sisyphus）。
+# 前提: bridge HTTP/gRPC 已启动且可达；CLI 可用（默认 target/debug/noema 或 PATH 中 noema）。
 set -euo pipefail
 
 BASE="${BASE:-http://127.0.0.1:8080}"
@@ -16,9 +16,9 @@ SOP_ID="${SOP_ID:-verify_sop}"
 CLI="${CLI:-}"
 
 if [ -z "$CLI" ]; then
-  if [ -x "./target/debug/sisyphus" ]; then CLI="./target/debug/sisyphus";
-  elif [ -x "./target/release/sisyphus" ]; then CLI="./target/release/sisyphus";
-  else CLI="sisyphus"; fi
+  if [ -x "./target/debug/noema" ]; then CLI="./target/debug/noema";
+  elif [ -x "./target/release/noema" ]; then CLI="./target/release/noema";
+  else CLI="noema"; fi
 fi
 
 hr() { printf '\n== %s ==\n' "$*"; }

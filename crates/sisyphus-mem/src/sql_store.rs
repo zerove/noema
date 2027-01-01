@@ -9,7 +9,7 @@
 
 // adg:allow-file running containers as root, connections must be released
 
-//! Structured SQL Store for Sisyphus - SQLite/PostgreSQL with proper relational schema.
+//! Structured SQL Store for Noema - SQLite/PostgreSQL with proper relational schema.
 //! Replaces MfsStore's simple KV with structured tables for SOPs, Traces, Experiences, Vector embeddings.
 
 use crate::error::MemError;

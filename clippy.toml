@@ -1,4 +1,4 @@
-# Sisyphus clippy configuration.
+# Noema clippy configuration.
 #
 # Tuned to be more permissive than the default for production code (so
 # nightly churn doesn't break unrelated crates) but stricter on key
@@ -10,7 +10,7 @@
 # - `clippy::needless_lifetimes` — explicit lifetimes in trait definitions
 #   are intentional for clarity in shared types.
 # - `clippy::module_name_repetitions` — `SisyphusKernel` in
-#   `sisyphus_core::SisyphusKernel` is the project name, not redundant.
+#   `sisyphus_core::SisyphusKernel` is a legacy type name (project is now Noema), not redundant.
 # - `clippy::missing_errors_doc` — we document public fns at the type level
 #   rather than per-error-variant.
 

@@ -51,7 +51,7 @@ impl GapAnalyzer {
 
         let response = match tokio::time::timeout(
             GAP_ANALYSIS_TIMEOUT,
-            self.llm_client.chat("You are a Sisyphus Gap Analyzer.", &prompt, true),
+            self.llm_client.chat("You are a Noema Gap Analyzer.", &prompt, true),
         )
         .await
         {

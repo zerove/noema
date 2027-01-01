@@ -1,5 +1,5 @@
 #![allow(clippy::cast_precision_loss)]
-//! Sisyphus CLI — Sisyphus 认知引擎的命令行界面。
+//! Noema CLI — Noema 认知引擎的命令行界面。
 //!
 //! 该库 crate 暴露全部 CLI 模块以便测试。
 //! `main.rs` 二进制是委托到这里的薄入口。

@@ -29,7 +29,7 @@ pub async fn handle_mcp(
                 .await
                 .with_context(|| {
                     format!(
-                        "MCP call 失败（tool={tool}）。请先用 `sisyphus mcp info -- <connect...>` 确认可用工具与参数；\
+                        "MCP call 失败（tool={tool}）。请先用 `noema mcp info -- <connect...>` 确认可用工具与参数；\
 检查连接、鉴权与工具参数 JSON。详见 docs/runbooks/single-node-tools-mcp-guide.md"
                     )
                 })?;

@@ -19,9 +19,9 @@ TEMPLATE="$1"
 RUN="${2:-}"
 
 if [ -z "$CLI" ]; then
-  if [ -x "./target/debug/sisyphus" ]; then CLI="./target/debug/sisyphus";
-  elif [ -x "./target/release/sisyphus" ]; then CLI="./target/release/sisyphus";
-  else CLI="sisyphus"; fi
+  if [ -x "./target/debug/noema" ]; then CLI="./target/debug/noema";
+  elif [ -x "./target/release/noema" ]; then CLI="./target/release/noema";
+  else CLI="noema"; fi
 fi
 
 if [ ! -f "$TEMPLATE" ]; then

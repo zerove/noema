@@ -231,7 +231,7 @@ pub fn run_fmt(check_mode: bool, cwd: Option<PathBuf>, lang: Option<String>) -> 
         if ok {
             println!("All files formatted correctly.");
         } else {
-            anyhow::bail!("Some files are not formatted — run `sisyphus build fmt` to fix.");
+            anyhow::bail!("Some files are not formatted — run `noema build fmt` to fix.");
         }
     } else {
         backend.fmt_write(dir_ref.as_deref())?;

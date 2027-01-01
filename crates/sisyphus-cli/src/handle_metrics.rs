@@ -10,7 +10,7 @@ use sisyphus_metrics::quality::{aggregate, QualityMetrics, TaskRecord};
 
 use crate::commands::MetricsCommands;
 
-/// 处理 `sisyphus metrics ...` 子命令。
+/// 处理 `noema metrics ...` 子命令。
 pub fn handle_metrics(sub: &MetricsCommands) -> Result<()> {
     match sub {
         MetricsCommands::Quality { records, json } => handle_quality(records, *json),

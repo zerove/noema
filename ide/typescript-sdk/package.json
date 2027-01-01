@@ -1,7 +1,7 @@
 {
   "name": "@sisyphus/sdk",
   "version": "0.1.0",
-  "description": "TypeScript client SDK for Sisyphus cognitive engine",
+  "description": "TypeScript client SDK for Noema cognitive engine",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

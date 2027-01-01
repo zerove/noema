@@ -1,4 +1,4 @@
-# Sisyphus 项目知识库
+# Noema 项目知识库
 
 **最近更新:** 2026-11-18（初次生成 2026-08-10）
 **技术栈:** Rust 工作区 (53 成员 = crates/ 下 51 个 crate + webui + evals), async (tokio), gRPC (tonic), TUI (ratatui)
@@ -12,7 +12,7 @@
 ## 结构
 
 ```
-opencodepro/
+noema/
 ├── crates/
 │   ├── sisyphus-core/        # ★ 核心认知引擎: DAG 执行, 认知循环, SOP 编排
 │   ├── sisyphus-dag-renderer/# DAG ASCII 渲染器（纯展示）
@@ -232,7 +232,7 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
   `cargo test -p sisyphus-tests -p sisyphus-sandbox -p sisyphus-sandboxd -p sisyphus-bridge`
 - Bridge 默认绑定 `[::1]:50051`，有 IPv6→IPv4 自动回退
 - **cargo 的产物名是 target 名（`[[bin]] name`），不是包名**：
-  `sisyphus-cli` 包产出的是 `target/release/sisyphus`。release/nightly/ci 里
+  `sisyphus-cli` 包产出的是 `target/release/noema`（Noema 品牌后的 CLI bin target；包名仍为 `sisyphus-cli`）。release/nightly/ci 里
   曾 9 处写成 `release/sisyphus-cli`，`cp` 直接 `No such file or directory`
   ——构建成功却判红，本地只 `cargo build` 时完全看不出来。
   原生 `sisyphus-audit workflows` 现在会拿 workspace 实际 bin 名单校验
@@ -257,10 +257,10 @@ scripts/with-cargo-lock.sh <cargo/justrust 命令...>  # 本地构建互斥（fl
 
 ---
 
-# Sisyphus 项目代理 (Agents)
+# Noema 项目代理 (Agents)
 
-本文件定义了 Sisyphus 执行引擎的项目特定认知代理。
-由 `sisyphus rules load` 自动加载。
+本文件定义了 Noema 执行引擎的项目特定认知代理。
+由 `noema rules load` 自动加载。
 
 ## agent: core-engineer (核心工程师)
 专注于 `sisyphus-core` 内核 crate：DAG 执行、认知循环和 SOP 编排。

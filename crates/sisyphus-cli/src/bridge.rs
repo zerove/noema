@@ -29,7 +29,7 @@ fn rpc_hint(method: &str, msg: &str) -> Option<&'static str> {
     } else if method == "execute_sop"
         && (msg.to_ascii_lowercase().contains("not found") || msg.contains("NotFound"))
     {
-        Some("提示: 检查 SOP ID 是否存在（`sisyphus sop list`）及 bridge 地址/工作区配置。")
+        Some("提示: 检查 SOP ID 是否存在（`noema sop list`）及 bridge 地址/工作区配置。")
     } else {
         None
     }
@@ -49,7 +49,7 @@ fn enrich_rpc_error(
 }
 
 impl BridgeClient {
-    /// 连接到正在运行的 Sisyphus 桥接守护进程。
+    /// 连接到正在运行的 Noema 桥接守护进程。
     /// 读取 SISYPHUS_AUTH_TOKEN 环境变量作为可选 bearer token。
     /// 优先尝试 IPv6；当地址使用 `[::1]` 且 IPv6 不可用时回退到 IPv4。
     /// 每次尝试有 3 秒超时，避免在不可达的 IPv6 端点上挂起。

@@ -1,4 +1,4 @@
-//! 示例 1：从环境变量 + 默认值构造 Sisyphus 配置，演示 env 覆盖 + 校验流程。
+//! 示例 1：从环境变量 + 默认值构造 Noema 配置，演示 env 覆盖 + 校验流程。
 //!
 //! 运行：
 //!   cargo run -p sisyphus-core --example config_basic

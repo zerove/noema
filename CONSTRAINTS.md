@@ -1,4 +1,4 @@
-# opencodepro 质量约束契约（机器可验，冲突时以本文件数字与命令为准）
+# Noema 质量约束契约（机器可验，冲突时以本文件数字与命令为准）
 
 > 本文件是全项目唯一门禁口径。`Makefile`、`justfile`、`AGENTS.md`、`DEVELOPMENT_STANDARD.md`、CI 与本文件冲突时，以本文件为准并回改冲突方。
 > 流程与角色见全局 `~/.jcode/AGENTS.md` 第 5、5.1 节与全局技能 `role-coordination`；本文件只写本项目数字与命令，不重复全局条文。

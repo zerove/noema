@@ -610,8 +610,7 @@ impl MySisyphusBridge {
             .collect::<Vec<_>>()
             .join("\n");
 
-        let system_prompt =
-            "You are Sisyphus, an AI assistant with cognitive engine capabilities. \
+        let system_prompt = "You are Noema, an AI assistant with cognitive engine capabilities. \
             Respond helpfully to the user's messages based on the conversation history.\
             Keep responses concise but informative.";
 

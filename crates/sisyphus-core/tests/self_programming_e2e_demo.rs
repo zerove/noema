@@ -1,4 +1,4 @@
-//! 集成测试与演示：Sisyphus 自编程功能 (Self-Programming Loop E2E Demo)
+//! 集成测试与演示：Noema 自编程功能 (Self-Programming Loop E2E Demo)
 //!
 //! 验证自我编程的核心组件：
 //! 1. 工具缺口 (ToolGap) 的接收与解析

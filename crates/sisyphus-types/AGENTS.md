@@ -1,7 +1,7 @@
-# Sisyphus Types Agent Knowledge Base
+# Noema Types Agent Knowledge Base
 
 ## OVERVIEW
-Foundation types and configuration for the Sisyphus workspace.
+Foundation types and configuration for the Noema workspace.
 
 ## WHERE TO LOOK
 - **Config**: `src/config.rs` (Config struct, `apply_env_overrides`)

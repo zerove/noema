@@ -60,7 +60,7 @@ fn default_rate_limit() -> u32 {
 impl Default for SkillMarketConfig {
     fn default() -> Self {
         Self {
-            registries: vec!["https://registry.sisyphus.dev".to_string()],
+            registries: vec!["https://registry.noema.ai".to_string()],
             cache_dir: "~/.sisyphus/skills/cache".to_string(),
             auto_update: false,
             trusted_public_keys: Vec::new(),

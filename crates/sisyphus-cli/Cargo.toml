@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "Terminal UI client (ratatui + crossterm) for the Sisyphus cognitive engine"
+description = "Terminal UI client (ratatui + crossterm) for the Noema cognitive engine"
 authors.workspace = true
 license = "MIT"
 
@@ -13,7 +13,7 @@ name = "sisyphus_cli"
 path = "src/lib.rs"
 
 [[bin]]
-name = "sisyphus"
+name = "noema"
 path = "src/main.rs"
 
 [dependencies]

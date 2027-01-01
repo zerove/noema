@@ -25,7 +25,7 @@ labels: bug
 
 - OS: <!-- e.g. Debian 12 / macOS 14 / Ubuntu 22.04 -->
 - Rust toolchain: <!-- `rustc --version` 输出 -->
-- Sisyphus 版本: <!-- bridge / cli 的 commit hash 或 tag -->
+- Noema 版本: <!-- bridge / cli 的 commit hash 或 tag -->
 - LLM provider: <!-- OpenAI / Anthropic / 本地 -->
 - 启动命令: <!-- e.g. `cargo run -p sisyphus-bridge` -->
 

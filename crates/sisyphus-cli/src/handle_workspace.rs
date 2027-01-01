@@ -71,7 +71,7 @@ pub async fn handle_workspace(sub: &WorkspaceCommands, bridge_addr: &str) -> Res
                     println!("  Root Dir:  {}", ws.root_dir);
                 }
             } else {
-                println!("No active workspace. Use 'sisyphus workspace create' to create one.");
+                println!("No active workspace. Use 'noema workspace create' to create one.");
             }
         },
         WorkspaceCommands::Delete { workspace_id, yes } => {

@@ -659,7 +659,7 @@ mod tests {
         let mut client = McpClient::new(Box::new(transport));
         client.initialize("test", "0.1").await.unwrap();
         let mut args = std::collections::BTreeMap::new();
-        args.insert("name".to_string(), "Sisyphus".to_string());
+        args.insert("name".to_string(), "Noema".to_string());
         let result = client.get_prompt("greet", Some(args)).await.unwrap();
         assert_eq!(result.description.as_deref(), Some("greeting"));
         assert_eq!(result.messages.len(), 1);

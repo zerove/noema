@@ -1,6 +1,6 @@
 # Crate 参考
 
-Sisyphus 以 Rust 工作区组织，包含 **53 个成员**：`crates/` 下的 **51 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
+Noema 以 Rust 工作区组织，包含 **53 个成员**：`crates/` 下的 **51 个 crate**（含 17 个 `sisyphus-tools-*` 子 crate）加 `webui` 与 `evals`。
 
 ## 基础层
 

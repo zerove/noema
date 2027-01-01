@@ -21,7 +21,7 @@
 
 - 时间、提交：`git rev-parse HEAD`、分支/工作区状态
 - 工具链：`rustc -V`、`cargo -V`（注意 `RUSTUP_TOOLCHAIN` 覆盖）
-- 关键二进制：`./target/debug|release/sisyphus`、`./target/debug|release/sisyphus-bridge`
+- 关键二进制：`./target/debug|release/noema`、`./target/debug|release/sisyphus-bridge`
 - 配置摘要：`bridge_address`/`http_address`（顶层）、`cluster.control_plane.enabled`、LLM/MCP/embedding 相关开关（脱敏）
 - 端口与工作区：HTTP/gRPC 端口、`X-Sisyphus-Workspace-Id`
 
@@ -75,7 +75,7 @@ env -u RUSTUP_TOOLCHAIN cargo check-all
 
 ```bash
 SISYPHUS_CONFIG=<config.toml> SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
-  ./target/debug/sisyphus-bridge --bin sisyphus-bridge
+  ./target/debug/noema-bridge --bin sisyphus-bridge
 ```
 
 检查：
@@ -83,7 +83,7 @@ SISYPHUS_CONFIG=<config.toml> SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
 ```bash
 ./scripts/single-node-readiness-check.sh
 # 或
-sisyphus doctor --bridge http://127.0.0.1:50051 --http http://127.0.0.1:8080
+noema doctor --bridge http://127.0.0.1:50051 --http http://127.0.0.1:8080
 
 curl -sS http://127.0.0.1:8080/health
 curl -sS -H 'X-Sisyphus-Workspace-Id: default' http://127.0.0.1:8080/api/sops
@@ -97,9 +97,9 @@ curl -sS http://127.0.0.1:8080/api/cluster/status
 ### 6.1 发现与执行
 
 ```bash
-sisyphus --bridge http://127.0.0.1:50051 sop list
-sisyphus --bridge http://127.0.0.1:50051 sop show <sop-id>
-sisyphus --bridge http://127.0.0.1:50051 sop run verify_sop
+noema --bridge http://127.0.0.1:50051 sop list
+noema --bridge http://127.0.0.1:50051 sop show <sop-id>
+noema --bridge http://127.0.0.1:50051 sop run verify_sop
 ```
 
 ### 6.2 模板保存与执行
@@ -132,16 +132,16 @@ BASE=http://127.0.0.1:8080 BRIDGE_GRPC=http://127.0.0.1:50051 SOP_ID=verify_sop 
 | LLM 端点 | `SISYPHUS_LLM_ENDPOINT` 或 `[llm].endpoint` | 可从本机访问 |
 | API Key | `SISYPHUS_LLM_API_KEY` 或 `[llm].api_key`（支持 `env:VAR`） | 非空且有效 |
 | 模型 | `SISYPHUS_LLM_MODEL` 或 `[llm].model` | 与端点匹配 |
-| 连通性 | `sisyphus provider test <name>` | 返回模型响应 |
+| 连通性 | `noema provider test <name>` | 返回模型响应 |
 | 嵌入 | `SISYPHUS_LLM_EMBEDDING_PROVIDER` / `_ALLOW_DUMMY` | 明确是否使用 dummy |
 | 超时/预算 | `SISYPHUS_LLM_REQUEST_TIMEOUT_SECS`、`budget_mode` | 与任务规模匹配 |
-| 工具/MCP | `sisyphus tool list`、`sisyphus mcp --help` | 任务所需工具可用 |
+| 工具/MCP | `noema tool list`、`noema mcp --help` | 任务所需工具可用 |
 | 凭据脱敏 | 证据仅记录 provider/model/endpoint 主机名 | 不落盘 key |
 
 ```bash
 # 连通性探测（先于任何 L3 执行）
-sisyphus provider list
-sisyphus provider test <provider-name>
+noema provider list
+noema provider test <provider-name>
 ```
 
 ```bash
@@ -191,7 +191,7 @@ bash scripts/l3-mcp-check.sh --cli-only # 只跑 CLI 级
 
 ### 7.4 dev 权限闸（不需要 LLM）
 
-`sisyphus dev` 的命令执行必须先过统一权限体系（CLI 与 TUI 同一口径）。验收脚本用
+`noema dev` 的命令执行必须先过统一权限体系（CLI 与 TUI 同一口径）。验收脚本用
 **桩 LLM**（`scripts/l3-mock-llm.py` 返回固定计划）做确定性检查：
 
 ```bash
@@ -208,10 +208,10 @@ bash scripts/l3-dev-permission-check.sh
 
 ```bash
 # CLI（固定 N）
-N=10 CLI_BIN=./target/debug/sisyphus ./scripts/single-node-bench-sample.sh cli
+N=10 CLI_BIN=./target/debug/noema ./scripts/single-node-bench-sample.sh cli
 
 # Bridge（固定端口/配置，建议稳定环境连续采样）
-N=10 BRIDGE_BIN=./target/debug/sisyphus-bridge ./scripts/single-node-bench-sample.sh bridge
+N=10 BRIDGE_BIN=./target/debug/noema-bridge ./scripts/single-node-bench-sample.sh bridge
 
 # 可选：机器可读输出，便于归档/对比
 ./scripts/single-node-bench-sample.sh cli --json

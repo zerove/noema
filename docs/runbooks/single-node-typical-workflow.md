@@ -9,16 +9,16 @@
 
 ```bash
 # 1) 本地文件工具
-sisyphus read ./README.md
-sisyphus write /tmp/demo.txt "hello"
-sisyphus glob "*.md" .
-sisyphus grep "Sisyphus" .
-sisyphus exec "echo ok"
+noema read ./README.md
+noema write /tmp/demo.txt "hello"
+noema glob "*.md" .
+noema grep "Noema" .
+noema exec "echo ok"
 
 # 2) 本地会话（--data-dir 指定存储目录）
-sisyphus --data-dir ./.sisyphus-data session create "demo"
-sisyphus --data-dir ./.sisyphus-data session list
-# 继续：add-message / get / export 等（见 sisyphus session --help）
+noema --data-dir ./.sisyphus-data session create "demo"
+noema --data-dir ./.sisyphus-data session list
+# 继续：add-message / get / export 等（见 noema session --help）
 ```
 
 **验收要点**：命令返回预期结果与退出码；会话可创建与列出（已在 S2 基线验证）。
@@ -39,9 +39,9 @@ curl -s http://127.0.0.1:8080/api/sops
 curl -s http://127.0.0.1:8080/api/skills
 
 # 3) CLI 经 bridge（gRPC，默认地址可用 --bridge 覆盖）
-# sisyphus --bridge http://127.0.0.1:50051 health
-# sisyphus --bridge http://127.0.0.1:50051 sop list
-# sisyphus --bridge http://127.0.0.1:50051 sop run <sop-id>   # 依赖引擎/LLM 配置
+# noema --bridge http://127.0.0.1:50051 health
+# noema --bridge http://127.0.0.1:50051 sop list
+# noema --bridge http://127.0.0.1:50051 sop run <sop-id>   # 依赖引擎/LLM 配置
 
 # 4) 只读观测（单机默认 cluster.control_plane.enabled=false）
 curl -s http://127.0.0.1:8080/api/cluster/status
@@ -66,7 +66,7 @@ curl -s -X POST http://127.0.0.1:8080/api/execute/goal \
 # 预期：{"output":..., "report":...} 或可解释错误（无可用 LLM 时可能失败）
 
 # CLI：直接 SOP 执行（经 gRPC bridge）
-# sisyphus --bridge http://127.0.0.1:50051 sop run <sop-id>
+# noema --bridge http://127.0.0.1:50051 sop run <sop-id>
 # 实测：verify_sop 可在无 LLM 配置下完成 Test 节点执行并返回结果/CognitionReport
 ```
 

@@ -2,7 +2,7 @@
 # T2.1：TUI 对话式执行 MVP 的真实交互冒烟（伪终端驱动）。
 #
 # 用法: ./scripts/tui-dev-smoke.sh [bin]
-#   bin  TUI 二进制（默认 ./target/debug/sisyphus）
+#   bin  TUI 二进制（默认 ./target/debug/noema）
 #
 # 覆盖路径：Ctrl+N 新建会话 → 输入模式 → "/dev" → Dev 对话框 → 输入目标 →
 # Tab 到 Run → 启动（运行中视图）→ Esc 中断（出现恢复入口）。
@@ -26,7 +26,7 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 
-BIN="${1:-./target/debug/sisyphus}"
+BIN="${1:-./target/debug/noema}"
 if [ ! -x "$BIN" ]; then
   echo "TUI binary not found: $BIN" >&2
   echo "build it first: cargo build -p sisyphus-cli" >&2

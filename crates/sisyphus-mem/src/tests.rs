@@ -29,7 +29,7 @@ async fn test_basic_set_get() {
     let store = setup_store().await;
     let state = TestState {
         count: 42,
-        name: "Sisyphus".to_string(),
+        name: "Noema".to_string(),
     };
 
     store

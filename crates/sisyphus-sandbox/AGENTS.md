@@ -1,4 +1,4 @@
-# Sisyphus Sandbox Agent Knowledge Base
+# Noema Sandbox Agent Knowledge Base
 
 ## OVERVIEW
 Wasmtime-based sandbox execution with fuel metering, memory limits, and module caching.

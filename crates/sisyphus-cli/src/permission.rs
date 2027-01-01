@@ -38,7 +38,7 @@
 //!
 //! 每次判定（含交互式确认结果）以 JSONL 追加到
 //! `<data-dir>/audit/permissions.jsonl`；可用 `SISYPHUS_PERMISSION_AUDIT`
-//! 指定文件，或用 `sisyphus permission audit` 查看。
+//! 指定文件，或用 `noema permission audit` 查看。
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -342,7 +342,7 @@ pub fn require_command_with(
             perms.record_decision(tool, &decision, "guardrail-denied");
             anyhow::bail!(
                 "Permission denied: dangerous shell command blocked by guardrail ({}: {}); \
-                 run it manually outside Sisyphus if intended",
+                 run it manually outside Noema if intended",
                 hit.pattern,
                 hit.reason
             );
@@ -422,7 +422,7 @@ pub enum Approval {
 /// 把「读 stdin 的结果 + 读到的内容」解析成审批结论。
 ///
 /// 关键点：**EOF（读到 0 字节）不等于「回车同意」**。stdin 已结束时 `buf` 为空串，
-/// 若按「空 = 同意」处理，`sisyphus exec "..." < /dev/null` 这类非交互调用会
+/// 若按「空 = 同意」处理，`noema exec "..." < /dev/null` 这类非交互调用会
 /// **静默放行**危险命令。EOF 必须 fail-safe 拒绝。
 pub fn parse_approval(read: std::io::Result<usize>, buf: &str) -> Approval {
     match read {
@@ -628,7 +628,7 @@ mod tests {
     #[test]
     fn parse_approval_treats_eof_as_unanswered() {
         // 回归：stdin EOF（读到 0 字节）**不能**当成「回车同意」，
-        // 否则 `sisyphus exec "..." < /dev/null` 会静默放行危险命令。
+        // 否则 `noema exec "..." < /dev/null` 会静默放行危险命令。
         assert_eq!(
             parse_approval(Ok(0), ""),
             Approval::Unanswered,

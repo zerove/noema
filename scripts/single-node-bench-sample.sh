@@ -19,7 +19,7 @@ Options:
 
 Env:
   N=5
-  CLI_BIN=./target/debug/sisyphus
+  CLI_BIN=./target/debug/noema
   BRIDGE_BIN=./target/debug/sisyphus-bridge
   CFG=/tmp/opencode/sn-bench-bridge.toml
   HTTP=http://127.0.0.1:15291
@@ -45,7 +45,7 @@ while [ $# -gt 0 ]; do
 done
 
 N="${N:-5}"
-CLI_BIN="${CLI_BIN:-./target/debug/sisyphus}"
+CLI_BIN="${CLI_BIN:-./target/debug/noema}"
 BRIDGE_BIN="${BRIDGE_BIN:-./target/debug/sisyphus-bridge}"
 
 # 采样统计：排序后计算 nearest-rank p50/p95（n 较小时 p95 可能等于 max，属预期）。
@@ -131,7 +131,7 @@ case "$MODE" in
     for cmd in "--help" "exec echo ok" "--data-dir /tmp/opencode/bench-sn session list"; do
       : > /tmp/sn-cli-samples.txt
       if [ "$JSON_OUT" = false ]; then
-        echo "-- sisyphus $cmd --"
+        echo "-- noema $cmd --"
       fi
       for i in $(seq 1 "$N"); do
         # shellcheck disable=SC2086
@@ -154,9 +154,9 @@ PY
         # escape cmd for JSON
         cmd_esc=$(printf '%s' "$cmd" | sed 's/\\/\\\\/g; s/"/\\"/g')
         if [ $first_cmd -eq 1 ]; then
-          printf '    {"cmd": "sisyphus %s", "stats": %s}' "$cmd_esc" "$statsj"
+          printf '    {"cmd": "noema %s", "stats": %s}' "$cmd_esc" "$statsj"
         else
-          printf ',\n    {"cmd": "sisyphus %s", "stats": %s}' "$cmd_esc" "$statsj"
+          printf ',\n    {"cmd": "noema %s", "stats": %s}' "$cmd_esc" "$statsj"
         fi
         first_cmd=0
       else

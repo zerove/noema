@@ -1,7 +1,7 @@
 //! REST API tests for the distributed skill market and experience sharing.
 //!
 //! Exercises the peer registry protocol (this instance serving skills to
-//! other Sisyphus instances), the publish/search market endpoints, and the
+//! other Noema instances), the publish/search market endpoints, and the
 //! multi-workspace experience sharing endpoints.
 
 use axum::body::Body;
@@ -40,7 +40,7 @@ async fn setup() -> Router {
     let mut config = Config::default();
     config.cache.database_url = "sqlite::memory:".to_string();
     config.sandbox.wasm_tools_dir = "tests/wasm_tools".to_string();
-    // 测试不应依赖外部网络：默认 registry 指向 https://registry.sisyphus.ai，
+    // 测试不应依赖外部网络：默认 registry 指向 https://registry.noema.ai，
     // 有 HTTP 代理/慢 DNS 时 search 会挂起（reqwest client 未设超时）。
     // 用 reqwest 会立即拒绝的非法 scheme，保持「unreachable → 空结果」语义。
     config.registry.registry_url = "invalid://registry".to_string();

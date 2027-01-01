@@ -946,8 +946,8 @@ jobs:
       - run: cargo build --release -p sisyphus-cli
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-cli-linux
-          path: target/release/sisyphus
+          name: noema-cli-linux
+          path: target/release/noema
 
   build-sandboxd:
     timeout-minutes: 40
@@ -980,8 +980,8 @@ jobs:
       - run: cargo build --release -p sisyphus-cli --target aarch64-apple-darwin
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-cli-macos-arm64
-          path: target/aarch64-apple-darwin/release/sisyphus
+          name: noema-cli-macos-arm64
+          path: target/aarch64-apple-darwin/release/noema
 
   build-windows:
     timeout-minutes: 40
@@ -996,8 +996,8 @@ jobs:
       - run: cargo build --release -p sisyphus-cli
       - uses: actions/upload-artifact@v6
         with:
-          name: sisyphus-cli-windows
-          path: target/release/sisyphus.exe
+          name: noema-cli-windows
+          path: target/release/noema.exe
 
   # ── SDK builds ──────────────────────────────────────────────────────
   sdk-typescript:

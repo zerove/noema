@@ -1,6 +1,6 @@
-# Sisyphus Python SDK
+# Noema Python SDK
 
-REST API 客户端 for [Sisyphus 认知计算引擎](https://github.com/zerove/opencodepro).
+REST API 客户端 for [Noema 认知计算引擎](https://github.com/zerove/noema).
 
 零依赖 — 使用 Python 标准库 `urllib`。可选 `aiohttp` 支持异步。
 
@@ -92,5 +92,5 @@ python -m pytest tests/
 
 ## 详细文档
 
-参见 [SDK 参考](https://zerove.github.io/opencodepro/sdk-reference.html) 与
+参见 [SDK 参考](https://zerove.github.io/noema/sdk-reference.html) 与
 [book/src/sdk-reference.md](../../book/src/sdk-reference.md)。

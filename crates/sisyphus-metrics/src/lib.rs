@@ -8,7 +8,7 @@ pub mod engine_revision;
 pub mod observability;
 pub mod quality;
 
-/// Initialize metrics and tracing for the Sisyphus system.
+/// Initialize metrics and tracing for the Noema system.
 ///
 /// `prometheus_port` controls the scrape endpoint listen port (default: 9100).
 pub fn init_metrics(prometheus_port: u16) -> Result<(), MetricsError> {

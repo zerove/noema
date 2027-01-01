@@ -1,4 +1,4 @@
-//! Full gRPC integration tests for the Sisyphus Bridge.
+//! Full gRPC integration tests for the Noema Bridge.
 //!
 //! These tests spin up a real gRPC server backed by `MySisyphusBridge`
 //! with a minimal in-memory configuration, then connect as a client and
@@ -46,7 +46,7 @@ async fn setup_bridge_with_kernel() -> (
     let mut config = Config::default();
     config.cache.database_url = "sqlite::memory:".to_string();
     config.sandbox.wasm_tools_dir = "tests/wasm_tools".to_string();
-    // Skill registry 默认指向 https://registry.sisyphus.ai。测试不应依赖
+    // Skill registry 默认指向 https://registry.noema.ai。测试不应依赖
     // 外部网络：本机/CI 若有 HTTP 代理或 DNS 缓慢，install_skill 的
     // `reqwest::Client`（未设超时）会长时间挂起——2026-12-05 的 flaky 扫描
     // 实测两个实例并发时卡在 test_negative_install_skill_invalid_name

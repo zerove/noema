@@ -1,6 +1,6 @@
 //! Cognitive Benchmark Suite
 //!
-//! This test suite evaluates the convergence and success rate of the Sisyphus cognitive loop
+//! This test suite evaluates the convergence and success rate of the Noema cognitive loop
 //! using a set of high-complexity architectural goals.
 
 use async_trait::async_trait;
@@ -121,7 +121,7 @@ async fn test_cognitive_convergence_benchmark() {
     let kernel = setup_test_kernel().await;
     let mut overall_success = 0;
 
-    println!("\n=== Sisyphus Cognitive Benchmark Suite ===");
+    println!("\n=== Noema Cognitive Benchmark Suite ===");
     println!(
         "{:<20} | {:<10} | {:<10} | {:<10}",
         "Goal ID", "Iter", "Dev Score", "Status"

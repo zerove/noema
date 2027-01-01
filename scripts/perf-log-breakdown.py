@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate Sisyphus bridge debug logs into a latency breakdown report.
+"""Aggregate Noema bridge debug logs into a latency breakdown report.
 
 Reads one or more bridge log files containing the instrumentation emitted by
 `sisyphus-core`, `sisyphus-tools-llm` and `sisyphus-mem` (RUST_LOG=...debug) and

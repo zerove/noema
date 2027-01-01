@@ -107,7 +107,7 @@ jobs:
 
       # 部署要求仓库启用了 GitHub Pages。本仓库当前**没有**启用，而且启用不了：
       #
-      #   POST /repos/zerove/opencodepro/pages → 422
+      #   POST /repos/zerove/noema/pages → 422
       #   "Your current plan does not support GitHub Pages for this repository."
       #
       # 无条件部署的后果是每一步都红：构建成功、artifact 上传成功，只有

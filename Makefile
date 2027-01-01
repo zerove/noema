@@ -667,11 +667,11 @@ cognitive-stage-snapshot-summary:
 #
 #   Usage:
 #     make perf-tui
-#     make perf-tui bin=./target/release/sisyphus samples=5
+#     make perf-tui bin=./target/release/noema samples=5
 
 perf-tui:
 	@echo "━━━ Measuring TUI first frame (PTY) ━━━"
-	@./scripts/measure-tui-first-frame.sh $(or $(bin),./target/debug/sisyphus) $(or $(samples),3)
+	@./scripts/measure-tui-first-frame.sh $(or $(bin),./target/debug/noema) $(or $(samples),3)
 
 
 # — Long-window stability monitor (T4.5) —

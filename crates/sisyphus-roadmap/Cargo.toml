@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-authors = ["Sisyphus Team"]
+authors = ["Noema Team"]
 description = "Strategic planning layer: Project → Milestone → Phase → Goal hierarchy with MfsStore persistence"
 license = "MIT"
 

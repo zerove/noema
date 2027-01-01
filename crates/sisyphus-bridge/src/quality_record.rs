@@ -1,7 +1,7 @@
 //! Bridge 路径的任务级质量记录（TaskRecord）落盘。
 //!
 //! 为 bridge 的 goal / SOP 执行路径写入 `TaskRecord`，供
-//! `sisyphus metrics quality` 聚合。落盘为 best-effort，不影响执行响应。
+//! `noema metrics quality` 聚合。落盘为 best-effort，不影响执行响应。
 //!
 //! 覆盖入口：HTTP `execute_goal` / composite / goal streaming；
 //! gRPC `execute_sop` / `stream_execution`（goal 与 SOP 分支）/ `call_jcode`。

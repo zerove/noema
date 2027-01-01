@@ -1,13 +1,13 @@
-# Sisyphus 认知引擎
+# Noema 认知引擎
 
-**Sisyphus** 是一个面向工业级生产环境的**高性能、低资源占用、高准确性、全面集成了 OpenCode、Claude Code 与 Jcode 优秀设计精髓的自主化开发 Agent 操作系统内核**。
+**Noema** 是一个面向工业级生产环境的**高性能、低资源占用、高准确性、全面集成了 OpenCode、Claude Code 与 Jcode 优秀设计精髓的自主化开发 Agent 操作系统内核**。
 
 它以 DAG（有向无环图）认知循环为基石，通过预测 ➔ 执行 ➔ 反思 ➔ 演进的端到端自主化智能流水线，彻底重塑人机协同开发体验。核心具备极致的高性能与低资源占用、工业级高准确性与零灾难保障、深度自演进的知识资产管理及多端融合的极客工作流。
 
 ## 架构
 
 ```
-sisyphus/
+noema/
 ├── crates/           # 33 个 Rust crate
 │   ├── sisyphus-core/        # DAG 执行、认知循环、SOP 编排
 │   ├── sisyphus-cli/         # TUI 客户端 (ratatui + crossterm)
@@ -41,7 +41,7 @@ sisyphus/
 ```bash
 # 方式 1: 从源码构建（开发推荐；本仓库 crate 未发布到 crates.io）
 cargo build --release -p sisyphus-cli
-./target/release/sisyphus
+./target/release/noema
 
 # 方式 2: 用 Docker（生产推荐）
 docker pull ghcr.io/zerove/sisyphus-bridge:latest
@@ -50,7 +50,7 @@ docker run -d -p 50051:50051 -p 8080:8080 \
   ghcr.io/zerove/sisyphus-bridge:latest
 
 # 使用自定义 bridge 地址
-sisyphus --bridge http://localhost:50051
+noema --bridge http://localhost:50051
 ```
 
 ## 功能特性

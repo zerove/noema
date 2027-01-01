@@ -1,4 +1,4 @@
-//! Sisyphus CLI — 认知引擎命令行界面。
+//! Noema CLI — 认知引擎命令行界面。
 //!
 //! 提供 40+ 子命令、TUI 交互模式、桥接配置与会话管理。
 
@@ -13,7 +13,7 @@ mod handlers;
 use commands::*;
 
 #[derive(Parser)]
-#[command(name = "sisyphus", version, about = "Sisyphus 认知引擎 CLI")]
+#[command(name = "noema", version, about = "Noema 认知引擎 CLI")]
 struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
@@ -34,7 +34,7 @@ struct Cli {
     #[arg(long = "data-dir", env = "SISYPHUS_DATA_DIR")]
     data_dir: Option<PathBuf>,
 
-    /// Sisyphus TOML 配置文件路径
+    /// Noema TOML 配置文件路径
     #[arg(long = "config", env = "SISYPHUS_CONFIG")]
     config: Option<PathBuf>,
 }
@@ -63,7 +63,7 @@ async fn main() -> Result<()> {
             Err(_) => sisyphus_cli::platform::detect_platform(),
         };
     tracing::info!(
-        "Starting Sisyphus CLI on {} (shell: {}, startup={}ms)",
+        "Starting Noema CLI on {} (shell: {}, startup={}ms)",
         platform_info.os,
         platform_info.shell,
         startup.elapsed().as_millis()

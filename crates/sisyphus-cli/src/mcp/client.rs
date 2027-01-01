@@ -35,7 +35,7 @@ async fn resolve_client(args: &[String]) -> Result<crate::tools::McpClient> {
     }
 }
 
-/// `sisyphus mcp info <url-or-command...>` — 显示服务器信息 + 工具。
+/// `noema mcp info <url-or-command...>` — 显示服务器信息 + 工具。
 pub async fn run_info(connect_args: &[String]) -> Result<()> {
     let mut client = resolve_client(connect_args).await?;
 
@@ -114,7 +114,7 @@ pub async fn run_info(connect_args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// `sisyphus mcp call <tool-name> [args-json] -- <url-or-command...>` — 调用工具。
+/// `noema mcp call <tool-name> [args-json] -- <url-or-command...>` — 调用工具。
 pub async fn run_call(
     tool_name: &str,
     args_json: Option<&str>,
@@ -132,7 +132,7 @@ pub async fn run_call(
     Ok(())
 }
 
-/// `sisyphus mcp resources <url-or-command...>` — 列出服务器资源。
+/// `noema mcp resources <url-or-command...>` — 列出服务器资源。
 pub async fn run_resources(connect_args: &[String]) -> Result<()> {
     let mut client = resolve_client(connect_args).await?;
     let result = client.list_resources().await?;
@@ -140,7 +140,7 @@ pub async fn run_resources(connect_args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// `sisyphus mcp read-resource <uri> <url-or-command...>` — 读取资源。
+/// `noema mcp read-resource <uri> <url-or-command...>` — 读取资源。
 pub async fn run_read_resource(uri: &str, connect_args: &[String]) -> Result<()> {
     let mut client = resolve_client(connect_args).await?;
     let result = client.read_resource(uri).await?;
@@ -148,7 +148,7 @@ pub async fn run_read_resource(uri: &str, connect_args: &[String]) -> Result<()>
     Ok(())
 }
 
-/// `sisyphus mcp prompts <url-or-command...>` — 列出服务器提示模板。
+/// `noema mcp prompts <url-or-command...>` — 列出服务器提示模板。
 pub async fn run_prompts(connect_args: &[String]) -> Result<()> {
     let mut client = resolve_client(connect_args).await?;
     let result = client.list_prompts().await?;
@@ -156,7 +156,7 @@ pub async fn run_prompts(connect_args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// `sisyphus mcp get-prompt <name> [args-json] <url-or-command...>` — 获取提示模板。
+/// `noema mcp get-prompt <name> [args-json] <url-or-command...>` — 获取提示模板。
 pub async fn run_get_prompt(
     name: &str,
     args_json: Option<&str>,

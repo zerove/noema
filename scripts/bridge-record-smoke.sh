@@ -7,7 +7,7 @@
 # （提案不可解析→维持当前配置；意见不可解析→记不批准；迭代上限强制收尾），
 # 逻辑仿真与节点执行均不依赖 LLM。因此本场景**确定性产出 status=pass**
 # 的 TaskRecord，断言同时覆盖：记录落盘、字段契约、降级链未回归、
-# `sisyphus metrics quality` 聚合（含 scenario_breakdown 分组）。
+# `noema metrics quality` 聚合（含 scenario_breakdown 分组）。
 # 不依赖 ollama/云端凭据/外网。
 #
 # 用法：
@@ -20,7 +20,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BRIDGE_BIN="${BRIDGE_BIN:-$ROOT/target/debug/sisyphus-bridge}"
-SISYPHUS_BIN="${SISYPHUS_BIN:-$ROOT/target/debug/sisyphus}"
+SISYPHUS_BIN="${SISYPHUS_BIN:-$ROOT/target/debug/noema}"
 
 # 脚本可从任意 cwd 调用（CI/本地均可能），构建与二进制路径以仓库根为准。
 cd "$ROOT"

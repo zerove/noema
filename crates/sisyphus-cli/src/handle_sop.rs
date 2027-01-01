@@ -35,7 +35,7 @@ pub async fn handle_sop(sub: &SopCommands, bridge_addr: &str) -> Result<()> {
                     println!("  {} ({} nodes)", sop.sop_id, sop.node_count);
                 }
                 println!(
-                    "提示: 使用 `sisyphus --bridge <addr> sop run <sop-id>` 执行；`sisyphus sop show <sop-id> --http <http_addr>` 查看详情；`execute/goal` 为目标驱动路径（可能依赖 LLM 配置）。"
+                    "提示: 使用 `noema --bridge <addr> sop run <sop-id>` 执行；`noema sop show <sop-id> --http <http_addr>` 查看详情；`execute/goal` 为目标驱动路径（可能依赖 LLM 配置）。"
                 );
             }
         },

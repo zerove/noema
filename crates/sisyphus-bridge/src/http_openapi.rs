@@ -76,9 +76,9 @@ fn build_document() -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({
         "openapi": "3.1.0",
         "info": {
-            "title": "Sisyphus Bridge REST API",
+            "title": "Noema Bridge REST API",
             "version": env!("CARGO_PKG_VERSION"),
-            "description": "REST API for the Sisyphus Cognitive Engine. Every response carries an `x-trace-id` header: the value is echoed from the request when present and valid, otherwise generated. Use it to correlate the request with its tool/LLM log lines and SSE events (event payload key `trace_id`)."
+            "description": "REST API for the Noema Cognitive Engine. Every response carries an `x-trace-id` header: the value is echoed from the request when present and valid, otherwise generated. Use it to correlate the request with its tool/LLM log lines and SSE events (event payload key `trace_id`)."
         },
         "servers": [{"url": "http://localhost:8080", "description": "Local dev"}],
         "paths": serde_json::Value::Object(all_paths),
@@ -100,7 +100,7 @@ pub(crate) async fn swagger_ui_handler() -> impl IntoResponse {
     let html = r#"<!DOCTYPE html>
 <html>
 <head>
-  <title>Sisyphus Bridge API</title>
+  <title>Noema Bridge API</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
 </head>
 <body>

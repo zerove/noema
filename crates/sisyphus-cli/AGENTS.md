@@ -1,7 +1,7 @@
-# Sisyphus CLI Agent Knowledge Base
+# Noema CLI Agent Knowledge Base
 
 ## OVERVIEW
-TUI/CLI client for the Sisyphus cognitive engine (ratatui + crossterm).
+TUI/CLI client for the Noema cognitive engine (ratatui + crossterm).
 
 ## STRUCTURE
 - `src/main.rs`: Entry point, argument parsing, TUI launch

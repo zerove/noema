@@ -1,4 +1,4 @@
-//! Chaos engineering integration tests for Sisyphus.
+//! Chaos engineering integration tests for Noema.
 //!
 //! Tests the system's resilience under adverse conditions:
 //! - Agent team fault injection

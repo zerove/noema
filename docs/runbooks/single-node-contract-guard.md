@@ -87,9 +87,9 @@ curl -sf http://127.0.0.1:8080/api/cluster/status
 
 ### 5.4 CLI 本地冒烟（无 bridge）
 ```bash
-sisyphus read README.md | head
-sisyphus exec 'echo ok'
-sisyphus --data-dir ./.tmp-sn session create smoke && sisyphus --data-dir ./.tmp-sn session list
+noema read README.md | head
+noema exec 'echo ok'
+noema --data-dir ./.tmp-sn session create smoke && noema --data-dir ./.tmp-sn session list
 ```
 **预期**：命令成功、输出符合预期（S2 已验证）。
 

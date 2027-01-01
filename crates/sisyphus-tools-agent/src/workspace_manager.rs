@@ -1,4 +1,4 @@
-//! Workspace management for Sisyphus.
+//! Workspace management for Noema.
 //! Handles the lifecycle and switching of independent project environments.
 
 use serde::{Deserialize, Serialize};

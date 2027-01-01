@@ -1,4 +1,4 @@
-# ── Sisyphus Bridge systemd unit ────────────────────────────────────
+# ── Noema Bridge systemd unit ───────────────────────────────────────
 # 部署目标：Linux 主机（systemd v250+）
 # 安装：
 #   1. 把 sisyphus-bridge 二进制放到 /usr/local/bin/sisyphus-bridge
@@ -14,8 +14,8 @@
 #   - 配置网络 firewall 仅暴露 50051/8080 给受信子网
 
 [Unit]
-Description=Sisyphus Cognitive Bridge (gRPC :50051 + HTTP :8080)
-Documentation=https://github.com/zerove/opencodepro
+Description=Noema Cognitive Bridge (gRPC :50051 + HTTP :8080)
+Documentation=https://github.com/zerove/noema
 After=network-online.target
 Wants=network-online.target
 # 可选：依赖数据库

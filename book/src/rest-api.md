@@ -1,6 +1,6 @@
 # REST API 参考
 
-所有端点由 Sisyphus Bridge HTTP 服务器提供服务（默认监听 `[::1]:8080`）。
+所有端点由 Noema Bridge HTTP 服务器提供服务（默认监听 `[::1]:8080`）。
 
 OpenAPI 规范位于 [`/openapi.json`](/openapi.json)，也可通过 Swagger UI 访问：[`/swagger-ui`](/swagger-ui)。
 

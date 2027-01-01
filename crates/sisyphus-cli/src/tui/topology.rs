@@ -42,7 +42,7 @@ pub fn render_topology_visualization(
     selected_index: usize,
 ) {
     let block = Block::default()
-        .title(" ⚡ Sisyphus & Agent Swarm Lanes (Stitch AI TUI) ")
+        .title(" ⚡ Noema & Agent Swarm Lanes (Stitch AI TUI) ")
         .borders(Borders::ALL)
         .border_style(Style::default().fg(Color::Rgb(0x00, 0xf0, 0xff)));
 

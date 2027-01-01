@@ -1,5 +1,5 @@
 """
-Sisyphus Python SDK — 认知引擎 REST API 客户端。
+Noema Python SDK — 认知引擎 REST API 客户端。
 
 用法:
     from sisyphus_sdk import SisyphusClient
@@ -274,7 +274,7 @@ class ControlLease:
 
 
 class SisyphusError(Exception):
-    """Sisyphus SDK 基础错误。"""
+    """Noema SDK 基础错误。"""
 
     def __init__(
         self,
@@ -309,7 +309,7 @@ def _session_detail(data):
 
 
 class SisyphusClient:
-    """Sisyphus 认知引擎 REST API 客户端。"""
+    """Noema 认知引擎 REST API 客户端。"""
 
     def __init__(self, base_url: str = "http://localhost:8080",
                  auth_token: Optional[str] = None,

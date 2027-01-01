@@ -1,4 +1,4 @@
-//! `sisyphus command`：自定义开发命令（`.sisyphus/commands/*.md`）的发现与执行。
+//! `noema command`：自定义开发命令（`.sisyphus/commands/*.md`）的发现与执行。
 //!
 //! 子命令：
 //! - `list`：列出用户级 + 项目级命令；
@@ -43,7 +43,7 @@ pub async fn handle_command(sub: &CommandCommands, perms: &CliPermission) -> Res
         CommandCommands::Show { name, json, cwd } => {
             let commands = discover(cwd.as_deref());
             let Some(command) = commands.iter().find(|c| &c.name == name) else {
-                anyhow::bail!("未找到命令 `{name}`（使用 `sisyphus command list` 查看可用命令）");
+                anyhow::bail!("未找到命令 `{name}`（使用 `noema command list` 查看可用命令）");
             };
             if *json {
                 println!("{}", serde_json::to_string_pretty(&command_json(command))?);
@@ -63,7 +63,7 @@ pub async fn handle_command(sub: &CommandCommands, perms: &CliPermission) -> Res
         } => {
             let commands = discover(cwd.as_deref());
             let Some(command) = commands.iter().find(|c| &c.name == name) else {
-                anyhow::bail!("未找到命令 `{name}`（使用 `sisyphus command list` 查看可用命令）");
+                anyhow::bail!("未找到命令 `{name}`（使用 `noema command list` 查看可用命令）");
             };
             let provided = parse_args(args)?;
             let rendered = command.render(&provided).map_err(anyhow::Error::msg)?;
@@ -96,7 +96,7 @@ pub async fn handle_command(sub: &CommandCommands, perms: &CliPermission) -> Res
             }
 
             let output = {
-                // 与 `sisyphus exec` 共用审批/审计口径（含危险命令护栏）
+                // 与 `noema exec` 共用审批/审计口径（含危险命令护栏）
                 sisyphus_cli::permission::require_command_with(perms, "exec", &rendered, *yes)?;
                 sisyphus_cli::tools::bash::execute(&rendered, None, *timeout_ms).await?
             };

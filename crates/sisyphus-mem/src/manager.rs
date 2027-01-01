@@ -1,4 +1,4 @@
-//! Unified memory management for Sisyphus.
+//! Unified memory management for Noema.
 //! Coordinates structured storage (SOPs, Roadmaps) and unstructured state (MfsStore).
 
 use crate::error::MemError;
@@ -10,7 +10,7 @@ use crate::roadmap_store::RoadmapSqlStore;
 use crate::sop_store::SopSqlStore;
 use crate::store::MfsStore;
 
-/// The primary entry point for all persistence in Sisyphus.
+/// The primary entry point for all persistence in Noema.
 /// Manages a shared SQLite pool across multiple specialized stores.
 #[derive(Clone)]
 pub struct SisyphusStore {
@@ -57,7 +57,7 @@ impl SisyphusStore {
                 .max_connections(10)
                 .connect_with(opts)
                 .await
-                .context("Failed to connect to Sisyphus database pool")?
+                .context("Failed to connect to Noema database pool")?
         };
 
         // 2. Initialize MfsStore (handles base state, traces, and experiences)

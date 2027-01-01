@@ -1,4 +1,4 @@
-//! Sisyphus Web 仪表盘 —— axum + HTMX + SSE
+//! Noema Web 仪表盘 —— axum + HTMX + SSE
 //!
 //! 功能完整的 Web 界面：
 //! - 实时 SSE 事件流式传输

@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "LLM provider implementations and registry for Sisyphus"
+description = "LLM provider implementations and registry for Noema"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 

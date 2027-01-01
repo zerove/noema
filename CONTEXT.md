@@ -1,8 +1,8 @@
-# Project Context: Sisyphus (OpenCodePro)
+# Project Context: Noema
 
 ## 🚀 项目概览
 
-Sisyphus 是一个**认知计算引擎 (Cognitive Computation Engine)**，实现了从宏观战略规划 (`Roadmap`) 到微观目标执行 (`Goal-Executor`) 的完整闭环。核心是 DAG-based 认知循环（predict → execute → reflect → evolve），支持自适应认知与动态修正。
+Noema 是一个**认知计算引擎 (Cognitive Computation Engine)**，实现了从宏观战略规划 (`Roadmap`) 到微观目标执行 (`Goal-Executor`) 的完整闭环。核心是 DAG-based 认知循环（predict → execute → reflect → evolve），支持自适应认知与动态修正。
 
 ## 🎯 当前状态
 

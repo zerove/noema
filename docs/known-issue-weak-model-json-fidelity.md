@@ -55,7 +55,7 @@ CI 误诊（spawn 错误缺上下文）、快照可判读性（样本规模不�
 ## 验证（实跑输出摘录，2026-11-14）
 
 ```
-$ cargo test -p sisyphus-cli --bin sisyphus aggregates_records
+$ cargo test -p sisyphus-cli --bin noema aggregates_records
 test handlers::handle_metrics::tests::aggregates_records_from_directory ... ok
 test handlers::handle_metrics::tests::aggregates_records_recursively_after_rotation ... ok
 
@@ -76,7 +76,7 @@ $ ./scripts/single-node-acceptance-evidence.sh l1-verify --run-l1
 ## 换模型时复检清单
 
 - [ ] `make todo-audit` 无新增未证勾选（ratchet 只减不增）；
-- [ ] `cargo test -p sisyphus-cli --bin sisyphus handle_metrics` 全绿；
+- [ ] `cargo test -p sisyphus-cli --bin noema handle_metrics` 全绿；
 - [ ] `cargo test -p sisyphus-bridge --lib spawn_diagnostic` 全绿（纯函数单测，环境无关；
   daemon 相关测试需 dedicated runner，见仓库惯例）；
 - [ ] `./scripts/single-node-acceptance-evidence.sh <tag> --run-l1` 全绿；

@@ -338,14 +338,14 @@ mod tests {
                 prompts: None,
             }),
             client_info: Some(ClientInfo {
-                name: "sisyphus".into(),
+                name: "noema".into(),
                 version: "0.1".into(),
             }),
         };
         let json = serde_json::to_string_pretty(&params).unwrap();
         let back: InitializeParams = serde_json::from_str(&json).unwrap();
         assert_eq!(back.protocol_version.unwrap(), "2025-03-26");
-        assert_eq!(back.client_info.unwrap().name, "sisyphus");
+        assert_eq!(back.client_info.unwrap().name, "noema");
     }
 
     #[test]
@@ -386,7 +386,7 @@ mod tests {
                 prompts: None,
             }),
             client_info: Some(ClientInfo {
-                name: "sisyphus".into(),
+                name: "noema".into(),
                 version: "0.1".into(),
             }),
         };

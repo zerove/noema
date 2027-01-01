@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "Cross-crate integration tests for the Sisyphus workspace"
+description = "Cross-crate integration tests for the Noema workspace"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 

@@ -570,7 +570,7 @@ pub struct RegistryConfig {
 
 fn default_registry() -> RegistryConfig {
     RegistryConfig {
-        registry_url: "https://registry.sisyphus.ai".to_string(),
+        registry_url: "https://registry.noema.ai".to_string(),
         timeout_seconds: 30,
     }
 }
@@ -621,7 +621,7 @@ impl McpConfig {
 
 // ── DevConfig ───────────────────────────────────────────────────
 
-/// 开发闭环（`sisyphus dev` / TUI `/dev`）默认配置。
+/// 开发闭环（`noema dev` / TUI `/dev`）默认配置。
 ///
 /// 用于提供客观验收闸门的默认值；运行时显式参数/UI 输入优先于配置，
 /// 配置优先于环境变量默认行为由调用方决定（TUI/CLI 通过 `Config` + env 覆盖加载）。
@@ -662,7 +662,7 @@ impl DevConfig {
 
 // ── TeamRunConfig (M3.2) ─────────────────────────────────────────────
 
-/// 并行团队（`sisyphus team run`）运行策略与恢复/验证开关。
+/// 并行团队（`noema team run`）运行策略与恢复/验证开关。
 ///
 /// 收敛原先散落在 CLI `delegate.rs` 里的 `SISYPHUS_TEAM_*` 环境变量读取；
 /// 显式 CLI 参数（如 `--checkpoint`）优先于此处配置。

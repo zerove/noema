@@ -598,7 +598,7 @@ describe('SisyphusClient', () => {
     );
     vi.stubGlobal('fetch', mockFn);
 
-    await expect(client.health()).rejects.toThrow('Sisyphus API error 500');
+    await expect(client.health()).rejects.toThrow('Noema API error 500');
     await expect(client.health()).rejects.toBeInstanceOf(SisyphusApiError);
   });
 

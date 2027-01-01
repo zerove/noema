@@ -2,7 +2,7 @@ use std::process::{Command, Output};
 
 /// Helper: run the sisyphus-cli binary with args, returning stdout/stderr.
 fn run_cli(args: &[&str]) -> Output {
-    let bin = assert_cmd::cargo::cargo_bin("sisyphus");
+    let bin = assert_cmd::cargo::cargo_bin("noema");
     Command::new(bin).args(args).output().expect("failed to execute sisyphus-cli")
 }
 
@@ -117,7 +117,7 @@ fn test_exec_failure() {
 #[test]
 fn test_help_output() {
     let stdout = run_cli_success(&["--help"]);
-    assert!(stdout.contains("Sisyphus 认知引擎 CLI"));
+    assert!(stdout.contains("Noema 认知引擎 CLI"));
     assert!(stdout.contains("read"));
     assert!(stdout.contains("write"));
     assert!(stdout.contains("exec"));
@@ -138,7 +138,7 @@ fn test_version_output() {
 
 #[test]
 fn test_interactive_mode_flag() {
-    let bin = assert_cmd::cargo::cargo_bin("sisyphus");
+    let bin = assert_cmd::cargo::cargo_bin("noema");
     let mut child = Command::new(bin)
         .arg("--interactive")
         .stdin(std::process::Stdio::piped())

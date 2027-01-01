@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你考虑为 Sisyphus 做贡献！本文档说明本地开发流程、代码规范与提交规范。
+感谢你考虑为 Noema 做贡献！本文档说明本地开发流程、代码规范与提交规范。
 
 ## 行为准则
 
@@ -13,8 +13,8 @@
 ### 1. 克隆与构建
 
 ```bash
-git clone https://github.com/zerove/opencodepro.git
-cd opencodepro
+git clone https://github.com/zerove/noema.git
+cd noema
 
 # 推荐：用 VS Code devcontainer（自动配 nightly Rust + 全部依赖）
 # 命令面板 → "Dev Containers: Reopen in Container"

@@ -73,7 +73,7 @@ impl sisyphus_types::experience::ExperienceBank for MockExperienceBank {
     }
 }
 
-/// Setup a complete Sisyphus kernel with in-memory database for testing.
+/// Setup a complete Noema kernel with in-memory database for testing.
 async fn setup_test_kernel() -> SisyphusKernel {
     let url = "sqlite::memory:";
 

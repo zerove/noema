@@ -1,4 +1,4 @@
-//! LLM contract types and test doubles for Sisyphus.
+//! LLM contract types and test doubles for Noema.
 //!
 //! Small, dependency-light crate containing the `LlmClient`-adjacent analysis
 //! contract (`MetisAnalysis`) and reusable test doubles (`DummyLlmClient`,

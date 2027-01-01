@@ -95,7 +95,7 @@ cat <<EOF
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Sisyphus Benchmark Dashboard — ${TIMESTAMP}</title>
+<title>Noema Benchmark Dashboard — ${TIMESTAMP}</title>
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
        max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #333; }
@@ -112,7 +112,7 @@ code { background: #f6f8fa; padding: 0.1em 0.4em; border-radius: 3px;
 </style>
 </head>
 <body>
-<h1>Sisyphus Benchmark Dashboard</h1>
+<h1>Noema Benchmark Dashboard</h1>
 <p class="meta">
   Generated: <code>${TIMESTAMP}</code><br>
   Criterion version: see Cargo.lock<br>

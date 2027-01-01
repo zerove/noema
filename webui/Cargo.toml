@@ -2,8 +2,8 @@
 name = "sisyphus-webui"
 version = "0.5.1"
 publish = false
-description = "Sisyphus web dashboard (axum + HTMX + SSE + WebSocket)"
-authors = ["Sisyphus Team"]
+description = "Noema web dashboard (axum + HTMX + SSE + WebSocket)"
+authors = ["Noema Team"]
 license = "MIT"
 edition = "2021"
 repository.workspace = true

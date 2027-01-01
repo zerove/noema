@@ -1,4 +1,4 @@
-# ── Sisyphus Docker Compose ───────────────────────────────────────────
+# ── Noema Docker Compose ─────────────────────────────────────────────
 # Usage:
 #   docker compose up -d                     # Start bridge only
 #   docker compose --profile db up -d        # Start bridge + PostgreSQL
@@ -9,7 +9,7 @@
 # PostgreSQL endpoint:   localhost:5432 (when db profile is enabled)
 
 services:
-  # ── Sisyphus Bridge ─────────────────────────────────────────────────
+  # ── Noema Bridge ────────────────────────────────────────────────────
   bridge:
     build:
       context: .

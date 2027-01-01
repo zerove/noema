@@ -19,7 +19,7 @@ pub const SLASH_COMMANDS: &[SlashCommand] = &[
     },
     SlashCommand {
         name: "/exit",
-        description: "Exit Sisyphus",
+        description: "Exit Noema",
         category: "General",
     },
     SlashCommand {

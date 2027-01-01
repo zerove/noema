@@ -1,4 +1,4 @@
-//! Shared gRPC types and client for the Sisyphus Bridge protocol.
+//! Shared gRPC types and client for the Noema Bridge protocol.
 //!
 //! This crate compiles `bridge.proto` once and re-exports all generated
 //! types at the crate root for ergonomic access. Both the bridge server
@@ -36,10 +36,10 @@ pub use proto::*;
 
 pub mod client;
 
-/// Convenience function to connect to the Sisyphus bridge.
+/// Convenience function to connect to the Noema bridge.
 /// Tries IPv6 first, falls back to IPv4 for [::1] addresses.
 /// Each attempt has a 3-second timeout.
-/// Connect to the Sisyphus bridge gRPC service.
+/// Connect to the Noema bridge gRPC service.
 ///
 /// Tries `addr` as-is for 3 seconds, then falls back to an IPv4 form
 /// when `addr` references `[::1]`. Each attempt is independently

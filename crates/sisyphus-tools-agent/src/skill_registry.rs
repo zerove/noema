@@ -1,4 +1,4 @@
-//! Skill Registry client for the Sisyphus ecosystem.
+//! Skill Registry client for the Noema ecosystem.
 //! Handles remote discovery, downloading, and installation of cognitive skills.
 
 use async_trait::async_trait;

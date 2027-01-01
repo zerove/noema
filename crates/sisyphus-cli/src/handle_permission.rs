@@ -1,4 +1,4 @@
-//! `sisyphus permission`：权限判定检查与审计日志查看。
+//! `noema permission`：权限判定检查与审计日志查看。
 
 use anyhow::Result;
 

@@ -1,7 +1,7 @@
-# Sisyphus Bridge Agent Knowledge Base
+# Noema Bridge Agent Knowledge Base
 
 ## OVERVIEW
-gRPC bridge service exposing the Sisyphus cognitive engine to external clients (tonic + prost).
+gRPC bridge service exposing the Noema cognitive engine to external clients (tonic + prost).
 
 ## STRUCTURE
 - `src/main.rs`: tonic server, IPv6 `[::1]:50051` bind with IPv4 fallback, health check

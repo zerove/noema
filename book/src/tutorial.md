@@ -1,6 +1,6 @@
 # 端到端教程
 
-本文档提供三个完整的端到端示例，覆盖 Sisyphus 的三种典型使用场景：
+本文档提供三个完整的端到端示例，覆盖 Noema 的三种典型使用场景：
 
 1. **CLI 场景**：纯命令行执行 SOP
 2. **Bridge 场景**：通过 REST API 程序化调用
@@ -25,7 +25,7 @@ cargo run -p sisyphus-cli
 
 # 3. 在 TUI 中按 Ctrl+N 创建新会话
 # 4. 输入目标（自然语言）：
-#    "Create a Markdown file named hello-sisyphus.md with content: # Hello, Sisyphus!"
+#    "Create a Markdown file named hello-noema.md with content: # Hello, Noema!"
 
 # 5. 观察认知循环的执行：
 #    - 引擎分解目标为子步骤（DAG）
@@ -36,10 +36,10 @@ cargo run -p sisyphus-cli
 
 ### 预期输出
 
-完成后，工作目录会出现 `hello-sisyphus.md` 文件，内容为：
+完成后，工作目录会出现 `hello-noema.md` 文件，内容为：
 
 ```markdown
-# Hello, Sisyphus!
+# Hello, Noema!
 ```
 
 TUI 面板会显示：
@@ -175,7 +175,7 @@ RUST_LOG=info cargo run -p sisyphus-bridge
 - [配置](./configuration.md) — 调整 token_budget / delegation_policy / chaos 配置
 - [REST API](./rest-api.md) — 完整端点列表与请求/响应 schema
 - [性能](./performance.md) — bench 基准 + 调优建议
-- [示例工程](https://github.com/zerove/opencodepro/tree/master/crates/sisyphus-core/examples) — 可编译运行的 Rust 示例
+- [示例工程](https://github.com/zerove/noema/tree/master/crates/sisyphus-core/examples) — 可编译运行的 Rust 示例
 
 > **提示**：所有示例均使用项目根目录的 `config.example.toml` 作为基础配置。
 > 复制后按需调整 LLM endpoint / 模型 / workspace 路径。

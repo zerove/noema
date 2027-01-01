@@ -34,7 +34,7 @@ pub(crate) async fn handle_dev(
 
     ensure_recordable(record, &verify_cmd)?;
 
-    println!("🧠 Sisyphus developer agent");
+    println!("🧠 Noema developer agent");
     println!("Goal: {goal}");
     if let Some(ctx) = context {
         println!("Context: {ctx}");

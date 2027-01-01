@@ -1,4 +1,4 @@
-//! Sisyphus Knowledge Management system for cognitive asset sedimentation.
+//! Noema Knowledge Management system for cognitive asset sedimentation.
 //!
 //! Provides [`KnowledgeGraph`] for in-memory graph-based asset storage and
 //! [`AssetManager`] for async CRUD, persistence, and intelligent retrieval.

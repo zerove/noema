@@ -174,7 +174,7 @@ fn tool_registry() -> &'static [ToolDef] {
 
 // ── MCP 服务器 ───────────────────────────────────────────────
 
-/// 启动暴露 Sisyphus 代理工具的 MCP stdio 服务器。
+/// 启动暴露 Noema 代理工具的 MCP stdio 服务器。
 /// 运行直到 stdin 关闭。
 pub async fn run_serve(client: Arc<dyn crate::tools::metis::LlmClient>) -> anyhow::Result<()> {
     LLM_CLIENT.set(client).map_err(|_| anyhow::anyhow!("LLM client already initialized"))?;

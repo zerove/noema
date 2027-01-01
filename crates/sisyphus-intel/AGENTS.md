@@ -1,4 +1,4 @@
-# Sisyphus Intel Agent Knowledge Base
+# Noema Intel Agent Knowledge Base
 
 ## OVERVIEW
 Intelligence and synthesis module for goal-driven SOP generation and adaptive evolution.

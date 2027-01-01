@@ -1,6 +1,6 @@
 # 单机运行与验收 Runbook（S2）
 
-> 目标：在单节点环境下完成 Sisyphus 的最小启动、关键路径验收与证据记录。  
+> 目标：在单节点环境下完成 Noema 的最小启动、关键路径验收与证据记录。
 > 边界：不涉及分布式控制面生产启用（`cluster.control_plane.enabled=false`），不依赖专用 runner 真实网络。
 
 ## 1. 前置条件
@@ -37,7 +37,7 @@ SISYPHUS_LLM_EMBEDDING_ALLOW_DUMMY=true \
 cargo run -p sisyphus-bridge --bin sisyphus-bridge
 ```
 
-预期日志要点：HTTP REST / gRPC 监听地址、Tool registry / Agent registry 初始化完成。  
+预期日志要点：HTTP REST / gRPC 监听地址、Tool registry / Agent registry 初始化完成。
 > 注意：`sisyphus-bridge` 包含多个 bin，需指定 `--bin sisyphus-bridge`。
 
 ### 3.2 健康检查（HTTP）
@@ -66,7 +66,7 @@ cargo run -p sisyphus-cli -- --bridge http://127.0.0.1:50051 health
 cargo run -p sisyphus-cli -- --bridge http://127.0.0.1:50051 status
 ```
 
-（具体子命令以 `sisyphus --help` 为准。）
+（具体子命令以 `noema --help` 为准。）
 
 ## 4. 端到端验收清单（单机）
 
@@ -89,7 +89,7 @@ cargo run -p sisyphus-cli -- --bridge http://127.0.0.1:50051 status
 
 - `cargo test -p sisyphus-core --lib`：通过（计数以实跑输出为准）
 - `cargo test -p sisyphus-webui`：通过（计数以实跑输出为准）
-- `cargo check -p sisyphus-cli`：通过；`sisyphus --help` 可用
+- `cargo check -p sisyphus-cli`：通过；`noema --help` 可用
 - CLI 本地工具：`read/write/glob/grep/exec` 实测通过（SN-01）
 - Bridge 本地实测（正确顶层配置）：`GET /health` → `{"status":"SERVING","version":"0.4.0"}`；`GET /api/sops` → `["verify_sop"]`；`GET /api/cluster/status` 返回有效只读快照（SN-02/SN-03/SN-07）
 - SDK：`go test ./...`、`python -m pytest tests/`、`npm run build && npm test` 三端通过（建议二批次）
@@ -112,17 +112,17 @@ cargo run -p sisyphus-cli -- --bridge http://127.0.0.1:50051 status
 
 ```bash
 # 本地 + bridge 诊断（可选 HTTP 检查，默认做一次真实大模型连通性调用）
-sisyphus doctor --http http://127.0.0.1:8080
+noema doctor --http http://127.0.0.1:8080
 
 # 只查配置、不发大模型请求；或加长探测超时
-sisyphus doctor --skip-llm
-sisyphus doctor --llm-timeout-secs 60
+noema doctor --skip-llm
+noema doctor --llm-timeout-secs 60
 
 # TUI 启动恢复最近会话（默认从主页开始）
-sisyphus -r
+noema -r
 
 # 快速上手指引
-sisyphus quickstart
+noema quickstart
 
 # 端到端演示（需 bridge HTTP+gRPC 可达）
 BASE=http://127.0.0.1:8080 BRIDGE_GRPC=http://127.0.0.1:50051 SOP_ID=verify_sop   ./scripts/single-node-demo-flow.sh

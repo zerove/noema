@@ -1,6 +1,6 @@
-# OpenCodePro 单机客户端开箱体验与自编程指南 (Standalone Client Guide)
+# Noema 单机客户端开箱体验与自编程指南 (Standalone Client Guide)
 
-本文档面向希望在**单机环境（Standalone / Single-Machine）**下运行、评估和使用 OpenCodePro (Sisyphus 认知引擎) 的开发者与用户。
+本文档面向希望在**单机环境（Standalone / Single-Machine）**下运行、评估和使用 Noema 认知引擎 的开发者与用户。
 
 在本模式下，系统完全基于本地存储（SQLite WAL + L1 LRU）、嵌入式 Wasmtime 沙箱以及本地/云端 LLM 供应商，无需部署任何复杂的分布式集群或 P2P 节点。
 
@@ -15,12 +15,12 @@
 cargo build --release -p sisyphus-cli
 ```
 
-编译产物位于 `target/release/sisyphus`（crate 名是 `sisyphus-cli`，**二进制名是
-`sisyphus`**）。可将其软链或加入系统 `PATH`。
+编译产物位于 `target/release/noema`（crate 名是 `sisyphus-cli`，**二进制名是
+`noema`**）。可将其软链或加入系统 `PATH`。
 
 ### 2. 配置与数据目录
 
-引擎**没有** `sisyphus init` 之类的“工作区初始化”命令（`sisyphus init` 是从模板
+引擎**没有** `noema init` 之类的“工作区初始化”命令（`noema init` 是从模板
 生成新 Rust 项目，与引擎配置无关）。配置按以下顺序生效：
 
 1. 内置默认值（`sisyphus_config::Config::default()`）；
@@ -30,8 +30,8 @@ cargo build --release -p sisyphus-cli
 需要一份可编辑的配置模板时，直接复制仓库根目录的 `config.example.toml`：
 
 ```bash
-cp config.example.toml sisyphus.toml
-sisyphus --config sisyphus.toml tool list
+cp config.example.toml noema.toml
+noema --config noema.toml tool list
 ```
 
 数据目录由 `--data-dir`（或 `SISYPHUS_DATA_DIR`）决定；未指定时取
@@ -40,8 +40,8 @@ sisyphus --config sisyphus.toml tool list
 
 ### 3. 查看与自举预置工具（离线可用）
 ```bash
-sisyphus tool list                    # 列出 MCP 工具与可用的自编程预置模板
-sisyphus tool bootstrap local/log_analyzer   # 查看预置模板的输入/输出契约
+noema tool list                    # 列出 MCP 工具与可用的自编程预置模板
+noema tool bootstrap local/log_analyzer   # 查看预置模板的输入/输出契约
 ```
 
 预置模板是纯数据（`ToolSpec`），无需联网即可查询；当后续任务需要该能力时，
@@ -54,7 +54,7 @@ sisyphus tool bootstrap local/log_analyzer   # 查看预置模板的输入/输�
 通过终端一键启动基于 Ratatui 的精美 TUI 界面：
 
 ```bash
-sisyphus --interactive
+noema --interactive
 ```
 
 ### 核心功能区：
@@ -66,7 +66,7 @@ sisyphus --interactive
 
 ## 三、 核心亮点：本地自我编程循环 (Standalone Self-Programming Loop)
 
-OpenCodePro 最强大的特性之一是**自主扩展工具链 (Self-Programming)**。在单机模式下，该闭环完全在本地安全运行：
+Noema 最强大的特性之一是**自主扩展工具链 (Self-Programming)**。在单机模式下，该闭环完全在本地安全运行：
 
 ```
 [ 目标执行 ] ──( 发现工具缺口 ToolGap )──> [ SelfProgrammingManager ]

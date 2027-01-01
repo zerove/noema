@@ -1,4 +1,4 @@
-//! Persistence layer for installed Sisyphus skills.
+//! Persistence layer for installed Noema skills.
 //! Handles the storage, retrieval, and lifecycle of SkillBundles in SQLite.
 
 use serde_json;

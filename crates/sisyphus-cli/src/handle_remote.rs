@@ -86,6 +86,6 @@ mod tests {
     fn test_remote_parse_invalid() {
         use crate::Cli;
         use clap::Parser;
-        assert!(Cli::try_parse_from(["sisyphus", "remote", "nonexistent"]).is_err());
+        assert!(Cli::try_parse_from(["noema", "remote", "nonexistent"]).is_err());
     }
 }

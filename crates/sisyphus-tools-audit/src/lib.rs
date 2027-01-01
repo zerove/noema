@@ -1,4 +1,4 @@
-//! Sisyphus governance audit tools — native Rust reimplementation
+//! Noema governance audit tools — native Rust reimplementation
 //! of Python audit scripts (audit_todo, audit_llm_spawns, etc.).
 
 /// 字面量正则的安全构造：模式为源码内常量，本应永不失败；万一失败回退到

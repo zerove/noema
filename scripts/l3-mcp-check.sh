@@ -5,7 +5,7 @@
 # 两处实现都偏离规范，导致连不上任何合规 MCP 服务器。本脚本用真实协议服务器
 # 做端到端验收：
 #
-#   级别 1（CLI）：sisyphus mcp info / mcp call / resources / prompts ——
+#   级别 1（CLI）：noema mcp info / mcp call / resources / prompts ——
 #                 校验握手、工具列表与调用、资源列表与读取、提示列表与获取
 #                 （stdio 与 HTTP 两种传输各跑一遍）
 #   级别 2（引擎）：启动 bridge（同时挂 stdio 与 HTTP 两个 MCP 服务器），校验
@@ -21,7 +21,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CLI="${SISYPHUS_BIN:-$REPO_ROOT/target/debug/sisyphus}"
+CLI="${SISYPHUS_BIN:-$REPO_ROOT/target/debug/noema}"
 BRIDGE_BIN="${BRIDGE_BIN:-$REPO_ROOT/target/debug/sisyphus-bridge}"
 SERVER="$REPO_ROOT/scripts/l3-mcp-server.py"
 HTTP_SERVER="$REPO_ROOT/scripts/l3-mcp-http-server.py"
@@ -124,14 +124,14 @@ prompts_out="$(timeout 60 "$CLI" mcp prompts python3 "$SERVER" 2>&1)"
 check "mcp prompts 列出 greet" '"greet"' "$prompts_out"
 check "mcp prompts 列出 summary" '"summary"' "$prompts_out"
 check "mcp prompts 自动合并分页提示" '"paged_prompt"' "$prompts_out"
-prompt_out="$(timeout 60 "$CLI" mcp get-prompt greet '{"name":"Sisyphus"}' python3 "$SERVER" 2>&1)"
-check "mcp get-prompt 返回渲染消息" 'Say hello to Sisyphus' "$prompt_out"
+prompt_out="$(timeout 60 "$CLI" mcp get-prompt greet '{"name":"Noema"}' python3 "$SERVER" 2>&1)"
+check "mcp get-prompt 返回渲染消息" 'Say hello to Noema' "$prompt_out"
 prompt_paged_out="$(timeout 60 "$CLI" mcp get-prompt paged_prompt '{}' python3 "$SERVER" 2>&1)"
 check "mcp get-prompt 获取分页提示" 'Paged prompt message.' "$prompt_paged_out"
 prompt_missing_out="$(timeout 60 "$CLI" mcp get-prompt missing '{}' python3 "$SERVER" 2>&1)"
 check "mcp get-prompt 未知提示返回错误" 'prompt not found: missing' "$prompt_missing_out"
 
-# 客户端 ↔ 自家 MCP server（`sisyphus mcp serve`）：同一套协议的两端。
+# 客户端 ↔ 自家 MCP server（`noema mcp serve`）：同一套协议的两端。
 # 这里同时守住「自家 server 不得回复 notification」——否则滞留在管道里的响应
 # 会被下一个请求读走，客户端报「list_tools: missing result」。
 self_out="$(timeout 60 "$CLI" mcp info "$CLI" mcp serve 2>&1)"
@@ -183,8 +183,8 @@ check "HTTP 传输未知 URI 返回错误" 'resource not found: memo://missing' 
 http_prompts="$(timeout 60 "$CLI" mcp prompts "$HTTP_URL" 2>&1)"
 check "HTTP 传输列出 prompts" '"greet"' "$http_prompts"
 check "HTTP 传输自动合并分页提示" '"paged_prompt"' "$http_prompts"
-http_prompt="$(timeout 60 "$CLI" mcp get-prompt greet '{"name":"Sisyphus"}' "$HTTP_URL" 2>&1)"
-check "HTTP 传输 get-prompt 渲染" 'Say hello to Sisyphus' "$http_prompt"
+http_prompt="$(timeout 60 "$CLI" mcp get-prompt greet '{"name":"Noema"}' "$HTTP_URL" 2>&1)"
+check "HTTP 传输 get-prompt 渲染" 'Say hello to Noema' "$http_prompt"
 http_prompt_paged="$(timeout 60 "$CLI" mcp get-prompt paged_prompt '{}' "$HTTP_URL" 2>&1)"
 check "HTTP 传输获取分页提示" 'Paged prompt message.' "$http_prompt_paged"
 http_prompt_missing="$(timeout 60 "$CLI" mcp get-prompt missing '{}' "$HTTP_URL" 2>&1)"

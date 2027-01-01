@@ -1,4 +1,4 @@
-# Sisyphus 后续开发计划 (TODO.md)
+# Noema 后续开发计划 (TODO.md)
 
 > **当前状态报告**: [docs/project-status-2026-10-04.md](docs/project-status-2026-10-04.md)（2026-10-04 快照；此后更新见 `CHANGELOG.md` 与 `docs/known-issue-*.md`。多语言测试守卫的 6 个缺陷全部修复并有真实工具链端到端验证：Go 多包部分构建失败曾被漏判、Python 全部通过曾报 `passed=0`、Node 混合结果曾报 `passed=2 failed=0`、vitest 套件加载失败守卫因只读 stdout 而从不触发、以及收尾时才发现的 Java/Maven 同类缺陷（`[INFO]` 前缀 + 千分位逗号使解析永不命中，且 `test()` 丢弃 `success` 导致编译失败被当成全通过）。根因 `sisyphus-cli/src/build.rs` 的 `if r.failed == 0 { "ok" }` 已改为 `test_status_label()`，区分 `ok` / `FAILED` / `no tests ran`，配 9 条单测。真实工具链 e2e 从 11 条增至 13 条，并**已接入 CI**（新增 `toolchain-e2e` job）；顺带修复了长期失败的 `audit-sources` job。全工作区回归 4762 通过 / 0 失败。历史快照见 [docs/project-status-2026-10-02.md](docs/project-status-2026-10-02.md)。）
 
@@ -265,7 +265,7 @@
 
 #### 7.3 性能
 - [x] **基准基线刷新**: 轻量基准已刷新（`docs/benchmarks/lightweight-baseline-2026-11-08-post-v040.md`，post-v0.4.0；500 节点 DAG ~1.2–1.3ms，无 lazy-load 需求）。完整 `make perf-analyze`/critcmp 同机对比留待固定 runner（无测试：性能快照文档，非行为断言）。
-- [x] **TUI/CLI 冷启动 profile**: release `sisyphus` 非交互启动 `--help/--version` ~0.00s wall、~8.4–8.9MB RSS，16M 二进制（`docs/benchmarks/cli-startup-profile-2026-11-08.md`）。交互式 TUI 首帧需 PTY harness，留待后续（无测试：性能快照文档，非行为断言）。
+- [x] **TUI/CLI 冷启动 profile**: release `noema` 非交互启动 `--help/--version` ~0.00s wall、~8.4–8.9MB RSS，16M 二进制（`docs/benchmarks/cli-startup-profile-2026-11-08.md`）。交互式 TUI 首帧需 PTY harness，留待后续（无测试：性能快照文档，非行为断言）。
 - [x] **DAG 渲染性能（原「SVG」条目据实纠正）**: 盘点确认 `dag_renderer.rs` 为纯 ASCII 渲染、无 SVG 输出路径，实际瓶颈不在布局（2026-09-05 压测已近线性，5000 节点 8.86ms）而在全量字符串克隆与每条边线性扫描找节点。2026-12-10 优化：布局索引全改 `&str` 借用、边查找改哈希索引、画布字符串单次分配；新增 500 节点确定性 + 状态变更布局不变 + 缺失端点跳过测试。`crates/sisyphus-dag-renderer/src/lib.rs::test_render_large_dag_deterministic`
 - [x] **TUI 启动时间**: 冷启动 < 200ms 目标，profile `sisyphus-cli` 入口 (2026-09-05) （无测试：基准快照见 docs/benchmarks/cli-startup-v0.2.0-baseline.md）
   - Release 模式中位数 10 ms（5 次测量）；Debug 模式中位数 22 ms

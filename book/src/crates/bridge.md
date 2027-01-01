@@ -72,7 +72,7 @@ Bridge 读取 `config.toml`（或 `$SISYPHUS_CONFIG` 路径）并调用 `config.
 设置环境变量 `SISYPHUS_BRIDGE_QUALITY_RECORDS_DIR=<dir>` 后，bridge 会为每个执行入口
 （HTTP `execute_goal` / composite / goal streaming，gRPC `execute_sop` /
 `stream_execution` / `call_jcode`）best-effort 落盘一条 `TaskRecord`（单执行一文件，
-原子写入），供 `sisyphus metrics quality --records <dir>` 聚合；未设置则不写。
+原子写入），供 `noema metrics quality --records <dir>` 聚合；未设置则不写。
 
 - 记录以 `scenario` 区分来源（如 `bridge-goal-execute`、`bridge-sop-execute`）；
   bridge 执行无 dev 式客观闸门，`initial/final_verify_passed` 与终态一致、
@@ -116,8 +116,8 @@ println!("{}", resp.result_json);
 cargo build --release -p sisyphus-bridge
 
 # 使用默认配置运行
-./target/release/sisyphus-bridge
+./target/release/noema-bridge
 
 # 自定义配置
-SISYPHUS_CONFIG=/etc/sisyphus/prod.toml ./target/release/sisyphus-bridge
+SISYPHUS_CONFIG=/etc/sisyphus/prod.toml ./target/release/noema-bridge
 ```

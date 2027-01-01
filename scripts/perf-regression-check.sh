@@ -88,9 +88,9 @@ if mode == "cli":
         p50 = float(stats.get("p50") or 0.0)
         p95 = float(stats.get("p95") or 0.0)
         limits = {
-            "sisyphus --help": ("cli_help_p50_s", 0.05),
-            "sisyphus exec echo ok": ("cli_exec_p50_s", 0.05),
-            "sisyphus --data-dir /tmp/opencode/bench-sn session list": ("cli_session_list_p50_s", 0.05),
+            "noema --help": ("cli_help_p50_s", 0.05),
+            "noema exec echo ok": ("cli_exec_p50_s", 0.05),
+            "noema --data-dir /tmp/opencode/bench-sn session list": ("cli_session_list_p50_s", 0.05),
         }
         for prefix, (thr_key, default_limit) in limits.items():
             if cmd == prefix:

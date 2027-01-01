@@ -18,7 +18,7 @@ async fn resolve_one_doh(domain: &str, doh_host: &str, doh_ip: Ipv4Addr) -> Tool
     let url = format!("https://{doh_host}/resolve?name={domain}&type=A");
     let addr = SocketAddr::new(IpAddr::V4(doh_ip), 443);
     let client = reqwest::Client::builder()
-        .user_agent("Sisyphus/0.1")
+        .user_agent("Noema/0.1")
         .timeout(std::time::Duration::from_secs(6))
         .no_proxy()
         .resolve(doh_host, addr)

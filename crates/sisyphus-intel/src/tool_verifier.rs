@@ -135,7 +135,7 @@ impl ToolVerifier {
         failures: &[String],
     ) -> Result<f32, crate::IntelError> {
         let prompt = format!(
-            "You are a Tool Auditor for the Sisyphus cognitive engine. Decide whether the \
+            "You are a Tool Auditor for the Noema cognitive engine. Decide whether the \
              implementation fulfils the specification.\n\n\
              SPECIFICATION\n\
              ID: {}\n\

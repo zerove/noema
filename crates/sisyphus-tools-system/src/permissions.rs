@@ -509,7 +509,7 @@ impl PermissionChecker {
         if let Some(matched) = detect_dangerous_shell_command(command) {
             return Err(ToolError::PermissionDenied(format!(
                 "dangerous shell command blocked by guardrail ({}: {}); \
-                 run it manually outside Sisyphus if intended",
+                 run it manually outside Noema if intended",
                 matched.pattern, matched.reason
             )));
         }

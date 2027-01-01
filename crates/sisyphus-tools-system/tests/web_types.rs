@@ -10,12 +10,12 @@ use sisyphus_tools_system::web::{FetchResult, SearchResult};
 #[test]
 fn search_result_field_access() {
     let s = SearchResult {
-        title: "Sisyphus Engine".into(),
-        url: "https://sisyphus.example".into(),
+        title: "Noema Engine".into(),
+        url: "https://noema.example".into(),
         snippet: "A cognitive engine".into(),
     };
-    assert_eq!(s.title, "Sisyphus Engine");
-    assert_eq!(s.url, "https://sisyphus.example");
+    assert_eq!(s.title, "Noema Engine");
+    assert_eq!(s.url, "https://noema.example");
     assert_eq!(s.snippet, "A cognitive engine");
 }
 

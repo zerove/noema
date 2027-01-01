@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "LLM contract types and test doubles for Sisyphus (LlmClient, Metis analysis)"
+description = "LLM contract types and test doubles for Noema (LlmClient, Metis analysis)"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 

@@ -1,4 +1,4 @@
-//! Build and development tools for the Sisyphus tool ecosystem.
+//! Build and development tools for the Noema tool ecosystem.
 //!
 //! Provides build system integration, LSP client, test generation,
 //! auto-fix, auto-doc, and architecture analysis.

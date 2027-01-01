@@ -1,4 +1,4 @@
-// Sisyphus VS Code 扩展
+// Noema VS Code 扩展
 // 增强: 状态栏连接状态、会话树视图、Agent 面板、配置变更监听
 
 import * as vscode from 'vscode';
@@ -126,8 +126,8 @@ async function refreshLspDiagnostics() {
 
 function createStatusBarItem(context: vscode.ExtensionContext): vscode.StatusBarItem {
   const statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  statusItem.text = '$(sync~spin) Sisyphus';
-  statusItem.tooltip = '正在检查 Sisyphus 连接...';
+  statusItem.text = '$(sync~spin) Noema';
+  statusItem.tooltip = '正在检查 Noema 连接...';
   statusItem.backgroundColor = undefined; // 默认透明
   statusItem.show();
   context.subscriptions.push(statusItem);
@@ -137,12 +137,12 @@ function createStatusBarItem(context: vscode.ExtensionContext): vscode.StatusBar
   const updateStatus = async () => {
     try {
       const h = await apiRequest<HealthResponse>('GET', '/health');
-      statusItem.text = `$(check) Sisyphus v${h.version}`;
+      statusItem.text = `$(check) Noema v${h.version}`;
       statusItem.tooltip = `状态: ${h.status} | 运行时长: ${h.uptime_secs}s`;
       statusItem.backgroundColor = new vscode.ThemeColor('statusBarItem.prominentBackground');
     } catch {
-      statusItem.text = '$(warning) Sisyphus offline';
-      statusItem.tooltip = '无法连接 Sisyphus bridge。请检查 config.sisyphus.baseUrl';
+      statusItem.text = '$(warning) Noema offline';
+      statusItem.tooltip = '无法连接 Noema bridge。请检查 config.sisyphus.baseUrl';
       statusItem.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
     }
   };
@@ -473,12 +473,12 @@ export function activate(context: vscode.ExtensionContext) {
         const sessions = await apiRequest<SessionInfo[]>('GET', '/api/sessions');
         const agents = await apiRequest<AgentInfo[]>('GET', '/api/agents');
         const panel = vscode.window.createWebviewPanel(
-          'sisyphusStatus', 'Sisyphus 状态', vscode.ViewColumn.One, {}
+          'sisyphusStatus', 'Noema 状态', vscode.ViewColumn.One, {}
         );
         const agentCount = Array.isArray(agents) ? agents.length : 0;
         panel.webview.html = `<!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="UTF-8"><title>Sisyphus 状态</title>
+<head><meta charset="UTF-8"><title>Noema 状态</title>
 <style>
   body { background:#0d1117; color:#c9d1d9; font-family:system-ui; padding:24px; }
   h1 { color:#58a6ff; } .stat { margin:8px 0; } .value { color:#3fb950; font-weight:600; }
@@ -488,14 +488,14 @@ export function activate(context: vscode.ExtensionContext) {
 </style>
 </head>
 <body>
-  <h1>&#9889; Sisyphus v${h.version}</h1>
+  <h1>&#9889; Noema v${h.version}</h1>
   <div class="stat">状态: <span class="value">${h.status}</span></div>
   <div class="stat">运行时长: <span class="value">${h.uptime_secs}s</span></div>
   <div class="stat">会话数: <span class="value">${sessions.length}</span></div>
   <div class="stat">Agent 数: <span class="value">${agentCount}</span></div>
 </body></html>`;
       } catch (e: any) {
-        vscode.window.showErrorMessage(`Sisyphus 离线: ${e.message}`);
+        vscode.window.showErrorMessage(`Noema 离线: ${e.message}`);
       }
     }),
 

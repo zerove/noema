@@ -1,4 +1,4 @@
-//! Sisyphus Core — 认知引擎核心模块。
+//! Noema Core — 认知引擎核心模块。
 //!
 //! 提供 DAG 执行、认知循环 (v1/v2)、SOP 编排与内核实现。
 
@@ -216,7 +216,7 @@ impl From<sisyphus_types::TypesError> for CoreError {
 // 注意：`From<String> for CoreError` 已被有意移除。
 // 请显式使用 `CoreError::Internal(msg)`，让错误转换过程可见。
 
-/// Sisyphus Kernel.
+/// Noema Kernel.
 #[derive(Clone)]
 pub struct SisyphusKernel {
     pub intelligence_manager: Arc<IntelligenceManager>,

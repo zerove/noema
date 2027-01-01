@@ -1,4 +1,4 @@
-# ── Sisyphus Bridge Dockerfile ─────────────────────────────────────────
+# ── Noema Bridge Dockerfile ─────────────────────────────────────────
 # Multi-stage build: compile with the toolchain pinned by rust-toolchain.toml,
 # run on minimal debian.
 # gRPC (50051) + HTTP (8080).

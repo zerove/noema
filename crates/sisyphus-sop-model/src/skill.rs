@@ -1,11 +1,11 @@
-//! Skill system definitions for Sisyphus.
+//! Skill system definitions for Noema.
 //! Defines how cognitive skills (SOPs + Tools) are packaged and distributed.
 
 use crate::graph::SOPGraphConfig;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// Metadata for a Sisyphus skill.
+/// Metadata for a Noema skill.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct SkillMetadata {
     pub id: String,

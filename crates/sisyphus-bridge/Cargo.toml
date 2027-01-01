@@ -4,8 +4,8 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-authors = ["Sisyphus Team"]
-description = "gRPC bridge server for Sisyphus cognitive engine"
+authors = ["Noema Team"]
+description = "gRPC bridge server for Noema cognitive engine"
 license = "MIT"
 
 [dependencies]

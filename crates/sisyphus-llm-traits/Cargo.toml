@@ -4,7 +4,7 @@ version = "0.5.1"
 publish = false
 edition = "2021"
 repository.workspace = true
-description = "LLM trait contracts and execution usage scope for Sisyphus"
+description = "LLM trait contracts and execution usage scope for Noema"
 authors.workspace = true
 license = "MIT OR Apache-2.0"
 
