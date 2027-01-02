@@ -1591,3 +1591,60 @@ async fn test_negative_load_plugin_path_traversal() {
     }
     server.abort();
 }
+
+#[tokio::test]
+async fn test_stream_execute_tool_small_error_single_chunk() {
+    let (mut client, server) = setup_bridge().await;
+    let response = client
+        .stream_execute_tool(ExecuteToolRequest {
+            tool_id: "builtin:file_read".into(),
+            args_json: r#"{"path": "/nonexistent/noema_stream_tool_test"}"#.into(),
+            fuel_limit: 0,
+        })
+        .await
+        .expect("StreamExecuteTool failed");
+    let mut stream = response.into_inner();
+    let mut chunks = Vec::new();
+    while let Some(chunk) = stream.message().await.expect("stream chunk") {
+        chunks.push(chunk);
+    }
+    assert_eq!(chunks.len(), 1, "small error should be a single chunk");
+    assert!(chunks[0].done, "single chunk must be final");
+    assert_ne!(chunks[0].status, "SUCCESS");
+    server.abort();
+}
+
+#[tokio::test]
+async fn test_stream_execute_tool_large_result_chunked() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let path = dir.path().join("large.txt");
+    let content = "x".repeat(70_000);
+    std::fs::write(&path, &content).expect("write large file");
+
+    let (mut client, server) = setup_bridge().await;
+    let response = client
+        .stream_execute_tool(ExecuteToolRequest {
+            tool_id: "builtin:file_read".into(),
+            args_json: serde_json::json!({"path": path.to_string_lossy()}).to_string(),
+            fuel_limit: 0,
+        })
+        .await
+        .expect("StreamExecuteTool failed");
+    let mut stream = response.into_inner();
+    let mut chunks = Vec::new();
+    while let Some(chunk) = stream.message().await.expect("stream chunk") {
+        chunks.push(chunk);
+    }
+    assert!(chunks.len() >= 2, "large result should be chunked");
+    assert!(chunks.iter().all(|c| !c.result_json.is_empty() || chunks.len() == 1));
+    assert!(chunks.last().expect("last").done);
+    assert_eq!(chunks.last().expect("last").status, "SUCCESS");
+    assert!(chunks[..chunks.len() - 1].iter().all(|c| !c.done));
+    assert!(chunks[..chunks.len() - 1].iter().all(|c| c.status == "CHUNK"));
+    let joined: String = chunks.iter().map(|c| c.result_json.as_str()).collect();
+    assert!(
+        joined.contains(&"x".repeat(1024)),
+        "joined payload should contain file content"
+    );
+    server.abort();
+}

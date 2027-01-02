@@ -12,6 +12,8 @@ service NoemaBridge {
   // tool_id supports all builtin tools (file_*, glob, grep, bash_exec,
   // web_search, web_fetch) and agent tools (librarian/*, metis/*, momus/*).
   rpc ExecuteTool (ExecuteToolRequest) returns (ExecuteToolResponse);
+  // Streaming variant for large tool outputs (additive, 8.1.2).
+  rpc StreamExecuteTool (ExecuteToolRequest) returns (stream ExecuteToolChunk);
 
   // Agent discovery — list registered agents and their metadata.
   rpc ListAgents (ListAgentsRequest) returns (ListAgentsResponse);
@@ -169,6 +171,12 @@ message ExecuteToolRequest {
 message ExecuteToolResponse {
   string status = 1;       // "SUCCESS" or error message
   string result_json = 2;  // JSON-encoded result
+}
+
+message ExecuteToolChunk {
+  string status = 1;       // "CHUNK" / "SUCCESS" / error message
+  string result_json = 2;  // chunk payload (or full payload for small results)
+  bool done = 3;           // true on final chunk
 }
 
 message ExecuteSOPRequest {

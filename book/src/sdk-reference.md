@@ -104,6 +104,13 @@ print(result.report, result.output)
 tool = client.execute_tool("file_read", '{"path":"/tmp/a.txt"}', fuel_limit=1_000_000)
 print(tool.status, tool.result_json)
 
+# 大结果（gRPC streaming，additive）
+# unary execute_tool/execute_sop 保留兼容；当结果 >1MiB 时服务端会告警。
+# gRPC 客户端可使用：
+# - NoemaBridge.StreamExecution(ExecuteSOPRequest) -> stream ExecutionEvent  （已有）
+# - NoemaBridge.StreamExecuteTool(ExecuteToolRequest) -> stream ExecuteToolChunk（8.1.2，分块 result_json，done=true 为末块）
+# REST SDK 暂不暴露 streaming；大结果请优先走 gRPC streaming RPC。
+
 # 认知循环异常观测（可省略 sop_id 读取全部作用域）
 for a in client.anomaly_reports("sop-id"):
     print(a.severity, a.node_name, a.metric, a.observed, a.expected)

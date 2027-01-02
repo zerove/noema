@@ -93,9 +93,8 @@ impl MyNoemaBridge {
             }
         };
 
-        // 大 payload 检测（TODO 8.1.2）：unary execute_sop 把 result 整体放进
-        // string response。如果 >1MB，建议改用 stream_execution（server-streaming），
-        // 通过 mpsc 通道产出事件，避免 protobuf 默认 2GB 单消息限制。
+        // 8.1.2：unary execute_sop 保留兼容；>1MiB 时告警并建议使用已有的
+        // StreamExecution RPC（server-streaming）避免单消息过大。
         const LARGE_PAYLOAD_THRESHOLD: usize = 1_048_576; // 1 MiB
         if result_str.len() > LARGE_PAYLOAD_THRESHOLD {
             tracing::warn!(
@@ -208,9 +207,8 @@ impl MyNoemaBridge {
         match result {
             Ok(bytes) => {
                 let result_str = String::from_utf8_lossy(&bytes).to_string();
-                // 大 payload 检测（TODO 8.1.2）：ExecuteToolResponse.result_json
-                // 是 string。>1MB 时记录 warn，建议改用 server-streaming 端点
-                // （未来扩展）或拆分多 RPC 调用。
+                // 8.1.2：unary execute_tool 保留兼容；>1MiB 时告警。
+                // 大结果可改用 StreamExecuteTool（server-streaming 分块返回）。
                 const LARGE_PAYLOAD_THRESHOLD: usize = 1_048_576; // 1 MiB
                 if result_str.len() > LARGE_PAYLOAD_THRESHOLD {
                     tracing::warn!(
@@ -233,6 +231,100 @@ impl MyNoemaBridge {
                 }))
             },
         }
+    }
+
+    pub(crate) async fn stream_execute_tool_impl(
+        &self,
+        request: Request<ExecuteToolRequest>,
+    ) -> Result<Response<tonic::codegen::BoxStream<noema_bridge_api::ExecuteToolChunk>>, Status>
+    {
+        let trace_id = crate::trace::trace_id_of(&request);
+        tracing::Span::current().record("trace_id", trace_id.as_str());
+        let req = request.into_inner();
+        let tool_id = req.tool_id.clone();
+        let args_json = req.args_json;
+        let fuel = if req.fuel_limit > 0 {
+            req.fuel_limit
+        } else {
+            self.default_fuel
+        };
+        tracing::info!(
+            trace_id = %trace_id,
+            tool_id = %tool_id,
+            "grpc.stream_execute_tool"
+        );
+
+        if self.chaos_enabled {
+            if let Some(fault_response) = self.maybe_inject_chaos_fault().await {
+                let (tx, rx) = tokio::sync::mpsc::channel::<
+                    Result<noema_bridge_api::ExecuteToolChunk, Status>,
+                >(1);
+                let _ = tx
+                    .send(Ok(noema_bridge_api::ExecuteToolChunk {
+                        status: fault_response.status,
+                        result_json: fault_response.result_json,
+                        done: true,
+                    }))
+                    .await;
+                let stream = tokio_stream::wrappers::ReceiverStream::new(rx);
+                return Ok(Response::new(
+                    Box::pin(stream) as tonic::codegen::BoxStream<_>
+                ));
+            }
+        }
+
+        let args_bytes = args_json.into_bytes();
+        let result =
+            self.kernel.execution_manager.tool_router.execute(&tool_id, args_bytes, fuel).await;
+
+        let (status, payload) = match result {
+            Ok(bytes) => {
+                let result_str = String::from_utf8_lossy(&bytes).to_string();
+                const LARGE_PAYLOAD_THRESHOLD: usize = 1_048_576; // 1 MiB
+                if result_str.len() > LARGE_PAYLOAD_THRESHOLD {
+                    tracing::warn!(
+                        tool_id = %tool_id,
+                        payload_bytes = result_str.len(),
+                        "stream_execute_tool result exceeds 1MB; streaming chunked response"
+                    );
+                }
+                record_bridge_request(true, 0.0);
+                ("SUCCESS".to_string(), result_str)
+            },
+            Err(e) => {
+                record_bridge_request(false, 0.0);
+                (format!("ERROR: {e}"), String::new())
+            },
+        };
+
+        const CHUNK_BYTES: usize = 64 * 1024;
+        let (tx, rx) =
+            tokio::sync::mpsc::channel::<Result<noema_bridge_api::ExecuteToolChunk, Status>>(4);
+        // usage-scope: no-llm:non_llm_task
+        tokio::spawn(async move {
+            let chunks = chunk_utf8_payload(&payload, CHUNK_BYTES);
+            let last = chunks.len().saturating_sub(1);
+            for (idx, chunk) in chunks.into_iter().enumerate() {
+                let done = idx == last;
+                let msg = noema_bridge_api::ExecuteToolChunk {
+                    status: if done {
+                        status.clone()
+                    } else {
+                        "CHUNK".to_string()
+                    },
+                    result_json: chunk,
+                    done,
+                };
+                if tx.send(Ok(msg)).await.is_err() {
+                    return;
+                }
+            }
+        });
+
+        let stream = tokio_stream::wrappers::ReceiverStream::new(rx);
+        Ok(Response::new(
+            Box::pin(stream) as tonic::codegen::BoxStream<_>
+        ))
     }
 
     pub(crate) async fn stream_execution_impl(
@@ -722,5 +814,53 @@ impl MyNoemaBridge {
                 }))
             },
         }
+    }
+}
+
+fn chunk_utf8_payload(payload: &str, chunk_bytes: usize) -> Vec<String> {
+    if payload.is_empty() {
+        return vec![String::new()];
+    }
+    let mut out = Vec::new();
+    let total = payload.len();
+    let mut start = 0usize;
+    while start < total {
+        let mut end = (start + chunk_bytes).min(total);
+        while end < total && !payload.is_char_boundary(end) {
+            end -= 1;
+        }
+        if end <= start {
+            end = total;
+        }
+        out.push(payload[start..end].to_string());
+        start = end;
+    }
+    out
+}
+
+#[cfg(test)]
+mod stream_execute_tool_tests {
+    use super::chunk_utf8_payload;
+
+    #[test]
+    fn small_payload_single_chunk() {
+        let chunks = chunk_utf8_payload("hello", 64 * 1024);
+        assert_eq!(chunks, vec!["hello".to_string()]);
+    }
+
+    #[test]
+    fn large_payload_chunked_on_utf8_boundary() {
+        let payload = "a".repeat(70_000) + "你";
+        let chunks = chunk_utf8_payload(&payload, 64 * 1024);
+        assert_eq!(chunks.len(), 2);
+        assert_eq!(chunks[0].len(), 64 * 1024);
+        assert_eq!(chunks[1], "a".repeat(70_000 - 64 * 1024) + "你");
+        assert_eq!(chunks.concat(), payload);
+    }
+
+    #[test]
+    fn empty_payload_returns_single_empty_chunk() {
+        let chunks = chunk_utf8_payload("", 64 * 1024);
+        assert_eq!(chunks, vec![String::new()]);
     }
 }

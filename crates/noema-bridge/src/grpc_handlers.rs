@@ -76,6 +76,7 @@ use super::MyNoemaBridge;
 impl NoemaBridge for MyNoemaBridge {
     type StreamEventsStream = tonic::codegen::BoxStream<noema_bridge_api::BridgeEvent>;
     type StreamExecutionStream = tonic::codegen::BoxStream<ExecutionEvent>;
+    type StreamExecuteToolStream = tonic::codegen::BoxStream<noema_bridge_api::ExecuteToolChunk>;
     type StreamCognitiveTaskStream = tonic::codegen::BoxStream<CognitiveTaskEvent>;
     type StreamAnomalyReportStream = tonic::codegen::BoxStream<noema_bridge_api::AnomalyReport>;
 
@@ -98,6 +99,13 @@ impl NoemaBridge for MyNoemaBridge {
         request: Request<ExecuteToolRequest>,
     ) -> Result<Response<ExecuteToolResponse>, Status> {
         self.execute_tool_impl(request).await
+    }
+
+    async fn stream_execute_tool(
+        &self,
+        request: Request<ExecuteToolRequest>,
+    ) -> Result<Response<Self::StreamExecuteToolStream>, Status> {
+        self.stream_execute_tool_impl(request).await
     }
 
     async fn stream_execution(
