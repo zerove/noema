@@ -1,4 +1,4 @@
-//! mDNS 服务发现（TODO 8.3.1 / ADR-009 § 1）
+//! mDNS 服务发现（8.3.1 / ADR-009 § 1）。
 //!
 //! 使用 `mdns-sd` crate（同步 API）实现：
 //! - 注册：把本节点 `_noema-bridge._tcp.local` 服务实例广播到 LAN

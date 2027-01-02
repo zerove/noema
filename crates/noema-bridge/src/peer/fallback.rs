@@ -1,4 +1,4 @@
-//! 静态 peer fallback dialer (TODO 8.3.1 Phase B)
+//! 静态 peer fallback dialer (8.3.1 Phase B).
 //!
 //! 当 mDNS 在 K8s 等多播受限环境下不可用时，使用 `[cluster].peers` 配置
 //! 的静态 peer 列表主动 dial 每个 peer 的 gRPC 地址，调用 `Join` 握手，

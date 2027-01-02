@@ -149,7 +149,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         config.http_address.clone()
     };
 
-    // ── Cluster peer protocol (TODO 8.3.1 Phase B) ───────────────────────
+    // ── Cluster peer protocol (8.3.1 Phase B) ───────────────────────
     // 必须在桥接构造之前完成：内核的经验库要拿到 peer 管理器才能把本地
     // 新增经验广播出去，而内核由 MyNoemaBridge::new 内部构造。
     let cluster_runtime: Option<noema_bridge::bridge_service::ClusterRuntime> = {

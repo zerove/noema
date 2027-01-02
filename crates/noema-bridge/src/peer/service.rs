@@ -1,4 +1,4 @@
-//! Cluster gRPC service impl (TODO 8.3.1)
+//! Cluster gRPC service impl (8.3.1).
 //!
 //! 实现 `noema.cluster.Cluster` 服务：
 //! - `Join`: 单次握手（节点启动时调用）

@@ -1,7 +1,12 @@
-//! 认知执行 — 迭代的 预测 → 执行 → 反思 → 演进 循环。
+//! 认知执行入口（兼容薄层）— 将 `NoemaKernel` 的认知执行委托给战略层编排器。
 //!
-//! 本模块现在主要作为 NoemaKernel 与
-//! StrategicManager 之间的桥梁。
+//! 本模块**不是**认知循环算法本体；它只做桥接：
+//! - 对外保持 `NoemaKernel::execute_with_cognition*` 入口稳定；
+//! - 实际循环编排在 [`crate::strategic_manager::cognitive_loop`]（`CognitiveEngine` 实现）；
+//! - 自适应深度/异常检测等控制组件在 [`crate::cognitive_loop_v2`]。
+//!
+//! 新增循环阶段/编排逻辑时，请落在 `strategic_manager::cognitive_loop`；
+//! 新增控制信号/检测器时，请落在 `cognitive_loop_v2`（或按职责重命名后的模块）。
 
 use std::sync::Arc;
 use tokio::sync::mpsc;

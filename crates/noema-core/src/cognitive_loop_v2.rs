@@ -1,10 +1,13 @@
-//! 认知循环 v2 — 自适应深度与运行时异常检测。
+//! 认知循环 v2 控制组件 — 自适应深度与运行时异常检测。
 //!
-//! ## 相对 v1 的增强
-//! - **AnomalyDetector**：监控每个节点的执行指标（燃料、耗时、错误率），
-//!   检测到异常时触发内联反思。
-//! - **AdaptiveDepthController**：基于置信度与收敛速度决定是否
-//!   继续迭代，而不是使用固定的 max_iterations 上限。
+//! 本模块提供**控制组件**，不是循环编排器：
+//! - [`AnomalyDetector`]：监控每个节点执行指标（燃料、耗时、错误率），检测异常并建议额外反思；
+//! - [`AdaptiveDepthController`]：基于置信度与收敛速度决定是否继续迭代；
+//! - [`AnomalyLog`]：异常观测旁路日志，供 API/可观测性查询。
+//!
+//! 循环编排（predict → execute → reflect → evolve）位于
+//! [`crate::strategic_manager::cognitive_loop`]；`NoemaKernel` 入口桥接位于
+//! [`crate::cognitive_loop`]。
 //!
 //! 注：ParallelBranchPredictor 已于 2026-08-26 移除——其唯一入口
 //! `evaluate_branches` 从未被主认知循环调用（仅 benches 引用），

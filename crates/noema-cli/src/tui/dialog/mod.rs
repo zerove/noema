@@ -1,4 +1,5 @@
 pub(crate) mod handlers;
+mod render_helpers;
 pub(crate) mod renders;
 
 use crossterm::event::{KeyCode, KeyEvent};

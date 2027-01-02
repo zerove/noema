@@ -1,4 +1,4 @@
-//! Peer manager: 成员关系 + 事件广播（TODO 8.3.1）
+//! Peer manager: 成员关系 + 事件广播（8.3.1）。
 //!
 //! 设计要点：
 //! - 纯函数 `decide_cluster_event` + 状态 `apply_event`：可独立测试
@@ -73,7 +73,7 @@ pub enum ClusterEvent {
         key: String,
         value: Vec<u8>,
     },
-    /// Experience sync 事件（TODO 8.3.2 + 8.3.1 集成）
+    /// Experience sync 事件（8.3.2 + 8.3.1 集成）。
     ExperienceSync {
         exp_key: String,
         version: u64,

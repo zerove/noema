@@ -3,6 +3,7 @@
 //! 对照项目预算校验执行成本，并通过 RoadmapManager
 //! 记录实际成本。
 
+#![allow(clippy::double_must_use)]
 use async_trait::async_trait;
 
 use noema_llm_traits::BudgetProvider;

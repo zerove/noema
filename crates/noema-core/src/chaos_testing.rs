@@ -6,6 +6,7 @@
 //! - 存储并发压力测试
 //! - 代理团队韧性验证
 
+#![allow(clippy::double_must_use)]
 use crate::CoreError;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};

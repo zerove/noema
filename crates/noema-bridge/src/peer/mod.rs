@@ -1,4 +1,4 @@
-//! Peer protocol module (TODO 8.3.1 / ADR-009 § 1)
+//! Peer protocol module (ADR-009 § 1, 8.3.1).
 //!
 //! 多实例 peer-to-peer 集群协议，支持：
 //! - mDNS 服务发现（零配置，自动发现 LAN 内其他节点）

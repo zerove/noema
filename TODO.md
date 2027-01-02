@@ -194,7 +194,7 @@
 - [x] **可解释性**: 认知循环决策可视化 (2026-08-11) （证据：`crates/noema-bridge/tests/cognitive_trace_rest_test.rs::test_cognitive_trace_returns_recorded_events`）
     - [x] 数据侧: `CognitiveTraceBuffer` 环形缓冲 (容量 200)，`CognitiveStep`/`MicroReflection` 双路径捕获，`ExecutionManager::recent_cognitive_trace` 查询接口 （证据：`crates/noema-bridge/tests/cognitive_trace_rest_test.rs::test_cognitive_trace_returns_recorded_events`）
     - [x] REST 接口: `GET /api/cognitive/trace?limit=N` (默认 100, 上限 200) 暴露最近决策链 （证据：`crates/noema-bridge/tests/cognitive_trace_rest_test.rs::test_cognitive_trace_returns_recorded_events`）
-    - [x] TUI 面板: `:cogtrace` 命令打开决策链视图，表格渲染 (时间/SOP/事件/摘要)，偏差与拒绝着色，Enter 查看预测↔实际与理由/指标，`r` 刷新 （证据：`crates/noema-cli/src/tui/mod_tests.rs::test_cognitive_trace_row_deserialize_from_rest_contract`）
+    - [x] TUI 面板: `:cogtrace` 命令打开决策链视图，表格渲染 (时间/SOP/事件/摘要)，偏差与拒绝着色，Enter 查看预测↔实际与理由/指标，`r` 刷新 （证据：`crates/noema-cli/src/tui/mod_tests/cognitive.rs::test_cognitive_trace_row_deserialize_from_rest_contract`）
     - [x] 持久化: 决策写入 SQL (`cognitive_traces` 表)，跨会话留存；`GET /api/cognitive/trace/history?sop_id=&limit=` 历史检索 (上限 1000)；TUI `h` 切换热缓冲 ⇄ SQL 历史 (历史行显示本地时钟时间)；重启恢复集成测试验证 (2026-08-11) （证据：`crates/noema-bridge/tests/cognitive_trace_rest_test.rs::test_cognitive_trace_history_returns_persisted`）
     - [x] 健康摘要: `GET /api/cognitive/summary?sop_id=&limit=` 跨会话聚合 (决策分布/偏差/置信度/稳定性/信息增益均值、token 成本、时间窗口)；TUI `:cogsum` 面板含决策分布条形图与健康判定 (STABLE/CAUTION/DRIFTING)；mem 2 测试 + bridge 2 测试 + 契约测试 (2026-08-11) （证据：`crates/noema-bridge/tests/cognitive_trace_rest_test.rs::test_cognitive_trace_summary_endpoint`）
 
@@ -652,7 +652,7 @@
 
 ## 阶段 11：并行编码代理成熟化（2026-12-24）
 
-- [x] **M1.3 跨进程 SSE 序号**：SSE ID = `(boot_epoch << 32) | sequence`；旧进程游标可补发新进程缓冲内事件、未来游标回退实时流；`/api/events/health` 暴露 `boot_epoch` — 证据：`crates/noema-bridge/src/http/sse_handlers/core.rs::test_previous_process_cursor_replays_new_process_events`
+- [x] **M1.3 跨进程 SSE 序号**：SSE ID = `(boot_epoch << 32) | sequence`；旧进程游标可补发新进程缓冲内事件、未来游标回退实时流；`/api/events/health` 暴露 `boot_epoch` — 证据：`crates/noema-bridge/src/http/sse_handlers/core/tests.rs::test_previous_process_cursor_replays_new_process_events`
 - [x] **M1.2 patch/shell 事件源**：`mutation_paths` 提取 patch/shell 写路径，冲突推断识别 shell 重定向与 diff 头，scoped executor 与 `BuiltinToolExecutor` 写入注入 `TeamContext` — 证据：`crates/noema-tools-executor/src/executor/mod.rs::test_file_mutation_sink_called_on_write_edit`
 - [x] **M2.1 LLM 定向重规划**：`execute_plan_with_llm_remediation`/`remediate_plan_failures` 与 `TeamEvent::LlmRemediation`（SSE `team_llm_remediation`），Bridge `llm_remediation_rounds`、CLI verify-fix 复验失败后重规划 — 证据：`crates/noema-bridge/src/http/sse_handlers/broadcast.rs::test_llm_remediation_event_maps_to_sse_payload`
 - [x] **M2.2 危险 shell 命令护栏**：工具轨与 CLI 轨统一检测灾难性命令（根目录强删/块设备/`mkfs`/fork bomb/下载管道执行等），独立于 allow 与 `--yes`，审计 `guardrail-denied` — 证据：`crates/noema-tools-system/src/permissions.rs::test_detect_dangerous_shell_command_blocks_catastrophic_commands` + `crates/noema-tools-system/src/permissions.rs::test_require_shell_command_guardrail_is_independent_of_auto_approve`
@@ -705,7 +705,7 @@
 
 - [x] **core 测试大文件拆分**：将 `crates/noema-core/src/tests.rs` 按主题机械拆分为子模块（不改断言语义），降低冲突与 review 成本（已将 `tests.rs` 转为 `tests/mod.rs` 并抽出 `tests/baseline.rs`）。— 证据：`crates/noema-core/src/tests/baseline.rs::test_cognitive_loop_baseline_multi_sample_report_with_candidate_caps`
   - 验证：`RUSTUP_TOOLCHAIN=nightly-2026-08-08 CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 scripts/with-cargo-lock.sh cargo test -p noema-core --lib`。
-- [x] **TUI background 大文件拆分**：拆分 `crates/noema-cli/src/tui/background.rs`（状态/事件/渲染辅助分层），不改行为；已做最小机械拆分为 `background/{mod,team_sse,health_parse,topology}.rs`。— 证据：`crates/noema-cli/src/tui/background/mod.rs::test_parses_stage_metrics_snapshot`
+- [x] **TUI background 大文件拆分**：拆分 `crates/noema-cli/src/tui/background.rs`（状态/事件/渲染辅助分层），不改行为；已做最小机械拆分为 `background/{mod,team_sse,health_parse,topology}.rs`。— 证据：`crates/noema-cli/src/tui/background/tests.rs::test_parses_stage_metrics_snapshot`
   - 验证：`... cargo test -p noema-cli --lib`。
 - [x] **cognitive_loop 大文件拆分**：拆分 `crates/noema-core/src/strategic_manager/cognitive_loop.rs`（阶段函数/辅助类型分文件），保持公共 API 不变（已转为目录模块并抽出 `cognitive_loop/tests.rs`）。— 证据：`crates/noema-core/src/strategic_manager/cognitive_loop/tests.rs::test_effective_threshold_user_can_tighten`
   - 验证：`... cargo test -p noema-core --lib`。

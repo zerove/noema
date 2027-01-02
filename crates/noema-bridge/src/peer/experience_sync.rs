@@ -1,4 +1,4 @@
-//! Experience sync module (TODO 9.1.1)
+//! Experience sync module (9.1.1).
 //!
 //! 跨节点 experience 同步：
 //! - 发送端：本地 store 新增 experience 后，调用 `broadcast_experience` 推送到所有 peer

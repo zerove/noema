@@ -274,5 +274,5 @@ fn run_loop(
 }
 
 #[cfg(test)]
-#[path = "mod_tests.rs"]
+#[path = "mod_tests/mod.rs"]
 mod tests;

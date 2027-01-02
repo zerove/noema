@@ -1,3 +1,10 @@
 {
-  "hits": []
+  "hits": [
+    {
+      "file": "crates/noema-tools-session/src/session_tests/mod.rs",
+      "line": 5,
+      "kind": "expect",
+      "text": "let dir = TempDir::new().expect(\"create temp dir\");"
+    }
+  ]
 }

@@ -66,6 +66,9 @@ fn build_document() -> Result<serde_json::Value, String> {
         schemas::schemas_chunk_3(),
         schemas::schemas_chunk_4(),
         schemas::schemas_chunk_5(),
+        schemas::schemas_chunk_6(),
+        schemas::schemas_chunk_7(),
+        schemas::schemas_chunk_8(),
     ];
 
     let mut all_schemas = serde_json::Map::new();
@@ -155,6 +158,79 @@ mod tests {
         assert_eq!(resp.status(), 200);
         let body = axum::body::to_bytes(resp.into_body(), 1 << 20).await.expect("应能读取响应体");
         serde_json::from_slice(&body).expect("OpenAPI 文档必须是合法 JSON")
+    }
+
+    /// 分块合并的完整性契约：
+    /// 1. 每块必须恰好带一个顶层包装键（`paths` / `schemas`）且内容非空；
+    /// 2. 分块之间不得有重复键 —— `extend` 会静默覆盖，后一块的键消失；
+    /// 3. `build_document` 实际合并出的键集合必须等于所有分块的并集，
+    ///    防止新增/删除分块文件时漏改列表而悄悄丢内容。
+    #[test]
+    fn chunks_merge_without_loss_or_duplicates() {
+        fn collect_chunk_keys(
+            chunks: Vec<(&str, Value)>,
+            key: &str,
+        ) -> std::collections::HashSet<String> {
+            let mut merged = std::collections::HashSet::new();
+            for (name, chunk) in chunks {
+                let obj =
+                    chunk.as_object().unwrap_or_else(|| panic!("{name} 分块必须是 JSON 对象"));
+                assert_eq!(obj.len(), 1, "{name} 必须只含一个顶层包装键 `{key}`");
+                let block = obj
+                    .get(key)
+                    .and_then(Value::as_object)
+                    .unwrap_or_else(|| panic!("{name} 缺少顶层包装键 `{key}`"));
+                assert!(!block.is_empty(), "{name} 的 `{key}` 块为空");
+                for k in block.keys() {
+                    assert!(
+                        merged.insert(k.clone()),
+                        "{name} 中键 `{k}` 在既有分块中已出现（extend 会静默覆盖）"
+                    );
+                }
+            }
+            assert!(!merged.is_empty());
+            merged
+        }
+
+        let path_keys = collect_chunk_keys(
+            vec![
+                ("paths_chunk_1", super::paths::paths_chunk_1()),
+                ("paths_chunk_2", super::paths::paths_chunk_2()),
+                ("paths_chunk_3", super::paths::paths_chunk_3()),
+                ("paths_chunk_4", super::paths::paths_chunk_4()),
+                ("paths_chunk_5", super::paths::paths_chunk_5()),
+            ],
+            "paths",
+        );
+        let schema_keys = collect_chunk_keys(
+            vec![
+                ("schemas_chunk_1", super::schemas::schemas_chunk_1()),
+                ("schemas_chunk_2", super::schemas::schemas_chunk_2()),
+                ("schemas_chunk_3", super::schemas::schemas_chunk_3()),
+                ("schemas_chunk_4", super::schemas::schemas_chunk_4()),
+                ("schemas_chunk_5", super::schemas::schemas_chunk_5()),
+                ("schemas_chunk_6", super::schemas::schemas_chunk_6()),
+                ("schemas_chunk_7", super::schemas::schemas_chunk_7()),
+                ("schemas_chunk_8", super::schemas::schemas_chunk_8()),
+            ],
+            "schemas",
+        );
+
+        let doc = build_document().expect("build_document 应成功");
+        for (label, expected, pointer) in [
+            ("paths", path_keys, "/paths"),
+            ("schemas", schema_keys, "/components/schemas"),
+        ] {
+            let actual = doc
+                .pointer(pointer)
+                .and_then(Value::as_object)
+                .unwrap_or_else(|| panic!("最终文档缺少 {pointer}"));
+            let actual_keys: std::collections::HashSet<String> = actual.keys().cloned().collect();
+            assert_eq!(
+                actual_keys, expected,
+                "最终文档的 {label} 集合应与所有分块并集一致"
+            );
+        }
     }
 
     /// 每个 `$ref` 都必须指向真实存在的 schema。

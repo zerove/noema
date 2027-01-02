@@ -1,4 +1,8 @@
 use super::*;
+use crate::developer::gates::{dev_tool_id, gate_file_context, truncate_chars};
+use crate::developer::parsing::{
+    apply_repair_response, gate_test_context_in, parse_edit_requests, strip_code_fence,
+};
 use noema_tools_llm_contract::{DummyLlmClient, FixedResponseClient};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;

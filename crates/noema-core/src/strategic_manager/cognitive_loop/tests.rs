@@ -1,3 +1,16 @@
+#![allow(clippy::double_must_use)]
+use std::sync::Arc;
+
+use parking_lot::Mutex;
+use serde_json::Value;
+use tokio::sync::mpsc;
+
+use noema_sop_model::{CognitiveEvent, SOPGraph};
+
+use crate::{CoreError, ExecutionContext, ExecutionEvent, NodeOutput};
+
+use super::super::CognitiveReport;
+use super::support::critical_flaw_pivot_reason;
 use super::*;
 // rustc 1.98 unused_imports: Tbt/TokenBudgetConfig 在该文件测试中未直接使用
 //（之前由 cfg(test) 模块直接引用，但实际只在其他位置用 String 解析）
@@ -43,7 +56,7 @@ fn critical_flaw_sets_pivot_reason_even_when_valid_flag_true() {
         description: "bad".into(),
         severity: noema_intel::simulation::FlawSeverity::Critical,
     });
-    let reason = super::critical_flaw_pivot_reason(&res);
+    let reason = critical_flaw_pivot_reason(&res);
     assert_eq!(reason.as_deref(), Some("Logical Flaw Detected: bad"));
 }
 
@@ -56,7 +69,7 @@ fn non_critical_flaw_does_not_set_pivot_reason() {
         description: "warn".into(),
         severity: noema_intel::simulation::FlawSeverity::Warning,
     });
-    let reason = super::critical_flaw_pivot_reason(&res);
+    let reason = critical_flaw_pivot_reason(&res);
     assert!(reason.is_none());
 }
 

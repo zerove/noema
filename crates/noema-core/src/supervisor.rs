@@ -1,3 +1,4 @@
+#![allow(clippy::double_must_use)]
 use crate::{ExecutionContext, NodeOutput};
 use async_trait::async_trait;
 use noema_sop_model::{RuntimeSupervisor, SupervisorDecision};

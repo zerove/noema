@@ -1,4 +1,5 @@
-use super::*;
+use super::legacy::CognitiveLoopConfig;
+use super::legacy::*;
 
 /// P1 固定样本集基线：多样本汇总收敛率/迭代/偏差/token 预算快照（不启用自适应配额）。
 #[test]

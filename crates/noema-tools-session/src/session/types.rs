@@ -39,7 +39,7 @@ pub struct Session {
 
 /// On-disk persistence for sessions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(super) struct SessionStore {
+pub(crate) struct SessionStore {
     pub(super) sessions: HashMap<String, Session>,
     pub(super) next_seq: u64,
 }
@@ -127,7 +127,7 @@ impl Default for CompressStrategy {
 // ── Private helpers ───────────────────────────────────────────────────────
 
 /// Simple heuristic for token estimation: 1 token ≈ 4 characters.
-pub(super) fn estimate_tokens(text: &str) -> u64 {
+pub(crate) fn estimate_tokens(text: &str) -> u64 {
     (text.len() as u64).div_ceil(4)
 }
 
