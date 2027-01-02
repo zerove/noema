@@ -404,6 +404,12 @@ fn image_parts(raw: &str) -> Result<(String, String), String> {
 fn workspace_version(root: &Path) -> AnyResult<String> {
     let text = std::fs::read_to_string(root.join("Cargo.toml"))?;
     let meta: toml::Value = toml::from_str(&text)?;
+    let workspace_version = meta
+        .get("workspace")
+        .and_then(|w| w.get("package"))
+        .and_then(|p| p.get("version"))
+        .and_then(|v| v.as_str())
+        .map(|v| v.to_string());
     let mut versions: BTreeSet<String> = BTreeSet::new();
     let members = meta
         .get("workspace")
@@ -417,9 +423,17 @@ fn workspace_version(root: &Path) -> AnyResult<String> {
         };
         let member_text = std::fs::read_to_string(root.join(member).join("Cargo.toml"))?;
         let doc: toml::Value = toml::from_str(&member_text)?;
-        if let Some(v) = doc.get("package").and_then(|p| p.get("version")).and_then(|v| v.as_str())
-        {
-            versions.insert(v.to_string());
+        let v = doc.get("package").and_then(|p| p.get("version")).and_then(|v| {
+            v.as_str().map(|s| s.to_string()).or_else(|| {
+                if v.get("workspace").and_then(|b| b.as_bool()) == Some(true) {
+                    workspace_version.clone()
+                } else {
+                    None
+                }
+            })
+        });
+        if let Some(v) = v {
+            versions.insert(v);
         }
     }
     if versions.len() != 1 {

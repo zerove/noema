@@ -226,16 +226,38 @@ fn run(root: &Path, target: &str, dry_run: bool) -> AnyResult<i32> {
 }
 
 fn workspace_version(root: &Path) -> AnyResult<String> {
+    let workspace_text = std::fs::read_to_string(root.join("Cargo.toml"))?;
+    let workspace_meta: toml::Value = toml::from_str(&workspace_text)?;
+    let workspace_version = workspace_meta
+        .get("workspace")
+        .and_then(|w| w.get("package"))
+        .and_then(|p| p.get("version"))
+        .and_then(|v| v.as_str())
+        .map(|v| v.to_string());
+
     let manifests = workspace_members(root)?;
     let first = manifests.first().ok_or_else(|| anyhow::anyhow!("workspace 没有成员 manifest"))?;
     let text = std::fs::read_to_string(first)?;
     let value: toml::Value = toml::from_str(&text)?;
-    Ok(value
+    let version = value
         .get("package")
         .and_then(|p| p.get("version"))
-        .and_then(|v| v.as_str())
-        .unwrap_or_default()
-        .to_string())
+        .and_then(|v| {
+            v.as_str().map(|s| s.to_string()).or_else(|| {
+                if v.get("workspace").and_then(|b| b.as_bool()) == Some(true) {
+                    workspace_version.clone()
+                } else {
+                    None
+                }
+            })
+        })
+        .unwrap_or_default();
+    if version.is_empty()
+        && let Some(v) = workspace_version
+    {
+        return Ok(v);
+    }
+    Ok(version)
 }
 
 fn check(root: &Path, target: &str) -> AnyResult<i32> {
