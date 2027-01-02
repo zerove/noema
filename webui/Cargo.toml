@@ -1,6 +1,6 @@
 [package]
 name = "noema-webui"
-version = "0.5.1"
+version.workspace = true
 publish = false
 description = "Noema web dashboard (axum + HTMX + SSE + WebSocket)"
 authors = ["Noema Team"]
