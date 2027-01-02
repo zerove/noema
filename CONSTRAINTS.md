@@ -44,7 +44,7 @@ CI 红灯面一键复现（`.github/workflows/ci.yml` 的 fmt/审计/桥接/契�
 |---|---|---|---|
 | 工具链 | `nightly-2026-08-08`，profile=default | `rust-toolchain.toml` `[toolchain]` | workflow 经 `./.github/actions/setup-rust` 读取，禁止在 workflow 写死版本；升级只改此文件再双版本跑 fmt --check |
 | 测试标记数 | 6202（2026-12-15 实测，排除 target） | 本文件基线 | 只增不减；删测试须 PR 说明并由验证者确认等价覆盖 |
-| workspace 成员 | 33（31 crate + webui + evals） | `Cargo.toml` `[workspace] members` | 新增 crate 须同步本表、AGENTS 结构节与 book/src/crates.md |
+| workspace 成员 | 53（crates/ 51 + webui + evals） | `Cargo.toml` `[workspace] members` | 新增 crate 须同步本表、AGENTS 结构节与 book/src/crates.md |
 | clippy | `-D warnings`（全量）与分 crate `-A double-must-use -D warnings`（重型） | 本节命令 + `clippy.toml` | 新增 allow 须限期登记（第 5 节）；禁止以 `-A` 掩盖存量警告而不回填 |
 | 依赖审计 | `cargo deny check`、`cargo machete crates webui evals` | `deny.toml` + CI | machete 误报只许在对应 crate 的 `[package.metadata.cargo-machete] ignored` 声明（先例 bridge-api prost），不许关全仓扫描 |
 | 格式化 | `cargo fmt --all --check`（nightly rustfmt） | rust-toolchain 锁定 | 浮动 nightly 会造成本地绿 CI 红，禁止改回浮动 channel |

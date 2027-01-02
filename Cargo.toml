@@ -91,6 +91,7 @@ resolver = "2"
 # 继承（cargo 要求显式 opt-in）。注意：这些 crate 目前**未发布到 crates.io**，
 # 因此不声明 `documentation`（docs.rs 链接会失效），只声明事实性 `repository`。
 [workspace.package]
+version = "0.5.1"
 repository = "https://github.com/zerove/noema"
 authors = ["Noema Team"]
 
@@ -120,6 +121,15 @@ debug = 0
 opt-level = 0
 codegen-units = 16
 incremental = false
+
+# Opt-in local profile: faster incremental rebuilds for lightweight crate loops.
+# Usage: cargo check -p <crate> --profile dev-fast  (or set CARGO_PROFILE=dev-fast)
+# Not used by CI/Makefile defaults: heavy wasmtime crates may OOM with incremental builds.
+[profile.dev-fast]
+inherits = "dev"
+incremental = true
+codegen-units = 16
+debug = 0
 
 # Heavy wasmtime/cranelift deps: 高并行度分摊单线程内存压力
 [profile.dev.package.wasmtime]

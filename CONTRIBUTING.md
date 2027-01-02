@@ -76,18 +76,18 @@ cargo bench -p noema-core
 宣称完成前仍按 `CONSTRAINTS.md §1/§6` 跑 `make check-all` + CI 段（或 `make ci-parity`
 复现 CI 红灯面），并附原始输出。
 
-| 改动类型 | 最小反馈环（开发中） | 说明 / 重型触发 |
-|---|---|---|
-| 纯文档（`*.md`、`docs/`、`book/`） | `make audit`（动 TODO/审计契约/workflow 文档时） | 不触发 cargo；CI 仍跑全量 |
-| 单个轻量 crate | `cargo check -p <crate>` + `cargo test -p <crate> --lib <filter>` | 提交前补 `make ci-quick`（fmt + clippy + all-targets + lib tests） |
-| 共享类型/配置/trait（`noema-types` 等） | `cargo check -p noema-types` + 受影响下游 `cargo check -p <crate>` | 配置改动须同步 `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`；trait 签名须审计全部实现者 |
-| TUI/CLI（`noema-cli`） | `cargo check -p noema-cli` + 定向 `cargo test -p noema-cli --lib <filter>` | CI 有独立 `Test CLI Handlers` job（`cargo test -p noema-cli`） |
-| 桥接（`noema-bridge`、`bridge-api`、HTTP/gRPC/契约） | `cargo check -p noema-bridge --no-default-features` + `cargo test -p noema-bridge --no-default-features --lib`（或定向 `--test <name>`） | **重型触发**：改动 bridge / tools-executor / 权限默认值 → 必跑 `make ci-parity`；新增集成测试须同步 CI 19 文件清单与 `scripts/scan_flaky.py` |
-| 沙箱/守护进程（`noema-sandbox`、`noema-sandboxd`、`wasm-sdk`） | `make check-sandbox` / `make test-sandbox` / `make test-sandboxd`（或对应 clippy） | **重型触发**：跨进程/IPC 改动在完成前跑对应 crate 全量测试 |
-| 跨 crate 集成（`noema-tests`） | `make test-tests`（`--lib`，PR CI 口径） | 完整 `tests/` 集成仅在 nightly `integration-tests` 全量运行 |
-| 评测/脚本（`evals/`、`scripts/`） | 定向目标（如 `make sop-embed-eval`、`make p3-schema-smoke`）；shell 脚本先 `bash -n` | CI 有 `Evals CI Subset` / `Parallel Coding Evals` |
-| workflows / Docker / 发布契约 | `make audit-workflows`（+ `make audit-docker-release`）→ 提交前 `make audit` | 改 toolchain/Dockerfile 相关时同步跑对应审计 |
-| 依赖/供应链 | `cargo deny check`、`cargo machete crates webui evals` | CI `Supply-chain audit` / `Audit sources` |
+| 改动类型 | 最小反馈环（开发中） | 完成证据（宣称完成前） | 说明 / 重型触发 |
+|---|---|---|---|
+| 纯文档（`*.md`、`docs/`、`book/`） | `make audit`（动 TODO/审计契约/workflow 文档时） | `make check-all`（文档不改代码时可不跑重型测试，但仍需 CI 段绿） | 不触发 cargo；CI 仍跑全量 |
+| 单个轻量 crate | `justrust check -p <crate>` + `justrust test -p <crate> --lib <filter>` | `make ci-quick` + `make check-all` | 提交前至少覆盖 fmt/clippy/all-targets/lib tests |
+| 共享类型/配置/trait（`noema-types` 等） | `justrust check -p noema-types` + 受影响下游 `justrust check -p <crate>` | `make ci-quick` + `make check-all`；配置/trait 变更按契约同步 | 配置改动须同步 `config.example.toml`、`apply_env_overrides()`、`book/src/configuration.md`；trait 签名须审计全部实现者 |
+| TUI/CLI（`noema-cli`） | `justrust check -p noema-cli` + 定向 `justrust test -p noema-cli --lib <filter>` | `make ci-quick` + `make check-all` | CI 有独立 `Test CLI Handlers` job（`cargo test -p noema-cli`） |
+| 桥接（`noema-bridge`、`bridge-api`、HTTP/gRPC/契约） | `justrust check -p noema-bridge --no-default-features` + `justrust test -p noema-bridge --no-default-features --lib`（或定向 `--test <name>`） | `make ci-parity`（含 fmt/check-all/clippy/deny/machete/no-panic/bridge 契约/smoke） | **重型触发**：改动 bridge / tools-executor / 权限默认值必须跑 `make ci-parity`；新增集成测试须同步 CI 19 文件清单与 `scripts/scan_flaky.py` |
+| 沙箱/守护进程（`noema-sandbox`、`noema-sandboxd`、`wasm-sdk`） | `make check-sandbox` / `make test-sandbox` / `make test-sandboxd`（或对应 clippy） | 对应 crate 全量测试 + `make check-all` + CI 重型段 | **重型触发**：跨进程/IPC 改动不得只跑轻量门禁 |
+| 跨 crate 集成（`noema-tests`） | `make test-tests`（`--lib`，PR CI 口径） | `make test-tests` + `make check-all`；跨进程链路按需补 nightly/重型段 | 完整 `tests/` 集成仅在 nightly `integration-tests` 全量运行 |
+| 评测/脚本（`evals/`、`scripts/`） | 定向目标（如 `make sop-embed-eval`、`make p3-schema-smoke`）；shell 脚本先 `bash -n` | 相关定向命令 + `make check-all`（若影响 Rust 代码则补 `ci-quick`/`ci-parity`） | CI 有 `Evals CI Subset` / `Parallel Coding Evals` |
+| workflows / Docker / 发布契约 | `make audit-workflows`（+ `make audit-docker-release`）→ 提交前 `make audit` | `make audit` + `make check-all` | 改 toolchain/Dockerfile 相关时同步跑对应审计 |
+| 依赖/供应链 | `cargo deny check`、`cargo machete crates webui evals` | `cargo deny check` + `cargo machete ...` + `make check-all` | CI `Supply-chain audit` / `Audit sources` |
 
 ## 子系统定向验证入口（串行）
 

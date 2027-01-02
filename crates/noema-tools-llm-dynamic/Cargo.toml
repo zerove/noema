@@ -1,6 +1,6 @@
 [package]
 name = "noema-tools-llm-dynamic"
-version = "0.5.1"
+version.workspace = true
 publish = false
 edition = "2021"
 repository.workspace = true
@@ -22,7 +22,6 @@ noema-http-stats = { version = "0.5.1", path = "../noema-http-stats" }
 noema-config = { version = "0.5.1", path = "../noema-config" }
 noema-tools-core = { version = "0.5.1", path = "../noema-tools-core" }
 noema-tools-http = { version = "0.5.1", path = "../noema-tools-http" }
-noema-tools-llm-contract = { version = "0.5.1", path = "../noema-tools-llm-contract" }
 noema-tools-llm-provider = { version = "0.5.1", path = "../noema-tools-llm-provider" }
 
 [dev-dependencies]

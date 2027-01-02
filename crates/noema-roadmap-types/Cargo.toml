@@ -1,6 +1,6 @@
 [package]
 name = "noema-roadmap-types"
-version = "0.5.1"
+version.workspace = true
 publish = false
 edition = "2021"
 repository.workspace = true

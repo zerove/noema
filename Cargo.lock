@@ -3624,7 +3624,6 @@ dependencies = [
  "noema-llm-traits",
  "noema-tools-core",
  "noema-tools-http",
- "noema-tools-llm-contract",
  "noema-tools-llm-provider",
  "noema-types",
  "parking_lot",
